@@ -339,10 +339,30 @@ cat > ~/naqashthaheem.com/public_html/.htaccess << 'EOF'
     RewriteCond %{DOCUMENT_ROOT}/prerender/$1.html -f
     RewriteRule ^(.+?)/?$ /prerender/$1.html [L]
 
+    # A missing build file must be a real 404, never index.html: HTML served as a .js
+    # chunk breaks the page and can be stored by the service worker's caches.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^assets/ - [R=404,L]
+
     # Handle frontend routes
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule . /index.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Revalidate the service worker and app shell on every load so a deploy reaches
+    # returning visitors.
+    <FilesMatch "^(sw\.js|registerSW\.js|index\.html|manifest\.webmanifest)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>
+EOF
+
+# Hashed build files never change; let browsers keep them for a year.
+cat > ~/naqashthaheem.com/public_html/assets/.htaccess << 'EOF'
+<IfModule mod_headers.c>
+    Header set Cache-Control "public, max-age=31536000, immutable"
 </IfModule>
 EOF
 
