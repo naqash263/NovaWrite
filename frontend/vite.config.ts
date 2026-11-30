@@ -41,15 +41,19 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
-        // Exclude large vendor chunks from precaching (they'll be cached at runtime)
+        // Every navigation is answered with the precached index.html, so every chunk that
+        // page imports must be precached in the same revision. Vendor chunks used to be
+        // left out and fetched at runtime: when that fetch failed the precached shell could
+        // not boot (workbox "no-response" for vendor-*.js). Only lazy editor chunks stay out.
         globIgnores: [
-          '**/vendor-*.js',
           '**/editor-*.js',
           '**/markdown-editor-*.js',
-          '**/assets/js/vendor-*.js',
-          '**/assets/js/editor-*.js',
-          '**/assets/js/markdown-editor-*.js',
+          'prerender/**',
         ],
+        // The main vendor chunk is ~2.1 MB; the default limit (2 MiB) would silently drop it.
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
+        // Never answer API, sitemap or file requests with the app shell.
+        navigateFallbackDenylist: [/^\/api\//, /^\/sitemap/, /\.[a-z0-9]+$/i],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -100,15 +104,18 @@ export default defineConfig({
               }
             }
           },
-          // Handle CSS and JS files - cache large vendor chunks at runtime
+          // Lazy editor chunks are not precached; cache them on first use
           {
-            urlPattern: /assets\/js\/(vendor|editor|markdown-editor).*\.js$/,
+            urlPattern: /assets\/js\/(editor|markdown-editor)-.*\.js$/,
             handler: 'CacheFirst',
             options: {
               cacheName: 'vendor-js-cache',
               expiration: {
                 maxEntries: 20,
                 maxAgeSeconds: 60 * 60 * 24 * 365 // 1 year
+              },
+              cacheableResponse: {
+                statuses: [200]
               }
             }
           },
@@ -121,6 +128,9 @@ export default defineConfig({
               expiration: {
                 maxEntries: 50,
                 maxAgeSeconds: 60 * 60 * 24 * 7 // 7 days
+              },
+              cacheableResponse: {
+                statuses: [200]
               }
             }
           }
