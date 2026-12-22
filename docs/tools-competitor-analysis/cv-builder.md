@@ -74,6 +74,11 @@ Ease-of-use pass (walked through on a 390px phone and on desktop):
 | Start screen began below the fold on phones | Compact choices; backup and saved-CV controls appear once there is something to save |
 | Long list of tips before download | Problems first, suggestions folded |
 
+Printing (2026-12-22): "Template design" now opens the browser's print window instead of converting the page with
+`jsPDF.html()`, which lost bullets, drew see-through colours as solid white and cut headings. All 12 live templates (8 admin,
+4 built-in) are printed in a test that checks every section. Seven of the eight admin templates had no slot for some
+sections and silently dropped them; missing sections are now added in the template's own style.
+
 | Bug fixed | Test in `cv-quality.spec.ts` |
 | --- | --- |
 | Plain-text export contained the template's CSS and ran contact details together | "plain text export has the CV only…" |

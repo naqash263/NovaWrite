@@ -1,5 +1,6 @@
 // CV builder: export quality, extra sections, entry order and the pre-download check.
 import fs from 'node:fs';
+import path from 'node:path';
 import type { Page } from '@playwright/test';
 import { test, expect } from '../fixtures';
 import { pdfTextLines, sampleCv, seedCv, unzipEntry } from './cv-helpers';
@@ -198,5 +199,61 @@ test.describe('CV builder modern features', () => {
     await page.getByRole('button', { name: 'Save a copy' }).click();
     await expect(page.getByTestId('cv-check')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  });
+});
+
+test.describe('Printing every CV template', () => {
+  // Admin templates as served by /api/cv-templates on 2026-12-22 ("live") and as defined in CvTemplateSeeder.php
+  // ("seeder"), plus the built-in ones.
+  const adminTemplates: { id: number; name: string }[] = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'e2e/fixtures/cv-admin-templates.json'), 'utf8'));
+  const cv = {
+    ...sampleCv,
+    linkedin: 'linkedin.com/in/aisha',
+    customSections: [{ title: 'Volunteering', content: '- Mentored 12 students' }],
+    references: [{ name: 'John Referee', position: 'Director', company: 'Noon', email: 'john@example.com', phone: '+971 4 000 0000' }],
+  };
+  const everything = [
+    'Aisha Rahman', 'Senior Product Manager', 'aisha@example.com', '+971 50 123 4567', 'linkedin.com/in/aisha', '9 years of experience', 'Careem', 'Emirates NBD',
+    'Mar 2021 – Present', 'migration project 12', 'MBA', 'INSEAD', 'Stakeholder management', 'Checkout Revamp', 'PMP', 'Arabic', 'Product of the Year', 'Running, chess', 'John Referee', 'Volunteering', 'Mentored 12 students',
+  ];
+  const templates = [...adminTemplates.map((t) => ({ id: String(t.id), name: t.name })), ...['classic', 'modern', 'executive', 'compact'].map((n) => ({ id: `builtin-${n}`, name: `built-in ${n}` }))];
+
+  for (const template of templates) {
+    test(`${template.name}: prints every section once, inside the page`, async ({ page, context }) => {
+      await page.route('**/api/cv-templates', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: adminTemplates }) }));
+      await context.addInitScript(() => {
+        window.print = () => document.documentElement.setAttribute('data-print-opened', '1');
+      });
+      await seedCv(page, cv, 10, { 'cv-builder-template-id': template.id });
+      await page.goto('/resources/cv-builder');
+      await page.getByText('Template design (as previewed)').click();
+      const popup = page.waitForEvent('popup');
+      await page.getByRole('button', { name: 'Print or save as PDF' }).click();
+      const doc = await popup;
+      await expect(doc).toHaveTitle('Aisha_Rahman_Resume');
+      const text = (await doc.locator('body').innerText()).replace(/\s+/g, ' ');
+      expect(everything.filter((t) => !text.toLowerCase().includes(t.toLowerCase()))).toEqual([]);
+      expect(text.split('John Referee')).toHaveLength(2);
+      expect(text).not.toContain('{{');
+      // Nothing may stick out of an A4 page with normal margins (210 mm - 2 in = 602 px).
+      await doc.emulateMedia({ media: 'print' });
+      await doc.setViewportSize({ width: 602, height: 900 });
+      expect(await doc.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(602);
+      const pdf = await doc.pdf({ preferCSSPageSize: true, printBackground: true });
+      expect((pdf.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g) ?? []).length).toBeGreaterThanOrEqual(2);
+      if (process.env.CV_PDF_DIR) fs.writeFileSync(path.join(process.env.CV_PDF_DIR, `${template.id}.pdf`), pdf);
+    });
+  }
+
+  test('says so when the browser blocks the print window', async ({ page }) => {
+    await noTemplates(page);
+    await page.addInitScript(() => {
+      window.open = () => null;
+    });
+    await seedCv(page, cv);
+    await page.goto('/resources/cv-builder');
+    await page.getByText('Template design (as previewed)').click();
+    await page.getByRole('button', { name: 'Print or save as PDF' }).click();
+    await expect(page.getByText('The print window was blocked')).toBeVisible();
   });
 });

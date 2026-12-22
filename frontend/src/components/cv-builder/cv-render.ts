@@ -2,7 +2,7 @@
 // live preview and the HTML/PDF/TXT exports.
 import type { CVData } from "./cv-form";
 import { builtinTemplate } from "./builtin-template";
-import { applyHiddenSections, customSections, descriptionLines, formatDateRange, formatMonth, normalizeLayout, personalDetails, profileLinks, type CvLayout } from "./cv-sections";
+import { applyHiddenSections, customSections, descriptionLines, formatDateRange, formatMonth, normalizeLayout, personalDetails, profileLinks, SECTION_KEYS, SECTION_TITLES, type CvLayout, type SectionKey } from "./cv-sections";
 
 export interface CvTemplateStyle {
   primaryColor: string;
@@ -52,7 +52,7 @@ const descriptionHtml = (value: unknown) => {
   let html = '';
   let list: string[] = [];
   const flush = () => {
-    if (list.length) html += `<ul class="item-bullets">${list.join('')}</ul>`;
+    if (list.length) html += `<ul class="item-bullets" style="list-style:disc;margin:3px 0 0;padding-left:18px">${list.join('')}</ul>`;
     list = [];
   };
   for (const line of lines) {
@@ -220,10 +220,45 @@ const reorderSections = (doc: Document, order: string[]) => {
   marker.remove();
 };
 
+interface ExtraSection {
+  key: SectionKey;
+  title: string;
+  html: string;
+}
+
+/**
+ * Adds the sections a template has no placeholder for, so choosing a design never drops part of the CV.
+ * They follow the template's last section and copy its wrapper and heading, so they match the design.
+ */
+const addExtraSections = (doc: Document, extras: ExtraSection[]) => {
+  const marker = doc.querySelector('[data-cv-last-slot]');
+  const model = marker?.closest('section, [class*="section"]') ?? null;
+  const modelHeading = model?.querySelector('.section-title, h2, h3, h4') ?? null;
+  marker?.remove();
+  let after: Element | null = model;
+  for (const extra of extras) {
+    const section = (model?.cloneNode(false) as HTMLElement | undefined) ?? doc.createElement('section');
+    section.removeAttribute('id');
+    section.dataset.section = extra.key;
+    if (extra.title) {
+      const heading = (modelHeading?.cloneNode(false) as HTMLElement | undefined) ?? doc.createElement('h3');
+      heading.textContent = extra.title;
+      section.appendChild(heading);
+    }
+    section.insertAdjacentHTML('beforeend', extra.html);
+    if (after) after.after(section);
+    else (doc.querySelector('.cv-template') ?? doc.body).appendChild(section);
+    after = section;
+  }
+};
+
 // Hide entire section if placeholder is empty
-const hideEmptySections = (html: string, order?: string[], extraHtml = '') => {
+const hideEmptySections = (html: string, order?: string[], extras: ExtraSection[] = []) => {
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, 'text/html');
+
+  doc.querySelectorAll('script').forEach((el) => el.remove());
+  addExtraSections(doc, extras);
 
   const sections = doc.querySelectorAll('section, .section, [class*="section"], div[id*="section"], div[id*="projects"], div[id*="certificates"], div[id*="languages"], div[id*="achievements"], div[id*="interests"], div[id*="references"], div[id*="skills"]');
 
@@ -240,13 +275,6 @@ const hideEmptySections = (html: string, order?: string[], extraHtml = '') => {
   });
 
   doc.querySelectorAll('div:empty, p:empty, section:empty, .section:empty').forEach((container) => container.remove());
-  if (extraHtml) {
-    // Admin templates written before {{customSections}} existed: add them at the end of the CV.
-    const extra = doc.createElement('div');
-    extra.dataset.section = 'custom';
-    extra.innerHTML = extraHtml;
-    (doc.querySelector('.cv-template') ?? doc.body).appendChild(extra);
-  }
   if (order) reorderSections(doc, order);
   return doc.body.innerHTML;
 };
@@ -296,14 +324,33 @@ export function renderTemplateHtml(data: CVData, style: CvTemplateStyle, templat
     references: formatReferences(data.references),
     customSections: formatCustomSections(data),
   };
-  const extraHtml = html.includes('{{customSections}}') ? '' : blocks.customSections;
+  const slotFor: Record<SectionKey, string> = { summary: 'professionalSummary', experience: 'workExperience', education: 'education', skills: 'skills', projects: 'projects', certificates: 'certificates', achievements: 'achievements', languages: 'languages', interests: 'interests', references: 'references', custom: 'customSections' };
+  const textBlock = (value: string) => (value ? `<p class="item-description">${value}</p>` : '');
+  const extras: ExtraSection[] = (sectionLayout?.order ?? [...SECTION_KEYS])
+    .filter((key) => !html.includes(`{{${slotFor[key]}}}`))
+    .flatMap((key): ExtraSection[] =>
+      key === 'custom'
+        ? customSections(data).map((c) => ({ key, title: c.title, html: descriptionHtml(c.content) }))
+        : [{ key, title: SECTION_TITLES[key], html: blocks[slotFor[key]] ?? textBlock(scalars[slotFor[key]]) }],
+    )
+    .filter((e) => e.html);
+  if (extras.length) {
+    // Mark where the template's last section ends.
+    const last = Math.max(...Object.values(slotFor).map((slot) => html.lastIndexOf(`{{${slot}}}`)));
+    if (last >= 0) {
+      const end = html.indexOf('}}', last) + 2;
+      html = `${html.slice(0, end)}<i data-cv-last-slot></i>${html.slice(end)}`;
+    }
+  }
 
-  html = html.replace(/\{\{(\w+)\}\}/g, (match, key: string) => {
+  html = html.replace(/\{\{(\w+)\}\}/g, (_match, key: string) => {
     if (key in scalars) return scalars[key];
     if (key in blocks) return blocks[key] || `<!-- no-${key} -->`;
-    return match;
+    // A placeholder the builder does not know ({{portfolioImages}}) is left out; printed as text it
+    // used to make the whole block around it count as empty and disappear.
+    return `<!-- no-${key} -->`;
   });
 
-  return hideEmptySections(html, sectionLayout?.order, extraHtml);
+  return hideEmptySections(html, sectionLayout?.order, extras);
 }
 

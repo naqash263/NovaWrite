@@ -81,6 +81,7 @@ export const CVExportOptions: React.FC<CVExportOptionsProps> = ({
     { value: 'wide', label: 'Wide (1.5")', description: 'More white space' }
   ];
 
+  const printsDesign = selectedFormat === 'pdf' && exportOptions.pdfLayout === 'design';
   const handleExport = () => onExport(selectedFormat, exportOptions);
 
   const selectedFormatData = exportFormats.find(f => f.id === selectedFormat);
@@ -173,7 +174,7 @@ export const CVExportOptions: React.FC<CVExportOptionsProps> = ({
                       />
                       <span>
                         Template design (as previewed)
-                        <span className="block text-xs text-gray-500">Keeps the selected template&apos;s look. The text stays selectable, but some ATS parsers read designed layouts less reliably.</span>
+                        <span className="block text-xs text-gray-500">Opens your browser&apos;s print window with the selected template. Print it, or choose &quot;Save as PDF&quot;. Shows Arabic and other scripts. Some ATS parsers read designed layouts less reliably.</span>
                       </span>
                     </label>
                   </div>
@@ -222,7 +223,7 @@ export const CVExportOptions: React.FC<CVExportOptionsProps> = ({
               {selectedFormat !== 'pdf' && selectedFormat !== 'docx' && (
                 <p className="text-sm text-gray-600">No extra settings for this format.</p>
               )}
-              {selectedFormat === 'pdf' && (
+              {selectedFormat === 'pdf' && !printsDesign && (
               <div className="space-y-3">
                 <div className="flex items-center">
                   <input
@@ -280,7 +281,7 @@ export const CVExportOptions: React.FC<CVExportOptionsProps> = ({
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                     </svg>
-                    Download {selectedFormatData?.name}
+                    {printsDesign ? 'Print or save as PDF' : `Download ${selectedFormatData?.name}`}
                   </>
                 )}
               </button>
