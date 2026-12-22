@@ -200,7 +200,7 @@ export default function Home() {
             id="projects-heading"
             eyebrow="Featured projects"
             title="Case studies"
-            intro="Restaurant SaaS, hospitality, recruitment, sales operations, events and lead generation: real delivery across industries."
+            intro="Live products in restaurant tech, family finance, children’s learning and AI, plus client work in hospitality, recruitment and events."
           />
           <Link to="/case-studies" className="mb-10 inline-flex flex-none items-center gap-1.5 font-semibold text-blue-700 hover:text-blue-800">
             All case studies <ArrowRight />

@@ -45,7 +45,7 @@ export default function CaseStudies() {
           id="featured-heading"
           eyebrow="Featured"
           title="Featured projects"
-          intro="Together these six projects demonstrate delivery range without losing focus."
+          intro="Live products, client systems and automation, from first requirement to release."
         />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {featuredCaseStudies.map((study) => (
@@ -58,8 +58,8 @@ export default function CaseStudies() {
         <SectionHeading
           id="more-heading"
           eyebrow="More work"
-          title="Business and delivery projects"
-          intro="Projects that apply project management principles to sales systems and business creation, not only software."
+          title="Products, automation and business projects"
+          intro="More live products and workflows, plus projects that apply project management to sales systems and business creation."
         />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {more.map((study) => (

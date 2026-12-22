@@ -25,6 +25,10 @@ test.describe('Case studies', () => {
       const stack = page.getByRole('list', { name: 'Technology stack' }).locator('li');
       await expect(stack).toHaveCount(study.stack.length);
 
+      for (const link of study.links ?? []) {
+        await expect(page.getByRole('link', { name: link.label })).toHaveAttribute('href', link.href);
+      }
+
       for (const serviceSlug of study.services) {
         await expect(page.locator(`aside a[href="/services/${serviceSlug}"]`)).toBeVisible();
       }

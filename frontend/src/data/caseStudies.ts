@@ -31,6 +31,7 @@ export interface CaseStudy {
   stack: string[];
   sections: CaseStudySection[];
   outcome: string[];
+  links?: { label: string; href: string }[]; // live product pages
   services: string[]; // service slugs this case study demonstrates
 }
 
@@ -39,9 +40,11 @@ export const caseStudies: CaseStudy[] = [
     slug: 'cloudpos4u-restaurant-pos-saas',
     number: '01',
     name: 'CloudPOS4U',
-    tagline: 'Restaurant POS SaaS platform: product, QA automation & release validation',
+    tagline: 'Restaurant POS with WhatsApp AI ordering, in the cloud or on your own server',
     industry: 'Restaurant Technology / SaaS',
+    location: 'United Arab Emirates',
     role: 'Product planning, QA strategy & test automation',
+    links: [{ label: 'Visit cloudpos4u.com', href: 'https://cloudpos4u.com/en/' }],
     featured: true,
     seoTitle: 'CloudPOS4U Case Study: Restaurant POS SaaS & QA Automation',
     seoDescription:
@@ -50,11 +53,24 @@ export const caseStudies: CaseStudy[] = [
     summary:
       'A cloud-based restaurant Point-of-Sale platform combining a SaaS environment with an Electron-based local application.',
     overview: [
-      'CloudPOS4U is a restaurant Point-of-Sale platform designed to support restaurant operations through a cloud-based SaaS environment combined with an Electron-based local application.',
+      'CloudPOS4U is a restaurant Point-of-Sale platform for single sites and multi-branch groups. It connects ordering, the kitchen, stock, staff and reporting, as a cloud service or as an on-premise edition that keeps working on the local network.',
     ],
     problem: [
       'A POS system sits in the middle of daily restaurant operations, so regressions in login, orders, or authentication directly affect trading. Releases needed a repeatable way to prove that core workflows still worked.',
     ],
+    components: {
+      heading: 'What the product covers',
+      items: [
+        'Dine-in, takeaway, delivery and online orders',
+        'WhatsApp AI ordering in Arabic, English and Urdu',
+        'Kitchen display with station routing',
+        'Recipes, stock, wastage and purchase orders',
+        'Shifts, attendance and payroll',
+        'Multi-branch dashboard and VAT-ready reports',
+        'REST API and barcode scanning',
+        'Website in 13 languages',
+      ],
+    },
     objectives: [
       'Improve product reliability across releases',
       'Create a repeatable QA process that supports future SaaS releases',
@@ -108,8 +124,163 @@ export const caseStudies: CaseStudy[] = [
     services: ['qa-test-automation', 'saas-product-development', 'technical-project-management'],
   },
   {
-    slug: 'villas-olimpia-ai-booking-automation',
+    slug: 'zakifi-muslim-family-budget-app',
     number: '02',
+    name: 'Zakifi',
+    tagline: 'A private money manager, budget and zakat app for Muslim families',
+    industry: 'Personal Finance / Mobile App',
+    location: 'United Arab Emirates',
+    role: 'Product owner',
+    links: [
+      { label: 'Visit zakifi.com', href: 'https://zakifi.com/en/' },
+    ],
+    featured: true,
+    seoTitle: 'Zakifi Case Study: Budget & Zakat App for Muslim Families',
+    seoDescription:
+      'Zakifi is a free Android app for Muslim families: expense tracking, budgets, zakat estimates and a shared family budget in English, Arabic and Urdu.',
+    keywords: ['Zakifi', 'Muslim family budget app', 'zakat calculator app', 'family budget app UAE', 'privacy-first finance app'],
+    summary: 'A free Android app that brings budgeting, zakat estimates and family money together in English, Arabic and Urdu.',
+    overview: [
+      'Zakifi is a money manager for the person who runs a household budget. It joins everyday budgeting, zakat estimates and a shared family budget in one app, with no ads, subscriptions or advertising trackers.',
+    ],
+    problem: ['Families often keep spending in one app, zakat in a spreadsheet, and children’s allowances and chores on paper. Budget apps rarely cover zakat, and many depend on ads or tracking.'],
+    objectives: [
+      'Put budgeting, zakat and family money in one calm app',
+      'Work fully in English, Arabic and Urdu, including right-to-left layouts',
+      'Collect as little personal data as possible',
+      'Be clear about what a zakat estimate is, and is not',
+    ],
+    components: {
+      heading: 'What it includes',
+      items: [
+        'Spending, income, budgets and savings goals',
+        'Zakat estimate with gold or silver nisab and hawl tracking',
+        'Shared family budget with roles and approvals',
+        'Chores, points and allowance jars',
+        'Kids Space, set up and controlled by a parent',
+        'Free zakat, nisab and tola-to-gram tools on the website',
+      ],
+    },
+    stack: ['Android', 'Google Play', 'Multilingual website', 'Right-to-left interface design'],
+    sections: [
+      {
+        heading: 'Trust by design',
+        list: [
+          'No ads, and no advertising or analytics trackers in the app',
+          'No bank connection, and no real money is moved',
+          'Zakat results are labelled as estimates, not rulings, and people are asked to check with a scholar',
+          'Export and account deletion inside the app',
+          'Optional AI assistant that stays off until the user turns it on',
+        ],
+      },
+      {
+        heading: 'Growth through useful content',
+        body: ['The website offers free calculators and UAE family guides on budgeting, Ramadan planning, pocket money and chores. Each guide gives a source and date for its figures, or labels them as examples.'],
+      },
+    ],
+    outcome: ['A published, free app on Google Play, supported by a website in three languages.'],
+    services: ['saas-product-development', 'seo-organic-growth', 'technical-project-management'],
+  },
+  {
+    slug: 'zakifi-kids-learning-app',
+    number: '03',
+    name: 'Zakifi Kids',
+    tagline: 'A calm learning app for children, with parents in charge',
+    industry: 'Education / Children’s App',
+    location: 'United Arab Emirates',
+    role: 'Product owner',
+    links: [
+      { label: 'About Zakifi Kids', href: 'https://zakifi.com/en/kids-app/' },
+      { label: 'Open kids.zakifi.com', href: 'https://kids.zakifi.com/' },
+    ],
+    featured: true,
+    seoTitle: 'Zakifi Kids Case Study: Safe Learning App for Children',
+    seoDescription:
+      'Zakifi Kids teaches Arabic, English and Urdu letters, numbers and good habits through 13 games, with parent controls, no ads and no child account.',
+    keywords: ['Zakifi Kids', 'Arabic learning app for kids', 'Urdu alphabet app', 'safe kids app', 'parental controls'],
+    summary: 'A free learning app for children from about 2 to 12, on Android and in the browser, that a parent sets up and controls.',
+    overview: [
+      'Zakifi Kids helps children learn Arabic, English and Urdu letters, counting, money basics and good habits through play. A talking 3D pet reads every step aloud, so a child does not need to read yet.',
+    ],
+    problem: ['Many children’s apps rely on ads, accounts, timers and external links. Parents who want Arabic or Urdu alongside English have fewer choices they can trust.'],
+    objectives: ['Teach three alphabets and early numbers through play', 'Let children learn without pressure or harsh feedback', 'Keep every setting with the parent', 'Ask for no personal details about the child'],
+    components: {
+      heading: 'What it includes',
+      items: [
+        '13 learning games on a 3D map of four islands',
+        'Arabic, English, Urdu, numbers, money and life skills',
+        'Four levels from Tiny to Big kid',
+        'Letter tracing, word building, stories and shape puzzles',
+        'Missions with pretend coins',
+        'The same lessons on Android and in a browser',
+      ],
+    },
+    stack: ['Android', 'Web app', '3D graphics', 'Spoken lessons', 'English, Arabic and Urdu'],
+    sections: [
+      {
+        heading: 'Child safety',
+        list: [
+          'No child account, and no request for a name, age, photo or email',
+          'No ads, no chat and no links out for children',
+          'Videos only from the parent’s own list, after a PIN',
+          'Daily time limits and bedtime hours set by the parent',
+        ],
+      },
+      {
+        heading: 'Learning design',
+        list: ['A gentle hint and another try after a wrong answer', 'Words a child finds hard come back for practice', 'Nothing is locked, so a child can start anywhere'],
+      },
+    ],
+    outcome: ['A free app available on Google Play and in the browser at kids.zakifi.com.'],
+    services: ['saas-product-development', 'qa-test-automation', 'technical-project-management'],
+  },
+  {
+    slug: 'socialai-prompter-teleprompter',
+    number: '04',
+    name: 'SocialAI Prompter',
+    tagline: 'A teleprompter for video calls that follows your voice',
+    industry: 'Productivity Software / AI',
+    location: 'United Arab Emirates',
+    role: 'Product owner',
+    links: [{ label: 'Visit socialai.cloud', href: 'https://socialai.cloud/' }],
+    featured: true,
+    seoTitle: 'SocialAI Prompter Case Study: Voice-Following Teleprompter',
+    seoDescription:
+      'SocialAI Prompter keeps a script under the webcam and scrolls as you speak on Zoom, Meet and Teams. A Mac beta, a free web teleprompter and speech tools.',
+    keywords: ['SocialAI Prompter', 'teleprompter for Zoom', 'voice tracking teleprompter', 'Mac teleprompter', 'AI interview practice'],
+    summary: 'A Mac app in public beta and a set of free web tools that help people speak with confidence on camera and on calls.',
+    overview: [
+      'Reading notes on a call pulls your eyes away from the camera. SocialAI Prompter shows the script in a slim, see-through strip under the webcam and moves on as you speak, so you keep eye contact.',
+    ],
+    objectives: ['Follow natural speech, including pauses, skipped lines and ad-libs', 'Stay out of the way of the meeting window', 'Keep scripts private', 'Offer useful free tools without an account'],
+    components: {
+      heading: 'What it includes',
+      items: [
+        'Voice-following teleprompter for macOS',
+        'See-through, click-through overlay for Zoom, Google Meet and Teams',
+        'PDF and Word script import',
+        'Interview practice with pace, filler-word and answer feedback',
+        'AI interviewer in eight languages',
+        'Free online teleprompter, speaking speed test and speech time calculator',
+      ],
+    },
+    stack: ['macOS', 'Speech recognition', 'Browser speech APIs', 'AI interview coaching', 'Multilingual interface'],
+    sections: [
+      {
+        heading: 'Private by default',
+        list: ['Mac scripts and voice tracking stay on the Mac', 'Scripts typed into the web tools stay in the browser', 'The teleprompter needs the microphone only, not screen recording'],
+      },
+      {
+        heading: 'Growth approach',
+        body: ['Free tools and practical guides answer the questions speakers search for, such as how many words fit in a five-minute speech, and lead naturally to the Mac app.'],
+      },
+    ],
+    outcome: ['A free public beta for macOS 13 and later, alongside free web tools that need no sign-up.'],
+    services: ['saas-product-development', 'ai-automation', 'seo-organic-growth'],
+  },
+  {
+    slug: 'villas-olimpia-ai-booking-automation',
+    number: '05',
     name: 'Villas Olimpia',
     tagline: 'AI-powered villa booking system with a bilingual WhatsApp guest assistant',
     industry: 'Hospitality / Vacation Rentals',
@@ -193,7 +364,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'recruitment-one-ai-talent-matching',
-    number: '03',
+    number: '06',
     name: 'Recruitment ONE',
     tagline: 'AI talent matching, Zoho CRM architecture & data infrastructure',
     industry: 'Recruitment / HR Technology',
@@ -246,7 +417,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'ai-proposal-factory',
-    number: '04',
+    number: '07',
     name: 'AI Proposal Factory',
     tagline: 'Automated proposal generation from CRM opportunities',
     industry: 'Professional Services / Sales Operations',
@@ -284,7 +455,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'ai-event-management-operating-system',
-    number: '05',
+    number: '08',
     name: 'AI Event Management Operating System',
     tagline: 'One operating system connecting inquiries, proposals, events, and staffing',
     industry: 'Events / Venues',
@@ -333,13 +504,47 @@ export const caseStudies: CaseStudy[] = [
     services: ['ai-automation', 'technical-project-management'],
   },
   {
+    slug: 'timetotime-online-tools',
+    number: '09',
+    name: 'TimeToTime Tools',
+    tagline: '196 free browser tools for developers and everyday tasks',
+    industry: 'Developer Tools / Web Platform',
+    location: 'United Arab Emirates',
+    role: 'Product owner',
+    links: [{ label: 'Visit timetotime.net', href: 'https://timetotime.net/' }],
+    featured: false,
+    seoTitle: 'TimeToTime Tools Case Study: 196 Free Browser Tools',
+    seoDescription:
+      'TimeToTime Tools extends the open-source IT-Tools project into 196 free tools in 11 categories and 9 languages, with a browser test for every tool.',
+    keywords: ['TimeToTime Tools', 'free online developer tools', 'JSON formatter', 'multilingual web tools', 'Playwright testing'],
+    summary: 'A multilingual collection of free online tools that extends the open-source IT-Tools project.',
+    overview: [
+      'TimeToTime Tools offers calculators, converters, PDF and image tools, text utilities and developer tools in one place, free and without an account. Most tools work in the browser, so what people enter stays on their device.',
+      'It is built on IT-Tools by Corentin Thomasset, an open-source project under the GPL-3.0 licence, and extends it with new tools, translations and search-friendly pages.',
+    ],
+    objectives: ['Extend a proven open-source base instead of starting again', 'Reach people in their own language', 'Give every tool a clear, findable page', 'Prove that each tool does what its page says'],
+    components: {
+      heading: 'What was added and maintained',
+      items: ['196 tools in 11 categories', 'Interface in 9 languages', 'Category pages and tool FAQs', 'End-to-end browser test for every tool', 'Sitemap, language links and an llms.txt catalogue', 'Installable web app manifest'],
+    },
+    stack: ['Vue 3', 'IT-Tools (GPL-3.0)', 'Playwright', 'Technical SEO', 'Localisation'],
+    sections: [
+      {
+        heading: 'How tools are chosen and checked',
+        list: ['Research what people search for and what existing tools offer', 'Build or rework the tool to cover those needs', 'Test it in a real browser', 'Fix the tool or correct the page when they do not match'],
+      },
+    ],
+    outcome: ['A live site with 196 free tools in nine languages, with clear credit to the open-source project behind it.'],
+    services: ['qa-test-automation', 'seo-organic-growth', 'saas-product-development'],
+  },
+  {
     slug: 'website-issue-lead-generation-system',
-    number: '06',
+    number: '10',
     name: 'Website Issue Lead Generation System',
     tagline: 'Technical website audits turned into consultative outreach',
     industry: 'Digital Services / Business Development',
     role: 'Designer & operator',
-    featured: true,
+    featured: false,
     seoTitle: 'Website Issue Lead Generation: From Audit to CRM Outreach',
     seoDescription:
       'A lead-generation system that finds businesses with broken websites (502s, SSL or PHP errors), captures evidence, creates CRM leads and sends outreach.',
@@ -373,7 +578,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'lead-generation-operating-system',
-    number: '07',
+    number: '11',
     name: 'Lead Generation Operating System',
     tagline: 'Repeatable B2B outbound: discovery, enrichment, scoring, CRM, outreach',
     industry: 'B2B Sales',
@@ -407,7 +612,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'socialai-corporate-gifts',
-    number: '08',
+    number: '12',
     name: 'SocialAI Corporate Gifts',
     tagline: 'Launching a UAE corporate gifts business with project discipline',
     industry: 'Corporate Gifts / E-commerce',
@@ -447,7 +652,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'smart-tuition',
-    number: '09',
+    number: '13',
     name: 'Smart Tuition',
     tagline: 'Education micro-business concept: service design to digital acquisition',
     industry: 'Education',
@@ -473,7 +678,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'ai-company-contact-finder-n8n',
-    number: '10',
+    number: '14',
     name: 'AI Company Contact Finder',
     tagline: 'An n8n workflow that finds and checks company websites and emails',
     industry: 'Data Enrichment / B2B',
@@ -517,12 +722,13 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'free-online-tools-platform',
-    number: '11',
+    number: '15',
     name: 'Free Online Tools Platform',
     tagline: 'This website: calculators, converters, developer and career tools',
     industry: 'Web Platform / SEO',
     location: 'United Arab Emirates',
     role: 'Product owner & technical project manager',
+    links: [{ label: 'Browse the free tools', href: 'https://naqashthaheem.com/resources' }],
     featured: true,
     seoTitle: 'Free Online Tools Platform: React & Laravel Case Study',
     seoDescription:

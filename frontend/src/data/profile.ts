@@ -44,6 +44,7 @@ export const disciplines = [
 export const experienceAreas = [
   'AI-powered business automation',
   'SaaS platforms',
+  'Mobile and web apps in English, Arabic and Urdu',
   'CRM implementation and workflow automation',
   'WhatsApp and conversational AI',
   'Booking and reservation systems',

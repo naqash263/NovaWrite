@@ -80,6 +80,22 @@ function CaseStudyPage({ slug }: { slug: string }) {
             </div>
           ))}
         </dl>
+        {study.links && (
+          <div className="mt-6 flex flex-wrap gap-3">
+            {study.links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 font-semibold text-slate-900 hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+              >
+                {link.label} <ArrowRight />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            ))}
+          </div>
+        )}
       </PageHero>
 
       <Container className="grid gap-12 py-8 lg:grid-cols-[1fr_300px]">
