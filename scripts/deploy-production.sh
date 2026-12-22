@@ -243,6 +243,13 @@ if [ ! -z "$VAPID_SUBJECT" ]; then
   fi
 fi
 
+# Without a working artisan, migrations and cache rebuilds below are silently skipped
+if ! php artisan --version > /dev/null 2>&1; then
+  echo -e "${RED}❌ php artisan does not run here, so migrations and cache rebuilds will be skipped${NC}"
+  echo "   Command-line PHP: $(command -v php) $(php -r 'echo PHP_VERSION;' 2>/dev/null)"
+  echo "   Other PHP versions: $(ls -d /opt/alt/php8*/usr/bin/php /opt/cpanel/ea-php8*/root/usr/bin/php /usr/local/bin/ea-php8* 2>/dev/null | tr '\n' ' ')"
+fi
+
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
