@@ -57,7 +57,7 @@ jobs:
           case "${{ github.event.inputs.action }}" in
             "check-permissions")
               echo -e "${BLUE}🔍 Checking database permissions...${NC}"
-              PGPASSWORD='mg08.Rcrld}N' psql -h localhost -U timesovh_naqash_thaheem -d timesovh_naqashthaheem -c "
+              bash ~/naqashthaheem.com/scripts/db-psql.sh -c "
                 SELECT 
                   schemaname,
                   tablename,
@@ -73,7 +73,7 @@ jobs:
               
             "grant-permissions")
               echo -e "${BLUE}🔐 Granting database permissions...${NC}"
-              PGPASSWORD='mg08.Rcrld}N' psql -h localhost -U timesovh_naqash_thaheem -d timesovh_naqashthaheem -c "
+              bash ~/naqashthaheem.com/scripts/db-psql.sh -c "
                 -- Grant all privileges on existing tables
                 GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO timesovh_naqash_thaheem;
                 GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO timesovh_naqash_thaheem;
@@ -95,7 +95,7 @@ jobs:
               echo -e "${BLUE}🔑 Backing up current encryption key...${NC}"
               CURRENT_KEY=$(grep '^APP_KEY=' .env | cut -d'=' -f2)
               if [ ! -z "$CURRENT_KEY" ] && [ "$CURRENT_KEY" != "" ]; then
-                PGPASSWORD='mg08.Rcrld}N' psql -h localhost -U timesovh_naqash_thaheem -d timesovh_naqashthaheem -c "
+                bash ~/naqashthaheem.com/scripts/db-psql.sh -c "
                   INSERT INTO encryption_key_backups (environment, key, backed_up_at, created_at, updated_at) 
                   VALUES ('production', '$CURRENT_KEY', NOW(), NOW(), NOW())
                   ON CONFLICT (environment) DO UPDATE SET 

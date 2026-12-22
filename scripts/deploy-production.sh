@@ -251,7 +251,7 @@ php artisan view:cache
 echo -e "${BLUE}🗄️ Setting up database permissions and running migrations...${NC}"
 
 # Grant necessary permissions to database user
-PGPASSWORD='mg08.Rcrld}N' psql -h localhost -U timesovh_naqash_thaheem -d timesovh_naqashthaheem <<EOF
+bash ~/naqashthaheem.com/scripts/db-psql.sh <<EOF
 GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO timesovh_naqash_thaheem;
 GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO timesovh_naqash_thaheem;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO timesovh_naqash_thaheem;

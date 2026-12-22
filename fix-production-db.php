@@ -7,9 +7,13 @@
 echo "🔧 Production Database Diagnostic Script\n";
 echo "=====================================\n\n";
 
+// Database credentials come from backend/.env, never from this file
+require __DIR__ . '/backend/vendor/autoload.php';
+$env = Dotenv\Dotenv::parse(file_get_contents(__DIR__ . '/backend/.env'));
+
 // Test database connection
 try {
-    $pdo = new PDO('pgsql:host=localhost;dbname=timesovh_naqashthaheem', 'timesovh_naqash_thaheem', 'mg08.Rcrld}N');
+    $pdo = new PDO("pgsql:host=localhost;dbname={$env['DB_DATABASE']}", $env['DB_USERNAME'], $env['DB_PASSWORD']);
     echo "✅ Database connection successful\n";
     
     // Check if gemini_api_keys table exists

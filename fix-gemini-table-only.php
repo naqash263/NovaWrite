@@ -7,11 +7,13 @@
 echo "🔧 Gemini API Keys Table Fix Script\n";
 echo "==================================\n\n";
 
-// Database connection (update these with your production credentials)
+// Database credentials come from backend/.env, never from this file
+require __DIR__ . '/backend/vendor/autoload.php';
+$env = Dotenv\Dotenv::parse(file_get_contents(__DIR__ . '/backend/.env'));
 $host = 'localhost';
-$dbname = 'timesovh_naqashthaheem';
-$username = 'timesovh_naqash_thaheem';
-$password = 'mg08.Rcrld}N';
+$dbname = $env['DB_DATABASE'];
+$username = $env['DB_USERNAME'];
+$password = $env['DB_PASSWORD'];
 
 try {
     $pdo = new PDO("pgsql:host=$host;dbname=$dbname", $username, $password);
