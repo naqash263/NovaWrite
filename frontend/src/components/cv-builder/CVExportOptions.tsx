@@ -298,7 +298,7 @@ export const CVExportOptions: React.FC<CVExportOptionsProps> = ({
           </div>
           <div className="mt-4 text-center">
             <p className="text-sm text-gray-500">
-              This is how your CV will look when exported
+              Your template. The ATS PDF and Word file hold the same content in a plain one-column layout.
             </p>
           </div>
         </div>

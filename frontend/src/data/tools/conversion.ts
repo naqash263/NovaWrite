@@ -58,10 +58,10 @@ export const conversionTools: ToolContent[] = [
     name: 'Weight Converter',
     icon: '⚖️',
     summary: 'Convert kilograms, pounds, ounces, grams, stones and tons',
-    seoTitle: 'Weight Converter: kg to lbs, Pounds to kg, oz to Grams',
+    seoTitle: 'kg to lbs and oz Converter: Pounds and Ounces to kg',
     seoDescription:
-      'Free weight converter for kg to lbs, pounds to kg, ounces to grams and stones, using the exact 0.45359237 kg pound, with pounds-and-ounces output.',
-    keywords: ['weight converter', 'kg to lbs', 'lbs to kg', 'ounces to grams', 'stone to kg', 'grams to ounces', 'mass converter'],
+      'Convert kg to lbs and oz, pounds and ounces to kg, ounces to grams and stones. Exact factors, instant results and a table of every unit. Free, no signup.',
+    keywords: ['kg to lbs and oz', 'kg to pounds and ounces', 'pound and oz to kg', 'weight converter', 'kg to lbs', 'lbs to kg', 'ounces to grams', 'stone to kg', 'grams to ounces', 'mass converter'],
     answer:
       'A weight converter changes a mass from one unit to another, for example kilograms to pounds. This tool uses the exact definition 1 lb = 0.45359237 kg, covers grams, ounces, stones, tonnes, US and UK tons, troy ounces and carats, and also shows results as pounds and ounces or stones and pounds.',
     howTo: [
@@ -80,6 +80,7 @@ export const conversionTools: ToolContent[] = [
     ],
     faqs: [
       { question: 'How many pounds are in a kilogram?', answer: 'One kilogram is about 2.20462 pounds. The pound is defined as exactly 0.45359237 kg, so divide kilograms by 0.45359237 to get pounds.' },
+      { question: 'How do I convert kg to pounds and ounces?', answer: 'Divide the kilograms by 0.45359237 to get pounds, then multiply the decimal part by 16 for ounces. For example, 3.5 kg is 7.716 lb, which is 7 lb 11.5 oz.' },
       { question: 'How many grams are in an ounce?', answer: 'One avoirdupois ounce is exactly 28.349523125 grams. A troy ounce, used for gold and silver, is 31.1034768 grams.' },
       { question: 'How much is a stone in kilograms?', answer: 'One stone is 14 pounds, which is exactly 6.35029318 kg. It is commonly used for body weight in the UK and Ireland.' },
       { question: 'What is the difference between a US ton and a UK ton?', answer: 'A US short ton is 2,000 lb (907.18474 kg), a UK long ton is 2,240 lb (1,016.0469088 kg) and a metric tonne is 1,000 kg.' },
@@ -149,7 +150,7 @@ export const conversionTools: ToolContent[] = [
     seoTitle: 'Temperature Converter: Celsius to Fahrenheit and Kelvin',
     seoDescription:
       'Free temperature converter for Celsius to Fahrenheit, Fahrenheit to Celsius, Kelvin and Rankine. Shows the formula and flags values below absolute zero.',
-    keywords: ['temperature converter', 'celsius to fahrenheit', 'fahrenheit to celsius', 'kelvin to celsius', 'c to f', 'rankine converter'],
+    keywords: ['temperature converter', 'kelvin celsius fahrenheit conversion', 'celsius to fahrenheit', 'fahrenheit to celsius', 'kelvin to celsius', 'c to f', 'rankine converter'],
     answer:
       'A temperature converter changes a reading between scales such as Celsius, Fahrenheit and Kelvin. The formulas are °F = °C × 9/5 + 32 and K = °C + 273.15. This tool converts as you type, shows the formula for the pair you choose, supports Rankine, and warns when a value is below absolute zero.',
     howTo: [
@@ -168,6 +169,7 @@ export const conversionTools: ToolContent[] = [
     faqs: [
       { question: 'How do I convert Celsius to Fahrenheit?', answer: 'Multiply by 9/5 (1.8) and add 32. For example, 25 °C × 1.8 + 32 = 77 °F.' },
       { question: 'How do I convert Fahrenheit to Celsius?', answer: 'Subtract 32 and multiply by 5/9. For example, (98.6 °F − 32) × 5/9 = 37 °C.' },
+      { question: 'How do I convert Kelvin to Celsius and Fahrenheit?', answer: 'Subtract 273.15 from Kelvin to get Celsius, then multiply by 1.8 and add 32 for Fahrenheit. For example, 300 K = 26.85 °C = 80.33 °F.' },
       { question: 'At what temperature are Celsius and Fahrenheit equal?', answer: 'At −40. −40 °C is exactly −40 °F.' },
       { question: 'Why is there no degree sign on Kelvin?', answer: 'Kelvin is an absolute SI unit, so it is written as K without a degree sign. 0 K is absolute zero, the lowest possible temperature.' },
     ],
@@ -233,10 +235,10 @@ export const conversionTools: ToolContent[] = [
     name: 'Speed Converter',
     icon: '🚗',
     summary: 'Convert km/h, mph, m/s, knots, ft/s and Mach',
-    seoTitle: 'Speed Converter: km/h to mph, m/s, Knots and Mach',
+    seoTitle: 'Speed Converter: km/h to m/s, mph, Knots and Mach',
     seoDescription:
-      'Free speed converter for km/h to mph, mph to km/h, meters per second, knots, feet per second and Mach, using exact definitions and instant results.',
-    keywords: ['speed converter', 'kmh to mph', 'mph to kmh', 'knots to kmh', 'm/s to km/h', 'mach converter'],
+      'Free speed converter for km/h to m/s (kmh to ms), km/h to mph, mph to km/h, knots, feet per second and Mach, using exact definitions and instant results.',
+    keywords: ['speed converter', 'kmh to ms', '100 km h to m s', 'kmh to mph', 'mph to kmh', 'knots to kmh', 'm/s to km/h', 'mach converter'],
     answer:
       'A speed converter changes a velocity between units such as kilometers per hour, miles per hour, meters per second and knots. Exact definitions apply: 1 mph = 1.609344 km/h and 1 knot = 1.852 km/h. This tool updates as you type and also gives an approximate Mach number based on the speed of sound at sea level.',
     howTo: [
@@ -252,6 +254,7 @@ export const conversionTools: ToolContent[] = [
       'All-units table, presets, swap and copy buttons',
     ],
     faqs: [
+      { question: 'How do I convert km/h to m/s?', answer: 'Divide km/h by 3.6. For example, 100 km/h ÷ 3.6 = 27.78 m/s. To go back, multiply m/s by 3.6.' },
       { question: 'How do I convert km/h to mph?', answer: 'Divide km/h by 1.609344. For example, 100 km/h is about 62.137 mph.' },
       { question: 'How fast is a knot?', answer: 'One knot is one nautical mile per hour: exactly 1.852 km/h, or about 1.15078 mph.' },
       { question: 'How fast is Mach 1?', answer: 'Mach 1 is the local speed of sound, so it changes with air temperature. At sea level in the standard atmosphere (15 °C) it is about 340.29 m/s or 1,225 km/h.' },
@@ -671,21 +674,21 @@ export const conversionTools: ToolContent[] = [
     category: 'health',
     name: 'BMI Calculator',
     icon: '🏥',
-    summary: 'Calculate adult Body Mass Index in metric or US units',
-    seoTitle: 'BMI Calculator: Body Mass Index in kg/cm or lb/ft',
+    summary: 'Calculate adult Body Mass Index in kg and cm, kg and feet, or lb and feet',
+    seoTitle: 'BMI Calculator in kg and Feet, kg and cm, or lb',
     seoDescription:
-      'Free BMI calculator for adults in metric (kg, cm) or US units (lb, ft, in). Shows your WHO category, healthy weight range for your height and BMI Prime.',
-    keywords: ['bmi calculator', 'body mass index', 'bmi calculator kg cm', 'bmi calculator lbs feet', 'healthy weight range', 'bmi chart'],
+      'Free BMI calculator in kg and feet, kg and cm, or lb and feet. Shows your WHO category, healthy weight range for your height and BMI Prime.',
+    keywords: ['bmi calculator', 'bmi calculator in kg and feet', 'bmi calculator in kg and cm', 'body mass index', 'bmi calculator kg cm', 'bmi calculator lbs feet', 'healthy weight range', 'bmi chart'],
     answer:
-      'Body Mass Index (BMI) is weight in kilograms divided by height in meters squared. For adults, the WHO classes a BMI under 18.5 as underweight, 18.5–24.9 as healthy, 25–29.9 as overweight and 30 or more as obesity. This calculator accepts metric or feet and inches and shows your healthy weight range.',
+      'Body Mass Index (BMI) is weight in kilograms divided by height in meters squared. For adults, the WHO classes a BMI under 18.5 as underweight, 18.5–24.9 as healthy, 25–29.9 as overweight and 30 or more as obesity. This calculator accepts kg with cm, kg with feet and inches, or pounds with feet, and shows your healthy weight range.',
     howTo: [
-      'Choose Metric (kg, cm) or US / Imperial (lb, ft, in).',
+      'Choose kg and cm, kg and feet, or pounds and feet.',
       'Enter your weight.',
       'Enter your height in centimeters, or in feet and inches.',
       'Read your BMI, category, healthy weight range and BMI Prime.',
     ],
     features: [
-      'Metric (kg, cm) and US units (lb, feet and inches)',
+      'kg and cm, kg and feet, or lb and feet',
       'WHO adult categories including obesity classes I–III',
       'Healthy weight range for your height',
       'BMI Prime and a visual scale',
@@ -694,6 +697,7 @@ export const conversionTools: ToolContent[] = [
     ],
     faqs: [
       { question: 'How is BMI calculated?', answer: 'BMI = weight (kg) ÷ height (m)². In US units, BMI = 703 × weight (lb) ÷ height (in)². For example, 70 kg at 1.75 m gives 22.9.' },
+      { question: 'How do I calculate BMI with kg and feet?', answer: 'Convert the height to metres (feet × 0.3048 + inches × 0.0254), then divide your weight in kg by that height squared. For example, 70 kg at 5 ft 9 in (1.7526 m) gives 70 ÷ 3.0716 = 22.8.' },
       { question: 'What is a healthy BMI?', answer: 'For adults, a BMI from 18.5 to 24.9 is classed as healthy weight by the World Health Organization.' },
       { question: 'Is BMI accurate for everyone?', answer: 'No. BMI does not measure body fat directly and can misclassify muscular people, older adults and some ethnic groups. It is not used for children, teenagers or pregnancy.' },
       { question: 'What is BMI Prime?', answer: 'BMI Prime is your BMI divided by 25, the upper limit of the healthy range. A value above 1.00 means your BMI is above the healthy range.' },

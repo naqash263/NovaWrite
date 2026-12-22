@@ -532,6 +532,12 @@ test.describe('bmi-calculator: BMI calculator', () => {
     await expect(root.getByTestId('bmi-value')).toHaveText('23.6');
     await expect(root.getByTestId('bmi-category')).toHaveText('Healthy weight');
     await expect(root.getByTestId('bmi-healthy')).toContainText('125.3 lb – 168.6 lb');
+
+    // Weight in kg with height in feet: 70 / (5'9" = 1.7526 m)² = 22.8.
+    await root.getByRole('button', { name: 'kg and feet' }).click();
+    await root.getByLabel('Weight (kg)').fill('70');
+    await expect(root.getByTestId('bmi-value')).toHaveText('22.8');
+    await expect(root.getByTestId('bmi-healthy')).toContainText('56.8 kg – 76.5 kg');
   });
 
   test('result updates on every keystroke (no stale value)', async ({ page }) => {

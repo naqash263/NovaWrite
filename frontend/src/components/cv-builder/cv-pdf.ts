@@ -3,7 +3,7 @@
 // standard headings and page breaks that never cut a line in half.
 import type { jsPDF as JsPDF } from 'jspdf';
 import type { CVData } from './cv-form';
-import { applyHiddenSections, descriptionLines, formatDateRange, formatMonth, normalizeLayout, personalDetails, SECTION_TITLES, type CvLayout, type SectionKey } from './cv-sections';
+import { applyHiddenSections, customSections, descriptionLines, formatDateRange, formatMonth, normalizeLayout, personalDetails, profileLinks, SECTION_TITLES, type CvLayout, type SectionKey } from './cv-sections';
 
 export interface CvPdfOptions {
   pageSize?: string;
@@ -85,6 +85,28 @@ async function photoDataUrl(url: string): Promise<string | null> {
     });
   } catch {
     return null;
+  }
+}
+
+/** Centre-crops the photo to a square (like the preview), so portrait photos are not squashed. */
+async function squarePhoto(dataUrl: string): Promise<string> {
+  try {
+    const image = new Image();
+    image.src = dataUrl;
+    await image.decode();
+    const side = Math.min(image.naturalWidth, image.naturalHeight);
+    if (!side || image.naturalWidth === image.naturalHeight) return dataUrl;
+    const size = Math.min(side, 600);
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const context = canvas.getContext('2d');
+    if (!context) return dataUrl;
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, size, size);
+    context.drawImage(image, (image.naturalWidth - side) / 2, (image.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+    return canvas.toDataURL('image/jpeg', 0.92);
+  } catch {
+    return dataUrl;
   }
 }
 
@@ -180,6 +202,17 @@ export async function buildCvPdf(input: CVData, style: CvPdfStyle = {}, options:
     y += 5;
   };
 
+  const link = (value: unknown) => {
+    const url = text(value);
+    if (!/^https?:\/\//i.test(url)) return;
+    setType(body * 0.95, 'normal', accent);
+    for (const line of split(url, contentWidth)) {
+      ensure(lineHeight(body));
+      pdf.textWithLink(line, margin, y + body * 0.85, { url });
+      y += lineHeight(body);
+    }
+  };
+
   /** Bold title on the left, grey date right-aligned on the same line, optional italic subtitle. */
   const itemHeader = (title: string, date: string, subtitle = '') => {
     ensure(lineHeight(body) * (subtitle ? 3 : 2));
@@ -202,7 +235,8 @@ export async function buildCvPdf(input: CVData, style: CvPdfStyle = {}, options:
   };
 
   // ---- Header ----
-  const photo = text(data.profilePictureUrl) ? await photoDataUrl(text(data.profilePictureUrl)) : null;
+  const loaded = text(data.profilePictureUrl) ? await photoDataUrl(text(data.profilePictureUrl)) : null;
+  const photo = loaded ? await squarePhoto(loaded) : null;
   const photoSize = 64;
   let headerWidth = contentWidth;
   if (photo) {
@@ -217,7 +251,7 @@ export async function buildCvPdf(input: CVData, style: CvPdfStyle = {}, options:
   const headerTop = y;
   paragraph(name, { size: body * 2.1, weight: 'bold', width: headerWidth });
   if (text(data.jobTitle)) paragraph(text(data.jobTitle), { size: body * 1.25, color: accent, width: headerWidth, after: 2 });
-  const contact = [data.email, data.phoneNumber, data.address].map(text).filter(Boolean).join('  |  ');
+  const contact = [data.email, data.phoneNumber, data.address, ...profileLinks(data)].map(text).filter(Boolean).join('  |  ');
   if (contact) paragraph(contact, { size: body * 0.95, color: MUTED, width: headerWidth });
   const details = personalDetails(data)
     .map((d) => `${d.label}: ${d.value}`)
@@ -266,15 +300,7 @@ export async function buildCvPdf(input: CVData, style: CvPdfStyle = {}, options:
         itemHeader(text(p.name), text(p.startDate) ? formatDateRange(p.startDate, p.endDate) : '');
         if (text(p.technologies)) paragraph(`Technologies: ${text(p.technologies)}`, { weight: 'italic', color: MUTED });
         description(p.description);
-        const url = text(p.url);
-        if (/^https?:\/\//i.test(url)) {
-          setType(body * 0.95, 'normal', accent);
-          for (const line of split(url, contentWidth)) {
-            ensure(lineHeight(body));
-            pdf.textWithLink(line, margin, y + body * 0.85, { url });
-            y += lineHeight(body);
-          }
-        }
+        link(p.url);
       }
     },
     certificates: () => {
@@ -284,6 +310,7 @@ export async function buildCvPdf(input: CVData, style: CvPdfStyle = {}, options:
       for (const c of items) {
         itemHeader(text(c.name) || text(c.issuer), formatMonth(c.date), text(c.name) ? text(c.issuer) : '');
         if (text(c.credentialId)) paragraph(`Credential ID: ${text(c.credentialId)}`, { size: body * 0.95, color: MUTED });
+        link(c.url);
       }
     },
     achievements: () => {
@@ -317,6 +344,12 @@ export async function buildCvPdf(input: CVData, style: CvPdfStyle = {}, options:
         itemHeader(text(r.name), '');
         const detail = [r.position ?? r.title, r.company ?? r.organization, r.email, r.phone].map(text).filter(Boolean).join('  |  ');
         if (detail) paragraph(detail, { color: MUTED });
+      }
+    },
+    custom: () => {
+      for (const s of customSections(data)) {
+        heading(s.title);
+        description(s.content);
       }
     },
   };

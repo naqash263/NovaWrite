@@ -97,10 +97,10 @@ export const services: Service[] = [
     navLabel: 'AI & Automation',
     icon: 'ai',
     summary: 'AI agents, n8n workflows, and business process automation that connect your CRM, WhatsApp, email, databases, and business tools.',
-    seoTitle: 'AI Automation & n8n Workflow Consultant, UAE | Naqash Thaheem',
+    seoTitle: 'n8n & Workflow Automation Services in Dubai, UAE',
     seoDescription:
-      'AI automation consulting: WhatsApp AI agents, lead qualification, proposal generation and n8n workflows that connect your CRM, email, databases and APIs.',
-    keywords: ['AI automation consultant', 'n8n developer', 'n8n automation expert', 'n8n consultant', 'business process automation', 'WhatsApp automation', 'WhatsApp AI agent', 'AI agents for business'],
+      'n8n and AI workflow automation for businesses in Dubai and the UAE: WhatsApp agents, lead qualification and proposals connected to your CRM, email and APIs.',
+    keywords: ['AI automation consultant', 'workflow automation Dubai', 'workflow automation services UAE', 'n8n automation Dubai', 'n8n developer', 'n8n automation expert', 'n8n consultant', 'business process automation', 'WhatsApp automation', 'WhatsApp AI agent', 'AI agents for business'],
     h1: 'AI Automation & Workflow Automation',
     lead: 'I design practical AI solutions that automate repetitive business processes, and I start with the process, not the tool.',
     sections: [
@@ -307,10 +307,10 @@ export const services: Service[] = [
     navLabel: 'CRM & Business Systems',
     icon: 'crm',
     summary: 'Design and automate CRM pipelines, data models, integrations, dashboards, and operational workflows in Zoho CRM, HubSpot, and Bitrix24.',
-    seoTitle: 'CRM Implementation Consultant: Zoho CRM & HubSpot, UAE',
+    seoTitle: 'Zoho CRM & HubSpot Consultant in Dubai, UAE',
     seoDescription:
       'CRM implementation and automation for Zoho CRM, HubSpot and Bitrix24: pipeline design, data models, lead scoring, WhatsApp integration, dashboards and training.',
-    keywords: ['CRM implementation UAE', 'Zoho CRM consultant', 'HubSpot implementation', 'CRM automation', 'Bitrix24 implementation'],
+    keywords: ['CRM implementation UAE', 'Zoho CRM consultant', 'Zoho CRM consultant Dubai', 'HubSpot implementation', 'CRM automation', 'Bitrix24 implementation'],
     h1: 'CRM Implementation & Business Systems',
     lead: 'I work with CRM platforms to turn disconnected sales processes into structured, automated workflows.',
     sections: [

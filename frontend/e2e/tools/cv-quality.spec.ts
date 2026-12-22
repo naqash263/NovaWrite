@@ -1,0 +1,171 @@
+// CV builder: export quality, extra sections, entry order and the pre-download check.
+import fs from 'node:fs';
+import type { Page } from '@playwright/test';
+import { test, expect } from '../fixtures';
+import { pdfTextLines, sampleCv, seedCv, unzipEntry } from './cv-helpers';
+
+const noTemplates = (page: Page) =>
+  page.route('**/api/cv-templates', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ success: true, data: [] }) }));
+
+const formats = { PDF: /^📄\s*PDF/, Word: /^📝/, TXT: /Plain Text/, HTML: /^🌐/ } as const;
+const buttons = { PDF: 'Download PDF', Word: 'Download Word Document', TXT: 'Download Plain Text', HTML: 'Download HTML' } as const;
+
+async function exportCv(page: Page, format: keyof typeof formats): Promise<Buffer> {
+  await page.getByRole('button', { name: formats[format] }).click();
+  const download = page.waitForEvent('download', { timeout: 20_000 });
+  await page.getByRole('button', { name: buttons[format], exact: true }).click();
+  return fs.readFileSync(await (await download).path());
+}
+
+test.describe('CV builder export quality', () => {
+  test.beforeEach(async ({ page }) => {
+    await noTemplates(page);
+  });
+
+  test('plain text export has the CV only: no CSS, separated contact details, bullets kept', async ({ page }) => {
+    await seedCv(page, { ...sampleCv, linkedin: 'https://www.linkedin.com/in/aisha/' });
+    await page.goto('/resources/cv-builder');
+    const txt = (await exportCv(page, 'TXT')).toString('utf8');
+    expect(txt).not.toContain('{');
+    expect(txt).not.toContain('font-size');
+    expect(txt).toContain('aisha@example.com | +971 50 123 4567 | Dubai, UAE | linkedin.com/in/aisha');
+    expect(txt).toContain('- Led migration project 1 that cut');
+    expect(txt).toContain('Mar 2021 – Present');
+    expect(txt.indexOf('EXPERIENCE')).toBeLessThan(txt.indexOf('EDUCATION'));
+  });
+
+  test('Word dates align to the right margin for every page size and margin', async ({ page }) => {
+    await seedCv(page);
+    await page.goto('/resources/cv-builder');
+    await page.getByRole('button', { name: formats.Word }).click();
+    for (const margins of ['narrow', 'normal', 'wide']) {
+      await page.getByLabel(/^Margins/).selectOption(margins);
+      const xml = unzipEntry(await exportCv(page, 'Word'), 'word/document.xml');
+      const width = Number(/<w:pgSz[^>]*w:w="(\d+)"/.exec(xml)![1]);
+      const left = Number(/<w:pgMar[^>]*w:left="(\d+)"/.exec(xml)![1]);
+      const tab = Number(/<w:tab [^>]*w:pos="(\d+)"/.exec(xml)![1]);
+      expect(tab, margins).toBe(width - 2 * left);
+    }
+  });
+
+  test('a portrait photo is cropped, not squashed, in the PDF', async ({ page }) => {
+    await page.goto('/');
+    // 60 × 120 photo; the PDF draws it in a square, so the embedded image must be square too.
+    const photo = await page.evaluate(() => {
+      const c = document.createElement('canvas');
+      c.width = 60;
+      c.height = 120;
+      const g = c.getContext('2d')!;
+      g.fillStyle = '#336699';
+      g.fillRect(0, 0, 60, 120);
+      return c.toDataURL('image/png');
+    });
+    await seedCv(page, { ...sampleCv, profilePictureUrl: photo });
+    await page.goto('/resources/cv-builder');
+    const pdf = (await exportCv(page, 'PDF')).toString('latin1');
+    const image = /\/Subtype\s*\/Image[\s\S]{0,300}/.exec(pdf)![0];
+    expect(Number(/\/Width (\d+)/.exec(image)![1])).toBe(Number(/\/Height (\d+)/.exec(image)![1]));
+  });
+
+  test('certificate links are kept in the PDF and Word files', async ({ page }) => {
+    await seedCv(page, { ...sampleCv, certificates: [{ name: 'PMP', issuer: 'PMI', date: '2019', credentialId: 'X1', url: 'https://example.com/verify/x1' }] });
+    await page.goto('/resources/cv-builder');
+    const lines = pdfTextLines(await exportCv(page, 'PDF')).map((l) => l.text);
+    expect(lines).toContain('https://example.com/verify/x1');
+    expect(unzipEntry(await exportCv(page, 'Word'), 'word/document.xml')).toContain('https://example.com/verify/x1');
+  });
+});
+
+test.describe('CV builder modern features', () => {
+  test.beforeEach(async ({ page }) => {
+    await noTemplates(page);
+  });
+  const next = (page: Page) => page.getByRole('button', { name: /^Next/ }).click();
+
+  test('own sections and profile links reach the preview and every export', async ({ page }) => {
+    await seedCv(page, sampleCv, 8);
+    await page.goto('/resources/cv-builder');
+    await page.getByRole('button', { name: '+ Volunteering' }).click();
+    const preview = page.getByTestId('cv-live-preview');
+    await expect(preview).not.toContainText('Volunteering'); // no empty heading
+    await page.getByLabel('Section 1 text').fill('- Mentored <b>12</b> students');
+    await expect(preview.getByRole('heading', { name: 'Volunteering' })).toBeVisible();
+    await expect(preview).toContainText('Mentored <b>12</b> students');
+    await next(page);
+    // The block can be moved like any other section.
+    for (let i = 0; i < 10; i++) await page.getByRole('button', { name: 'Move Additional sections up' }).click();
+    await next(page);
+    const pdf = pdfTextLines(await exportCv(page, 'PDF')).map((l) => l.text);
+    expect(pdf.indexOf('VOLUNTEERING')).toBeGreaterThan(-1);
+    expect(pdf.indexOf('VOLUNTEERING')).toBeLessThan(pdf.indexOf('PROFILE'));
+    const xml = unzipEntry(await exportCv(page, 'Word'), 'word/document.xml');
+    expect(xml.indexOf('VOLUNTEERING')).toBeLessThan(xml.indexOf('PROFILE'));
+    expect((await exportCv(page, 'TXT')).toString('utf8')).toContain('VOLUNTEERING\n------------\n- Mentored <b>12</b> students');
+    expect((await exportCv(page, 'HTML')).toString('utf8')).toContain('Mentored &lt;b&gt;12&lt;/b&gt; students');
+  });
+
+  test('jobs can be moved and sorted newest first', async ({ page }) => {
+    const [a, b, c] = sampleCv.workExperience;
+    await seedCv(page, { ...sampleCv, workExperience: [c, a, b] }, 3);
+    await page.goto('/resources/cv-builder');
+    const companies = () => page.getByLabel('Company').evaluateAll((els) => els.map((e) => (e as HTMLInputElement).value));
+    await page.getByRole('button', { name: 'Move experience 1 down' }).click();
+    expect(await companies()).toEqual(['Careem', 'Emirates NBD', 'Noon']);
+    await expect(page.getByRole('button', { name: 'Move experience 1 up' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Sort newest first' }).click();
+    expect(await companies()).toEqual(['Careem', 'Noon', 'Emirates NBD']);
+  });
+
+  test('the pre-download check finds real mistakes and links to the step', async ({ page }) => {
+    await seedCv(page, { ...sampleCv, email: 'aisha@example', workExperience: [{ ...sampleCv.workExperience[1], startDate: '2021-02', endDate: '2018-01' }] });
+    await page.goto('/resources/cv-builder');
+    const check = page.getByTestId('cv-check');
+    await expect(check).toContainText('2 things to fix');
+    await expect(check).toContainText('"Product Manager" ends before it starts');
+    await check.getByRole('listitem').filter({ hasText: 'complete email address' }).getByRole('button').click();
+    await page.getByLabel('Email').fill('aisha@example.com');
+    await expect(page.getByRole('heading', { name: "Let's start with your basic information" })).toBeVisible();
+  });
+
+  test('saves, reopens, undoes and deletes copies for different jobs', async ({ page }) => {
+    await seedCv(page, sampleCv, 1);
+    await page.goto('/resources/cv-builder');
+    const panel = page.getByTestId('saved-cvs');
+    await panel.locator('summary').click();
+    await panel.getByLabel('Name for this copy').fill('Careem role');
+    await panel.getByRole('button', { name: 'Save a copy' }).click();
+    await page.getByLabel('Job Title', { exact: true }).fill('Programme Manager');
+    await panel.getByRole('button', { name: 'Open Careem role' }).click();
+    await expect(page.getByLabel('Job Title', { exact: true })).toHaveValue('Senior Product Manager');
+    await panel.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.getByLabel('Job Title', { exact: true })).toHaveValue('Programme Manager');
+    await page.reload();
+    await panel.locator('summary').click();
+    await panel.getByRole('button', { name: 'Delete Careem role' }).click();
+    await expect(panel).toContainText('(0)');
+  });
+
+  test('every built-in template shows the full CV and the choice survives a reload', async ({ page }) => {
+    await seedCv(page, { ...sampleCv, linkedin: 'linkedin.com/in/aisha' }, 9);
+    await page.goto('/resources/cv-builder');
+    const preview = page.locator('[data-cv-preview]').first();
+    await page.getByRole('button', { name: 'Template Gallery' }).click();
+    for (const name of ['Modern Accent', 'Executive Centred', 'Compact One-Page']) {
+      await page.getByRole('button', { name: `Select template: ${name}` }).click();
+      for (const t of ['Aisha Rahman', 'Careem', 'INSEAD', 'linkedin.com/in/aisha']) await expect(preview).toContainText(t);
+      if (name !== 'Compact One-Page') await page.getByRole('button', { name: 'Change Template' }).click();
+    }
+    await page.waitForTimeout(1200);
+    await page.reload();
+    await expect(page.locator('[data-cv-preview] .cv-classic').first()).toHaveCSS('padding-top', '14px');
+  });
+
+  test('@mobile new panels fit a 390px phone', async ({ page }) => {
+    await seedCv(page, { ...sampleCv, email: '', customSections: [{ title: 'Volunteering', content: 'Helped' }] }, 10);
+    await page.goto('/resources/cv-builder');
+    await page.getByTestId('saved-cvs').locator('summary').click();
+    await page.getByRole('button', { name: 'Save a copy' }).click();
+    await expect(page.getByTestId('cv-check')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  });
+});

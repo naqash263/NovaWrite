@@ -91,10 +91,11 @@ export default function UaeOvertimeCalculator() {
 
   // ---- validation
   const salaryError = moneyError(salary, 'basic monthly salary', true);
-  const allowancesError = basis === 'full' ? moneyError(allowances, 'monthly allowances', false) : '';
+  const allowancesError = moneyError(allowances, 'monthly allowances', false);
   const salaryFils = salaryError ? null : parseFils(salary);
-  const allowanceFils = basis === 'basic' ? 0n : allowancesError ? null : allowances.trim() === '' ? 0n : parseFils(allowances);
-  const wageFils = salaryFils !== null && allowanceFils !== null ? salaryFils + allowanceFils : null;
+  const allowanceFils = allowancesError ? null : allowances.trim() === '' ? 0n : parseFils(allowances);
+  const wageFils = salaryFils !== null && allowanceFils !== null ? salaryFils + (basis === 'full' ? allowanceFils : 0n) : null;
+  const dayWageFils = salaryFils !== null && allowanceFils !== null ? salaryFils + allowanceFils : null;
 
   const dailyH = parseHundredths(dailyHours);
   const dailyError =
@@ -103,7 +104,7 @@ export default function UaeOvertimeCalculator() {
   const hourValues = Object.fromEntries(kinds.map(({ kind }) => [kind, hoursValue(hours[kind], periodMaxHours[period])])) as Record<OvertimeKind, ReturnType<typeof hoursValue>>;
   const hoursValid = kinds.every(({ kind }) => hourValues[kind].value !== null);
 
-  const valid = wageFils !== null && !dailyError && !daysError && hoursValid && dailyH !== null;
+  const valid = wageFils !== null && dayWageFils !== null && !dailyError && !daysError && hoursValid && dailyH !== null;
   const result = valid
     ? calculateOvertime(
         wageFils,
@@ -112,6 +113,7 @@ export default function UaeOvertimeCalculator() {
         method,
         { regular: hourValues.regular.value!, night: hourValues.night.value!, restDay: hourValues.restDay.value! },
         shiftWorker,
+        dayWageFils,
       )
     : null;
 
@@ -144,7 +146,8 @@ export default function UaeOvertimeCalculator() {
   const money = (n: bigint) => (result ? formatRatio(n, result.denominator) : '');
   const cell = (n: bigint) => money(n).replace('AED ', '');
   const hourly = result ? formatRatio(result.hourlyN, result.hourlyD) : '';
-  const rate = (premium: bigint) => (result ? formatRatio(result.hourlyN * (100n + premium), result.hourlyD * 100n).replace('AED ', '') : '');
+  const rate = (rateN: bigint) => (result ? formatRatio(rateN, result.hourlyD * 100n).replace('AED ', '') : '');
+  const premiumText = (kind: OvertimeKind, premium: bigint) => (kind === 'restDay' && allowanceFils ? `day's wage + ${premium}% of ${basis === 'basic' ? 'basic' : 'full wage'}` : `+${premium}%`);
   const hoursText = (h: bigint) => formatDecimal(h, 100n, 2);
   const total = result ? money(result.total) : '';
 
@@ -154,7 +157,7 @@ export default function UaeOvertimeCalculator() {
       'UAE overtime estimate (Article 19, Federal Decree-Law No. 33 of 2021)',
       `Monthly ${basis === 'basic' ? 'basic salary' : 'wage (basic + allowances)'}: ${wageFils !== null ? formatFils(wageFils) : ''}`,
       `Hourly wage: ${hourly} (${hourlyMethods[method].formula})`,
-      ...result.lines.map((l) => `${kindLabel[l.kind]}: ${hoursText(l.hours)} h × ${rate(l.premium)} (+${l.premium}%) = ${money(l.amount)}`),
+      ...result.lines.map((l) => `${kindLabel[l.kind]}: ${hoursText(l.hours)} h × ${rate(l.rateN)} (${premiumText(l.kind, l.premium)}) = ${money(l.amount)}`),
       `Total overtime pay: ${total}`,
       'Estimate only, not legal advice.',
     ].join('\n');
@@ -180,7 +183,7 @@ export default function UaeOvertimeCalculator() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Inputs */}
           <form className="min-w-0 space-y-5" onSubmit={(e) => e.preventDefault()} noValidate>
-            <Field id="overtime-salary" label="Basic monthly salary (AED)" error={salaryError} hint="Overtime is calculated on the basic wage, without allowances.">
+            <Field id="overtime-salary" label="Basic monthly salary (AED)" error={salaryError} hint="Regular and night overtime use the basic wage, without allowances.">
               <input
                 id="overtime-salary"
                 type="number"
@@ -192,6 +195,21 @@ export default function UaeOvertimeCalculator() {
                 aria-invalid={Boolean(salaryError)}
                 aria-describedby={describedBy('overtime-salary', salaryError, 'hint')}
                 className={inputClass(salaryError)}
+              />
+            </Field>
+
+            <Field id="overtime-allowances" label="Monthly allowances (AED)" error={allowancesError} hint="Optional. Housing, transport and similar. Counted in the day's wage for rest days and public holidays.">
+              <input
+                id="overtime-allowances"
+                type="number"
+                inputMode="decimal"
+                min="0"
+                step="0.01"
+                value={allowances}
+                onChange={(e) => setAllowances(e.target.value)}
+                aria-invalid={Boolean(allowancesError)}
+                aria-describedby={describedBy('overtime-allowances', allowancesError, 'hint')}
+                className={inputClass(allowancesError)}
               />
             </Field>
 
@@ -268,28 +286,12 @@ export default function UaeOvertimeCalculator() {
                     ))}
                   </select>
                 </Field>
-                <Field id="overtime-basis" label="Wage used for the hourly rate" hint="The law uses the basic wage. Include allowances only if your contract pays overtime on the full wage.">
+                <Field id="overtime-basis" label="Wage used for the hourly rate" hint="The law uses the basic wage for overtime and for every premium. Choose the full wage only if your contract pays on it.">
                   <select id="overtime-basis" value={basis} onChange={(e) => setBasis(e.target.value as Basis)} aria-describedby="overtime-basis-hint" className={inputClass()}>
                     <option value="basic">Basic salary (legal minimum)</option>
                     <option value="full">Basic salary + allowances (contract)</option>
                   </select>
                 </Field>
-                {basis === 'full' && (
-                  <Field id="overtime-allowances" label="Monthly allowances (AED)" error={allowancesError}>
-                    <input
-                      id="overtime-allowances"
-                      type="number"
-                      inputMode="decimal"
-                      min="0"
-                      step="0.01"
-                      value={allowances}
-                      onChange={(e) => setAllowances(e.target.value)}
-                      aria-invalid={Boolean(allowancesError)}
-                      aria-describedby={describedBy('overtime-allowances', allowancesError)}
-                      className={inputClass(allowancesError)}
-                    />
-                  </Field>
-                )}
                 <label className="flex items-start gap-2 text-sm text-gray-700">
                   <input type="checkbox" className="mt-0.5" checked={shiftWorker} onChange={(e) => setShiftWorker(e.target.checked)} />
                   <span>I work in shifts (the 50% night rate does not apply to shift workers, so night hours are paid at +25%)</span>
@@ -336,11 +338,11 @@ export default function UaeOvertimeCalculator() {
                       {result.lines.map((l) => (
                         <tr key={l.kind}>
                           <th scope="row" className="px-2 py-2 text-left font-normal sm:px-3">
-                            {kindLabel[l.kind]} <span className="block text-xs text-gray-500" data-testid={`overtime-premium-${l.kind}`}>+{l.premium.toString()}%</span>
+                            {kindLabel[l.kind]} <span className="block text-xs text-gray-500" data-testid={`overtime-premium-${l.kind}`}>{premiumText(l.kind, l.premium)}</span>
                           </th>
                           <td className="px-2 py-2 text-right tabular-nums sm:px-3">{hoursText(l.hours)}</td>
                           <td className="px-2 py-2 text-right tabular-nums sm:px-3" data-testid={`overtime-rate-${l.kind}`}>
-                            {rate(l.premium)}
+                            {rate(l.rateN)}
                           </td>
                           <td className="px-2 py-2 text-right tabular-nums sm:px-3" data-testid={`overtime-pay-${l.kind}`}>
                             {cell(l.amount)}
@@ -391,10 +393,10 @@ export default function UaeOvertimeCalculator() {
         </h2>
         <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-gray-700">
           <li>Normal working hours are at most 8 a day or 48 a week (Article 17), reduced by 2 hours a day in Ramadan.</li>
-          <li>Hourly wage = basic monthly salary ÷ 30 ÷ normal daily hours. Allowances are not included.</li>
+          <li>Hourly wage = basic monthly salary ÷ 30 ÷ normal daily hours. Allowances are not included in regular or night overtime.</li>
           <li>Regular overtime = hourly wage × 125% (at least 25% extra) for each overtime hour.</li>
           <li>Overtime between 10 pm and 4 am = hourly wage × 150%. Shift workers are excluded from this night rate.</li>
-          <li>Work on a rest day or public holiday earns a substitute day off, or pay for the hours plus at least 50% (× 150%).</li>
+          <li>Work on a rest day or public holiday earns a substitute day off, or the normal wage for that time, including allowances, plus at least 50% of the basic wage. With no allowances that is 150% of the basic hourly wage.</li>
           <li>Overtime may not exceed 2 hours a day, and total working hours may not exceed 144 in any 3 weeks (Article 19).</li>
         </ol>
         <h3 className="mt-5 text-lg font-semibold text-gray-900">Worked example</h3>
@@ -402,6 +404,9 @@ export default function UaeOvertimeCalculator() {
           Basic salary AED 6,000 and 8 normal hours a day. Hourly wage = 6,000 ÷ 30 ÷ 8 = AED 25. Ten regular overtime hours pay 10 × 25 × 1.25 = AED
           312.50, four night hours pay 4 × 25 × 1.5 = AED 150, and eight hours on a rest day with no substitute day pay 8 × 25 × 1.5 = AED 300. Total:{' '}
           <strong>AED 762.50</strong>.
+        </p>
+        <p className="mt-2 text-gray-700">
+          With AED 3,000 in monthly allowances, the rest-day hours pay 8 × (9,000 ÷ 30 ÷ 8 + 25 × 50%) = 8 × (37.50 + 12.50) = AED 400 instead of AED 300.
         </p>
         <h3 className="mt-5 text-lg font-semibold text-gray-900">Sources</h3>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">

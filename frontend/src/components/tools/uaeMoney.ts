@@ -316,6 +316,8 @@ export interface OvertimeLine {
   hours: bigint;
   /** Premium in percent on top of the hourly wage (25 or 50). */
   premium: bigint;
+  /** Pay per hour in fils = rateN / (hourlyD * 100). */
+  rateN: bigint;
   /** Pay in fils = amount / denominator. */
   amount: bigint;
 }
@@ -336,6 +338,9 @@ export interface OvertimeResult {
  * plus at least 25% (regular overtime), 50% between 10 pm and 4 am (25% for shift workers, who are
  * excluded from the night rate) and 50% for work on a rest day or public holiday not compensated with
  * a substitute day off. Hours and daily hours are in hundredths.
+ *
+ * Regular and night overtime use `monthlyWageFils` for both parts. For a rest day or public holiday the law
+ * pays the normal day's wage, which includes allowances (`dayWageFils`), plus 50% of the basic wage.
  */
 export function calculateOvertime(
   monthlyWageFils: bigint,
@@ -344,17 +349,17 @@ export function calculateOvertime(
   method: HourlyMethod,
   hours: Record<OvertimeKind, bigint>,
   shiftWorker = false,
+  dayWageFils = monthlyWageFils,
 ): OvertimeResult {
-  const hourlyN = monthlyWageFils * (method === 'thirty' ? 1n : 12n) * 100n;
+  const k = (method === 'thirty' ? 1n : 12n) * 100n;
+  const hourlyN = monthlyWageFils * k;
   const hourlyD = method === 'thirty' ? 30n * dailyHoursHundredths : method === 'annual' ? DAYS_PER_YEAR * dailyHoursHundredths : 52n * dailyHoursHundredths * daysPerWeek;
   const denominator = hourlyD * 100n * 100n; // hours in hundredths × (100 + premium) percent
   const premiums: Record<OvertimeKind, bigint> = { regular: 25n, night: shiftWorker ? 25n : 50n, restDay: 50n };
-  const lines = (['regular', 'night', 'restDay'] as const).map((kind) => ({
-    kind,
-    hours: hours[kind],
-    premium: premiums[kind],
-    amount: hourlyN * hours[kind] * (100n + premiums[kind]),
-  }));
+  const lines = (['regular', 'night', 'restDay'] as const).map((kind) => {
+    const rateN = (kind === 'restDay' ? dayWageFils : monthlyWageFils) * k * 100n + hourlyN * premiums[kind];
+    return { kind, hours: hours[kind], premium: premiums[kind], rateN, amount: rateN * hours[kind] };
+  });
   return {
     hourlyN,
     hourlyD,

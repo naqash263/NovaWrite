@@ -317,10 +317,17 @@ test.describe('uae-overtime-calculator', () => {
     await expect(root.getByTestId('overtime-hourly')).toHaveText(aed(weekly.hourly)); // AED 34.62
     await expect(root.getByTestId('overtime-total')).toHaveText(aed(weekly.total));
 
-    // Contract paying overtime on basic + allowances.
+    // Articles 19(4) and 28: a rest day or holiday pays the normal day's wage (with allowances) + 50% of basic.
+    // Regular 10 × 31.25 + night 4 × 37.50 stay on basic; rest day 8 × (37.50 + 12.50) = 400. Total AED 862.50.
     await root.getByLabel('Hourly wage method').selectOption('thirty');
-    await root.getByLabel('Wage used for the hourly rate').selectOption('full');
     await root.getByLabel('Monthly allowances (AED)').fill('3000');
+    await expect(root.getByTestId('overtime-hourly')).toHaveText('AED 25.00');
+    await expect(root.getByTestId('overtime-rate-restDay')).toHaveText('50.00');
+    await expect(root.getByTestId('overtime-pay-restDay')).toHaveText('400.00');
+    await expect(root.getByTestId('overtime-total')).toHaveText('AED 862.50');
+
+    // Contract paying overtime on basic + allowances.
+    await root.getByLabel('Wage used for the hourly rate').selectOption('full');
     const full = overtime(9000, 8, { regular: 10, night: 4, rest: 8 });
     await expect(root.getByTestId('overtime-hourly')).toHaveText(aed(full.hourly)); // AED 37.50
     await expect(root.getByTestId('overtime-total')).toHaveText(aed(full.total)); // AED 1,143.75

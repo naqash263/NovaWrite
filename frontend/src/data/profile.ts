@@ -52,6 +52,8 @@ export const experienceAreas = [
   'API integrations',
   'n8n workflow automation',
   'QA and test automation',
+  'GenAI testing and prompt regression checks',
+  'AI-assisted software delivery with Claude Code',
   'Business intelligence and reporting',
   'Cloud infrastructure and deployment',
   'Digital transformation projects',

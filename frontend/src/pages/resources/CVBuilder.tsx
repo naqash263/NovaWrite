@@ -9,12 +9,15 @@ import { defaultExportSettings, type CvExportFormat, type CvExportSettings } fro
 import { API_CONFIG } from '../../config/api';
 import apiClient from '../../api/axios';
 import CareerToolLayout from '../../components/career/CareerToolLayout';
-import { builtinTemplate, type CvTemplateRecord } from '../../components/cv-builder/builtin-template';
+import { builtinTemplate, builtinTemplates, type CvTemplateRecord } from '../../components/cv-builder/builtin-template';
 import { buildCvDocx } from '../../components/cv-builder/cv-docx';
 import { buildCvPdf, unsupportedPdfCharacters } from '../../components/cv-builder/cv-pdf';
 import { cvForAi, mergeTailored, normalizeAiCv, postCvAi } from '../../components/cv-builder/cv-ai';
 import { makeBackup, parseBackup } from '../../components/cv-builder/cv-backup';
-import { defaultCvLayout, normalizeLayout, type CvLayout } from '../../components/cv-builder/cv-sections';
+import { buildCvText } from '../../components/cv-builder/cv-txt';
+import SavedCvs from '../../components/cv-builder/SavedCvs';
+import CvCheckPanel from '../../components/cv-builder/CvCheckPanel';
+import { defaultCvLayout, moveItem, normalizeLayout, sortNewestFirst, type CvLayout } from '../../components/cv-builder/cv-sections';
 import AtsMatchPanel from '../../components/cv-builder/AtsMatchPanel';
 import BulletHelper from '../../components/cv-builder/BulletHelper';
 import AdPlacement from '../../components/AdPlacement';
@@ -580,6 +583,27 @@ const PersonalInfoStep = ({ data, onDataChange, onProfilePictureUpload }: { data
             />
           </div>
 
+          {([
+            { key: 'linkedin', label: 'LinkedIn', placeholder: 'linkedin.com/in/your-name' },
+            { key: 'website', label: 'Website or portfolio', placeholder: 'your-site.com' },
+          ] as const).map((field) => (
+            <div key={field.key} className="space-y-2">
+              <label htmlFor={`cv-${field.key}`} className="block text-sm font-semibold text-gray-700">
+                {field.label} (optional)
+              </label>
+              <input
+                id={`cv-${field.key}`}
+                type="text"
+                inputMode="url"
+                autoCapitalize="none"
+                value={data[field.key] || ''}
+                onChange={(e) => onDataChange({ ...data, [field.key]: e.target.value })}
+                placeholder={field.placeholder}
+                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+              />
+            </div>
+          ))}
+
           <details className="md:col-span-2 rounded-lg border border-gray-200 bg-gray-50 p-3 sm:p-4" open={gulfOpenInitially}>
             <summary className="cursor-pointer text-sm font-semibold text-gray-800">Additional details for UAE / Gulf CVs (optional)</summary>
             <p className="mt-2 text-xs text-gray-600">Recruiters in the UAE and wider Gulf often look for these. Each one appears on your CV only if you fill it in.</p>
@@ -647,7 +671,7 @@ const PersonalInfoStep = ({ data, onDataChange, onProfilePictureUpload }: { data
                     <p className="mt-2 text-sm text-gray-600">
                       <span className="font-medium text-blue-600 hover:text-blue-500">Click to upload</span> or drag and drop
                     </p>
-                    <p className="text-xs text-gray-500">PNG, JPG, GIF up to 10MB</p>
+                    <p className="text-xs text-gray-500">JPG, PNG, GIF, WebP or AVIF, up to 2 MB</p>
                   </div>
                 </label>
               </div>
@@ -705,6 +729,23 @@ const SummaryStep = ({ data, onDataChange }: { data: CVData, onDataChange: (data
   );
 };
 
+const MoveButtons = ({ label, index, count, onMove }: { label: string; index: number; count: number; onMove: (direction: -1 | 1) => void }) => (
+  <span className="flex gap-1">
+    {([-1, 1] as const).map((direction) => (
+      <button
+        key={direction}
+        type="button"
+        onClick={() => onMove(direction)}
+        disabled={direction === -1 ? index === 0 : index === count - 1}
+        aria-label={`Move ${label} ${index + 1} ${direction === -1 ? 'up' : 'down'}`}
+        className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-100 disabled:opacity-40"
+      >
+        {direction === -1 ? '↑' : '↓'}
+      </button>
+    ))}
+  </span>
+);
+
 const ExperienceStep = ({ data, onDataChange }: { data: CVData, onDataChange: (data: CVData) => void }) => {
   const addExperience = () => {
     const newExp = {
@@ -736,6 +777,15 @@ const ExperienceStep = ({ data, onDataChange }: { data: CVData, onDataChange: (d
       <div className="text-center mb-8">
         <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4">Your work experience</h2>
         <p className="text-base sm:text-lg text-gray-600">List your most relevant work experience, starting with the most recent</p>
+        {data.workExperience.length > 1 && (
+          <button
+            type="button"
+            onClick={() => onDataChange({ ...data, workExperience: sortNewestFirst(data.workExperience) })}
+            className="mt-3 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+          >
+            Sort newest first
+          </button>
+        )}
       </div>
 
       <div className="space-y-6">
@@ -744,14 +794,17 @@ const ExperienceStep = ({ data, onDataChange }: { data: CVData, onDataChange: (d
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-semibold text-gray-900">Experience {index + 1}</h3>
               {data.workExperience.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => removeExperience(index)}
-                  aria-label={`Remove experience ${index + 1}`}
-                  className="text-red-600 hover:text-red-700 text-sm font-medium"
-                >
-                  Remove
-                </button>
+                <span className="flex items-center gap-2">
+                  <MoveButtons label="experience" index={index} count={data.workExperience.length} onMove={(direction) => onDataChange({ ...data, workExperience: moveItem(data.workExperience, index, direction) })} />
+                  <button
+                    type="button"
+                    onClick={() => removeExperience(index)}
+                    aria-label={`Remove experience ${index + 1}`}
+                    className="text-red-600 hover:text-red-700 text-sm font-medium"
+                  >
+                    Remove
+                  </button>
+                </span>
               )}
             </div>
 
@@ -794,9 +847,10 @@ const ExperienceStep = ({ data, onDataChange }: { data: CVData, onDataChange: (d
                   type="month"
                   value={exp.endDate}
                   onChange={(e) => updateExperience(index, 'endDate', e.target.value)}
-                  placeholder="Leave empty if current"
+                  aria-describedby={`experience-end-hint-${index}`}
                   className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
                 />
+                <p id={`experience-end-hint-${index}`} className="text-xs text-gray-500">Leave empty if you still work here; the CV shows &quot;Present&quot;.</p>
               </div>
 
               <div className="md:col-span-2 space-y-2">
@@ -864,14 +918,17 @@ const EducationStep = ({ data, onDataChange }: { data: CVData, onDataChange: (da
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-semibold text-gray-900">Education {index + 1}</h3>
               {data.education.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => removeEducation(index)}
-                  aria-label={`Remove education ${index + 1}`}
-                  className="text-red-600 hover:text-red-700 text-sm font-medium"
-                >
-                  Remove
-                </button>
+                <span className="flex items-center gap-2">
+                  <MoveButtons label="education" index={index} count={data.education.length} onMove={(direction) => onDataChange({ ...data, education: moveItem(data.education, index, direction) })} />
+                  <button
+                    type="button"
+                    onClick={() => removeEducation(index)}
+                    aria-label={`Remove education ${index + 1}`}
+                    className="text-red-600 hover:text-red-700 text-sm font-medium"
+                  >
+                    Remove
+                  </button>
+                </span>
               )}
             </div>
 
@@ -1476,6 +1533,51 @@ const ReferencesStep = ({ data, onDataChange }: { data: CVData, onDataChange: (d
   );
 };
 
+const CUSTOM_SECTION_IDEAS = ['Volunteering', 'Publications', 'Training', 'Professional memberships'];
+
+const CustomSectionsEditor = ({ data, onDataChange }: { data: CVData; onDataChange: (data: CVData) => void }) => {
+  const sections = data.customSections ?? [];
+  const save = (customSections: NonNullable<CVData['customSections']>) => onDataChange({ ...data, customSections });
+  const update = (index: number, change: Partial<{ title: string; content: string }>) => save(sections.map((s, i) => (i === index ? { ...s, ...change } : s)));
+  const field = 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500';
+
+  return (
+    <section aria-labelledby="cv-custom-heading" className="mt-8 rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-6">
+      <h3 id="cv-custom-heading" className="text-lg font-semibold text-gray-900">
+        Additional sections (optional)
+      </h3>
+      <p className="mt-1 text-sm text-gray-600">Add anything the other steps do not cover. A section appears once it has a title and text.</p>
+      <div className="mt-4 space-y-4">
+        {sections.map((section, index) => (
+          <div key={index} className="space-y-3 rounded-lg border border-gray-200 p-3 sm:p-4">
+            <div className="flex items-center justify-between gap-2">
+              <h4 className="font-medium text-gray-900">Section {index + 1}</h4>
+              <span className="flex items-center gap-2">
+                <MoveButtons label="section" index={index} count={sections.length} onMove={(direction) => save(moveItem(sections, index, direction))} />
+                <button type="button" onClick={() => save(sections.filter((_, i) => i !== index))} aria-label={`Remove section ${index + 1}`} className="text-sm font-medium text-red-600 hover:text-red-700">
+                  Remove
+                </button>
+              </span>
+            </div>
+            <input aria-label={`Section ${index + 1} title`} type="text" maxLength={80} value={section.title} onChange={(e) => update(index, { title: e.target.value })} placeholder="e.g., Volunteering" className={field} />
+            <textarea aria-label={`Section ${index + 1} text`} rows={4} value={section.content} onChange={(e) => update(index, { content: e.target.value })} placeholder={'- Mentored 12 students …'} className={field} />
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {CUSTOM_SECTION_IDEAS.filter((idea) => !sections.some((s) => s.title.toLowerCase() === idea.toLowerCase())).map((idea) => (
+          <button key={idea} type="button" onClick={() => save([...sections, { title: idea, content: '' }])} className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50">
+            + {idea}
+          </button>
+        ))}
+        <button type="button" onClick={() => save([...sections, { title: '', content: '' }])} className="rounded-lg border border-blue-300 px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-50">
+          + Your own section
+        </button>
+      </div>
+    </section>
+  );
+};
+
 const CertificationsAndAchievementsStep = ({ data, onDataChange }: { data: CVData, onDataChange: (data: CVData) => void }) => {
   const addCertificate = () => {
     const newCertificate = {
@@ -1710,6 +1812,8 @@ const CertificationsAndAchievementsStep = ({ data, onDataChange }: { data: CVDat
           </div>
         </div>
       </div>
+
+      <CustomSectionsEditor data={data} onDataChange={onDataChange} />
 
       <div className="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-4">
         <h4 className="font-semibold text-blue-900 mb-2">💡 Tips for Certifications & Achievements</h4>
@@ -1976,6 +2080,7 @@ const PreviewStep = ({
   onSettingsChange,
   onDownload,
   onDataChange,
+  onGoToStep,
 }: {
   data: CVData;
   style: CVStyle;
@@ -1987,6 +2092,7 @@ const PreviewStep = ({
   onSettingsChange: (settings: CvExportSettings) => void;
   onDownload: (format: CvExportFormat, options: CvExportSettings) => Promise<void>;
   onDataChange: (data: CVData) => void;
+  onGoToStep: (step: number) => void;
 }) => {
   const [isExporting, setIsExporting] = useState(false);
 
@@ -2001,6 +2107,7 @@ const PreviewStep = ({
 
   return (
     <>
+      <CvCheckPanel data={data} onGoToStep={onGoToStep} />
       <CVExportOptions
         data={data}
         style={style}
@@ -2063,9 +2170,17 @@ export default function CVBuilder() {
     const saved = readSaved<number[]>('cv-builder-completed-steps');
     return new Set(Array.isArray(saved) ? saved : []);
   });
-  const [templates, setTemplates] = useState<CvTemplateRecord[]>([builtinTemplate]);
+  const [templates, setTemplates] = useState<CvTemplateRecord[]>(builtinTemplates);
   const [templatesLoading, setTemplatesLoading] = useState(true);
-  const [selectedTemplate, setSelectedTemplate] = useState<CvTemplateRecord | null>(builtinTemplate);
+  const [selectedTemplate, setSelectedTemplate] = useState<CvTemplateRecord | null>(() => {
+    let savedId: string | null = null;
+    try {
+      savedId = localStorage.getItem('cv-builder-template-id');
+    } catch {
+      /* storage unavailable */
+    }
+    return builtinTemplates.find((t) => t.id === savedId) ?? builtinTemplate;
+  });
   const [cvLayout, setCvLayout] = useState<CvLayout>(() => normalizeLayout(shouldLoadSaved() ? readSaved<unknown>('cv-builder-layout') : null));
   const [exportFormat, setExportFormat] = useState<CvExportFormat>('pdf');
   const [exportSettings, setExportSettings] = useState<CvExportSettings>(defaultExportSettings);
@@ -2118,7 +2233,7 @@ export default function CVBuilder() {
       addToast({
         type: 'error',
         title: 'File Too Large',
-        description: 'Image file must be smaller than 2MB for data URL encoding'
+        description: 'Please choose a photo smaller than 2 MB.'
       });
       return;
     }
@@ -2200,14 +2315,14 @@ export default function CVBuilder() {
         const data = response.data;
         const apiTemplates: CvTemplateRecord[] = data?.success && Array.isArray(data.data) ? data.data.filter((t: CvTemplateRecord | null) => t?.html_content) : [];
         if (cancelled || apiTemplates.length === 0) return;
-        setTemplates([builtinTemplate, ...apiTemplates]);
+        setTemplates([...builtinTemplates, ...apiTemplates]);
         let savedId: string | null = null;
         try {
           savedId = localStorage.getItem('cv-builder-template-id');
         } catch {
           savedId = null;
         }
-        const saved = savedId ? [builtinTemplate, ...apiTemplates].find((t) => String(t.id) === savedId) : null;
+        const saved = savedId ? [...builtinTemplates, ...apiTemplates].find((t) => String(t.id) === savedId) : null;
         const initial = saved || apiTemplates.find((t) => t.is_default) || apiTemplates[0];
         if (initial) {
           setSelectedTemplate(initial);
@@ -2501,91 +2616,7 @@ export default function CVBuilder() {
   };
 
   const exportAsTXT = async (): Promise<void> => {
-    try {
-      // Get the preview element that contains the rendered template
-      const previewElement = document.querySelector('[data-cv-preview]');
-      if (!previewElement) {
-        throw new Error('CV preview element not found');
-      }
-      
-      // Get the rendered template HTML from the preview element
-      const templateHTML = previewElement.innerHTML;
-      
-      // Convert HTML to plain text while preserving structure
-      // Create a temporary div to parse the HTML
-      const tempDiv = document.createElement('div');
-      tempDiv.innerHTML = templateHTML;
-      
-      // Function to convert HTML to plain text with proper formatting
-      const htmlToText = (element: Element): string => {
-        let text = '';
-        
-        // Handle different element types
-        if (element.nodeType === Node.TEXT_NODE) {
-          return element.textContent || '';
-        }
-        
-        if (element.nodeType === Node.ELEMENT_NODE) {
-          const tagName = element.tagName.toLowerCase();
-          
-          // Add line breaks for block elements
-          if (['div', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'section', 'article'].includes(tagName)) {
-            text += '\n';
-          }
-          
-          // Add extra line breaks for headings
-          if (['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].includes(tagName)) {
-            text += '\n';
-          }
-          
-          // Process child nodes
-          for (const child of element.childNodes) {
-            text += htmlToText(child as Element);
-          }
-          
-          // Add line breaks after block elements
-          if (['div', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'section', 'article'].includes(tagName)) {
-            text += '\n';
-          }
-        }
-        
-        return text;
-      };
-      
-      // Convert the template HTML to plain text
-      let txtContent = htmlToText(tempDiv);
-      
-      // Clean up the text
-      txtContent = txtContent
-        .replace(/\n\s*\n\s*\n/g, '\n\n') // Remove excessive line breaks
-        .replace(/^\s+|\s+$/g, '') // Trim whitespace
-        .replace(/\n\s+/g, '\n') // Remove leading spaces from lines
-        .replace(/\s+\n/g, '\n'); // Remove trailing spaces from lines
-      
-      // Add a header to indicate this is a CV
-      txtContent = `CURRICULUM VITAE\n${'='.repeat(50)}\n\n${txtContent}`;
-      
-      // Create and download the file
-      const blob = new Blob([txtContent], { type: 'text/plain' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${exportFileBase()}_Resume.txt`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      
-    } catch (error) {
-      console.error('Error generating TXT:', error);
-      addToast({
-        type: 'error',
-        title: 'Export Failed',
-        description: 'Failed to export as TXT. Please try again.',
-        duration: 5000
-      });
-      throw error; // Re-throw to ensure the Promise is rejected
-    }
+    downloadBlob(new Blob([buildCvText(cvData, cvLayout)], { type: 'text/plain;charset=utf-8' }), `${exportFileBase()}_Resume.txt`);
   };
 
   const exportAsDOCX = async (options: Partial<CvExportSettings> = {}): Promise<void> => {
@@ -2711,6 +2742,22 @@ export default function CVBuilder() {
     downloadBlob(new Blob([json], { type: 'application/json' }), `${exportFileBase()}_CV_backup.json`);
   };
 
+  /** Loads a backup or a saved version into the builder. Returns an error message, or '' on success. */
+  const loadCv = (text: string): string => {
+    const parsed = parseBackup(text);
+    if (!parsed.ok) return parsed.message;
+    setCvData(parsed.data);
+    setCvStyle((prev) => ({ ...prev, ...parsed.style }));
+    setCvLayout(parsed.layout);
+    const template = parsed.templateId ? templates.find((t) => String(t.id) === parsed.templateId) : null;
+    if (template) chooseTemplate(template);
+    if (currentStep === 0) {
+      setCreationMode('manual');
+      changeStep(1);
+    }
+    return '';
+  };
+
   const restoreBackup = async (file: File) => {
     setBackupError('');
     let text = '';
@@ -2720,19 +2767,10 @@ export default function CVBuilder() {
       setBackupError('The file could not be read. Please try again.');
       return;
     }
-    const parsed = parseBackup(text);
-    if (!parsed.ok) {
-      setBackupError(parsed.message);
+    const error = loadCv(text);
+    if (error) {
+      setBackupError(error);
       return;
-    }
-    setCvData(parsed.data);
-    setCvStyle((prev) => ({ ...prev, ...parsed.style }));
-    setCvLayout(parsed.layout);
-    const template = parsed.templateId ? templates.find((t) => String(t.id) === parsed.templateId) : null;
-    if (template) chooseTemplate(template);
-    if (currentStep === 0) {
-      setCreationMode('manual');
-      changeStep(1);
     }
     addToast({ type: 'success', title: 'Backup restored', description: 'Your CV has been restored from the backup file.', duration: 4000 });
   };
@@ -2793,6 +2831,7 @@ export default function CVBuilder() {
             onSettingsChange={setExportSettings}
             onDownload={handleDownload}
             onDataChange={setCvData}
+            onGoToStep={changeStep}
           />
         );
       default:
@@ -2856,6 +2895,12 @@ export default function CVBuilder() {
               {backupError}
             </div>
           )}
+
+          <SavedCvs
+            suggestedName={cvData.jobTitle || cvData.fullName}
+            currentCv={() => makeBackup(cvData, cvStyle, cvLayout, selectedTemplate?.id)}
+            onOpen={loadCv}
+          />
 
           <div className="p-3 sm:p-4 md:p-6 pt-2 sm:pt-3 md:pt-4">
             <div
