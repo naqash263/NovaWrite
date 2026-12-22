@@ -49,7 +49,7 @@ jobs:
           
           # Check if templates were created
           echo -e "${BLUE}🔍 Checking CV templates in database...${NC}"
-          PGPASSWORD='mg08.Rcrld}N' psql -h localhost -U timesovh_naqash_thaheem -d timesovh_naqashthaheem -c "
+          bash ~/naqashthaheem.com/scripts/db-psql.sh -c "
             SELECT id, name, category, created_at 
             FROM cv_templates 
             ORDER BY created_at DESC 

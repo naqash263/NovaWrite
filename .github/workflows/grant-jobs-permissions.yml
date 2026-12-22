@@ -30,16 +30,16 @@ jobs:
           echo "====================================="
           
           echo -e "${BLUE}Granting permissions to jobs table...${NC}"
-          PGPASSWORD='mg08.Rcrld}N' psql -h localhost -U timesovh_naqash_thaheem -d timesovh_naqashthaheem -c "GRANT ALL PRIVILEGES ON TABLE jobs TO timesovh_naqash_thaheem;"
+          bash ~/naqashthaheem.com/scripts/db-psql.sh -c "GRANT ALL PRIVILEGES ON TABLE jobs TO timesovh_naqash_thaheem;"
           
           echo -e "${BLUE}Granting permissions to job_batches table...${NC}"
-          PGPASSWORD='mg08.Rcrld}N' psql -h localhost -U timesovh_naqash_thaheem -d timesovh_naqashthaheem -c "GRANT ALL PRIVILEGES ON TABLE job_batches TO timesovh_naqash_thaheem;"
+          bash ~/naqashthaheem.com/scripts/db-psql.sh -c "GRANT ALL PRIVILEGES ON TABLE job_batches TO timesovh_naqash_thaheem;"
           
           echo -e "${BLUE}Granting permissions to failed_jobs table...${NC}"
-          PGPASSWORD='mg08.Rcrld}N' psql -h localhost -U timesovh_naqash_thaheem -d timesovh_naqashthaheem -c "GRANT ALL PRIVILEGES ON TABLE failed_jobs TO timesovh_naqash_thaheem;"
+          bash ~/naqashthaheem.com/scripts/db-psql.sh -c "GRANT ALL PRIVILEGES ON TABLE failed_jobs TO timesovh_naqash_thaheem;"
           
           echo -e "${GREEN}✅ Permissions granted successfully!${NC}"
           
           echo -e "${BLUE}Verifying permissions...${NC}"
-          PGPASSWORD='mg08.Rcrld}N' psql -h localhost -U timesovh_naqash_thaheem -d timesovh_naqashthaheem -c "SELECT has_table_privilege('timesovh_naqash_thaheem', 'jobs', 'INSERT');"
+          bash ~/naqashthaheem.com/scripts/db-psql.sh -c "SELECT has_table_privilege('timesovh_naqash_thaheem', 'jobs', 'INSERT');"
 
