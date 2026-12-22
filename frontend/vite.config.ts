@@ -183,6 +183,14 @@ export default defineConfig({
       output: {
         // Optimized chunk splitting for better caching and parallel loading
         manualChunks: (id) => {
+          // React must never share a chunk with code that imports it back: that cycle leaves
+          // React undefined at startup and the page blank. It depends on nothing else here.
+          if (
+            id.includes('commonjsHelpers') ||
+            /node_modules\/(react|react-dom|scheduler|use-sync-external-store)\//.test(id)
+          ) {
+            return 'react-core';
+          }
           // Vendor chunks - split more aggressively to avoid large chunks
           if (id.includes('node_modules')) {
             // React core (CRITICAL - must load synchronously with entry)

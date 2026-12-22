@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { services } from '../../data/services';
+import { toolGroups, toolHubLinks } from '../../data/siteLinks';
 import { ServiceIcon } from './ui';
 
 interface HeaderUser {
@@ -20,11 +21,10 @@ interface SiteHeaderProps {
 const moreLinks = [
   { to: '/projects', label: 'All Projects' },
   { to: '/workflows', label: 'Workflow Templates' },
-  { to: '/resources', label: 'Tools & Resources' },
   { to: '/community/issues', label: 'Community' },
 ];
 
-type Menu = 'services' | 'more' | 'user' | 'search' | null;
+type Menu = 'services' | 'tools' | 'more' | 'user' | 'search' | null;
 
 const navItem = ({ isActive }: { isActive: boolean }) =>
   `whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors ${
@@ -85,6 +85,7 @@ export default function SiteHeader({ user, onLogout, canInstall, onInstall, onBo
   };
 
   const servicesActive = location.pathname.startsWith('/services');
+  const toolsActive = location.pathname.startsWith('/resources');
   const moreActive = moreLinks.some((l) => location.pathname.startsWith(l.to));
 
   return (
@@ -135,6 +136,40 @@ export default function SiteHeader({ user, onLogout, canInstall, onInstall, onBo
           <NavLink to="/case-studies" className={navItem}>
             Case Studies
           </NavLink>
+          <div className="relative">
+            <button
+              type="button"
+              aria-expanded={openMenu === 'tools'}
+              aria-controls="tools-menu"
+              onClick={() => toggle('tools')}
+              className={`inline-flex items-center gap-1 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium ${toolsActive ? 'text-blue-700' : 'text-slate-700 hover:text-slate-950'}`}
+            >
+              Free Tools <Chevron open={openMenu === 'tools'} />
+            </button>
+            {openMenu === 'tools' && (
+              <div id="tools-menu" className="absolute left-1/2 top-full mt-2 w-[640px] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">
+                <div className="grid grid-cols-3 gap-x-4 gap-y-5">
+                  {toolGroups.map((group) => (
+                    <div key={group.title}>
+                      <p className="mb-1 px-2 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">{group.title}</p>
+                      <ul>
+                        {group.links.map((l) => (
+                          <li key={l.to}>
+                            <Link to={l.to} className="block rounded-lg px-2 py-1.5 text-sm text-slate-700 hover:bg-slate-50 hover:text-blue-700">
+                              {l.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+                <Link to="/resources" className="mt-4 block rounded-xl bg-slate-50 px-4 py-2.5 text-center text-sm font-semibold text-blue-700 hover:bg-slate-100">
+                  View all free tools
+                </Link>
+              </div>
+            )}
+          </div>
           <NavLink to="/about" className={navItem}>
             About
           </NavLink>
@@ -307,6 +342,18 @@ export default function SiteHeader({ user, onLogout, canInstall, onInstall, onBo
                     <Link to={`/services/${s.slug}`} className="flex items-center gap-3 rounded-lg px-2 py-2 text-slate-800 hover:bg-slate-50">
                       <ServiceIcon icon={s.icon} className="h-5 w-5 text-blue-700" />
                       {s.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="border-t border-slate-100 pt-4">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Free tools</p>
+              <ul className="grid grid-cols-2 gap-1">
+                {[...toolHubLinks, toolGroups[0].links[0], toolGroups[1].links[0]].map((l) => (
+                  <li key={l.to}>
+                    <Link to={l.to} className="block rounded-lg px-2 py-2 text-slate-800 hover:bg-slate-50">
+                      {l.label}
                     </Link>
                   </li>
                 ))}

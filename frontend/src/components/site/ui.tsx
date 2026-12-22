@@ -117,8 +117,26 @@ export function CaseStudyCard({ study }: { study: CaseStudy }) {
     <Link
       to={`/case-studies/${study.slug}`}
       data-testid="case-study-card"
-      className="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
     >
+      {study.cover ? (
+        <img
+          src={study.cover}
+          alt=""
+          width={800}
+          height={450}
+          loading="lazy"
+          decoding="async"
+          className="-mx-6 -mt-6 mb-5 aspect-video w-[calc(100%+3rem)] max-w-none border-b border-slate-200 object-cover"
+        />
+      ) : (
+        <span
+          aria-hidden="true"
+          className="-mx-6 -mt-6 mb-5 flex aspect-video items-center justify-center bg-gradient-to-br from-slate-950 via-slate-900 to-blue-900 px-8 text-center text-lg font-semibold text-sky-200"
+        >
+          {study.industry}
+        </span>
+      )}
       <div className="mb-4 flex items-center justify-between gap-3">
         <span className="font-mono text-xs font-semibold text-slate-400">Project {study.number}</span>
         <span className="truncate rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">{study.industry}</span>
@@ -136,6 +154,24 @@ export function CaseStudyCard({ study }: { study: CaseStudy }) {
         Read case study <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
       </span>
     </Link>
+  );
+}
+
+/** Compact grid of internal links. */
+export function LinkCards({ links }: { links: { to: string; label: string }[] }) {
+  return (
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      {links.map((l) => (
+        <li key={l.to}>
+          <Link
+            to={l.to}
+            className="flex h-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-700 transition hover:border-blue-300 hover:text-blue-700"
+          >
+            {l.label} <ArrowRight className="h-4 w-4 flex-none" />
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 

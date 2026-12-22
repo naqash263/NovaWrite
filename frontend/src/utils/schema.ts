@@ -114,7 +114,7 @@ export function caseStudySchema(study: CaseStudy) {
     description: study.seoDescription,
     url: abs(`/case-studies/${study.slug}`),
     mainEntityOfPage: abs(`/case-studies/${study.slug}`),
-    image: abs('/images/og-default.png'),
+    image: study.images ? study.images.map((i) => abs(i.src)) : abs('/images/og-default.png'),
     author: { '@id': PERSON_ID, '@type': 'Person', name: profile.name, url: abs('/about') },
     publisher: { '@id': PERSON_ID },
     about: study.industry,

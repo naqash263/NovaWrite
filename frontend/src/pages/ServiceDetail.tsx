@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useSEO } from '../utils/seo';
 import { getService, services } from '../data/services';
 import { caseStudies } from '../data/caseStudies';
+import { serviceTools } from '../data/siteLinks';
 import { serviceSchema, breadcrumbSchema, faqSchema } from '../utils/schema';
 import NotFound from './NotFound';
 import {
@@ -17,6 +18,7 @@ import {
   ServiceIcon,
   ArrowRight,
   Container,
+  LinkCards,
 } from '../components/site/ui';
 
 export default function ServiceDetail() {
@@ -114,6 +116,13 @@ function ServicePage({ slug }: { slug: string }) {
               <CaseStudyCard key={study.slug} study={study} />
             ))}
           </div>
+        </Section>
+      )}
+
+      {serviceTools[service.slug] && (
+        <Section labelledBy="free-tools-heading" className="border-t border-slate-200">
+          <SectionHeading id="free-tools-heading" eyebrow="Free tools" title="Try these while you are here" />
+          <LinkCards links={[...serviceTools[service.slug], { to: '/resources', label: 'All free tools' }]} />
         </Section>
       )}
 
