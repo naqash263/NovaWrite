@@ -14,6 +14,7 @@ import { buildCvDocx } from '../../components/cv-builder/cv-docx';
 import { buildCvPdf, unsupportedPdfCharacters } from '../../components/cv-builder/cv-pdf';
 import { cvForAi, mergeTailored, normalizeAiCv, postCvAi } from '../../components/cv-builder/cv-ai';
 import { makeBackup, parseBackup } from '../../components/cv-builder/cv-backup';
+import { printCv } from '../../components/cv-builder/cv-print';
 import { buildCvText } from '../../components/cv-builder/cv-txt';
 import StepBar from '../../components/cv-builder/StepBar';
 import TemplateThumb from '../../components/cv-builder/TemplateThumb';
@@ -2522,19 +2523,26 @@ export default function CVBuilder() {
       .trim()
       .replace(/\s+/g, '_') || 'CV';
 
-  // Default: text-based ATS PDF built from the data. "Template design" renders the selected template instead.
+  // Default: text-based ATS PDF built from the data. "Template design" opens the print dialog instead.
   const exportAsPDF = async (options: Partial<CvExportSettings> = {}): Promise<void> => {
+    if (options.pdfLayout === 'design') {
+      const html = renderTemplateHtml(cvData, cvStyle, selectedTemplate, cvLayout);
+      if (!printCv(html, `${exportFileBase()}_Resume`, options)) {
+        addToast({ type: 'error', title: 'The print window was blocked', description: 'Allow pop-ups for this site and try again, or choose the ATS text layout to download a PDF directly.', duration: 8000 });
+      }
+      return;
+    }
     try {
       const unsupported = unsupportedPdfCharacters(cvData);
       if (unsupported.length) {
         addToast({
           type: 'warning',
           title: 'Some characters may not show in the PDF',
-          description: `The PDF uses standard fonts that cannot display ${unsupported.slice(0, 5).join(' ')}. Download the Word version to keep them.`,
+          description: `The PDF uses standard fonts that cannot display ${unsupported.slice(0, 5).join(' ')}. Choose "Template design" or the Word version to keep them.`,
           duration: 8000,
         });
       }
-      const pdf = options.pdfLayout === 'design' ? await buildDesignedPdf(options) : await buildCvPdf(cvData, cvStyle, { ...options, sections: cvLayout });
+      const pdf = await buildCvPdf(cvData, cvStyle, { ...options, sections: cvLayout });
       pdf.save(`${exportFileBase()}_Resume.pdf`);
     } catch (error) {
       console.error('Error generating PDF:', error);
@@ -2546,49 +2554,6 @@ export default function CVBuilder() {
       });
       throw error; // Re-throw to ensure the Promise is rejected
     }
-  };
-
-  // Renders the selected template's HTML into the PDF (text stays selectable via jsPDF's html renderer).
-  const buildDesignedPdf = async (options: Partial<CvExportSettings>) => {
-    const { jsPDF } = await import('jspdf');
-    const previewElement = document.querySelector('[data-cv-preview]');
-    const templateHTML = previewElement ? previewElement.innerHTML : renderTemplateHtml(cvData, cvStyle, selectedTemplate, cvLayout);
-
-    const pageSize = (options.pageSize || 'A4').toLowerCase() as 'a4' | 'letter' | 'legal';
-    const marginMm = options.margins === 'narrow' ? 12.7 : options.margins === 'wide' ? 38.1 : 25.4;
-    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: pageSize, putOnlyUsedFonts: true, compress: true });
-    const pageWidth = pdf.internal.pageSize.getWidth();
-    const pageHeight = pdf.internal.pageSize.getHeight();
-    const contentWidth = pageWidth - marginMm * 2;
-    // Lay the template out at the printable width in CSS pixels (96 dpi) so 1px = 1px on paper.
-    const renderWidthPx = Math.round((contentWidth / 25.4) * 96);
-
-    const container = document.createElement('div');
-    container.style.cssText = `width:${renderWidthPx}px;background:#fff;color:#1f2937;font-family:Arial, sans-serif;`;
-    container.innerHTML = templateHTML;
-
-    await pdf.html(container, {
-      x: 0,
-      y: 0,
-      margin: [marginMm, marginMm, marginMm, marginMm],
-      width: contentWidth,
-      windowWidth: renderWidthPx,
-      autoPaging: 'text',
-      html2canvas: { useCORS: true, backgroundColor: '#ffffff', logging: false },
-    });
-
-    // html2canvas can leave its overlay behind; remove it so the page stays clickable.
-    document.querySelectorAll('.html2pdf__overlay').forEach((overlay) => overlay.remove());
-
-    const pages = pdf.getNumberOfPages();
-    for (let i = 1; i <= pages; i++) {
-      pdf.setPage(i);
-      pdf.setFontSize(8);
-      pdf.setTextColor(120);
-      if (options.includePageNumbers) pdf.text(`Page ${i} of ${pages}`, pageWidth - marginMm, pageHeight - 6, { align: 'right' });
-      if (options.includeWatermark) pdf.text("Created with Naqash Thaheem's CV Builder", marginMm, pageHeight - 6);
-    }
-    return pdf;
   };
 
   const exportAsTXT = async (): Promise<void> => {
