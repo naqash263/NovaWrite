@@ -152,6 +152,7 @@ try {
       jsonLd: [schema.caseStudySchema(c), schema.breadcrumbSchema([home, { name: 'Case Studies', path: '/case-studies' }, { name: c.name, path: p }])],
       body: `${crumbs([home, { name: 'Case Studies', path: '/case-studies' }, { name: c.name }])}<article><h1>${esc(c.name)}</h1><p>${esc(c.tagline)}</p>
         <p>Industry: ${esc(c.industry)}${c.location ? ` · Location: ${esc(c.location)}` : ''}${c.role ? ` · Role: ${esc(c.role)}` : ''}</p>
+        ${c.links ? links(c.links) : ''}
         <h2>Overview</h2>${c.overview.map((x) => `<p>${esc(x)}</p>`).join('')}
         ${c.problem ? `<h2>Business problem</h2>${c.problem.map((x) => `<p>${esc(x)}</p>`).join('')}` : ''}
         ${c.objectives ? `<h2>Objectives</h2>${list(c.objectives)}` : ''}${c.responsibilities ? `<h2>My role</h2>${list(c.responsibilities)}` : ''}

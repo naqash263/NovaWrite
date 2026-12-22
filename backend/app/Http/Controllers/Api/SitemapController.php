@@ -83,10 +83,14 @@ class SitemapController extends Controller
         $xml .= $this->addUrl($baseUrl, '/case-studies', $today, 'monthly', '0.9');
         $caseStudies = [
             'cloudpos4u-restaurant-pos-saas',
+            'zakifi-muslim-family-budget-app',
+            'zakifi-kids-learning-app',
+            'socialai-prompter-teleprompter',
             'villas-olimpia-ai-booking-automation',
             'recruitment-one-ai-talent-matching',
             'ai-proposal-factory',
             'ai-event-management-operating-system',
+            'timetotime-online-tools',
             'website-issue-lead-generation-system',
             'lead-generation-operating-system',
             'socialai-corporate-gifts',
