@@ -243,19 +243,19 @@ if [ ! -z "$VAPID_SUBJECT" ]; then
   fi
 fi
 
-# Without a working artisan, migrations and cache rebuilds below are silently skipped
-if ! php artisan --version > /dev/null 2>&1; then
-  echo -e "${RED}❌ php artisan does not run here, so migrations and cache rebuilds will be skipped${NC}"
-  echo "   Command-line PHP: $(command -v php) $(php -r 'echo PHP_VERSION;' 2>/dev/null)"
-  echo "   Other PHP versions: $(ls -d /opt/alt/php8*/usr/bin/php /opt/cpanel/ea-php8*/root/usr/bin/php /usr/local/bin/ea-php8* 2>/dev/null | tr '\n' ' ')"
+# Laravel commands have been failing on this server without a message, so nothing
+# below migrates or caches until the cause is known. Pending migrations are only listed:
+# run them with the "Database Management" workflow after a backup.
+echo -e "${BLUE}🩺 Checking that Laravel commands run...${NC}"
+php composer.phar install --no-dev --dry-run --no-interaction --no-ansi 2>&1 | grep -vE "^ +- (Install|Upgrad|Remov|Downgrad)" | head -n 25
+if php ../scripts/check-artisan.php; then
+  ARTISAN_WORKS=1
+else
+  ARTISAN_WORKS=0
 fi
 
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-
-# Grant database permissions and run migrations
-echo -e "${BLUE}🗄️ Setting up database permissions and running migrations...${NC}"
+# Grant database permissions and list pending migrations
+echo -e "${BLUE}🗄️ Setting up database permissions...${NC}"
 
 # Grant necessary permissions to database user
 bash ~/naqashthaheem.com/scripts/db-psql.sh <<EOF
@@ -265,22 +265,11 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO timesovh_naqash
 ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO timesovh_naqash_thaheem;
 EOF
 
-# Run migrations
-echo -e "${BLUE}🔄 Running database migrations...${NC}"
-php artisan migrate --force
-
-# Clear and rebuild caches
-echo -e "${BLUE}🧹 Clearing caches...${NC}"
-php artisan config:clear
-php artisan cache:clear
-php artisan route:clear
-php artisan view:clear
-
-# Rebuild caches
-echo -e "${BLUE}🔄 Rebuilding caches...${NC}"
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
+# List pending migrations, never run them here
+if [ "$ARTISAN_WORKS" = 1 ]; then
+  echo -e "${BLUE}🔍 Pending database migrations (not run):${NC}"
+  php artisan migrate:status --no-ansi 2>/dev/null | grep -i "pending" || echo "   none listed"
+fi
 
 # Create storage symlinks
 echo -e "${BLUE}🔗 Creating storage symlinks...${NC}"
