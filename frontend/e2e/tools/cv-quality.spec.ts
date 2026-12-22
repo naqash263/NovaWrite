@@ -127,6 +127,37 @@ test.describe('CV builder modern features', () => {
     await expect(page.getByRole('heading', { name: "Let's start with your basic information" })).toBeVisible();
   });
 
+  test('named steps show progress and jump anywhere; the example preview gives way to real details', async ({ page }) => {
+    await page.goto('/resources/cv-builder');
+    await expect(page.getByTestId('saved-cvs')).toHaveCount(0); // nothing to manage before starting
+    await page.getByRole('button', { name: /Create Manually/ }).click();
+    const preview = page.getByTestId('cv-live-preview');
+    await expect(preview).toContainText('Example only');
+    await expect(preview).toContainText('Sara Example');
+    await page.getByLabel('Full Name').fill('Omar Khan');
+    await expect(preview).toContainText('Omar Khan');
+    await expect(preview).not.toContainText('Example');
+    await expect(page.getByRole('status').filter({ hasText: 'Saved in this browser' })).toBeVisible();
+
+    const steps = page.getByRole('navigation', { name: 'CV steps' });
+    await steps.getByRole('button', { name: 'Step 7: References, optional' }).click();
+    await expect(page.getByRole('heading', { name: 'References', exact: true })).toBeVisible();
+    await expect(steps.getByRole('button', { name: 'Step 1: Contact, filled in' })).toBeVisible();
+    await steps.getByRole('button', { name: 'Step 10: Download' }).click();
+    // The example never reaches an export.
+    expect((await exportCv(page, 'TXT')).toString('utf8')).toBe('Omar Khan\n');
+  });
+
+  test('template cards show the real design', async ({ page }) => {
+    await seedCv(page, sampleCv, 9);
+    await page.goto('/resources/cv-builder');
+    await page.getByRole('button', { name: 'Template Gallery' }).click();
+    const frames = page.locator('iframe[srcdoc]');
+    await expect(frames).toHaveCount(4);
+    await expect(frames.nth(1).contentFrame().locator('.cv-name')).toHaveText('Aisha Rahman');
+    await expect(frames.nth(1).contentFrame().locator('.cv-name')).toHaveCSS('color', 'rgb(255, 255, 255)');
+  });
+
   test('saves, reopens, undoes and deletes copies for different jobs', async ({ page }) => {
     await seedCv(page, sampleCv, 1);
     await page.goto('/resources/cv-builder');

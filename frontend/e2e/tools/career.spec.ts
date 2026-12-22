@@ -322,7 +322,7 @@ test.describe('CV builder', () => {
 
     // 5. Skills and projects (add + remove)
     await next(page);
-    await page.getByLabel('Skills').fill('IFRS, SAP, Budgeting');
+    await page.getByLabel('Skills', { exact: true }).fill('IFRS, SAP, Budgeting');
     await expect(preview).toContainText('IFRS, SAP, Budgeting');
     await page.getByLabel('Project Name').fill('ERP Migration');
     await page.getByLabel('Description').fill('Moved ledgers to SAP S/4HANA.');
@@ -803,7 +803,7 @@ test.describe('CV builder', () => {
       expect(result.offenders, `step ${step} overflowing elements`).toEqual([]);
       expect(result.scroll, `step ${step} scrolls horizontally`).toBeLessThanOrEqual(0);
       if (step < 10) {
-        const nextButton = page.getByRole('button', { name: 'Next step' });
+        const nextButton = page.getByRole('button', { name: /^Next/ });
         await expect(nextButton).toBeInViewport();
         await nextButton.click();
       }

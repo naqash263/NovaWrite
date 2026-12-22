@@ -21,7 +21,7 @@ const read = (): SavedCv[] => {
 };
 
 /** Named copies of the CV, for example one per job, kept in this browser. */
-export default function SavedCvs({ suggestedName, currentCv, onOpen }: { suggestedName: string; currentCv: () => string; onOpen: (cv: string) => string }) {
+export default function SavedCvs({ hideWhenEmpty, suggestedName, currentCv, onOpen }: { hideWhenEmpty?: boolean; suggestedName: string; currentCv: () => string; onOpen: (cv: string) => string }) {
   const id = useId();
   const [saved, setSaved] = useState(read);
   const [name, setName] = useState('');
@@ -61,6 +61,8 @@ export default function SavedCvs({ suggestedName, currentCv, onOpen }: { suggest
     setPrevious(undo);
     setMessage(done);
   };
+
+  if (hideWhenEmpty && saved.length === 0) return null;
 
   const button = 'rounded border border-gray-300 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50';
 

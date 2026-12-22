@@ -63,6 +63,17 @@ measurable results and a simple one-column layout first.
 | CV check before download | Missing contact details, date errors, job order, no numbers, few skills, length |
 | Own sections; LinkedIn and portfolio links; move and sort jobs | Were missing or only in the backlog |
 
+Ease-of-use pass (walked through on a 390px phone and on desktop):
+
+| Problem | Change |
+| --- | --- |
+| Ten unnamed dots, no way to jump | Named step bar with ticks for filled steps; "Next: Education" button |
+| Optional steps looked required | Marked optional, with "Leave it empty to skip" |
+| Empty preview box at the start | Example CV until the first detail is typed; it never reaches an export |
+| Template cards showed an icon | Real thumbnails, filled with the person's own CV once three steps have content |
+| Start screen began below the fold on phones | Compact choices; backup and saved-CV controls appear once there is something to save |
+| Long list of tips before download | Problems first, suggestions folded |
+
 | Bug fixed | Test in `cv-quality.spec.ts` |
 | --- | --- |
 | Plain-text export contained the template's CSS and ran contact details together | "plain text export has the CV only…" |

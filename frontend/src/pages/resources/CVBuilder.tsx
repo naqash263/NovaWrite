@@ -15,6 +15,10 @@ import { buildCvPdf, unsupportedPdfCharacters } from '../../components/cv-builde
 import { cvForAi, mergeTailored, normalizeAiCv, postCvAi } from '../../components/cv-builder/cv-ai';
 import { makeBackup, parseBackup } from '../../components/cv-builder/cv-backup';
 import { buildCvText } from '../../components/cv-builder/cv-txt';
+import StepBar from '../../components/cv-builder/StepBar';
+import TemplateThumb from '../../components/cv-builder/TemplateThumb';
+import { CV_STEPS, filledSteps } from '../../components/cv-builder/cv-steps';
+import { exampleCv } from '../../components/cv-builder/cv-example';
 import SavedCvs from '../../components/cv-builder/SavedCvs';
 import CvCheckPanel from '../../components/cv-builder/CvCheckPanel';
 import { defaultCvLayout, moveItem, normalizeLayout, sortNewestFirst, type CvLayout } from '../../components/cv-builder/cv-sections';
@@ -261,9 +265,9 @@ const CREATION_MODES = [
 const AIFeaturesSelection = ({ onSelectMode }: { onSelectMode: (mode: 'ai-upload' | 'ai-tailor' | 'manual') => void }) => {
   return (
     <div className="max-w-4xl mx-auto p-1 sm:p-6">
-      <div className="text-center mb-6 sm:mb-8">
-        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 sm:mb-4">How would you like to create your CV?</h2>
-        <p className="text-base sm:text-lg text-gray-600">Choose the option that works best for you</p>
+      <div className="text-center mb-3 sm:mb-8">
+        <h2 className="text-xl sm:text-3xl font-bold text-gray-900 sm:mb-4">How would you like to create your CV?</h2>
+        <p className="hidden text-lg text-gray-600 sm:block">Choose the option that works best for you</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
@@ -272,14 +276,16 @@ const AIFeaturesSelection = ({ onSelectMode }: { onSelectMode: (mode: 'ai-upload
             key={option.mode}
             type="button"
             onClick={() => onSelectMode(option.mode)}
-            className="group rounded-xl border border-gray-200 bg-white p-4 text-center shadow-sm transition-shadow duration-200 hover:border-blue-300 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 sm:p-8"
+            className="group flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 text-left shadow-sm transition-shadow duration-200 hover:border-blue-300 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 md:block md:p-8 md:text-center"
           >
-            <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-xl sm:mb-4 sm:h-16 sm:w-16 sm:text-2xl" aria-hidden="true">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xl md:mx-auto md:mb-4 md:h-16 md:w-16 md:text-2xl" aria-hidden="true">
               {option.icon}
             </span>
-            <span className="mb-1 block text-lg font-semibold text-gray-900 sm:mb-2 sm:text-xl">{option.title}</span>
-            <span className="mb-3 block text-sm text-gray-600 sm:mb-4 sm:text-base">{option.text}</span>
-            <span className={`inline-block rounded-lg px-3 py-1 text-xs font-medium sm:text-sm ${option.tone}`}>{option.badge}</span>
+            <span className="min-w-0">
+              <span className="block text-base font-semibold text-gray-900 md:mb-2 md:text-xl">{option.title}</span>
+              <span className="block text-sm text-gray-600 md:mb-4 md:text-base">{option.text}</span>
+              <span className={`hidden rounded-lg px-3 py-1 text-sm font-medium md:inline-block ${option.tone}`}>{option.badge}</span>
+            </span>
           </button>
         ))}
       </div>
@@ -308,6 +314,7 @@ const StepNavigation = ({
 }) => {
   const isFirstStep = currentStep === 1;
   const isLastStep = currentStep === totalSteps;
+  const nextName = CV_STEPS[currentStep]?.name ?? '';
   const wrapperRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLDivElement>(null);
   const [pinned, setPinned] = useState(false);
@@ -429,10 +436,9 @@ const StepNavigation = ({
                     ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
                     : 'bg-gradient-to-r from-blue-600 to-blue-700 text-white active:from-blue-700 active:to-blue-800 shadow-md font-medium'
                 }`}
-                aria-label="Next step"
               >
-                <span>Next</span>
-                <span className="ml-2">→</span>
+                <span className="truncate">Next: {nextName}</span>
+                <span className="ml-2" aria-hidden="true">→</span>
               </button>
             )}
           </div>
@@ -454,19 +460,7 @@ const StepNavigation = ({
           </div>
 
           <div className="flex items-center space-x-3 hidden sm:flex">
-            {/* Step Dots Indicator - Hide on mobile */}
-            <div className="flex items-center space-x-1">
-              {Array.from({ length: totalSteps }, (_, i) => (
-                <div
-                  key={i + 1}
-                  className={`w-2 h-2 rounded-full transition-all duration-200 ${
-                    i + 1 <= currentStep
-                      ? 'bg-blue-600'
-                      : 'bg-gray-300'
-                  }`}
-                />
-              ))}
-            </div>
+            {CV_STEPS[currentStep - 1]?.optional && <p className="text-sm text-gray-600">Optional. Leave it empty to skip.</p>}
           </div>
           
           {/* Desktop View: Show text and icon for Download/Next */}
@@ -490,8 +484,8 @@ const StepNavigation = ({
                     : 'bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 shadow-lg hover:shadow-xl'
               }`}
             >
-              <span>Next</span>
-                <span className="text-lg">→</span>
+              <span>Next: {nextName}</span>
+                <span className="text-lg" aria-hidden="true">→</span>
             </button>
           )}
           </div>
@@ -567,7 +561,7 @@ const PersonalInfoStep = ({ data, onDataChange, onProfilePictureUpload }: { data
               type="tel"
               value={data.phoneNumber}
               onChange={(e) => onDataChange({ ...data, phoneNumber: e.target.value })}
-              placeholder="+1 (555) 123-4567"
+              placeholder="+971 50 123 4567"
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
             />
           </div>
@@ -578,7 +572,7 @@ const PersonalInfoStep = ({ data, onDataChange, onProfilePictureUpload }: { data
               type="text"
               value={data.address}
               onChange={(e) => onDataChange({ ...data, address: e.target.value })}
-              placeholder="123 Main St, City, State 12345"
+              placeholder="Dubai, UAE (city and country are enough)"
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
             />
           </div>
@@ -1898,13 +1892,13 @@ const TemplateStep = ({ style, onStyleChange, data, templates, templatesLoading,
         </div>
         
         {/* ATS-Friendly Template Info */}
-        <div className="mt-6 bg-green-50 border border-green-200 rounded-lg p-4 text-left">
-          <h3 className="font-semibold text-green-900 mb-2">What makes a template ATS-friendly</h3>
-          <p className="text-sm text-green-800">
+        <details className="mt-6 rounded-lg border border-green-200 bg-green-50 p-3 text-left">
+          <summary className="cursor-pointer text-sm font-semibold text-green-900">What makes a template ATS-friendly</summary>
+          <p className="mt-2 text-sm text-green-800">
             Applicant tracking systems read text, not design. A single column, standard section headings (Experience, Education, Skills)
-            and real text instead of images make your CV easiest to parse. The built-in Classic ATS template follows these rules.
+            and real text instead of images make your CV easiest to parse. All built-in templates follow these rules.
           </p>
-        </div>
+        </details>
       </div>
 
       <div className="mb-8 grid gap-4 lg:grid-cols-2">
@@ -1942,7 +1936,7 @@ const TemplateStep = ({ style, onStyleChange, data, templates, templatesLoading,
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
                 {templates.map((template) => (
                 <div 
                   key={template.id}
@@ -1962,14 +1956,7 @@ const TemplateStep = ({ style, onStyleChange, data, templates, templatesLoading,
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100">
-                        <div className="text-center">
-                          <div className="w-16 h-16 bg-blue-200 rounded-lg mx-auto mb-2 flex items-center justify-center">
-                            <span className="text-2xl">📄</span>
-                          </div>
-                          <p className="text-sm text-gray-600">Preview</p>
-                        </div>
-                      </div>
+                      <TemplateThumb template={template} data={filledSteps(data).size > 2 ? data : exampleCv} style={style} />
                     )}
                     
                     {/* ATS Score Badge */}
@@ -1986,7 +1973,7 @@ const TemplateStep = ({ style, onStyleChange, data, templates, templatesLoading,
                     )}
                   </div>
                   
-                  <div className="p-4 bg-white">
+                  <div className="bg-white p-2.5 sm:p-4">
                     <div className="mb-3">
                       <h4 className="font-semibold text-gray-900">{template.name}</h4>
                       {template.is_default && (
@@ -1996,25 +1983,7 @@ const TemplateStep = ({ style, onStyleChange, data, templates, templatesLoading,
                       )}
                     </div>
                     
-                    <p className="text-sm text-gray-600 mb-3">{template.description || 'Professional CV template'}</p>
-                    
-                    <div className="mb-3">
-                      <h5 className="text-xs font-semibold text-gray-700 mb-1">Category:</h5>
-                      <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
-                        {template.category}
-                      </span>
-                    </div>
-                    
-                    <div className="mb-3">
-                      <h5 className="text-xs font-semibold text-gray-700 mb-1">Customizable:</h5>
-                      <div className="flex flex-wrap gap-1">
-                        {(template.customizable_options || []).map((option: string, i: number) => (
-                          <span key={i} className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded">
-                            {option}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
+                    <p className="mb-3 hidden text-sm text-gray-600 sm:block">{template.description || 'Professional CV template'}</p>
                     
                     <button
                       type="button"
@@ -2026,7 +1995,7 @@ const TemplateStep = ({ style, onStyleChange, data, templates, templatesLoading,
                       }}
                       className="mt-2 w-full py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
                     >
-                      {selectedTemplate?.id === template.id ? 'Selected' : 'Select Template'}
+                      {selectedTemplate?.id === template.id ? 'Selected' : 'Select'}
                     </button>
                   </div>
                 </div>
@@ -2190,6 +2159,10 @@ export default function CVBuilder() {
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const { addToast } = useToast();
 
+  const [saved, setSaved] = useState(true);
+  const filled = filledSteps(cvData);
+  const showExample = filled.size === 0;
+
   const totalSteps = 10;
 
   // Helper function to change step with scroll behavior
@@ -2198,7 +2171,7 @@ export default function CVBuilder() {
     
     // Scroll to top of step content on mobile
     setTimeout(() => {
-      const stepContent = document.querySelector('.step-content');
+      const stepContent = document.querySelector('.cv-step-bar') ?? document.querySelector('.step-content');
       if (stepContent) {
         stepContent.scrollIntoView({ 
           behavior: 'smooth', 
@@ -2359,9 +2332,11 @@ export default function CVBuilder() {
 
   // Auto-save functionality
   useEffect(() => {
+    setSaved(false);
     const timer = setTimeout(() => {
       try {
       localStorage.setItem('cv-builder-data', JSON.stringify(cvData));
+      setSaved(true);
       } catch (error) {
         console.error('Error saving CV data to localStorage:', error);
         
@@ -2369,6 +2344,7 @@ export default function CVBuilder() {
         try {
           const sanitizedData = sanitizeCvData(cvData);
           localStorage.setItem('cv-builder-data', JSON.stringify(sanitizedData));
+          setSaved(true);
           
           // Update state with sanitized data
           setCvData(sanitizedData);
@@ -2848,13 +2824,13 @@ export default function CVBuilder() {
         <div className="bg-white rounded-lg shadow-lg overflow-hidden">
           {/* Backup / restore and clear - top right */}
           <div className="flex flex-wrap justify-end items-center gap-2 p-3 sm:p-4 md:p-6 pb-0">
-            <button
+            {(currentStep > 0 || !showExample) && <button
               type="button"
               onClick={saveBackup}
               className="px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 rounded-lg border border-gray-300"
             >
               Save backup (.json)
-            </button>
+            </button>}
             <button
               type="button"
               onClick={() => {
@@ -2878,7 +2854,7 @@ export default function CVBuilder() {
                 if (file) void restoreBackup(file);
               }}
             />
-              <button
+              {(currentStep > 0 || !showExample) && <button
               onClick={handleClear}
               className="flex items-center space-x-1 sm:space-x-2 px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors duration-200 border border-blue-200"
               aria-label="Start from beginning"
@@ -2888,7 +2864,7 @@ export default function CVBuilder() {
               </svg>
               <span className="hidden sm:inline">Start from Beginning</span>
               <span className="sm:hidden">Reset</span>
-              </button>
+              </button>}
       </div>
           {backupError && (
             <div role="alert" className="mx-3 mt-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800 sm:mx-4 md:mx-6">
@@ -2897,12 +2873,14 @@ export default function CVBuilder() {
           )}
 
           <SavedCvs
+            hideWhenEmpty={currentStep === 0 && showExample}
             suggestedName={cvData.jobTitle || cvData.fullName}
             currentCv={() => makeBackup(cvData, cvStyle, cvLayout, selectedTemplate?.id)}
             onOpen={loadCv}
           />
 
           <div className="p-3 sm:p-4 md:p-6 pt-2 sm:pt-3 md:pt-4">
+            {currentStep > 0 && <StepBar current={currentStep} filled={filled} saved={saved} onGoTo={changeStep} />}
             <div
               className={`mb-4 sm:mb-6 md:mb-8 step-content ${
                 showLivePreview && livePreviewOpen ? 'grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,460px)]' : ''
@@ -2928,12 +2906,15 @@ export default function CVBuilder() {
                     </div>
                     {livePreviewOpen && (
                       <div id="cv-live-preview" data-testid="cv-live-preview" className="max-h-[75vh] overflow-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-                        <CvPreview data={cvData} style={cvStyle} template={selectedTemplate} layout={cvLayout} />
+                        {showExample && <p className="border-b border-blue-100 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-900">Example only. It disappears when you start typing.</p>}
+                        <div className={showExample ? 'opacity-60' : undefined}>
+                          <CvPreview data={showExample ? exampleCv : cvData} style={cvStyle} template={selectedTemplate} layout={showExample ? undefined : cvLayout} />
+                        </div>
                       </div>
                     )}
                     {livePreviewOpen && (
                       <p className="mt-2 text-xs text-gray-500">
-                        Template: {selectedTemplate?.name || 'Classic ATS'}. Change it in step 9. Empty sections are hidden automatically.
+                        Template: {selectedTemplate?.name || 'Classic ATS'}. Change it under Design. Empty sections are hidden automatically.
                       </p>
                     )}
                   </div>
