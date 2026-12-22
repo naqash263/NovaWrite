@@ -247,8 +247,7 @@ fi
 # below migrates or caches until the cause is known. Pending migrations are only listed:
 # run them with the "Database Management" workflow after a backup.
 echo -e "${BLUE}🩺 Checking that Laravel commands run...${NC}"
-php composer.phar install --no-dev --dry-run --no-interaction --no-ansi 2>&1 | grep -vE "^ +- (Install|Upgrad|Remov|Downgrad)" | head -n 25
-if php ../scripts/check-artisan.php; then
+if bash ../scripts/backend-packages.sh repair; then
   ARTISAN_WORKS=1
 else
   ARTISAN_WORKS=0
@@ -303,7 +302,11 @@ cp -r ../frontend/dist/* ~/naqashthaheem.com/public_html/
 # Deploy backend to api directory
 echo -e "${BLUE}📁 Deploying backend to api directory...${NC}"
 mkdir -p ~/naqashthaheem.com/public_html/api
-cp -r . ~/naqashthaheem.com/public_html/api/
+tar --exclude=./vendor -cf - . | tar -xf - -C ~/naqashthaheem.com/public_html/api
+# Never replace working live packages with packages Laravel cannot start from
+if [ "$ARTISAN_WORKS" = 1 ]; then
+  bash ../scripts/backend-packages.sh swap
+fi
 
 # Set up .htaccess for API
 echo -e "${BLUE}⚙️ Setting up API routing...${NC}"
@@ -361,6 +364,9 @@ cat > ~/naqashthaheem.com/public_html/assets/.htaccess << 'EOF'
     Header set Cache-Control "public, max-age=31536000, immutable"
 </IfModule>
 EOF
+
+echo -e "${BLUE}🩺 Checking the live API...${NC}"
+bash ~/naqashthaheem.com/scripts/backend-packages.sh verify || exit 1
 
 echo -e "${GREEN}✅ Deployment completed successfully!${NC}"
 echo -e "${BLUE}🌐 Your site is now live at: https://naqashthaheem.com${NC}"
