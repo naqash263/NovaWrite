@@ -22,8 +22,8 @@ export function makeBackup(data: CVData, style: CVStyle, layout: CvLayout, templ
   return JSON.stringify(backup, null, 2);
 }
 
-const ARRAY_KEYS = ['workExperience', 'education', 'projects', 'certificates', 'languages', 'achievements', 'references', 'interests'] as const;
-const STRING_KEYS = ['fullName', 'jobTitle', 'email', 'phoneNumber', 'address', 'profilePictureUrl', 'professionalSummary', 'skills', 'jobDescription', 'nationality', 'visaStatus', 'drivingLicence', 'noticePeriod'] as const;
+const ARRAY_KEYS = ['workExperience', 'education', 'projects', 'certificates', 'languages', 'achievements', 'references', 'interests', 'customSections'] as const;
+const STRING_KEYS = ['fullName', 'jobTitle', 'email', 'phoneNumber', 'address', 'profilePictureUrl', 'professionalSummary', 'skills', 'jobDescription', 'nationality', 'visaStatus', 'drivingLicence', 'noticePeriod', 'linkedin', 'website'] as const;
 
 /** Keeps only known fields with the right types; everything else falls back to the defaults. */
 export function sanitizeCvData(value: unknown): CVData {

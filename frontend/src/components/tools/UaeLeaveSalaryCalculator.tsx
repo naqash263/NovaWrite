@@ -536,7 +536,7 @@ export default function UaeLeaveSalaryCalculator() {
         </p>
         <h3 className="mt-5 text-lg font-semibold text-gray-900">Carrying leave forward</h3>
         <p className="mt-2 text-gray-700">
-          With your employer&rsquo;s agreement you can carry forward up to half of a year&rsquo;s leave, or take a cash allowance for it at the wage
+          You can carry forward up to half of a year&rsquo;s leave, or agree with your employer to take a cash allowance for it at the wage
           you earned when the leave fell due (Executive Regulations). Your employer cannot stop you from using accrued leave for more than two
           years. Whatever is still unused when employment ends is paid out with your final settlement, within 14 days, together with your{' '}
           <Link to="/resources/utility-tools/uae-gratuity-calculator" className="text-blue-700 underline hover:text-blue-800">

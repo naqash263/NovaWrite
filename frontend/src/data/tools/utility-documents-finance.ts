@@ -254,6 +254,9 @@ export const utilityDocumentsFinanceTools: ToolContent[] = [
       'jafza gratuity calculator',
       'gratuity calculation uae labour law',
       'eosb calculator uae',
+      'end of service calculator',
+      'end of benefits calculator uae',
+      'how much gratuity after 2 years in uae',
     ],
     answer:
       'UAE gratuity is 21 days of basic wage for each of the first five years of service and 30 days for each later year, pro-rata for part years, capped at two years’ wage (Article 51, Federal Decree-Law No. 33 of 2021). You need one year of continuous service, and unpaid absence does not count. Example: AED 10,000 basic for 7 years gives AED 55,000.',
@@ -278,7 +281,7 @@ export const utilityDocumentsFinanceTools: ToolContent[] = [
       {
         question: 'How is gratuity calculated in the UAE?',
         answer:
-          'Under Article 51 of Federal Decree-Law No. 33 of 2021, a full-time employee with at least one year of continuous service gets 21 days of basic wage for each of the first five years and 30 days for each year after that. Part years are paid pro-rata, the total cannot exceed two years’ wage, and allowances are excluded. The daily wage is usually basic salary ÷ 30; some employers annualise (× 12 ÷ 365), which you can pick under Advanced options.',
+          'Under Article 51 of Federal Decree-Law No. 33 of 2021, a full-time employee with at least one year of continuous service gets 21 days of basic wage for each of the first five years and 30 days for each year after that. Part years are paid pro-rata, the total cannot exceed two years’ wage, and allowances are excluded. The daily wage is usually basic salary ÷ 30; some employers annualise (× 12 ÷ 365), which you can pick under Advanced options. After 2 years on AED 10,000 basic, that is 42 days, or AED 14,000.',
       },
       {
         question: 'Is this the same as the MOHRE gratuity calculator?',
@@ -369,6 +372,7 @@ export const utilityDocumentsFinanceTools: ToolContent[] = [
       'unused leave payment uae',
       'annual leave entitlement uae',
       'leave salary uae labour law',
+      'uae labour law leave salary',
       'final settlement leave salary uae',
     ],
     answer:
@@ -394,7 +398,7 @@ export const utilityDocumentsFinanceTools: ToolContent[] = [
       {
         question: 'How many days of annual leave do I get in the UAE?',
         answer:
-          'Under Article 29 of Federal Decree-Law No. 33 of 2021, a private-sector employee gets at least 30 calendar days of paid annual leave for each year of service. Between six months and one year of service you earn 2 days for each month, and when employment ends you are paid for the fraction of the last year. Under six months there is no statutory paid leave.',
+          'Under Article 29 of Federal Decree-Law No. 33 of 2021, a private-sector employee gets at least 30 calendar days of paid annual leave for each year of service. Between six months and one year of service you earn 2 days for each month, and when employment ends you are paid for the fraction of the last year. Under six months there is no statutory paid leave. Public holidays inside your leave count as leave days unless your contract says otherwise.',
       },
       {
         question: 'Is leave salary paid on basic salary or full salary?',
@@ -409,12 +413,12 @@ export const utilityDocumentsFinanceTools: ToolContent[] = [
       {
         question: 'Can I carry forward annual leave to next year?',
         answer:
-          'With your employer’s agreement you can carry forward up to half of a year’s leave, or agree a cash allowance for it at the wage you earned when it fell due (Executive Regulations, Cabinet Resolution No. 1 of 2022). Your employer cannot stop you from using accrued leave for more than two years.',
+          'You can carry forward up to half of a year’s leave to the next year, or agree with your employer to take a cash allowance at the wage you earned when it fell due (Executive Regulations, Cabinet Resolution No. 1 of 2022, Article 19). Your employer cannot stop you from using accrued leave for more than two years.',
       },
       {
         question: 'Does this apply in DIFC, ADGM or free zones?',
         answer:
-          'It follows the mainland federal labour law, which also applies in most free zones. DIFC and ADGM have their own employment laws with different leave rules, so check those instead. Your contract or company policy can also give more leave than the legal minimum.',
+          'It follows the mainland federal labour law, which also applies in most free zones. DIFC and ADGM have their own employment laws with different leave rules, so check those instead. Your contract can also give more leave than the legal minimum. Part-time employees earn leave in proportion to their contracted hours, with a minimum of five working days a year.',
       },
     ],
     related: ['uae-gratuity-calculator', 'uae-overtime-calculator', 'uae-vat-calculator', 'date-calculator'],
@@ -449,7 +453,7 @@ export const utilityDocumentsFinanceTools: ToolContent[] = [
         'Runs entirely in your browser; salary details are never sent anywhere',
       ],
     },
-    reviewed: '2026-09-29',
+    reviewed: '2026-12-22',
   },
   {
     slug: 'uae-overtime-calculator',
@@ -473,9 +477,9 @@ export const utilityDocumentsFinanceTools: ToolContent[] = [
       'hourly rate calculator uae',
     ],
     answer:
-      'UAE overtime is paid at the hourly basic wage plus at least 25%, or plus 50% between 10 pm and 4 am (not for shift workers), under Article 19 of Federal Decree-Law No. 33 of 2021. Rest-day or public-holiday work earns a day off or pay plus 50%. Hourly wage = basic salary ÷ 30 ÷ 8, so AED 6,000 basic gives AED 25 an hour.',
+      'UAE overtime is paid at the hourly basic wage plus at least 25%, or plus 50% between 10 pm and 4 am (not for shift workers), under Article 19 of Federal Decree-Law No. 33 of 2021. Rest-day or holiday work earns a day off, or the day’s wage plus 50% of basic. Hourly wage = basic salary ÷ 30 ÷ 8, so AED 6,000 basic gives AED 25 an hour.',
     howTo: [
-      'Enter your basic monthly salary in AED.',
+      'Enter your basic monthly salary in AED and any monthly allowances.',
       'Enter your normal hours per day and working days per week.',
       'Enter overtime hours split into regular, night (10 pm–4 am) and rest day or public holiday hours.',
       'Choose the period the hours cover so the daily and 3-week limits can be checked.',
@@ -483,7 +487,7 @@ export const utilityDocumentsFinanceTools: ToolContent[] = [
     ],
     features: [
       'Hourly basic wage from monthly salary and normal daily hours',
-      'Pay per overtime type: +25% regular, +50% night (10 pm–4 am) and +50% rest day or public holiday',
+      'Pay per overtime type: +25% regular, +50% night (10 pm–4 am), and the normal day’s wage with allowances +50% of basic for rest days and public holidays',
       'Shift-worker option that removes the night premium, as Article 19 requires',
       'Warnings above 8 normal hours a day or 48 a week, 2 overtime hours a day and 144 hours in 3 weeks',
       'Hourly method choice (÷ 30 ÷ daily hours, × 12 ÷ 365, or × 12 ÷ 52 ÷ weekly hours) and optional allowances',
@@ -504,12 +508,12 @@ export const utilityDocumentsFinanceTools: ToolContent[] = [
       {
         question: 'What do I get for working on a rest day or public holiday?',
         answer:
-          'Your employer must give you a substitute day off, or pay the wage for the hours worked plus at least 50% of the basic wage. That is 150% of your hourly basic wage for each hour. You cannot be required to work more than two consecutive rest days, except daily-wage workers.',
+          'Your employer must give you a substitute day off, or pay your normal wage for that day plus at least 50% of the basic wage for it (Articles 19 and 28). The normal wage includes allowances. With AED 6,000 basic, AED 3,000 allowances and an 8-hour day, that is AED 300 + AED 100 = AED 400. You cannot be required to work more than two consecutive rest days, except daily-wage workers.',
       },
       {
         question: 'How many overtime hours are allowed in the UAE?',
         answer:
-          'Normal hours are capped at 8 a day or 48 a week, reduced by 2 hours a day in Ramadan. Overtime may not exceed 2 hours a day unless the work is needed to prevent a serious loss or accident, and total working hours may not exceed 144 in any three weeks. Some roles, such as senior managers, are exempt from these limits.',
+          'Normal hours are capped at 8 a day or 48 a week, reduced by 2 hours a day in Ramadan. Overtime may not exceed 2 hours a day unless the work is needed to prevent a serious loss or accident, and total working hours may not exceed 144 in any three weeks. Some roles, such as board members and senior managers, are exempt, and continuous-shift work may average up to 56 hours a week.',
       },
       {
         question: 'Does this apply in DIFC, ADGM or free zones?',
@@ -549,7 +553,7 @@ export const utilityDocumentsFinanceTools: ToolContent[] = [
         'Runs entirely in your browser; salary details are never sent anywhere',
       ],
     },
-    reviewed: '2026-09-29',
+    reviewed: '2026-12-22',
   },
   {
     slug: 'uae-vat-calculator',
@@ -559,13 +563,15 @@ export const utilityDocumentsFinanceTools: ToolContent[] = [
     name: 'UAE VAT Calculator',
     icon: '🧾',
     summary: 'Add 5% UAE VAT to a price, extract VAT from a VAT-inclusive total, work back from a VAT amount or total a multi-line invoice.',
-    seoTitle: 'UAE VAT Calculator: Add or Remove 5% VAT',
+    seoTitle: 'UAE VAT Calculator Online: Add or Reverse 5% VAT',
     seoDescription:
       'Free UAE VAT calculator: add 5% VAT to a price, extract VAT from a VAT-inclusive total with 5/105, work back from a VAT amount or total invoice lines.',
     keywords: [
       'uae vat calculator',
       'vat calculator uae',
       '5% vat calculator',
+      'online vat calculator uae',
+      'how to calculate vat in uae',
       'reverse vat calculator uae',
       'remove vat calculator',
       'vat inclusive calculator dubai',

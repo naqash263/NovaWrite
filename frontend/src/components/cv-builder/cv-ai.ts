@@ -86,7 +86,7 @@ const proficiency = (v: unknown): CVData['languages'][number]['proficiency'] => 
 export function normalizeAiCv(raw: Raw): Partial<CVData> {
   const out: Partial<CVData> = {};
   const has = (key: string) => raw[key] !== undefined && raw[key] !== null;
-  for (const key of ['fullName', 'jobTitle', 'email', 'phoneNumber', 'address', 'professionalSummary'] as const) if (has(key)) out[key] = str(raw[key]);
+  for (const key of ['fullName', 'jobTitle', 'email', 'phoneNumber', 'address', 'professionalSummary', 'linkedin', 'website'] as const) if (has(key)) out[key] = str(raw[key]);
   if (has('workExperience'))
     out.workExperience = objects(raw.workExperience).map((e) => ({
       jobTitle: str(e.jobTitle ?? e.title ?? e.position),

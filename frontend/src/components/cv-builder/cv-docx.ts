@@ -1,7 +1,7 @@
 // Builds an ATS-friendly Word (.docx) CV from the builder data: one column, real
 // headings and plain paragraphs so applicant tracking systems can parse it.
 import type { CVData } from './cv-form';
-import { applyHiddenSections, formatDateRange, formatMonth, normalizeLayout, personalDetails, SECTION_TITLES, type CvLayout, type SectionKey } from './cv-sections';
+import { applyHiddenSections, customSections, descriptionLines, formatDateRange, formatMonth, normalizeLayout, personalDetails, profileLinks, SECTION_TITLES, type CvLayout, type SectionKey } from './cv-sections';
 
 type Entry = Record<string, unknown>;
 
@@ -25,7 +25,9 @@ export async function buildCvDocx(
 ): Promise<Blob> {
   const sectionLayout = normalizeLayout(layout.sections);
   data = applyHiddenSections(data, sectionLayout.hidden);
-  const { Document, Packer, Paragraph, TextRun, HeadingLevel, BorderStyle, TabStopType } = await import('docx');
+  const page = PAGE_SIZES[(layout.pageSize || 'a4').toLowerCase()] ?? PAGE_SIZES.a4;
+  const margin = MARGINS[layout.margins || 'normal'] ?? MARGINS.normal;
+  const { Document, ExternalHyperlink, Packer, Paragraph, TextRun, HeadingLevel, BorderStyle, TabStopType } = await import('docx');
   const color = accentColor.replace('#', '').slice(0, 6) || '1D4ED8';
   const children: InstanceType<typeof Paragraph>[] = [];
 
@@ -40,23 +42,23 @@ export async function buildCvDocx(
     );
   const itemLine = (title: string, right: string) =>
     new Paragraph({
-      tabStops: [{ type: TabStopType.RIGHT, position: 9600 }],
+      tabStops: [{ type: TabStopType.RIGHT, position: page.width - margin * 2 }],
       spacing: { before: 80 },
       children: [new TextRun({ text: title, bold: true }), ...(right ? [new TextRun({ text: `\t${right}`, color: '6B7280' })] : [])],
     });
   const plain = (value: string, opts: { italics?: boolean } = {}) => new Paragraph({ children: [new TextRun({ text: value, italics: opts.italics })] });
   const lines = (value: string) =>
-    value
-      .split(/\n+/)
-      .map((l) => l.trim())
-      .filter(Boolean)
-      .forEach((l) => children.push(/^[-•*]\s+/.test(l) ? new Paragraph({ text: l.replace(/^[-•*]\s+/, ''), bullet: { level: 0 } }) : plain(l)));
+    descriptionLines(value).forEach((l) => children.push(l.bullet ? new Paragraph({ text: l.text, bullet: { level: 0 } }) : plain(l.text)));
+  const link = (value: unknown) => {
+    const url = text(value);
+    if (/^https?:\/\//i.test(url)) children.push(new Paragraph({ children: [new ExternalHyperlink({ link: url, children: [new TextRun({ text: url, style: 'Hyperlink' })] })] }));
+  };
 
   children.push(
     new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun({ text: text(data.fullName) || 'Your Name', bold: true, size: 40 })] }),
   );
   if (text(data.jobTitle)) children.push(new Paragraph({ children: [new TextRun({ text: text(data.jobTitle), color, size: 26 })] }));
-  const contact = [data.email, data.phoneNumber, data.address].map(text).filter(Boolean).join('  |  ');
+  const contact = [data.email, data.phoneNumber, data.address, ...profileLinks(data)].map(text).filter(Boolean).join('  |  ');
   if (contact) children.push(new Paragraph({ spacing: { after: 120 }, children: [new TextRun({ text: contact, color: '4B5563' })] }));
   const details = personalDetails(data)
     .map((d) => `${d.label}: ${d.value}`)
@@ -99,7 +101,7 @@ export async function buildCvDocx(
         children.push(itemLine(text(p.name), text(p.startDate) ? range(p.startDate, p.endDate) : ''));
         if (text(p.technologies)) children.push(plain(`Technologies: ${text(p.technologies)}`, { italics: true }));
         if (text(p.description)) lines(text(p.description));
-        if (text(p.url)) children.push(plain(text(p.url)));
+        link(p.url);
       });
     },
     certificates: () => {
@@ -109,6 +111,7 @@ export async function buildCvDocx(
       certificates.forEach((c) => {
         children.push(itemLine([text(c.name), text(c.issuer)].filter(Boolean).join(', '), formatMonth(c.date)));
         if (text(c.credentialId)) children.push(plain(`Credential ID: ${text(c.credentialId)}`));
+        link(c.url);
       });
     },
     achievements: () => {
@@ -140,8 +143,14 @@ export async function buildCvDocx(
       heading(SECTION_TITLES.references);
       references.forEach((r) => {
         children.push(itemLine(text(r.name), ''));
-        const detail = [r.position, r.company, r.email, r.phone].map(text).filter(Boolean).join(' | ');
+        const detail = [r.position ?? r.title, r.company ?? r.organization, r.email, r.phone].map(text).filter(Boolean).join(' | ');
         if (detail) children.push(plain(detail));
+      });
+    },
+    custom: () => {
+      customSections(data).forEach((s) => {
+        heading(s.title);
+        lines(s.content);
       });
     },
   };
@@ -155,11 +164,8 @@ export async function buildCvDocx(
       {
         properties: {
           page: {
-            size: PAGE_SIZES[(layout.pageSize || 'a4').toLowerCase()] ?? PAGE_SIZES.a4,
-            margin: (() => {
-              const m = MARGINS[layout.margins || 'normal'] ?? MARGINS.normal;
-              return { top: m, bottom: m, left: m, right: m };
-            })(),
+            size: page,
+            margin: { top: margin, bottom: margin, left: margin, right: margin },
           },
         },
         children,

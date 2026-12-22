@@ -13,6 +13,7 @@ export const SECTION_KEYS = [
   'languages',
   'interests',
   'references',
+  'custom',
 ] as const;
 
 export type SectionKey = (typeof SECTION_KEYS)[number];
@@ -29,6 +30,7 @@ export const SECTION_TITLES: Record<SectionKey, string> = {
   languages: 'Languages',
   interests: 'Interests',
   references: 'References',
+  custom: 'Additional sections',
 };
 
 export interface CvLayout {
@@ -68,9 +70,57 @@ export function applyHiddenSections(data: CVData, hidden: SectionKey[]): CVData 
     if (key === 'summary') out.professionalSummary = '';
     else if (key === 'experience') out.workExperience = [];
     else if (key === 'skills') out.skills = '';
+    else if (key === 'custom') out.customSections = [];
     else out[key] = [];
   }
   return out;
+}
+
+/** The user's own sections (Volunteering, Publications, …) that have a title and some text. */
+export function customSections(data: Partial<CVData>): { title: string; content: string }[] {
+  return (Array.isArray(data.customSections) ? data.customSections : [])
+    .map((s) => ({ title: String(s?.title ?? '').trim(), content: String(s?.content ?? '').trim() }))
+    .filter((s) => s.title && s.content);
+}
+
+/** LinkedIn and website as shown on a CV: no "https://www." and no trailing slash. */
+export function profileLinks(data: Partial<CVData>): string[] {
+  return [data.linkedin, data.website]
+    .map((v) => String(v ?? '').trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/+$/, ''))
+    .filter(Boolean);
+}
+
+/** Swaps an entry with its neighbour; returns the same array when it cannot move. */
+export function moveItem<T>(items: T[], index: number, direction: -1 | 1): T[] {
+  const to = index + direction;
+  if (index < 0 || to < 0 || to >= items.length) return items;
+  const next = [...items];
+  [next[index], next[to]] = [next[to], next[index]];
+  return next;
+}
+
+/** "2021-03", "Mar 2021" or "2021" as a month number for sorting and checks; null when unreadable. */
+export function monthNumber(value: unknown): number | null {
+  const text = String(value ?? '').trim();
+  const iso = /^(\d{4})-(\d{2})/.exec(text);
+  if (iso) return Number(iso[1]) * 12 + Number(iso[2]) - 1;
+  const named = /^([A-Za-z]{3})[a-z]*\.?,? (\d{4})$/.exec(text);
+  const month = named ? MONTHS.findIndex((m) => m.toLowerCase() === named[1].toLowerCase()) : -1;
+  if (named && month >= 0) return Number(named[2]) * 12 + month;
+  return /^\d{4}$/.test(text) ? Number(text) * 12 : null;
+}
+
+/** Newest first: current jobs, then by end date, then by start date. Undated entries stay last. */
+export function sortNewestFirst<T extends { startDate?: string; endDate?: string }>(items: T[]): T[] {
+  const key = (e: T): [number, number] => {
+    const start = monthNumber(e.startDate) ?? -1;
+    const end = monthNumber(e.endDate) ?? (start >= 0 ? Infinity : -1);
+    return [end, start];
+  };
+  return items
+    .map((item, i) => ({ item, i, k: key(item) }))
+    .sort((a, b) => (a.k[0] === b.k[0] ? b.k[1] - a.k[1] : b.k[0] > a.k[0] ? 1 : -1) || a.i - b.i)
+    .map((x) => x.item);
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

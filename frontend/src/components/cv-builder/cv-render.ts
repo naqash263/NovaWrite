@@ -2,7 +2,7 @@
 // live preview and the HTML/PDF/TXT exports.
 import type { CVData } from "./cv-form";
 import { builtinTemplate } from "./builtin-template";
-import { applyHiddenSections, descriptionLines, formatDateRange, formatMonth, normalizeLayout, personalDetails, type CvLayout } from "./cv-sections";
+import { applyHiddenSections, customSections, descriptionLines, formatDateRange, formatMonth, normalizeLayout, personalDetails, profileLinks, type CvLayout } from "./cv-sections";
 
 export interface CvTemplateStyle {
   primaryColor: string;
@@ -189,6 +189,11 @@ const formatReferences = (references: unknown) =>
     )
     .join('');
 
+const formatCustomSections = (data: CVData) =>
+  customSections(data)
+    .map((s) => `<section class="cv-custom-section"><h3>${escapeHtml(s.title)}</h3>${descriptionHtml(s.content)}</section>`)
+    .join('');
+
 const skillsText = (skills: unknown) => (Array.isArray(skills) ? skills.map(text).filter(Boolean).join(', ') : text(skills));
 
 /** {{#if key}}…{{/if}} blocks: kept when the matching CV field is non-empty. */
@@ -216,7 +221,7 @@ const reorderSections = (doc: Document, order: string[]) => {
 };
 
 // Hide entire section if placeholder is empty
-const hideEmptySections = (html: string, order?: string[]) => {
+const hideEmptySections = (html: string, order?: string[], extraHtml = '') => {
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, 'text/html');
 
@@ -235,6 +240,13 @@ const hideEmptySections = (html: string, order?: string[]) => {
   });
 
   doc.querySelectorAll('div:empty, p:empty, section:empty, .section:empty').forEach((container) => container.remove());
+  if (extraHtml) {
+    // Admin templates written before {{customSections}} existed: add them at the end of the CV.
+    const extra = doc.createElement('div');
+    extra.dataset.section = 'custom';
+    extra.innerHTML = extraHtml;
+    (doc.querySelector('.cv-template') ?? doc.body).appendChild(extra);
+  }
   if (order) reorderSections(doc, order);
   return doc.body.innerHTML;
 };
@@ -254,13 +266,17 @@ export function renderTemplateHtml(data: CVData, style: CvTemplateStyle, templat
 
   html = processConditionals(html, data);
 
+  // Templates written before {{profileLinks}} existed show the links after the address.
+  const links = profileLinks(data);
+  const hasLinksSlot = html.includes('{{profileLinks}}');
   const photo = safeUrl(data.profilePictureUrl, true);
   const scalars: Record<string, string> = {
     fullName: escapeHtml(data.fullName),
     jobTitle: escapeHtml(data.jobTitle),
     email: escapeHtml(data.email),
     phoneNumber: escapeHtml(data.phoneNumber),
-    address: escapeHtml(data.address),
+    address: escapeHtml(hasLinksSlot ? data.address : [text(data.address), ...links].filter(Boolean).join(' · ')),
+    profileLinks: links.map((l) => `<span>${escapeHtml(l)}</span>`).join(''),
     professionalSummary: escapeHtml(data.professionalSummary),
     profilePictureUrl: photo,
     profileImage: photo,
@@ -278,7 +294,9 @@ export function renderTemplateHtml(data: CVData, style: CvTemplateStyle, templat
     achievements: formatAchievements(data.achievements),
     interests: formatInterests(data.interests),
     references: formatReferences(data.references),
+    customSections: formatCustomSections(data),
   };
+  const extraHtml = html.includes('{{customSections}}') ? '' : blocks.customSections;
 
   html = html.replace(/\{\{(\w+)\}\}/g, (match, key: string) => {
     if (key in scalars) return scalars[key];
@@ -286,6 +304,6 @@ export function renderTemplateHtml(data: CVData, style: CvTemplateStyle, templat
     return match;
   });
 
-  return hideEmptySections(html, sectionLayout?.order);
+  return hideEmptySections(html, sectionLayout?.order, extraHtml);
 }
 

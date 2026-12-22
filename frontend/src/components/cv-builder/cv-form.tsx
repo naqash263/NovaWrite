@@ -87,6 +87,10 @@ const cvSchema = z.object({
   visaStatus: z.string().optional(),
   drivingLicence: z.string().optional(),
   noticePeriod: z.string().optional(),
+  linkedin: z.string().optional(),
+  website: z.string().optional(),
+  // The user's own sections, e.g. Volunteering or Publications.
+  customSections: z.array(z.object({ title: z.string(), content: z.string() })).optional(),
 });
 
 export type CVData = z.infer<typeof cvSchema>;
@@ -129,6 +133,9 @@ export const defaultCVData: CVData = {
     visaStatus: "",
     drivingLicence: "",
     noticePeriod: "",
+    linkedin: "",
+    website: "",
+    customSections: [],
 };
 
 type CvFormProps = {

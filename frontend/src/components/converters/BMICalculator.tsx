@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { CopyButton, parseNumberInput } from './UnitConverter';
 
-type UnitSystem = 'metric' | 'imperial';
+type UnitSystem = 'metric' | 'mixed' | 'imperial';
 
 const LB = 0.45359237; // kg, exact
 const IN = 0.0254; // m, exact
@@ -35,7 +35,7 @@ export default function BMICalculator() {
   let heightM: number | null = null;
   let weightKg: number | null = null;
 
-  const nums = system === 'metric' ? [kg, cm] : [lb, ft, inches];
+  const nums = system === 'metric' ? [kg, cm] : [system === 'mixed' ? kg : lb, ft, inches];
   const parsed = nums.map(parseNumberInput);
   const filled = system === 'metric' ? parsed.every((v) => v !== null) : parsed[0] !== null && (parsed[1] !== null || parsed[2] !== null);
 
@@ -45,19 +45,19 @@ export default function BMICalculator() {
     weightKg = parsed[0]!;
     heightM = parsed[1]! / 100;
   } else {
-    weightKg = parsed[0]! * LB;
+    weightKg = parsed[0]! * (system === 'mixed' ? 1 : LB);
     heightM = ((parsed[1] ?? 0) * 12 + (parsed[2] ?? 0)) * IN;
   }
 
   if (!error && heightM !== null && weightKg !== null) {
     if (heightM < 0.5 || heightM > 2.8) error = system === 'metric' ? 'Enter a height between 50 and 280 cm.' : 'Enter a height between 1 ft 8 in and 9 ft 2 in.';
-    else if (weightKg < 2 || weightKg > 650) error = system === 'metric' ? 'Enter a weight between 2 and 650 kg.' : 'Enter a weight between 5 and 1,430 lb.';
+    else if (weightKg < 2 || weightKg > 650) error = system !== 'imperial' ? 'Enter a weight between 2 and 650 kg.' : 'Enter a weight between 5 and 1,430 lb.';
   }
 
   const bmi = !error && heightM && weightKg ? weightKg / heightM ** 2 : null;
   const category = bmi !== null ? categoryFor(bmi) : null;
   const healthy = heightM && !error ? { min: 18.5 * heightM ** 2, max: 24.9 * heightM ** 2 } : null;
-  const fmtWeight = (kgValue: number) => (system === 'metric' ? `${kgValue.toFixed(1)} kg` : `${(kgValue / LB).toFixed(1)} lb`);
+  const fmtWeight = (kgValue: number) => (system !== 'imperial' ? `${kgValue.toFixed(1)} kg` : `${(kgValue / LB).toFixed(1)} lb`);
   const markerPct = bmi !== null ? Math.min(100, Math.max(0, ((bmi - 15) / (40 - 15)) * 100)) : 0;
 
   const clear = () => {
@@ -101,8 +101,9 @@ export default function BMICalculator() {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <div className="flex gap-2" role="group" aria-label="Units">
+      <div className="flex flex-col gap-2 sm:flex-row" role="group" aria-label="Units">
         {tab('metric', 'Metric (kg, cm)')}
+        {tab('mixed', 'kg and feet')}
         {tab('imperial', 'US / Imperial (lb, ft, in)')}
       </div>
 
@@ -113,7 +114,7 @@ export default function BMICalculator() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {numberInput('lb', 'Weight (lb)', lb, setLb, 'e.g. 160')}
+          {system === 'mixed' ? numberInput('kg', 'Weight (kg)', kg, setKg, 'e.g. 70') : numberInput('lb', 'Weight (lb)', lb, setLb, 'e.g. 160')}
           {numberInput('ft', 'Height (ft)', ft, setFt, 'e.g. 5')}
           {numberInput('in', 'Height (in)', inches, setInches, 'e.g. 9')}
         </div>

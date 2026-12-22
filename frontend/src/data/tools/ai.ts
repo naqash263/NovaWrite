@@ -345,13 +345,14 @@ export const aiTools: ToolContent[] = [
     name: 'Keyword Extractor',
     icon: '🔑',
     summary: 'Extract the main keywords from any text with AI, with counts and density',
-    seoTitle: 'Keyword Extractor: Free AI Tool to Find Keywords in Text',
+    seoTitle: 'Keyword Finder: Extract Keywords From Text, Free',
     seoDescription:
       'Free AI keyword extractor: pull the main keywords and phrases from up to 10,000 characters of text, see how often each appears, and export to CSV.',
     keywords: [
       'keyword extractor',
       'extract keywords from text',
       'keyword finder',
+      'keyword finder from text',
       'ai keyword extractor',
       'keyword density checker',
       'seo keywords from text',

@@ -145,8 +145,8 @@ could not verify, so the tool presents ÷ 30 as practice, not law.
 | Normal hours at most 8 a day or 48 a week (2 hours less in Ramadan) | Warnings above 8 h/day and 48 h/week; Ramadan in text and FAQ | Art. 17; u.ae working hours page |
 | Overtime = normal-hours pay on the **basic** wage + at least 25% | +25% on the hourly basic wage (× 1.25 per hour) | Art. 19(2); MOHRE "Dear Worker – Know Your Rights"; u.ae ("remuneration (which is based on basic salary)"); Khaleej Times; Bracewell |
 | 10 pm–4 am: at least 50%, not for shift workers | +50%; "I work in shifts" option drops night hours to +25% | Art. 19(3); MOHRE Dear Worker; u.ae |
-| Rest day: substitute rest day, or the day's wage + at least 50% of the basic wage; max 2 consecutive rest days (except daily-wage workers) | Rest-day / public-holiday hours at × 1.5 of the hourly base | Art. 19(4)–(5) as quoted by Emirates 24/7, legaleagle.ae; MOHRE Dear Worker |
-| Public holiday: another day off for each day, or the day's wage + at least 50% of the basic wage | Same × 1.5 category | Art. 28 (quoted by Gulf News / Emirates 24/7) |
+| Rest day: substitute rest day, or the day's wage + at least 50% of the basic wage; max 2 consecutive rest days (except daily-wage workers) | Normal hourly wage **including allowances** + 50% of the hourly **basic** wage (× 1.5 when there are no allowances) | Art. 19(4)–(5) as quoted by Emirates 24/7, legaleagle.ae; MOHRE Dear Worker |
+| Public holiday: another day off for each day, or the day's wage + at least 50% of the basic wage | Same category | Art. 28 (quoted by Gulf News / Emirates 24/7) |
 | Overtime at most 2 h/day (except to prevent serious loss or accident); total hours at most 144 per 3 weeks | Warnings: average (regular + night) overtime per working day > 2; (normal + all overtime hours) scaled to 3 weeks > 144 | Art. 19(1); Executive Regulations Art. 15(3) |
 | Some categories exempt from the hour limits | Mentioned in disclaimer and FAQ | Executive Regulations Art. 15(4) (snippet) |
 | Hourly rate convention | Default basic ÷ 30 ÷ normal daily hours. **Options**: × 12 ÷ 365 ÷ daily hours (Emirates 24/7, Bayzat), × 12 ÷ 52 ÷ weekly hours | Law does not fix a divisor; ÷ 30 ÷ 8 used by Khaleej Times' example and most guides |
@@ -156,9 +156,32 @@ The "period" input (one week, three weeks, one month = 30 days) is only used for
 48-hour week any sustained overtime exceeds 144 hours per 3 weeks; the warning reports this literally, as
 Article 19(1) is written. Premiums above the legal minimum are in the backlog.
 
-Simplification: for rest-day work the law pays "the wage for that day" plus 50% of the *basic* wage. With the
-default basic-salary base this is exactly 150% of the hourly basic wage. With the allowances option the tool
-applies 150% to the full hourly wage, i.e. it assumes the more generous contract also pays the premium on it.
+With the "basic + allowances" contract option, the premium is also paid on the full wage.
+
+### Review of 2026-12-22
+
+Online check of the leave salary and overtime rules. This is desk research, not a legal opinion: official sites
+could not be opened directly, so the wording comes from search extracts of MOHRE, u.ae, uaelegislation.gov.ae and
+the full-text translation on polaris.ae, cross-checked with payroll and law-firm guides.
+
+| Rule | Finding |
+| --- | --- |
+| Rest day / public holiday pay | **Corrected.** Articles 19(4) and 28 pay the normal day's wage plus at least 50% of the *basic* wage. The tool paid 150% of basic only, which was too low for anyone with allowances. Matches the worked example published by a payroll guide (AED 9,000 total, AED 6,000 basic: 300 + 100 = AED 400 a day) and the reading by Kohen Avocats |
+| Overtime +25%, night +50%, shift workers excluded from the night rate | Confirmed (Article 19(2) and (3); MOHRE worker guide; u.ae). Pay for shift workers' night overtime at +25% is our reading of the general rule |
+| 2 h/day and 144 h per 3 weeks; continuous shifts may average 56 h/week | Confirmed (Executive Regulations Article 15) |
+| 30 days a year, 2 days a month from 6 to 12 months, part of the last year paid at exit | Confirmed (Article 29) |
+| Full pay during leave, basic wage for unused leave at exit | Confirmed (Article 29; Executive Regulations Article 19) |
+| Carry-forward of up to half | Wording corrected: the worker may carry it forward, *or* agree with the employer on cash (Executive Regulations Article 19) |
+| Part-time leave | Added to the FAQ: proportional, minimum 5 working days (Executive Regulations Article 18). Not calculated |
+| Under 6 months of service | Sources disagree on leavers in probation; the default stays 0 days with the existing option |
+| ÷ 30 daily wage | Still practice, not a statutory divisor |
+| Decree-law announced 17 December 2026 | Announced changes cover fictitious establishments, absence and extra maternity leave. No change to annual leave or overtime was reported; the full text was not yet published |
+
+Sources: https://polaris.ae/en/legislation/federal-decree-law-33-2021/text/,
+https://mohre.gov.ae/en/guidance-and-awareness-portal-new/employee-companies/dear-worker-know-your-rights,
+https://uaelegislation.gov.ae/en/legislations/1547/download, https://www.uaelivejobs.com/uae-public-holiday-pay,
+https://kohenavocats.com/en/public-holidays-uae-2027-holiday-work-pay/,
+https://www.mohre.gov.ae/en/media-center/news/17/12/2026/uae-government-issues-federal-decree-law-amending-certain-provisions-of-federal-decree-law
 
 ## Leave salary and overtime competitor notes
 

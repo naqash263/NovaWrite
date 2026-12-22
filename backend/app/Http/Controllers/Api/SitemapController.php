@@ -91,6 +91,8 @@ class SitemapController extends Controller
             'lead-generation-operating-system',
             'socialai-corporate-gifts',
             'smart-tuition',
+            'ai-company-contact-finder-n8n',
+            'free-online-tools-platform',
         ];
         foreach ($caseStudies as $caseStudy) {
             $xml .= $this->addUrl($baseUrl, '/case-studies/' . $caseStudy, $today, 'monthly', '0.8');

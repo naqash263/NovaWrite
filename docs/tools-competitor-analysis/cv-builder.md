@@ -50,6 +50,27 @@ Bugs found and fixed (each has a test that failed before the fix):
 
 Covered without a code change: every step and section with add / remove and live preview, template switching, persistence after reload, Word contents, labels on every visible control on all ten steps, and keyboard operation of the main flow.
 
+## Update of 2026-12-22
+
+Research (third-party 2026 comparisons, so treat as indicative): Teal and Reactive Resume offer several CV versions
+per job, builders compete on template choice and content checks, and recruiter surveys put relevance to the job,
+measurable results and a simple one-column layout first.
+
+| Added | Why |
+| --- | --- |
+| Saved CVs (named copies in the browser, with undo) | One version per job |
+| Three more built-in templates (Modern Accent, Executive Centred, Compact One-Page) | More choice, same one-column markup |
+| CV check before download | Missing contact details, date errors, job order, no numbers, few skills, length |
+| Own sections; LinkedIn and portfolio links; move and sort jobs | Were missing or only in the backlog |
+
+| Bug fixed | Test in `cv-quality.spec.ts` |
+| --- | --- |
+| Plain-text export contained the template's CSS and ran contact details together | "plain text export has the CV only…" |
+| Non-square photos were squashed in the PDF | "a portrait photo is cropped, not squashed…" |
+| Word dates used a fixed tab position, wrong for most margins | "Word dates align to the right margin…" |
+| Certificate links were dropped from PDF and Word | "certificate links are kept…" |
+| Upload hint said 10 MB; the limit is 2 MB | n/a |
+
 ## Sources
 
 - https://pitchmeai.com/blog/zety-resume-builder-pricing-pdf-download-costs

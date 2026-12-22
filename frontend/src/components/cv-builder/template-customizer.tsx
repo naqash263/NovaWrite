@@ -106,7 +106,7 @@ export const SectionManager = ({ layout, onLayoutChange }: { layout: CvLayout; o
         Sections: order and visibility
       </h3>
       <p className="mt-1 text-sm text-gray-600">
-        Hidden sections are left out everywhere. The order applies to the Classic ATS template, the PDF (ATS layout) and Word; admin templates keep their own order.
+        Hidden sections are left out everywhere. The order applies to the built-in templates, the PDF (ATS layout) and Word; admin templates keep their own order.
       </p>
       <ol className="mt-3 divide-y divide-gray-100">
         {layout.order.map((key, index) => {

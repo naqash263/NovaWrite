@@ -45,8 +45,8 @@ export const caseStudies: CaseStudy[] = [
     featured: true,
     seoTitle: 'CloudPOS4U Case Study: Restaurant POS SaaS & QA Automation',
     seoDescription:
-      'How a cloud restaurant POS platform gained a repeatable QA process: Selenium and Pytest automation with Page Objects, API testing, and release validation.',
-    keywords: ['restaurant POS SaaS', 'POS QA automation', 'Selenium Page Object Model', 'Pytest API testing', 'CloudPOS4U'],
+      'How a cloud restaurant POS gained repeatable QA: Selenium and Pytest suites, API tests, GenAI prompt regression checks, JMeter load tests and CI runs.',
+    keywords: ['restaurant POS SaaS', 'POS QA automation', 'Selenium Page Object Model', 'Pytest API testing', 'GenAI QA', 'Promptfoo', 'CloudPOS4U'],
     summary:
       'A cloud-based restaurant Point-of-Sale platform combining a SaaS environment with an Electron-based local application.',
     overview: [
@@ -73,7 +73,7 @@ export const caseStudies: CaseStudy[] = [
       'Page Object Model architecture',
       'CI/CD planning',
     ],
-    stack: ['React', 'Node.js', 'PostgreSQL', 'Electron', 'Python', 'Selenium', 'Pytest', 'REST APIs', 'VPS infrastructure'],
+    stack: ['React', 'Node.js', 'PostgreSQL', 'Electron', 'Python', 'Selenium', 'Pytest', 'Postman', 'Promptfoo', 'Apache JMeter', 'Allure', 'GitHub Actions', 'Jenkins', 'REST APIs', 'VPS infrastructure'],
     sections: [
       {
         heading: 'QA automation',
@@ -85,6 +85,21 @@ export const caseStudies: CaseStudy[] = [
         body: [
           'The automation architecture was structured around reusable Page Objects and maintainable regression testing, so new tests reuse existing building blocks instead of duplicating selectors and steps.',
         ],
+      },
+      {
+        heading: 'Testing the AI features',
+        body: ['The POS includes AI assistants, so the framework also checks what the language model returns:'],
+        list: [
+          'Contract tests that validate the JSON structure of AI answers',
+          'Prompt regression tests in Promptfoo, driven by a dataset of order requests',
+          'Scope checks that the assistant does not offer dishes missing from the menu',
+          'Runs against OpenAI, or local models through LM Studio and Ollama',
+        ],
+      },
+      {
+        heading: 'Defects found',
+        body: ['Negative API tests exposed two validation gaps, which are tracked in the suite as known defects until they are fixed:'],
+        list: ['The API accepted an order with no items', 'The API accepted an order with an invalid dish ID'],
       },
     ],
     outcome: [
@@ -455,6 +470,102 @@ export const caseStudies: CaseStudy[] = [
     ],
     outcome: ['A launch-ready service design with a defined acquisition channel and brand position.'],
     services: ['seo-organic-growth', 'technical-project-management'],
+  },
+  {
+    slug: 'ai-company-contact-finder-n8n',
+    number: '10',
+    name: 'AI Company Contact Finder',
+    tagline: 'An n8n workflow that finds and checks company websites and emails',
+    industry: 'Data Enrichment / B2B',
+    role: 'Workflow designer & developer',
+    featured: false,
+    seoTitle: 'AI Company Contact Finder: n8n Workflow Case Study',
+    seoDescription:
+      'An open-source n8n workflow that reads a company list, uses locally hosted AI models to find each website and email, and records every result for review.',
+    keywords: ['n8n workflow example', 'AI data enrichment', 'company email finder', 'local LLM automation', 'n8n AI agent'],
+    summary: 'A scheduled n8n workflow that enriches a company list with verified websites and email addresses, using locally hosted AI models.',
+    overview: [
+      'Finding the website and email of each company on a long list by hand is slow and easy to get wrong. This workflow does it in batches, and marks a company as not found instead of guessing.',
+    ],
+    objectives: ['Enrich a company list without manual searching', 'Keep only real contact details, never invented ones', 'Continue safely through long lists on a schedule'],
+    workflow: {
+      heading: 'How it works',
+      steps: [
+        'Scheduled trigger starts a run',
+        'Unprocessed companies are read from an n8n data table',
+        'Companies are handled in batches of 15 with a pause between requests',
+        'An AI agent looks for the website and email',
+        'The answer is parsed into fixed fields',
+        'A check decides between found and not found',
+        'The result and status are written back to the table',
+      ],
+    },
+    stack: ['n8n', 'AI agents', 'Qwen models (self-hosted)', 'Google Sheets', 'n8n Data Tables'],
+    sections: [
+      {
+        heading: 'Design decisions',
+        list: [
+          'Runs on self-hosted models instead of a paid AI service',
+          'A status on every row, so a stopped run continues where it left off',
+          'Low model temperature for consistent answers',
+          'Published on GitHub under the MIT licence',
+        ],
+      },
+    ],
+    outcome: ['A reusable, open-source workflow that turns a plain company list into a contact table ready for review.'],
+    services: ['ai-automation', 'crm-business-systems'],
+  },
+  {
+    slug: 'free-online-tools-platform',
+    number: '11',
+    name: 'Free Online Tools Platform',
+    tagline: 'This website: calculators, converters, developer and career tools',
+    industry: 'Web Platform / SEO',
+    location: 'United Arab Emirates',
+    role: 'Product owner & technical project manager',
+    featured: true,
+    seoTitle: 'Free Online Tools Platform: React & Laravel Case Study',
+    seoDescription:
+      'How naqashthaheem.com became a tested tools platform: UAE calculators, a CV builder, developer utilities, prerendered pages and automated browser tests.',
+    keywords: ['React Laravel project', 'free online tools', 'Playwright testing', 'technical SEO case study', 'AI-assisted development'],
+    summary: 'A React and Laravel platform with free calculators, converters, developer utilities, AI tools and an ATS-friendly CV builder.',
+    overview: [
+      'naqashthaheem.com is both my portfolio and a working product. It offers free tools that mostly run in the visitor’s browser, alongside a blog, an n8n workflow library and an admin panel.',
+    ],
+    problem: ['Many free tools hide results behind sign-ups, upload private files without saying so, or give calculations with no source.'],
+    objectives: ['Give accurate results with the formula and sources shown', 'Keep personal data in the browser wherever possible', 'Make every tool findable by search engines and AI assistants'],
+    components: {
+      heading: 'What it includes',
+      items: [
+        'UAE gratuity, leave salary, overtime and VAT calculators',
+        'CV builder with PDF, Word and plain-text export and a keyword match',
+        'Cron generator and cURL to n8n converter',
+        'Developer, text, image, PDF and unit-conversion tools',
+        'Admin panel for content, leads and settings',
+      ],
+    },
+    stack: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Laravel', 'PostgreSQL', 'Playwright', 'GitHub Actions', 'Claude Code'],
+    sections: [
+      {
+        heading: 'Quality and accuracy',
+        list: [
+          'Automated browser tests on desktop and phone sizes for every pull request',
+          'Money calculated exactly in fils, and rounded only for display',
+          'UAE labour-law rules researched from MOHRE guidance and published translations of the law',
+          'Exported PDF and Word files opened and checked by the tests',
+        ],
+      },
+      {
+        heading: 'Search visibility',
+        list: ['Static HTML generated for every marketing and tool page', 'Structured data, sitemap and llms.txt built from the same data as the pages', 'Page topics chosen from Semrush and Google Search Console data'],
+      },
+      {
+        heading: 'How it was delivered',
+        body: ['I directed the work with Claude Code as an AI development partner: I set priorities and approved each release, and every change went through a pull request with automated tests.'],
+      },
+    ],
+    outcome: ['A live, tested platform where a new tool brings its own page, structured data and browser tests.'],
+    services: ['saas-product-development', 'qa-test-automation', 'seo-organic-growth'],
   },
 ];
 
