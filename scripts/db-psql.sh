@@ -28,4 +28,7 @@ PGUSER="$(read_env DB_USERNAME)"
 PGDATABASE="$(read_env DB_DATABASE)"
 export PGPASSWORD PGUSER PGDATABASE
 
-exec psql -h localhost "$@"
+# Sourcing this file only loads the credentials
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  exec psql -h localhost "$@"
+fi
