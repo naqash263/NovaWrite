@@ -9,6 +9,14 @@ export interface CaseStudySection {
   list?: string[];
 }
 
+export interface CaseStudyImage {
+  src: string;
+  alt: string;
+  caption: string;
+  width: number;
+  height: number;
+}
+
 export interface CaseStudy {
   slug: string;
   number: string;
@@ -32,6 +40,9 @@ export interface CaseStudy {
   sections: CaseStudySection[];
   outcome: string[];
   links?: { label: string; href: string }[]; // live product pages
+  cover?: string; // 800x450 card and social preview image
+  images?: CaseStudyImage[]; // real product screens, shown under the overview
+  imagesNote?: string;
   services: string[]; // service slugs this case study demonstrates
 }
 
@@ -45,6 +56,38 @@ export const caseStudies: CaseStudy[] = [
     location: 'United Arab Emirates',
     role: 'Product planning, QA strategy & test automation',
     links: [{ label: 'Visit cloudpos4u.com', href: 'https://cloudpos4u.com/en/' }],
+    cover: '/images/case-studies/cloudpos4u-cover.webp',
+    images: [
+      {
+        src: '/images/case-studies/cloudpos4u-pos.webp',
+        alt: 'CloudPOS4U order screen on a restaurant counter terminal, with a dish grid and the current order',
+        caption: 'Order screen on a counter terminal',
+        width: 1200,
+        height: 751,
+      },
+      {
+        src: '/images/case-studies/cloudpos4u-kitchen-display.webp',
+        alt: 'CloudPOS4U kitchen display showing order tickets in columns above a restaurant kitchen',
+        caption: 'Kitchen display with timed tickets',
+        width: 1200,
+        height: 751,
+      },
+      {
+        src: '/images/case-studies/cloudpos4u-dashboard.webp',
+        alt: 'CloudPOS4U dashboard with revenue chart, active orders, payments, inventory, payroll and attendance',
+        caption: 'Owner dashboard',
+        width: 1200,
+        height: 596,
+      },
+      {
+        src: '/images/case-studies/cloudpos4u-inventory.webp',
+        alt: 'CloudPOS4U inventory table with stock levels, unit costs and low-stock status',
+        caption: 'Inventory with low-stock status',
+        width: 1200,
+        height: 597,
+      },
+    ],
+    imagesNote: 'Product images from cloudpos4u.com, filled with demo data.',
     featured: true,
     seoTitle: 'CloudPOS4U Case Study: Restaurant POS SaaS & QA Automation',
     seoDescription:
@@ -89,8 +132,30 @@ export const caseStudies: CaseStudy[] = [
       'Page Object Model architecture',
       'CI/CD planning',
     ],
+    workflow: {
+      heading: 'How a WhatsApp order reaches the kitchen',
+      steps: ['Customer sends a text or voice note', 'Assistant answers from the live menu', 'Delivery fee and VAT are worked out', 'Customer confirms the total', 'Staff accept the order', 'Ticket appears on the kitchen display'],
+    },
     stack: ['React', 'Node.js', 'PostgreSQL', 'Electron', 'Python', 'Selenium', 'Pytest', 'Postman', 'Promptfoo', 'Apache JMeter', 'Allure', 'GitHub Actions', 'Jenkins', 'REST APIs', 'VPS infrastructure'],
     sections: [
+      {
+        heading: 'Cloud or on your own server',
+        list: [
+          'Cloud edition with real-time sync, backups and automatic updates',
+          'On-premise edition that keeps working on the local network without internet',
+          'A separate database schema for each restaurant, with role-based staff permissions',
+          'API keys limited to one branch and to the permissions the owner chooses',
+        ],
+      },
+      {
+        heading: 'Back office in the same system',
+        list: [
+          'Recipes deduct ingredients with every sale and flag low stock',
+          'Attendance with GPS check-in, shift planning and payroll for each branch',
+          'Expenses, payment reconciliation and VAT-ready reports for the owner to review and file',
+          'Barcode scanning at the counter and in the stockroom, even offline',
+        ],
+      },
       {
         heading: 'QA automation',
         body: ['I developed automated testing coverage for key POS workflows:'],
@@ -119,6 +184,7 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     outcome: [
+      'A live product in cloud and on-premise editions, with published prices and a free trial that needs no card.',
       'A structured, reusable regression suite for the workflows restaurants depend on every day, and a QA process designed to scale with future SaaS releases.',
     ],
     services: ['qa-test-automation', 'saas-product-development', 'technical-project-management'],
@@ -134,6 +200,38 @@ export const caseStudies: CaseStudy[] = [
     links: [
       { label: 'Visit zakifi.com', href: 'https://zakifi.com/en/' },
     ],
+    cover: '/images/case-studies/zakifi-cover.webp',
+    images: [
+      {
+        src: '/images/case-studies/zakifi-home.webp',
+        alt: 'Zakifi home screen with total balance, income, spending, monthly budget and zakat due',
+        caption: 'Home',
+        width: 540,
+        height: 1169,
+      },
+      {
+        src: '/images/case-studies/zakifi-budgets.webp',
+        alt: 'Zakifi budget screen with money left to spend and a progress bar for each category',
+        caption: 'Monthly budget',
+        width: 540,
+        height: 1169,
+      },
+      {
+        src: '/images/case-studies/zakifi-zakat.webp',
+        alt: 'Zakifi zakat screen with the estimate, gold nisab, hawl progress and a breakdown by asset',
+        caption: 'Zakat estimate',
+        width: 540,
+        height: 1169,
+      },
+      {
+        src: '/images/case-studies/zakifi-family.webp',
+        alt: 'Zakifi family screen with the shared budget, approval requests, chores and rewards',
+        caption: 'Family budget',
+        width: 540,
+        height: 1169,
+      },
+    ],
+    imagesNote: 'Real screens from the app, filled with made-up example data.',
     featured: true,
     seoTitle: 'Zakifi Case Study: Budget & Zakat App for Muslim Families',
     seoDescription:
@@ -153,7 +251,8 @@ export const caseStudies: CaseStudy[] = [
     components: {
       heading: 'What it includes',
       items: [
-        'Spending, income, budgets and savings goals',
+        'Spending, income, budgets, net worth and savings goals, including Hajj',
+        'Money lent and borrowed, with due-date reminders',
         'Zakat estimate with gold or silver nisab and hawl tracking',
         'Shared family budget with roles and approvals',
         'Chores, points and allowance jars',
@@ -164,6 +263,23 @@ export const caseStudies: CaseStudy[] = [
     stack: ['Android', 'Google Play', 'Multilingual website', 'Right-to-left interface design'],
     sections: [
       {
+        heading: 'Zakat, handled with care',
+        list: [
+          'Covers cash, gold, silver, investments and debts',
+          'Gold and silver prices update every day in the user’s currency, or can be typed in',
+          'Follows the hawl (zakat year) and keeps a record of zakat, sadaqah, qurbani and fidyah',
+          'Ramadan planner for iftar, Eid, fitr and giving',
+        ],
+      },
+      {
+        heading: 'Money skills for the whole family',
+        list: [
+          'One shared budget with roles and spending approvals',
+          'Chores and points that children can earn',
+          'Allowance jars for spend, save and give, kept as records only',
+        ],
+      },
+      {
         heading: 'Trust by design',
         list: [
           'No ads, and no advertising or analytics trackers in the app',
@@ -171,6 +287,7 @@ export const caseStudies: CaseStudy[] = [
           'Zakat results are labelled as estimates, not rulings, and people are asked to check with a scholar',
           'Export and account deletion inside the app',
           'Optional AI assistant that stays off until the user turns it on',
+          'Optional receipt scan: the photo goes to an AI provider to be read and is not kept',
         ],
       },
       {
@@ -193,6 +310,38 @@ export const caseStudies: CaseStudy[] = [
       { label: 'About Zakifi Kids', href: 'https://zakifi.com/en/kids-app/' },
       { label: 'Open kids.zakifi.com', href: 'https://kids.zakifi.com/' },
     ],
+    cover: '/images/case-studies/zakifi-kids-cover.webp',
+    images: [
+      {
+        src: '/images/case-studies/zakifi-kids-map.webp',
+        alt: 'Zakifi Kids map with four islands: letters, numbers and money, shapes, and words in another language',
+        caption: '3D map of games',
+        width: 540,
+        height: 1169,
+      },
+      {
+        src: '/images/case-studies/zakifi-kids-games.webp',
+        alt: 'Zakifi Kids games screen with a path for today and cards such as Listen and Pop, Trace it and Word builder',
+        caption: 'Games and today’s path',
+        width: 540,
+        height: 1169,
+      },
+      {
+        src: '/images/case-studies/zakifi-kids-lesson.webp',
+        alt: 'Zakifi Kids lesson where a purple pet asks the child to find the letter A for apple',
+        caption: 'Lesson with a talking pet',
+        width: 540,
+        height: 1169,
+      },
+      {
+        src: '/images/case-studies/zakifi-kids-shapes.webp',
+        alt: 'Zakifi Kids shape builder with a house outline to fill with a triangle, square and rectangle',
+        caption: 'Shape builder',
+        width: 540,
+        height: 1169,
+      },
+    ],
+    imagesNote: 'Real screens from the app, with a made-up child’s space.',
     featured: true,
     seoTitle: 'Zakifi Kids Case Study: Safe Learning App for Children',
     seoDescription:
@@ -217,6 +366,26 @@ export const caseStudies: CaseStudy[] = [
     },
     stack: ['Android', 'Web app', '3D graphics', 'Spoken lessons', 'English, Arabic and Urdu'],
     sections: [
+      {
+        heading: 'What children learn',
+        list: [
+          'Arabic: all 28 letters, how they change inside a word, and first words',
+          'English: the ABC, letter sounds and first words',
+          'Urdu: Alif Bay Pay and first words',
+          'Numbers: counting, adding and shapes',
+          'Money: spending, saving and giving with pretend coins',
+          'Life skills: good manners, keeping clean and everyday habits',
+        ],
+      },
+      {
+        heading: 'One app, two ways to play',
+        list: [
+          'On Android it can become the home screen, so the home button does not leave the app',
+          'On Android, speech is recognised on the device and never recorded',
+          'In a browser it runs on iPhone, iPad and computers with nothing to install',
+          'Lessons, games and progress are the same in both',
+        ],
+      },
       {
         heading: 'Child safety',
         list: [
@@ -243,6 +412,38 @@ export const caseStudies: CaseStudy[] = [
     location: 'United Arab Emirates',
     role: 'Product owner',
     links: [{ label: 'Visit socialai.cloud', href: 'https://socialai.cloud/' }],
+    cover: '/images/case-studies/socialai-cover.webp',
+    images: [
+      {
+        src: '/images/case-studies/socialai-strip.webp',
+        alt: 'A slim teleprompter strip under the webcam, on top of a four-person video call',
+        caption: 'Script strip under the webcam',
+        width: 1200,
+        height: 750,
+      },
+      {
+        src: '/images/case-studies/socialai-settings.webp',
+        alt: 'SocialAI Prompter panel with a script, voice tracking and text size settings beside a video call',
+        caption: 'Script and voice settings',
+        width: 1200,
+        height: 750,
+      },
+      {
+        src: '/images/case-studies/socialai-feedback.webp',
+        alt: 'Interview practice report with a summary, answers marked Strong or Revisit, and pace and filler-word statistics',
+        caption: 'Feedback after interview practice',
+        width: 1200,
+        height: 886,
+      },
+      {
+        src: '/images/case-studies/socialai-web.webp',
+        alt: 'Free online teleprompter highlighting the current word, with speed and text size controls',
+        caption: 'Free online teleprompter',
+        width: 1200,
+        height: 581,
+      },
+    ],
+    imagesNote: 'Product screens from socialai.cloud, with example names and scripts.',
     featured: true,
     seoTitle: 'SocialAI Prompter Case Study: Voice-Following Teleprompter',
     seoDescription:
@@ -266,6 +467,24 @@ export const caseStudies: CaseStudy[] = [
     },
     stack: ['macOS', 'Speech recognition', 'Browser speech APIs', 'AI interview coaching', 'Multilingual interface'],
     sections: [
+      {
+        heading: 'Following a real speaker',
+        list: [
+          'Moves on as you read, and waits when you pause',
+          'Catches up when you skip a line, and ignores ad-libs',
+          'Switches to steady-speed scrolling when voice tracking is not wanted',
+          'Lets clicks pass through, so Mute, Share and chat underneath still work',
+        ],
+      },
+      {
+        heading: 'Practice with honest feedback',
+        list: [
+          'Pace, filler words, talk time and longest answer after each session',
+          'Each answer marked Strong or Revisit, with one specific tip',
+          'AI interviewer in English, Spanish, Portuguese, German, French, Arabic, Urdu and Hindi',
+          'Answer templates and practice scripts that open in the free teleprompter',
+        ],
+      },
       {
         heading: 'Private by default',
         list: ['Mac scripts and voice tracking stay on the Mac', 'Scripts typed into the web tools stay in the browser', 'The teleprompter needs the microphone only, not screen recording'],
@@ -512,6 +731,31 @@ export const caseStudies: CaseStudy[] = [
     location: 'United Arab Emirates',
     role: 'Product owner',
     links: [{ label: 'Visit timetotime.net', href: 'https://timetotime.net/' }],
+    cover: '/images/case-studies/timetotime-cover.webp',
+    images: [
+      {
+        src: '/images/case-studies/timetotime-home.webp',
+        alt: 'TimeToTime Tools home page with a search box and shortcuts to popular tools',
+        caption: 'Home page and search',
+        width: 1200,
+        height: 675,
+      },
+      {
+        src: '/images/case-studies/timetotime-documents.webp',
+        alt: 'TimeToTime Tools documents category with cards for PDF tools',
+        caption: 'PDF and document tools',
+        width: 1200,
+        height: 675,
+      },
+      {
+        src: '/images/case-studies/timetotime-json.webp',
+        alt: 'TimeToTime Tools JSON formatter with an input editor, options and short instructions',
+        caption: 'JSON formatter',
+        width: 1200,
+        height: 675,
+      },
+    ],
+    imagesNote: 'Screens captured from timetotime.net in December 2026.',
     featured: false,
     seoTitle: 'TimeToTime Tools Case Study: 196 Free Browser Tools',
     seoDescription:
@@ -529,6 +773,20 @@ export const caseStudies: CaseStudy[] = [
     },
     stack: ['Vue 3', 'IT-Tools (GPL-3.0)', 'Playwright', 'Technical SEO', 'Localisation'],
     sections: [
+      {
+        heading: 'What people can do with it',
+        list: [
+          'Merge, split, compress and organise PDFs, or convert Word, PowerPoint and EPUB files',
+          'Format and compare JSON, XML, YAML, SQL, HTML and CSS',
+          'Create hashes, passwords, UUIDs, tokens and RSA keys',
+          'Convert and compress images, video and audio',
+          'Work out subnets, percentages, mortgages, BMI and time zones',
+        ],
+      },
+      {
+        heading: 'Clear about data',
+        body: ['Most tools run in the browser and upload nothing. The few that need an outside service, such as fetching a web page or an online voice, say so on their own page.'],
+      },
       {
         heading: 'How tools are chosen and checked',
         list: ['Research what people search for and what existing tools offer', 'Build or rework the tool to cover those needs', 'Test it in a real browser', 'Fix the tool or correct the page when they do not match'],
@@ -729,6 +987,31 @@ export const caseStudies: CaseStudy[] = [
     location: 'United Arab Emirates',
     role: 'Product owner & technical project manager',
     links: [{ label: 'Browse the free tools', href: 'https://naqashthaheem.com/resources' }],
+    cover: '/images/case-studies/platform-cover.webp',
+    images: [
+      {
+        src: '/images/case-studies/platform-gratuity.webp',
+        alt: 'UAE gratuity calculator with salary and service dates entered and the estimated gratuity broken down by band',
+        caption: 'UAE gratuity calculator',
+        width: 1200,
+        height: 675,
+      },
+      {
+        src: '/images/case-studies/platform-cv.webp',
+        alt: 'First step of the CV builder: ten numbered steps, a contact details form and a progress bar',
+        caption: 'CV builder, step 1 of 10',
+        width: 1200,
+        height: 675,
+      },
+      {
+        src: '/images/case-studies/platform-tools.webp',
+        alt: 'Free tools directory listing the utility, conversion and AI tool collections',
+        caption: 'Tools directory',
+        width: 1200,
+        height: 675,
+      },
+    ],
+    imagesNote: 'Screens captured from this website in December 2026.',
     featured: true,
     seoTitle: 'Free Online Tools Platform: React & Laravel Case Study',
     seoDescription:
@@ -744,7 +1027,7 @@ export const caseStudies: CaseStudy[] = [
       heading: 'What it includes',
       items: [
         'UAE gratuity, leave salary, overtime and VAT calculators',
-        'CV builder with PDF, Word and plain-text export and a keyword match',
+        'CV builder with 12 templates, PDF, Word and plain-text export, and a keyword match',
         'Cron generator and cURL to n8n converter',
         'Developer, text, image, PDF and unit-conversion tools',
         'Admin panel for content, leads and settings',

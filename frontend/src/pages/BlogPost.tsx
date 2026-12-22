@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import apiClient from '../api/axios';
 import { FileList } from '../components/FileList';
 import AdPlacement from '../components/AdPlacement';
@@ -8,6 +8,8 @@ import TableOfContents from '../components/TableOfContents';
 // KeyTakeaways component available for future use when key_takeaways field is added to Post model
 // import KeyTakeaways from '../components/KeyTakeaways';
 import { useSEO } from '../utils/seo';
+import { services } from '../data/services';
+import { popularTools } from '../data/siteLinks';
 import { generateBlogPostSchema, generateBreadcrumbSchema, injectStructuredData } from '../utils/structuredData';
 import { extractSlugFromUrl } from '../utils/urlHelpers';
 import { API_CONFIG } from '../config/api';
@@ -381,6 +383,34 @@ export default function BlogPost() {
 
           </div>
         </article>
+
+        {/* Internal links: free tools and services */}
+        <nav aria-label="Explore more" className="mt-8 grid gap-6 rounded-lg bg-white p-6 shadow-md sm:grid-cols-2">
+          <div>
+            <h2 className="mb-3 text-lg font-semibold text-gray-900">Free tools</h2>
+            <ul className="space-y-2">
+              {[...popularTools, { to: '/resources', label: 'All free tools' }].map((l) => (
+                <li key={l.to}>
+                  <Link to={l.to} className="text-blue-700 hover:underline">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2 className="mb-3 text-lg font-semibold text-gray-900">Work with me</h2>
+            <ul className="space-y-2">
+              {[...services.map((s) => ({ to: `/services/${s.slug}`, label: s.name })), { to: '/case-studies', label: 'Case studies' }].map((l) => (
+                <li key={l.to}>
+                  <Link to={l.to} className="text-blue-700 hover:underline">
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </nav>
 
         {/* Comments Section */}
         {post && (

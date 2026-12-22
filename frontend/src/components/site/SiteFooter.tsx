@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { services } from '../../data/services';
 import { featuredCaseStudies } from '../../data/caseStudies';
+import { popularTools } from '../../data/siteLinks';
 import { profile } from '../../data/profile';
 
 const companyLinks = [
@@ -9,7 +10,7 @@ const companyLinks = [
   { to: '/projects', label: 'All Projects' },
   { to: '/blog', label: 'Blog' },
   { to: '/workflows', label: 'Workflow Templates' },
-  { to: '/resources', label: 'Tools & Resources' },
+  { to: '/community/issues', label: 'Community' },
   { to: '/contact', label: 'Contact' },
 ];
 
@@ -28,7 +29,7 @@ export default function SiteFooter() {
   return (
     <footer className="bg-slate-950 text-slate-300">
       <div className="mx-auto w-full max-w-[1200px] px-5 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
           <div>
             <Link to="/" className="flex items-center gap-3">
               <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white font-mono text-sm font-semibold text-slate-950">NT</span>
@@ -76,6 +77,21 @@ export default function SiteFooter() {
                 </Link>
               </li>
             ))}
+          </FooterColumn>
+
+          <FooterColumn title="Free tools">
+            {popularTools.map((l) => (
+              <li key={l.to}>
+                <Link to={l.to} className={linkClass}>
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link to="/resources" className="font-medium text-white hover:text-sky-300">
+                All free tools
+              </Link>
+            </li>
           </FooterColumn>
 
           <FooterColumn title="Explore">

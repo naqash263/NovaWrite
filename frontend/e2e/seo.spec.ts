@@ -140,6 +140,11 @@ test.describe('On-page SEO for every marketing page', () => {
       }
     }
     for (const href of links) {
+      if (/\.(webp|png|jpe?g|svg|pdf)$/.test(href)) {
+        const file = await page.request.get(href);
+        expect(file.headers()['content-type'], `link ${href} is a real file`).not.toContain('text/html');
+        continue;
+      }
       await page.goto(href);
       await expect(page.locator('main'), `link ${href} renders content`).not.toBeEmpty();
       await expect(page.getByRole('heading', { level: 1, name: '404', exact: true }), `link ${href} is not a 404`).toHaveCount(0);

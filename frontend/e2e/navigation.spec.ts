@@ -53,6 +53,8 @@ test.describe('Desktop navigation', () => {
 
   test('Ctrl+K opens site search and submits to /search', async ({ page }) => {
     await page.goto('/');
+    // The shortcut works once React has rendered the header
+    await expect(page.getByRole('navigation', { name: 'Primary' })).toBeVisible();
     await page.keyboard.press('Control+k');
     const input = page.locator('#site-search');
     await expect(input).toBeFocused();

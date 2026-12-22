@@ -23,7 +23,7 @@ const vite = await createServer({ root, logLevel: 'error', server: { middlewareM
 const load = (p) => vite.ssrLoadModule(p);
 
 try {
-  const [{ profile, processSteps, faqs: homeFaqs, experienceAreas, skillGroups, backgroundPillars }, { services }, { caseStudies }, tools, { careerTools }, schema, { pageMeta }] =
+  const [{ profile, processSteps, faqs: homeFaqs, experienceAreas, skillGroups, backgroundPillars }, { services }, { caseStudies }, tools, { careerTools }, schema, { pageMeta }, siteLinks] =
     await Promise.all([
       load('/src/data/profile.ts'),
       load('/src/data/services.ts'),
@@ -32,6 +32,7 @@ try {
       load('/src/data/careerTools.ts'),
       load('/src/utils/schema.ts'),
       load('/src/data/pageMeta.ts'),
+      load('/src/data/siteLinks.ts'),
     ]);
   const { allTools, hubs, toolPath, toolsInHub, categoryLabels, getToolBySlug } = tools;
 
@@ -54,7 +55,16 @@ try {
     { href: '/contact', label: 'Contact' },
   ]);
 
-  function render({ route, title, description, jsonLd, body, robots = 'index, follow, max-image-preview:large, max-snippet:-1' }) {
+  const toLinks = (items) => items.map((l) => ({ href: l.to, label: l.label }));
+  // Same links as SiteFooter.tsx and the Free Tools menu
+  const siteFooter = `<footer>
+      <section><h2>Services</h2>${links(services.map((s) => ({ href: `/services/${s.slug}`, label: s.name })))}</section>
+      <section><h2>Case studies</h2>${links(caseStudies.filter((c) => c.featured).map((c) => ({ href: `/case-studies/${c.slug}`, label: c.name })))}</section>
+      <section><h2>Free tools</h2>${links(toLinks([...siteLinks.popularTools, ...siteLinks.toolHubLinks]))}</section>
+      <section><h2>Explore</h2>${links([{ href: '/projects', label: 'All Projects' }, { href: '/workflows', label: 'Workflow Templates' }, { href: '/community/issues', label: 'Community' }, { href: '/privacy-policy', label: 'Privacy Policy' }, { href: '/terms-of-service', label: 'Terms of Service' }])}</section>
+    </footer>`;
+
+  function render({ route, title, description, image, jsonLd, body, robots = 'index, follow, max-image-preview:large, max-snippet:-1' }) {
     const url = `${SITE}${route}`;
     const head = [
       `<link rel="canonical" href="${esc(url)}" />`,
@@ -71,12 +81,15 @@ try {
       .replace(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${esc(title)}$2`)
       .replace(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${esc(description)}$2`)
       .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '')
+      .replace(/(<meta (?:property="og:image"|name="twitter:image") content=")[^"]*(")/g, (match, start, end) => (image ? `${start}${SITE}${image}${end}` : match))
+      // The shell's image size and alt text describe the default image only
+      .replace(/\s*<meta property="og:image:(?:width|height|alt)"[^>]*>/g, (match) => (image ? '' : match))
       // Prerendered pages carry their own content; the shell's generic <noscript> block would add a second h1.
       .replace(/<noscript>[\s\S]*?<\/noscript>/, '')
       // Function replacers: page content may contain "$'" or "$&" (e.g. shell quoting), which a
       // replacement string would expand into other parts of the document.
       .replace('</head>', () => `    ${head}\n  </head>`)
-      .replace('<div id="root"></div>', () => `<div id="root"><div data-prerender><header>${siteNav}</header><main>${body}</main></div></div>`);
+      .replace('<div id="root"></div>', () => `<div id="root"><div data-prerender><header>${siteNav}</header><main>${body}</main>${siteFooter}</div></div>`);
     const file = route === '/' ? path.join(outDir, 'index.html') : path.join(outDir, `${route.slice(1)}.html`);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, html);
@@ -96,6 +109,7 @@ try {
     body: `<h1>${esc(profile.name)}: ${esc(profile.headline)}</h1><p>${esc(profile.summary)}</p>${profile.intro.map((p) => `<p>${esc(p)}</p>`).join('')}
       <section><h2>Services</h2>${links(services.map((s) => ({ href: `/services/${s.slug}`, label: s.name, text: s.summary })))}</section>
       <section><h2>Featured case studies</h2>${links(caseStudies.filter((c) => c.featured).map((c) => ({ href: `/case-studies/${c.slug}`, label: c.name, text: c.tagline })))}</section>
+      <section><h2>Free tools</h2>${siteLinks.toolGroups.map((g) => `<h3>${esc(g.title)}</h3>${links(toLinks(g.links))}`).join('')}<p><a href="/resources">All free tools</a></p></section>
       <section><h2>Project experience</h2>${list(experienceAreas)}</section>
       <section><h2>How I work</h2><ol>${processSteps.map((s) => `<li><strong>${esc(s.title)}</strong>: ${esc(s.items.join(', '))}</li>`).join('')}</ol></section>
       ${faqHtml(homeFaqs)}<p><a href="/contact">Discuss a project</a></p>`,
@@ -131,7 +145,10 @@ try {
       jsonLd: [schema.serviceSchema(s), schema.breadcrumbSchema([home, { name: 'Services', path: '/services' }, { name: s.name, path: p }]), schema.faqSchema(s.faqs)],
       body: `${crumbs([home, { name: 'Services', path: '/services' }, { name: s.name }])}<h1>${esc(s.h1)}</h1><p>${esc(s.lead)}</p>
         ${s.sections.map((sec) => `<section><h2>${esc(sec.heading)}</h2>${sec.intro ? `<p>${esc(sec.intro)}</p>` : ''}${sec.steps ? `<ol>${sec.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${sec.list ? list(sec.list) : ''}${sec.cards ? sec.cards.map((c) => `<h3>${esc(c.title)}</h3><p>${esc(c.text)}</p>${c.examples ? list(c.examples) : ''}`).join('') : ''}</section>`).join('')}
-        ${s.tools ? `<section><h2>Tools &amp; technologies</h2><p>${esc(s.tools.join(', '))}</p></section>` : ''}${faqHtml(s.faqs)}<p><a href="/contact">Discuss your project</a></p>`,
+        ${s.tools ? `<section><h2>Tools &amp; technologies</h2><p>${esc(s.tools.join(', '))}</p></section>` : ''}${faqHtml(s.faqs)}
+        <section><h2>Related case studies</h2>${links(caseStudies.filter((c) => c.services.includes(s.slug)).slice(0, 3).map((c) => ({ href: `/case-studies/${c.slug}`, label: c.name, text: c.tagline })))}</section>
+        <section><h2>Free tools</h2>${links(toLinks(siteLinks.serviceTools[s.slug] ?? []))}</section>
+        <p><a href="/contact">Discuss your project</a></p>`,
     });
   }
 
@@ -149,17 +166,22 @@ try {
       route: p,
       title: c.seoTitle,
       description: c.seoDescription,
+      image: c.cover,
       jsonLd: [schema.caseStudySchema(c), schema.breadcrumbSchema([home, { name: 'Case Studies', path: '/case-studies' }, { name: c.name, path: p }])],
       body: `${crumbs([home, { name: 'Case Studies', path: '/case-studies' }, { name: c.name }])}<article><h1>${esc(c.name)}</h1><p>${esc(c.tagline)}</p>
         <p>Industry: ${esc(c.industry)}${c.location ? ` · Location: ${esc(c.location)}` : ''}${c.role ? ` · Role: ${esc(c.role)}` : ''}</p>
         ${c.links ? links(c.links) : ''}
         <h2>Overview</h2>${c.overview.map((x) => `<p>${esc(x)}</p>`).join('')}
+        ${c.images ? `<h2>Inside the product</h2>${c.images.map((i) => `<figure><img src="${esc(i.src)}" alt="${esc(i.alt)}" width="${i.width}" height="${i.height}" loading="lazy"><figcaption>${esc(i.caption)}</figcaption></figure>`).join('')}` : ''}
         ${c.problem ? `<h2>Business problem</h2>${c.problem.map((x) => `<p>${esc(x)}</p>`).join('')}` : ''}
         ${c.objectives ? `<h2>Objectives</h2>${list(c.objectives)}` : ''}${c.responsibilities ? `<h2>My role</h2>${list(c.responsibilities)}` : ''}
         ${c.components ? `<h2>${esc(c.components.heading)}</h2>${list(c.components.items)}` : ''}
         ${c.workflow ? `<h2>${esc(c.workflow.heading)}</h2><ol>${c.workflow.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}
         ${c.sections.map((sec) => `<h2>${esc(sec.heading)}</h2>${(sec.body || []).map((x) => `<p>${esc(x)}</p>`).join('')}${sec.list ? list(sec.list) : ''}`).join('')}
-        <h2>Technology stack</h2><p>${esc(c.stack.join(', '))}</p><h2>Outcome</h2>${c.outcome.map((x) => `<p>${esc(x)}</p>`).join('')}</article>`,
+        <h2>Technology stack</h2><p>${esc(c.stack.join(', '))}</p><h2>Outcome</h2>${c.outcome.map((x) => `<p>${esc(x)}</p>`).join('')}</article>
+        <section><h2>Similar projects</h2>${links(siteLinks.relatedCaseStudies(c).map((o) => ({ href: `/case-studies/${o.slug}`, label: o.name, text: o.tagline })))}</section>
+        <section><h2>Services used</h2>${links(c.services.map((slug) => services.find((x) => x.slug === slug)).filter(Boolean).map((x) => ({ href: `/services/${x.slug}`, label: x.name })))}</section>
+        <section><h2>Free tools for this kind of work</h2>${links(toLinks(siteLinks.caseStudyTools(c)))}</section>`,
     });
   }
 

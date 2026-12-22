@@ -8,6 +8,7 @@ import { useHomeSettings } from '../hooks/useHomeSettings';
 import { hero, profile, disciplines, experienceAreas, processSteps, automationQuestions, problemsSolved, industries, faqs } from '../data/profile';
 import { services } from '../data/services';
 import { featuredCaseStudies } from '../data/caseStudies';
+import { toolGroups } from '../data/siteLinks';
 import { personSchema, websiteSchema, businessSchema, faqSchema } from '../utils/schema';
 import {
   Container,
@@ -209,6 +210,37 @@ export default function Home() {
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {featuredCaseStudies.map((study) => (
             <CaseStudyCard key={study.slug} study={study} />
+          ))}
+        </div>
+      </Section>
+
+      {/* Free tools */}
+      <Section labelledBy="tools-heading" className="border-t border-slate-200">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <SectionHeading
+            id="tools-heading"
+            eyebrow="Free tools"
+            title="Tools you can use right now"
+            intro="UAE salary and VAT calculators, a CV builder, PDF and image tools, converters and developer utilities. Free, with no sign-up."
+          />
+          <Link to="/resources" className="mb-10 inline-flex flex-none items-center gap-1.5 font-semibold text-blue-700 hover:text-blue-800">
+            All free tools <ArrowRight />
+          </Link>
+        </div>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {toolGroups.map((group) => (
+            <div key={group.title} className="rounded-2xl border border-slate-200 bg-white p-6">
+              <h3 className="font-semibold text-slate-900">{group.title}</h3>
+              <ul className="mt-3 space-y-1">
+                {group.links.map((l) => (
+                  <li key={l.to}>
+                    <Link to={l.to} className="inline-block py-1 text-blue-700 hover:text-blue-800 hover:underline">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </div>
       </Section>

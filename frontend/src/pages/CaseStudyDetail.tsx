@@ -2,9 +2,10 @@ import { Link, useParams } from 'react-router-dom';
 import { useSEO } from '../utils/seo';
 import { caseStudies, getCaseStudy } from '../data/caseStudies';
 import { getService } from '../data/services';
+import { caseStudyTools, relatedCaseStudies } from '../data/siteLinks';
 import { caseStudySchema, breadcrumbSchema } from '../utils/schema';
 import NotFound from './NotFound';
-import { Container, PageHero, CheckList, FlowSteps, Tags, CtaBand, ArrowRight } from '../components/site/ui';
+import { Container, PageHero, CheckList, FlowSteps, Tags, CtaBand, ArrowRight, Section, SectionHeading, CaseStudyCard, LinkCards } from '../components/site/ui';
 import type { ReactNode } from 'react';
 
 function Block({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -47,6 +48,7 @@ function CaseStudyPage({ slug }: { slug: string }) {
     description: study.seoDescription,
     url: `/case-studies/${study.slug}`,
     type: 'website',
+    image: study.cover,
     keywords: study.keywords,
     jsonLd: [
       caseStudySchema(study),
@@ -103,6 +105,32 @@ function CaseStudyPage({ slug }: { slug: string }) {
           <Block id="overview" title="Overview">
             <Paragraphs items={study.overview} />
           </Block>
+
+          {study.images && (
+            <Block id="screens" title="Inside the product">
+              <ul className={`grid gap-6 ${study.images[0].width < study.images[0].height ? 'grid-cols-2 sm:grid-cols-4' : 'sm:grid-cols-2'}`} data-testid="case-study-images">
+                {study.images.map((image) => (
+                  <li key={image.src}>
+                    <figure>
+                      <a href={image.src} target="_blank" rel="noopener" aria-label={`Open full size: ${image.caption}`}>
+                        <img
+                          src={image.src}
+                          alt={image.alt}
+                          width={image.width}
+                          height={image.height}
+                          loading="lazy"
+                          decoding="async"
+                          className="h-auto w-full rounded-xl border border-slate-200 shadow-sm"
+                        />
+                      </a>
+                      <figcaption className="mt-2 text-sm text-slate-600">{image.caption}</figcaption>
+                    </figure>
+                  </li>
+                ))}
+              </ul>
+              {study.imagesNote && <p className="mt-4 text-sm text-slate-500">{study.imagesNote}</p>}
+            </Block>
+          )}
 
           {study.problem && (
             <Block id="problem" title="Business problem">
@@ -180,6 +208,17 @@ function CaseStudyPage({ slug }: { slug: string }) {
           </div>
         </aside>
       </Container>
+
+      <Section tone="muted" labelledBy="related-heading">
+        <SectionHeading id="related-heading" eyebrow="Related work" title="Similar projects" />
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {relatedCaseStudies(study).map((other) => (
+            <CaseStudyCard key={other.slug} study={other} />
+          ))}
+        </div>
+        <h3 className="mb-4 mt-12 text-lg font-semibold text-slate-900">Free tools for this kind of work</h3>
+        <LinkCards links={[...caseStudyTools(study), { to: '/resources', label: 'All free tools' }]} />
+      </Section>
 
       <nav aria-label="More case studies" className="border-t border-slate-200 bg-slate-50">
         <Container className="grid gap-4 py-10 sm:grid-cols-2">
