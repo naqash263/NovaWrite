@@ -34,7 +34,7 @@ class HomeSettingsAndTemplatesTest extends TestCase
         $svg = UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>');
         $this->post('/api/admin/home-settings/upload-image', ['image' => $svg, 'key' => 'logo'], ['Accept' => 'application/json'])->assertOk();
 
-        $text = UploadedFile::fake()->createWithContent('logo.svg', 'plain text');
+        $text = UploadedFile::fake()->createWithContent('logo.txt', 'plain text');
         $this->post('/api/admin/home-settings/upload-image', ['image' => $text, 'key' => 'logo'], ['Accept' => 'application/json'])->assertStatus(422);
     }
 
