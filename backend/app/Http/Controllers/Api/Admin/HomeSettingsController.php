@@ -131,7 +131,7 @@ class HomeSettingsController extends Controller
     public function uploadImage(Request $request): JsonResponse
     {
         $validator = Validator::make($request->all(), [
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg,webp,avif|max:2048',
+            'image' => 'required|image:allow_svg|mimes:jpeg,png,jpg,gif,svg,webp,avif|max:2048',
             'key' => 'required|string|max:255',
         ], [
             'image.required' => 'Please select an image file to upload.',
