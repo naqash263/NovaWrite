@@ -1,6 +1,7 @@
 #!/bin/bash
 # Change the database password on the server and in every place the site reads it.
-# Usage: NEW_DB_PASSWORD=... bash scripts/change-db-password.sh
+# Usage: bash scripts/change-db-password.sh
+# Makes a random password on the server, or uses NEW_DB_PASSWORD when that is set.
 # Started by the "Change Database Password" workflow. Never prints either password.
 # If any step fails, the old password and settings files are put back.
 set -eE -o pipefail
@@ -8,6 +9,10 @@ set -eE -o pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SITE_URL="${SITE_URL:-https://naqashthaheem.com}"
 NEW="$NEW_DB_PASSWORD"
+if [ -z "$NEW" ]; then
+  NEW="$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"
+  echo "🔑 Made a random password on the server"
+fi
 
 if ! [[ "$NEW" =~ ^[A-Za-z0-9_-]{20,64}$ ]]; then
   echo "❌ The new password must be 20 to 64 characters: letters, numbers, - and _ only. Nothing changed."
@@ -103,4 +108,4 @@ done
 
 trap - ERR INT TERM HUP
 rm -rf "$BACKUP"
-echo "✅ The site loads data with the new password"
+echo "✅ The site loads data with the new password. It is saved as DB_PASSWORD in backend/.env on the server."
