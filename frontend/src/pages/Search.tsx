@@ -199,7 +199,7 @@ export default function Search() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Search Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">Search</h1>
+          <h1 className="title-lg mb-5 text-slate-900">Search</h1>
           <form onSubmit={handleSearchSubmit} className="max-w-2xl">
             <div className="relative">
               <input

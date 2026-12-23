@@ -55,7 +55,10 @@ export const caseStudies: CaseStudy[] = [
     industry: 'Restaurant Technology / SaaS',
     location: 'United Arab Emirates',
     role: 'Product planning, QA strategy & test automation',
-    links: [{ label: 'Visit cloudpos4u.com', href: 'https://cloudpos4u.com/en/' }],
+    links: [
+      { label: 'Visit cloudpos4u.com', href: 'https://cloudpos4u.com/en/' },
+      { label: 'Get it on Google Play', href: 'https://play.google.com/store/apps/details?id=com.cloudpos4u.pos' },
+    ],
     cover: '/images/case-studies/cloudpos4u-cover.webp',
     images: [
       {
@@ -187,7 +190,7 @@ export const caseStudies: CaseStudy[] = [
       'A live product in cloud and on-premise editions, with published prices and a free trial that needs no card.',
       'A structured, reusable regression suite for the workflows restaurants depend on every day, and a QA process designed to scale with future SaaS releases.',
     ],
-    services: ['qa-test-automation', 'saas-product-development', 'technical-project-management'],
+    services: ['qa-test-automation', 'saas-product-development', 'technical-project-management', 'app-development', 'web-development', 'ai-agents-chatbots'],
   },
   {
     slug: 'zakifi-muslim-family-budget-app',
@@ -199,6 +202,7 @@ export const caseStudies: CaseStudy[] = [
     role: 'Product owner',
     links: [
       { label: 'Visit zakifi.com', href: 'https://zakifi.com/en/' },
+      { label: 'Get it on Google Play', href: 'https://play.google.com/store/apps/details?id=com.zakifi.app' },
     ],
     cover: '/images/case-studies/zakifi-cover.webp',
     images: [
@@ -296,7 +300,7 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     outcome: ['A published, free app on Google Play, supported by a website in three languages.'],
-    services: ['saas-product-development', 'seo-organic-growth', 'technical-project-management'],
+    services: ['saas-product-development', 'seo-organic-growth', 'technical-project-management', 'app-development', 'web-development'],
   },
   {
     slug: 'zakifi-kids-learning-app',
@@ -309,6 +313,7 @@ export const caseStudies: CaseStudy[] = [
     links: [
       { label: 'About Zakifi Kids', href: 'https://zakifi.com/en/kids-app/' },
       { label: 'Open kids.zakifi.com', href: 'https://kids.zakifi.com/' },
+      { label: 'Get it on Google Play', href: 'https://play.google.com/store/apps/details?id=com.zakifi.kids' },
     ],
     cover: '/images/case-studies/zakifi-kids-cover.webp',
     images: [
@@ -401,7 +406,7 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     outcome: ['A free app available on Google Play and in the browser at kids.zakifi.com.'],
-    services: ['saas-product-development', 'qa-test-automation', 'technical-project-management'],
+    services: ['saas-product-development', 'qa-test-automation', 'technical-project-management', 'app-development'],
   },
   {
     slug: 'socialai-prompter-teleprompter',
@@ -463,9 +468,10 @@ export const caseStudies: CaseStudy[] = [
         'Interview practice with pace, filler-word and answer feedback',
         'AI interviewer in eight languages',
         'Free online teleprompter, speaking speed test and speech time calculator',
+        'Android app of the online teleprompter, in testing, with no account needed',
       ],
     },
-    stack: ['macOS', 'Speech recognition', 'Browser speech APIs', 'AI interview coaching', 'Multilingual interface'],
+    stack: ['macOS', 'Android (in testing)', 'Speech recognition', 'Browser speech APIs', 'AI interview coaching', 'Multilingual interface'],
     sections: [
       {
         heading: 'Following a real speaker',
@@ -495,7 +501,7 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     outcome: ['A free public beta for macOS 13 and later, alongside free web tools that need no sign-up.'],
-    services: ['saas-product-development', 'ai-automation', 'seo-organic-growth'],
+    services: ['saas-product-development', 'ai-automation', 'seo-organic-growth', 'app-development', 'ai-agents-chatbots'],
   },
   {
     slug: 'villas-olimpia-ai-booking-automation',
@@ -579,7 +585,7 @@ export const caseStudies: CaseStudy[] = [
     outcome: [
       'An MVP that brings availability, pricing rules, booking requests, and bilingual AI guest communication into one managed workflow, delivered under a milestone and change-request process.',
     ],
-    services: ['ai-automation', 'technical-project-management', 'saas-product-development'],
+    services: ['ai-automation', 'technical-project-management', 'saas-product-development', 'ai-agents-chatbots'],
   },
   {
     slug: 'recruitment-one-ai-talent-matching',
@@ -720,7 +726,7 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     outcome: ['A target architecture that replaces disconnected tools with one connected operating system for the business.'],
-    services: ['ai-automation', 'technical-project-management'],
+    services: ['ai-automation', 'technical-project-management', 'ai-agents-chatbots'],
   },
   {
     slug: 'timetotime-online-tools',
@@ -793,7 +799,7 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     outcome: ['A live site with 196 free tools in nine languages, with clear credit to the open-source project behind it.'],
-    services: ['qa-test-automation', 'seo-organic-growth', 'saas-product-development'],
+    services: ['qa-test-automation', 'seo-organic-growth', 'saas-product-development', 'web-development', 'ai-search-optimization'],
   },
   {
     slug: 'website-issue-lead-generation-system',
@@ -832,7 +838,7 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     outcome: ['Outreach that starts from evidence of a real problem, which makes the first conversation consultative rather than cold.'],
-    services: ['seo-organic-growth', 'crm-business-systems'],
+    services: ['seo-organic-growth', 'crm-business-systems', 'digital-marketing'],
   },
   {
     slug: 'lead-generation-operating-system',
@@ -866,7 +872,7 @@ export const caseStudies: CaseStudy[] = [
     stack: ['Apollo', 'Clay', 'HubSpot', 'n8n', 'AI scoring', 'Email automation', 'CRM workflows'],
     sections: [],
     outcome: ['A repeatable outbound engine where every lead is enriched, scored, and tracked in the CRM.'],
-    services: ['ai-automation', 'crm-business-systems'],
+    services: ['ai-automation', 'crm-business-systems', 'digital-marketing'],
   },
   {
     slug: 'socialai-corporate-gifts',
@@ -932,7 +938,7 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     outcome: ['A launch-ready service design with a defined acquisition channel and brand position.'],
-    services: ['seo-organic-growth', 'technical-project-management'],
+    services: ['seo-organic-growth', 'technical-project-management', 'digital-marketing'],
   },
   {
     slug: 'ai-company-contact-finder-n8n',
@@ -1054,7 +1060,7 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
     outcome: ['A live, tested platform where a new tool brings its own page, structured data and browser tests.'],
-    services: ['saas-product-development', 'qa-test-automation', 'seo-organic-growth'],
+    services: ['saas-product-development', 'qa-test-automation', 'seo-organic-growth', 'web-development', 'ai-search-optimization'],
   },
 ];
 

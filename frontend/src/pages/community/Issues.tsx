@@ -413,8 +413,8 @@ export default function Issues() {
             <div className="bg-white rounded-lg shadow-md p-6 mb-6">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
                 <div>
-                  <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">IT Community Forum</h1>
-                  <h2 className="text-xl sm:text-2xl font-semibold text-gray-700 mt-2">Ask technical questions, get programming help, and connect with IT professionals</h2>
+                  <h1 className="title-lg text-slate-900">IT Community Forum</h1>
+                  <p className="mt-2 text-lg text-gray-700">Ask technical questions, get programming help, and connect with IT professionals</p>
                   <p className="text-gray-600 mt-2 text-sm sm:text-base">Join our community to share knowledge, solve problems, and learn from experts</p>
                   {/* Issues Count Stats */}
                   {!loading && stats && (

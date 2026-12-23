@@ -43,8 +43,11 @@ test.describe('Service worker precache', () => {
     const urls = precacheUrls();
     expect(urls.has('index.html')).toBe(true);
     const files = startupFiles();
-    expect(files.some((f) => /assets\/js\/vendor-/.test(f))).toBe(true);
+    expect(files.some((f) => /assets\/js\/react-core-/.test(f))).toBe(true);
     expect(files.filter((f) => !urls.has(f))).toEqual([]);
+    // Every first-time visitor downloads this list in the background
+    const bytes = [...urls].reduce((sum, f) => sum + (fs.existsSync(path.join(dist, f)) ? fs.statSync(path.join(dist, f)).size : 0), 0);
+    expect(bytes).toBeLessThan(8 * 1024 * 1024);
   });
 
   test('does not serve the app shell for API, sitemap or file URLs', () => {

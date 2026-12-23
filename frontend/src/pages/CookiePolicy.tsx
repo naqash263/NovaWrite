@@ -1,4 +1,5 @@
 import { useSEO } from '../utils/seo';
+import { PageHero } from '../components/site/ui';
 
 export default function CookiePolicy() {
   useSEO({
@@ -8,11 +9,10 @@ export default function CookiePolicy() {
   });
 
   return (
-    <div className="bg-gray-50 min-h-screen py-16">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-lg shadow-md p-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-8">Cookie Policy</h1>
-          <p className="text-gray-600 mb-8">Last updated: {new Date().toLocaleDateString()}</p>
+    <div className="min-h-screen bg-white">
+      <PageHero title="Cookie Policy" lead="Last updated: 25 September 2026" breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Cookie Policy' }]} />
+      <div className="mx-auto w-full max-w-[52rem] px-5 py-14 sm:px-6">
+        <div>
 
           <div className="prose max-w-none">
             <h2 className="text-2xl font-bold text-gray-900 mb-4">1. What Are Cookies</h2>

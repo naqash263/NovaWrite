@@ -1,8 +1,8 @@
 // JSON-LD builders for the portfolio pages. Entities share stable @ids so Google can
 // connect the Person, WebSite and ProfessionalService across every page.
 import { SITE_URL, profile, skillGroups } from '../data/profile';
-import type { Service } from '../data/services';
-import type { CaseStudy } from '../data/caseStudies';
+import { serviceGroups, type Service } from '../data/services';
+import { getCaseStudy, type CaseStudy } from '../data/caseStudies';
 import type { ToolContent } from '../data/tools/types';
 import type { HubInfo } from '../data/tools';
 
@@ -26,6 +26,9 @@ export function personSchema() {
     address: { '@type': 'PostalAddress', addressCountry: 'AE' },
     knowsAbout: [
       'Technical Project Management',
+      'Web Development',
+      'Mobile App Development',
+      'Android App Development',
       'AI Automation',
       'n8n Workflow Automation',
       'Business Process Automation',
@@ -34,6 +37,7 @@ export function personSchema() {
       'HubSpot',
       'Technical SEO',
       'Keyword Research',
+      'Digital Marketing',
       'QA Automation',
       'Playwright',
       'Selenium',
@@ -95,13 +99,23 @@ export function serviceSchema(service: Service) {
     '@id': abs(`/services/${service.slug}#service`),
     name: service.name,
     serviceType: service.name,
-    description: service.seoDescription,
+    category: serviceGroups.find((g) => g.id === service.group)?.title,
+    // The same paragraph visitors read at the top of the page
+    description: service.answer,
     url: abs(`/services/${service.slug}`),
-    provider: { '@id': PERSON_ID },
+    mainEntityOfPage: abs(`/services/${service.slug}`),
+    provider: { '@id': PERSON_ID, '@type': 'Person', name: profile.name, url: abs('/about') },
     areaServed: [
       { '@type': 'Country', name: 'United Arab Emirates' },
       { '@type': 'Place', name: 'Worldwide (remote)' },
     ],
+    // Case studies of the live products shown on the page (Thing.subjectOf takes a CreativeWork)
+    subjectOf: service.references?.map((r) => ({
+      '@type': 'Article',
+      '@id': abs(`/case-studies/${r.caseStudy}#article`),
+      name: getCaseStudy(r.caseStudy)?.name,
+      url: abs(`/case-studies/${r.caseStudy}`),
+    })),
   };
 }
 

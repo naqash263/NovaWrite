@@ -65,15 +65,21 @@ class SitemapController extends Controller
         $xml .= $this->addUrl($baseUrl, '/', $today, 'weekly', '1.0');
         $xml .= $this->addUrl($baseUrl, '/about', $today, 'monthly', '0.8');
 
-        // Service landing pages (keep in sync with frontend/src/data/services.ts)
+        // Service landing pages (keep in sync with frontend/src/data/services.ts;
+        // frontend/e2e/service-seo.spec.ts fails if they drift)
         $xml .= $this->addUrl($baseUrl, '/services', $today, 'monthly', '0.9');
         $servicePages = [
-            'technical-project-management',
+            'web-development',
+            'app-development',
+            'saas-product-development',
+            'ai-agents-chatbots',
             'ai-automation',
+            'ai-search-optimization',
             'seo-organic-growth',
+            'digital-marketing',
             'crm-business-systems',
             'qa-test-automation',
-            'saas-product-development',
+            'technical-project-management',
         ];
         foreach ($servicePages as $service) {
             $xml .= $this->addUrl($baseUrl, '/services/' . $service, $today, 'monthly', '0.9');

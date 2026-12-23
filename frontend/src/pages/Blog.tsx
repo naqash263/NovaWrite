@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { useSearchParams, Link } from 'react-router-dom';
+import { PageHero } from '../components/site/ui';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import apiClient from '../api/axios';
 import { PostCard } from '../components/PostCard';
@@ -262,22 +263,13 @@ export default function Blog() {
   };
 
   return (
-    <div className="bg-gray-50 min-h-screen py-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Breadcrumb Navigation for SEO */}
-        <nav className="mb-4" aria-label="Breadcrumb">
-          <ol className="flex items-center space-x-2 text-sm text-gray-500">
-            <li>
-              <Link to="/" className="hover:text-gray-900">Home</Link>
-            </li>
-            <li>/</li>
-            <li className="text-gray-900">Blog</li>
-          </ol>
-        </nav>
-        
-        <h1 className="text-4xl font-bold text-gray-900 mb-4">Blog</h1>
-        <h2 className="text-2xl font-semibold text-gray-700 mb-8">Expert insights on AI automation, CRM integration, and business intelligence</h2>
-
+    <div className="bg-gray-50 min-h-screen pb-16">
+      <PageHero
+        title="Blog"
+        lead="Guides on automation, AI, SEO, websites, CRM and data."
+        breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Blog' }]}
+      />
+      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-6 lg:px-8 py-10">
         {/* Mobile Sidebar Toggle */}
         <div className="lg:hidden mb-4">
           <button

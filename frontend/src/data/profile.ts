@@ -26,17 +26,22 @@ export const profile = {
 };
 
 export const hero = {
-  eyebrow: 'Technical Project Manager · AI Automation · SEO · QA',
-  title: 'Build. Automate. Optimize. Scale.',
+  eyebrow: 'Naqash Thaheem, Technical Project Manager in the UAE',
+  title: 'I plan, build and test websites, apps and AI automation.',
   subtitle:
-    'Technical project management, AI automation, CRM integration, technical SEO, SaaS implementation, and quality engineering for businesses that want technology to produce measurable results.',
+    'For businesses in the UAE and remote clients who want one person responsible from the first scope to a tested launch, including SEO and digital marketing.',
 };
 
 export const disciplines = [
+  'Web Development',
+  'App Development',
+  'AI Agents & Chatbots',
   'Project Management',
   'AI & Automation',
   'Software & SaaS',
   'Technical SEO',
+  'AI Search (AEO & GEO)',
+  'Digital Marketing',
   'Quality Assurance',
   'Business Systems',
 ];
@@ -44,9 +49,12 @@ export const disciplines = [
 export const experienceAreas = [
   'AI-powered business automation',
   'SaaS platforms',
+  'Multilingual websites and free web tools',
   'Mobile and web apps in English, Arabic and Urdu',
+  'Android apps on Google Play',
   'CRM implementation and workflow automation',
   'WhatsApp and conversational AI',
+  'Matching and search by meaning with embeddings',
   'Booking and reservation systems',
   'Recruitment technology',
   'Restaurant POS systems',
@@ -55,6 +63,8 @@ export const experienceAreas = [
   'QA and test automation',
   'GenAI testing and prompt regression checks',
   'AI-assisted software delivery with Claude Code',
+  'AI search optimization (AEO and GEO)',
+  'Digital marketing and Google Ads planning',
   'Business intelligence and reporting',
   'Cloud infrastructure and deployment',
   'Digital transformation projects',
@@ -144,6 +154,30 @@ export const processSteps = [
   },
 ];
 
+/** AI work shown on the home page. Each text states only what its case study documents. */
+export const aiExamples: { title: string; text: string; caseStudy: string }[] = [
+  {
+    title: 'WhatsApp ordering',
+    text: 'CloudPOS4U customers order by text or voice note in Arabic, English or Urdu, and staff can check each order before it reaches the kitchen.',
+    caseStudy: 'cloudpos4u-restaurant-pos-saas',
+  },
+  {
+    title: 'Villa guest assistant',
+    text: 'An MVP for Villas Olimpia answers guests on WhatsApp in Spanish and English, checks availability and prices, and can reply by voice.',
+    caseStudy: 'villas-olimpia-ai-booking-automation',
+  },
+  {
+    title: 'Candidate matching',
+    text: 'I designed a system for Recruitment ONE that matches candidates to jobs by meaning, using embeddings, instead of exact keywords.',
+    caseStudy: 'recruitment-one-ai-talent-matching',
+  },
+  {
+    title: 'Proposals from CRM deals',
+    text: 'An n8n workflow takes a HubSpot deal, writes the proposal with AI, creates the PDF and saves it to Google Drive.',
+    caseStudy: 'ai-proposal-factory',
+  },
+];
+
 export const automationQuestions = [
   'Trigger',
   'Data source',
@@ -158,6 +192,10 @@ export const automationQuestions = [
 ];
 
 export const problemsSolved = [
+  'We need a website in Arabic and English.',
+  'We have an app idea and need it on Google Play and the App Store.',
+  "Our website isn't getting found on Google.",
+  "We pay for ads but can't see which ones bring enquiries.",
   'Our employees are doing the same task repeatedly.',
   "Our CRM isn't properly organized.",
   'We receive too many WhatsApp inquiries.',
@@ -171,7 +209,6 @@ export const problemsSolved = [
   'We want an AI assistant for customers or employees.',
   'We need to automate proposals and follow-ups.',
   'We need a technical person who can manage vendors and developers.',
-  "Our website isn't getting found on Google.",
 ];
 
 export const industries = [
@@ -206,11 +243,19 @@ export const skillGroups = [
   },
   {
     title: 'AI & Automation',
-    skills: ['OpenAI APIs', 'AI Agents', 'RAG concepts', 'Embeddings', 'Prompt engineering', 'n8n', 'Make', 'Zapier', 'Webhooks', 'REST APIs', 'Business process automation', 'AI workflow design', 'Conversational AI', 'Voice automation'],
+    skills: ['OpenAI APIs', 'AI Agents', 'RAG concepts', 'Embeddings', 'Prompt engineering', 'n8n', 'Make', 'Zapier', 'Webhooks', 'REST APIs', 'Business process automation', 'AI workflow design', 'Conversational AI', 'Voice automation', 'Knowledge assistants', 'Guardrails and human handover', 'Prompt regression testing'],
+  },
+  {
+    title: 'Web & App Development',
+    skills: ['Business websites', 'Landing pages', 'Web apps', 'React', 'TypeScript', 'Laravel', 'Tailwind CSS', 'Responsive design', 'Right-to-left layouts', 'Multilingual websites', 'Android apps', 'macOS apps', 'Google Play publishing', 'App privacy forms'],
+  },
+  {
+    title: 'Digital Marketing',
+    skills: ['Marketing strategy', 'Google Ads', 'Social media planning', 'Landing pages', 'Campaign content', 'Email automation', 'WhatsApp messaging', 'Conversion tracking', 'Lead generation', 'Campaign reporting'],
   },
   {
     title: 'SEO & Organic Growth',
-    skills: ['Technical SEO', 'Keyword research', 'Search intent analysis', 'Competitor analysis', 'On-page SEO', 'Structured data', 'Content strategy', 'Semrush', 'Google Search Console', 'Google Analytics', 'PageSpeed Insights', 'Lighthouse', 'Screaming Frog'],
+    skills: ['Technical SEO', 'Keyword research', 'Search intent analysis', 'Competitor analysis', 'On-page SEO', 'AI search optimization', 'Structured data', 'Content strategy', 'Semrush', 'Google Search Console', 'Google Analytics', 'PageSpeed Insights', 'Lighthouse', 'Screaming Frog'],
   },
   {
     title: 'CRM & Business Systems',
@@ -241,6 +286,11 @@ export const faqs = [
       'A Technical Project Manager connects business goals with technical delivery: gathering requirements, planning scope and milestones, coordinating developers and vendors, managing risks and change requests, organising QA and UAT, and moving the solution safely into production.',
   },
   {
+    question: 'Can you build an AI agent or chatbot for my business?',
+    answer:
+      'Yes. I plan, build and test AI assistants for WhatsApp, websites and voice, in Arabic and English. They answer from content you approve, say when they do not know, and hand over to a person. Actions such as orders or refunds can wait for human approval.',
+  },
+  {
     question: 'Which business processes can be automated with AI?',
     answer:
       'Common candidates are lead qualification, customer support on WhatsApp and email, proposal generation, document processing, appointment booking, CRM updates, follow-ups, and reporting. I start with the business process, not the tool, and add human approval points where they are needed.',
@@ -249,6 +299,16 @@ export const faqs = [
     question: 'Which tools do you use for workflow automation?',
     answer:
       'Typically n8n, Make or Zapier for orchestration, OpenAI for language tasks, REST APIs and webhooks for integrations, WhatsApp Business API or Twilio for messaging, and CRMs such as Zoho CRM and HubSpot. The final stack depends on the process, budget, and existing systems.',
+  },
+  {
+    question: 'Do you build websites and mobile apps?',
+    answer:
+      'Yes. I plan, build and test business websites, landing pages, online shops and web apps, and I take mobile apps from scope to store release. Zakifi, Zakifi Kids and CloudPOS4U are live on Google Play, and SocialAI Prompter is a Mac app in public beta, with an Android app in testing.',
+  },
+  {
+    question: 'Can you run digital marketing for a small business?',
+    answer:
+      'Yes. I plan and set up Google Ads, social media, content, email and WhatsApp campaigns, with landing pages and tracking so you can see which activity brings enquiries. I report figures from your own accounts and do not promise a number of leads.',
   },
   {
     question: 'Do you provide technical SEO services?',

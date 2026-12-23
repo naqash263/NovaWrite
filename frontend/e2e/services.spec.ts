@@ -1,11 +1,14 @@
 import { test, expect } from './fixtures';
-import { services } from '../src/data/services';
+import { serviceGroups, services } from '../src/data/services';
 
 test.describe('Services', () => {
-  test('services hub lists all six services', async ({ page }) => {
+  test('services hub lists every service in its group', async ({ page }) => {
     await page.goto('/services');
-    await expect(page.locator('h1')).toHaveText('Plan, build, automate, optimize, test and scale');
-    await expect(page.getByTestId('service-card')).toHaveCount(6);
+    await expect(page.locator('h1')).toHaveText('Services: build it, grow it, run it');
+    await expect(page.getByTestId('service-card')).toHaveCount(services.length);
+    for (const group of serviceGroups) {
+      await expect(page.getByRole('heading', { name: group.title, exact: true })).toBeVisible();
+    }
   });
 
   for (const service of services) {
@@ -28,7 +31,7 @@ test.describe('Services', () => {
       await expect(others).toHaveCount(services.length - 1);
 
       await page.getByRole('link', { name: 'Discuss your project', exact: true }).click();
-      await expect(page).toHaveURL(/\/contact$/);
+      await expect(page).toHaveURL(new RegExp(`/contact\\?topic=.+&source=service%3A${service.slug}$`));
     });
   }
 
@@ -48,6 +51,16 @@ test.describe('Services', () => {
     const related = page.locator('section', { has: page.getByRole('heading', { name: 'Related case studies' }) });
     await related.getByTestId('case-study-card').filter({ hasText: 'CloudPOS4U' }).click();
     await expect(page.locator('h1')).toHaveText('CloudPOS4U');
+  });
+
+  test('app development shows the live apps with store links', async ({ page }) => {
+    await page.goto('/services/app-development');
+    const refs = page.getByTestId('service-references');
+    for (const id of ['com.zakifi.app', 'com.cloudpos4u.pos', 'com.zakifi.kids']) {
+      await expect(refs.locator(`a[href="https://play.google.com/store/apps/details?id=${id}"]`)).toBeVisible();
+    }
+    await expect(refs.getByRole('heading', { name: 'SocialAI Prompter' })).toBeVisible();
+    await expect(refs).toContainText('in testing');
   });
 
   test('unknown service slug renders a noindex 404', async ({ page }) => {

@@ -17,7 +17,7 @@ const companyLinks = [
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div>
-      <h2 className="mb-4 text-sm font-semibold text-white">{title}</h2>
+      <h2 className="mb-4 font-display text-lg font-semibold text-white">{title}</h2>
       <ul className="space-y-2.5 text-sm">{children}</ul>
     </div>
   );
@@ -32,8 +32,8 @@ export default function SiteFooter() {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
           <div>
             <Link to="/" className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white font-mono text-sm font-semibold text-slate-950">NT</span>
-              <span className="text-lg font-semibold text-white">{profile.name}</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white font-display text-sm font-bold text-slate-950">NT</span>
+              <span className="font-display text-xl font-semibold text-white">{profile.name}</span>
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">
               {profile.headline}. {profile.shortVersion}
@@ -105,7 +105,7 @@ export default function SiteFooter() {
           </FooterColumn>
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 border-t border-white/10 pt-6 text-sm text-slate-500 md:flex-row md:items-center md:justify-between">
+        <div className="mt-12 flex flex-col gap-4 border-t border-white/10 pt-6 text-sm text-slate-400 md:flex-row md:items-center md:justify-between">
           <p>
             © {new Date().getFullYear()} {profile.name}. All rights reserved.
           </p>
