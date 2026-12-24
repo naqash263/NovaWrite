@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import ContactForm from '../components/site/ContactForm';
 import ContactStage, { type FormProgress } from '../components/site/stage/ContactStage';
+import WhatsAppLink, { WhatsAppIcon } from '../components/site/WhatsAppLink';
 import { Breadcrumbs, Container } from '../components/site/ui';
 import { contactSteps, pageHeroes, pageMeta } from '../data/pageMeta';
 import { profile } from '../data/profile';
@@ -31,6 +32,9 @@ export default function Contact() {
           <Breadcrumbs items={[{ name: 'Home', path: '/' }, { name: 'Contact' }]} />
           <h1 className="title-xl settle max-w-[14ch]">{pageHeroes.contact.title}</h1>
           <p className="settle mt-6 max-w-[44ch] text-lg leading-relaxed text-slate-300 sm:text-xl">{pageHeroes.contact.lead}</p>
+          <WhatsAppLink topic={topic} place="contact" className="mt-7 inline-flex items-center gap-2.5 rounded-lg bg-[#157a45] px-5 py-3 font-semibold text-white transition-colors hover:bg-white hover:text-slate-950">
+            <WhatsAppIcon /> Chat on WhatsApp
+          </WhatsAppLink>
           <ContactStage {...progress} />
           <ol className="hidden grid-cols-3 gap-5 lg:grid">
             {contactSteps.map((step, i) => (

@@ -10,6 +10,7 @@ export const profile = {
   shortTitle: 'Technical Project Manager · AI Automation & Business Systems',
   location: 'United Arab Emirates',
   email: 'contact@naqashthaheem.com',
+  whatsapp: '+971 54 386 8100',
   summary:
     'UAE-based technology professional helping businesses plan, automate, integrate, test, and deliver digital systems.',
   shortVersion: 'I plan, automate, integrate, test, and deliver business technology solutions.',

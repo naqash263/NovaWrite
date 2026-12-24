@@ -58,7 +58,7 @@ export default function ContactStage({ need, done, sent }: FormProgress) {
   }, [sent, ready]);
 
   return (
-    <div className="relative hidden h-[380px] lg:block" aria-hidden="true" data-testid="contact-stage" data-scene={ready ? 'on' : 'off'}>
+    <div className="relative hidden h-[330px] lg:block" aria-hidden="true" data-testid="contact-stage" data-scene={ready ? 'on' : 'off'}>
       <img src="/images/contact-envelope.webp" alt="" width={1040} height={720} loading="lazy" decoding="async" className={`absolute inset-0 h-full w-full object-contain transition-opacity duration-700 ${ready ? 'opacity-0' : ''}`} />
       <canvas ref={canvas} className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${ready ? '' : 'opacity-0'}`} />
     </div>

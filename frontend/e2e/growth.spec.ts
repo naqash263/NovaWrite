@@ -93,6 +93,16 @@ test('contact form sends the lead source and a generate_lead event', async ({ pa
   expect(await events(page, 'generate_lead')).toEqual([{ form: 'contact', inquiry_type: 'project', lead_source: 'tool:loan-calculator' }]);
 });
 
+test('WhatsApp button opens a chat about the service the visitor came from', async ({ page }) => {
+  await page.goto('/contact?topic=App%20Development&source=service%3Aapp-development');
+  const chat = page.getByRole('main').getByRole('link', { name: /Chat on WhatsApp/ });
+  await expect(chat).toHaveAttribute('href', `https://wa.me/971543868100?text=${encodeURIComponent('Hello Naqash, I found your website and would like to ask about App Development.')}`);
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: /WhatsApp \+971 54 386 8100/ })).toBeVisible();
+  await page.context().route('https://wa.me/**', (route) => route.fulfill({ body: '' }));
+  await chat.click();
+  expect(await events(page, 'whatsapp_click')).toEqual([{ place: 'contact', topic: 'App Development' }]);
+});
+
 test('contact form explains what is missing, keeps the draft and recovers from a failure', async ({ page }) => {
   await page.goto('/contact');
   await page.getByRole('button', { name: 'Send message' }).click();

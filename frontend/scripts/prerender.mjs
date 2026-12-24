@@ -236,7 +236,7 @@ try {
     });
   listPage('contact', 'Contact', {
     jsonLd: [schema.personSchema()],
-    body: `<ol>${contactSteps.map((step) => `<li>${esc(step)}</li>`).join('')}</ol><p>Prefer email? <a href="mailto:contact@naqashthaheem.com">contact@naqashthaheem.com</a></p>`,
+    body: `<ol>${contactSteps.map((step) => `<li>${esc(step)}</li>`).join('')}</ol><p><a href="https://wa.me/${profile.whatsapp.replace(/\D/g, '')}">Chat on WhatsApp</a> ${esc(profile.whatsapp)}</p><p>Prefer email? <a href="mailto:contact@naqashthaheem.com">contact@naqashthaheem.com</a></p>`,
   });
   listPage('projects', 'Projects', {
     body: `<section><h2>Case studies</h2>${links(caseStudies.map((c) => ({ href: `/case-studies/${c.slug}`, label: c.name, text: c.tagline })))}</section>`,
