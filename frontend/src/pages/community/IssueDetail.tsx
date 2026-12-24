@@ -30,7 +30,7 @@ interface Issue {
     name: string;
   };
   guest_name?: string;
-  guest_email?: string;
+  has_guest_email?: boolean;
   category?: {
     id: number;
     name: string;
@@ -133,7 +133,7 @@ export default function IssueDetail() {
     }
 
     // For guest-created issues, require email
-    if (!isAuthenticated && issue?.guest_email && !guestEmail.trim()) {
+    if (!isAuthenticated && issue?.has_guest_email && !guestEmail.trim()) {
       setSolutionError('Email is required to verify ownership');
       return;
     }
@@ -147,7 +147,7 @@ export default function IssueDetail() {
       };
 
       // Include guest email if not authenticated and issue was created by guest
-      if (!isAuthenticated && issue?.guest_email) {
+      if (!isAuthenticated && issue?.has_guest_email) {
         payload.guest_email = guestEmail.trim();
       }
 
@@ -169,7 +169,7 @@ export default function IssueDetail() {
 
   // Check if current user is the issue creator
   const isIssueCreator = (isAuthenticated && user && issue?.user?.id === user.id) || 
-                         (!isAuthenticated && issue?.guest_email); // Guest can mark if they provide email
+                         (!isAuthenticated && issue?.has_guest_email); // Guest can mark if they provide email
 
   const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
@@ -589,7 +589,7 @@ export default function IssueDetail() {
                 <Button
                   onClick={handleMarkAsSolved}
                   loading={submittingSolution}
-                  disabled={submittingSolution || solution.trim().length < 10 || (!isAuthenticated && issue?.guest_email ? !guestEmail.trim() : false)}
+                  disabled={submittingSolution || solution.trim().length < 10 || (!isAuthenticated && issue?.has_guest_email ? !guestEmail.trim() : false)}
                 >
                   Mark as Solved
                 </Button>

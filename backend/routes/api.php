@@ -117,8 +117,8 @@ Route::prefix('email-templates')->group(function () {
     Route::post('/render', [App\Http\Controllers\Api\EmailTemplateController::class, 'render']);
 });
 
-// Email sending routes
-Route::prefix('email')->group(function () {
+// Email sending routes (admin only: an open one lets strangers send mail from this domain)
+Route::prefix('email')->middleware(['api.auth', 'admin'])->group(function () {
     Route::post('/send-template', [App\Http\Controllers\Api\EmailController::class, 'sendTemplateEmail']);
     Route::get('/templates', [App\Http\Controllers\Api\EmailController::class, 'getAvailableTemplates']);
     Route::post('/preview', [App\Http\Controllers\Api\EmailController::class, 'previewTemplate']);
@@ -163,11 +163,11 @@ Route::middleware([\App\Http\Middleware\ApiAuth::class, 'admin'])->prefix('email
         ]);
     })->middleware('api.auth');
 
-// Alert endpoints (no authentication required for critical alerts)
-Route::post('/alerts/critical', [App\Http\Controllers\Api\AlertController::class, 'sendCriticalAlert']);
-Route::get('/alerts/recent', [App\Http\Controllers\Api\AlertController::class, 'getRecentAlerts']);
-Route::get('/alerts/stats', [App\Http\Controllers\Api\AlertController::class, 'getAlertStats']);
-Route::post('/alerts/test', [App\Http\Controllers\Api\AlertController::class, 'testAlert']);
+// Alert endpoints (admin only: they send email and show server details)
+Route::post('/alerts/critical', [App\Http\Controllers\Api\AlertController::class, 'sendCriticalAlert'])->middleware(['api.auth', 'admin']);
+Route::get('/alerts/recent', [App\Http\Controllers\Api\AlertController::class, 'getRecentAlerts'])->middleware(['api.auth', 'admin']);
+Route::get('/alerts/stats', [App\Http\Controllers\Api\AlertController::class, 'getAlertStats'])->middleware(['api.auth', 'admin']);
+Route::post('/alerts/test', [App\Http\Controllers\Api\AlertController::class, 'testAlert'])->middleware(['api.auth', 'admin']);
 
 // Watermark Remover API (public with rate limiting) - moved to top for testing
 Route::prefix('watermark-remover')->group(function () {
@@ -382,14 +382,14 @@ Route::prefix('auth')->group(function () {
 
 Route::get('categories', [CategoryController::class, 'index']);
 Route::get('categories/{id}', [CategoryController::class, 'show']);
-Route::middleware('api.auth')->group(function () {
+Route::middleware(['api.auth', 'admin'])->group(function () {
     Route::post('categories', [CategoryController::class, 'store']);
     Route::put('categories/{id}', [CategoryController::class, 'update']);
     Route::delete('categories/{id}', [CategoryController::class, 'destroy']);
 });
 
 Route::get('tags', [App\Http\Controllers\Api\TagController::class, 'index']);
-Route::middleware('api.auth')->group(function () {
+Route::middleware(['api.auth', 'admin'])->group(function () {
     Route::post('tags', [App\Http\Controllers\Api\TagController::class, 'store']);
     Route::get('tags/{id}', [App\Http\Controllers\Api\TagController::class, 'show']);
     Route::put('tags/{id}', [App\Http\Controllers\Api\TagController::class, 'update']);
@@ -399,9 +399,9 @@ Route::middleware('api.auth')->group(function () {
 Route::get('posts', [PostController::class, 'index']);
 Route::get('posts/latest', [PostController::class, 'latest']);
 Route::get('posts/{idOrSlug}', [PostController::class, 'show']);
-Route::post('posts/clear-cache', [PostController::class, 'clearCache'])->middleware('api.auth');
-Route::get('admin/posts', [PostController::class, 'allPosts'])->middleware('api.auth');
-Route::middleware('api.auth')->group(function () {
+Route::post('posts/clear-cache', [PostController::class, 'clearCache'])->middleware(['api.auth', 'admin']);
+Route::get('admin/posts', [PostController::class, 'allPosts'])->middleware(['api.auth', 'admin']);
+Route::middleware(['api.auth', 'admin'])->group(function () {
     Route::post('posts', [PostController::class, 'store']);
     Route::put('posts/{id}', [PostController::class, 'update']);
     Route::delete('posts/{id}', [PostController::class, 'destroy']);
@@ -464,7 +464,7 @@ Route::get('files/purposes', [FileController::class, 'getPurposes']);
 Route::get('files/audiences', [FileController::class, 'getAudiences']);
 Route::get('files/seo/stats', [FileController::class, 'getSeoStats']);
 
-Route::middleware('api.auth')->group(function () {
+Route::middleware(['api.auth', 'admin'])->group(function () {
     Route::get('files', [FileController::class, 'index']);
     Route::get('files/type/{type}', [FileController::class, 'getByType']);
     Route::post('files', [FileController::class, 'store']);

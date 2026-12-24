@@ -211,7 +211,7 @@ class FileController extends Controller
             ->where('seo_score', '>=', $minSeoScore)
             ->orderBy('seo_score', 'desc')
             ->orderBy('downloads', 'desc')
-            ->with('user')
+            ->with('user:'.\App\Models\User::PUBLIC_COLUMNS)
             ->paginate(20);
 
         return response()->json($files);

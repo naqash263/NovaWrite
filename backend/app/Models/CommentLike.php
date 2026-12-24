@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CommentLike extends Model
 {
+    protected $hidden = ['guest_ip'];
+
     protected $fillable = [
         'comment_id',
         'user_id',

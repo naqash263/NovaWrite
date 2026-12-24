@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Comment;
+use App\Models\User;
 use App\Models\CommentLike;
 use App\Models\CommentReport;
 use App\Services\EmailService;
@@ -46,7 +47,7 @@ class CommentController extends Controller
         }
 
         try {
-            $query = Comment::with(['user', 'parent', 'replies.user'])
+            $query = Comment::with(['user:'.User::PUBLIC_COLUMNS, 'parent', 'replies.user:'.User::PUBLIC_COLUMNS])
                 ->where('commentable_type', $requestData['commentable_type'])
                 ->where('commentable_id', $requestData['commentable_id']);
 
@@ -323,7 +324,7 @@ class CommentController extends Controller
     public function show(string $id): JsonResponse
     {
         try {
-            $comment = Comment::with(['user', 'parent', 'replies.user', 'commentable'])
+            $comment = Comment::with(['user:'.User::PUBLIC_COLUMNS, 'parent', 'replies.user:'.User::PUBLIC_COLUMNS, 'commentable'])
                 ->findOrFail($id);
 
             $userId = Auth::id();
@@ -376,7 +377,7 @@ class CommentController extends Controller
             ]);
 
             $comment->markAsEdited();
-            $comment->load(['user', 'parent']);
+            $comment->load(['user:'.User::PUBLIC_COLUMNS, 'parent']);
 
             return response()->json([
                 'success' => true,
@@ -582,7 +583,7 @@ class CommentController extends Controller
         try {
             $comment = Comment::findOrFail($id);
             
-            $replies = Comment::with(['user'])
+            $replies = Comment::with(['user:'.User::PUBLIC_COLUMNS])
                 ->where('parent_id', $comment->id)
                 ->where('is_approved', true)
                 ->orderBy('created_at', 'asc')
