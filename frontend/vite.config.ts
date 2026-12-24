@@ -197,6 +197,8 @@ export default defineConfig({
           }
           // Vite's import helper is needed by every page; on its own it cannot drag a large library in.
           if (id.includes('vite/preload-helper')) return 'react-core';
+          // Shared by the 3D scenes; the name keeps it out of the offline download
+          if (id.includes('node_modules/three/')) return 'scene-three';
           // Everything else follows the dynamic imports, so a page only loads the libraries it uses.
           // Grouping packages by name here used to put 2 MB of editor and PDF code on every page.
           return undefined;

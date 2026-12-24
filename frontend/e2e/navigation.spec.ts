@@ -78,10 +78,11 @@ test.describe('Desktop navigation', () => {
     }
   });
 
-  test('"Book a consultation" opens the booking modal', async ({ page }) => {
+  test('"Book a consultation" goes to the contact form', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Book a consultation' }).first().click();
-    await expect(page.getByRole('heading', { name: 'Book Consultation' })).toBeVisible();
+    await page.getByRole('link', { name: 'Book a consultation' }).first().click();
+    await expect(page).toHaveURL(/\/contact\?source=header$/);
+    await expect(page.getByRole('form', { name: 'Contact form' })).toBeVisible();
   });
 
   test('skip link targets the main content', async ({ page }) => {
@@ -130,7 +131,8 @@ test.describe('Mobile navigation @mobile', () => {
   test('mobile menu can book a consultation', async ({ page }) => {
     await page.goto('/services');
     await page.getByRole('button', { name: 'Open menu' }).click();
-    await page.getByRole('navigation', { name: 'Mobile' }).getByRole('button', { name: 'Book a consultation' }).click();
-    await expect(page.getByRole('heading', { name: 'Book Consultation' })).toBeVisible();
+    await page.getByRole('navigation', { name: 'Mobile' }).getByRole('link', { name: 'Book a consultation' }).click();
+    await expect(page).toHaveURL(/\/contact\?source=header$/);
+    await expect(page.getByRole('form', { name: 'Contact form' })).toBeVisible();
   });
 });

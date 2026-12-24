@@ -101,6 +101,12 @@ class LeadCaptureTest extends TestCase
         $this->assertSame('consultation', $contact->inquiry_type);
     }
 
+    public function test_automated_submissions_are_dropped(): void
+    {
+        $this->postJson('/api/contact', $this->contactPayload(['website' => 'http://spam.example']))->assertCreated();
+        $this->assertSame(0, Contact::count());
+    }
+
     public function test_booking_is_stored_even_when_n8n_is_not_configured(): void
     {
         // Before this change the request returned 503 and the enquiry was lost.

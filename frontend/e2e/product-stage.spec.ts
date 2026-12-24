@@ -20,7 +20,7 @@ const pretendGraphicsChip = (page: Page) =>
 
 const sceneRequests = (page: Page) => {
   const urls: string[] = [];
-  page.on('request', (r) => /\/scene-[^/]+\.js/.test(r.url()) && urls.push(r.url()));
+  page.on('request', (r) => /\/scene-three-[^/]+\.js/.test(r.url()) && urls.push(r.url()));
   return urls;
 };
 
@@ -79,4 +79,24 @@ test('hero link strip works with a keyboard', async ({ page }) => {
   await link.focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/zakifi-muslim-family-budget-app$/);
+});
+
+test('contact scene answers the form', async ({ page }) => {
+  test.slow();
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await pretendGraphicsChip(page);
+  await page.route((url) => url.pathname === '/api/contact', (route) => route.fulfill({ status: 201, json: { success: true } }));
+  await page.goto('/contact');
+  await page.mouse.move(300, 300);
+  await page.mouse.move(320, 320);
+  await expect(page.getByTestId('contact-stage')).toHaveAttribute('data-scene', 'on', { timeout: 40_000 });
+  for (const need of ['Website', 'Mobile app', 'AI or automation', 'SEO or marketing', 'Something else']) await page.getByText(need, { exact: true }).last().click();
+  await page.getByLabel('Tell me in a few lines').fill('Please automate our invoices.');
+  await page.getByLabel('Name', { exact: true }).fill('Sara');
+  await page.getByLabel('Email', { exact: true }).fill('sara@example.com');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByRole('heading', { name: 'Your message has arrived' })).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(errors).toEqual([]);
 });

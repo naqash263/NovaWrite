@@ -28,6 +28,11 @@ class ContactController extends Controller
      */
     public function submit(Request $request): JsonResponse
     {
+        // A field people never see: only programs fill it in. Answer as usual, store nothing.
+        if ($request->filled('website')) {
+            return response()->json(['success' => true, 'message' => 'Thank you for your message!'], 201);
+        }
+
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
