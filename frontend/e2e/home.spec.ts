@@ -1,5 +1,6 @@
 import { test, expect, mockPosts } from './fixtures';
 import { services } from '../src/data/services';
+import { hero } from '../src/data/profile';
 import { featuredCaseStudies } from '../src/data/caseStudies';
 
 test.describe('Home page', () => {
@@ -10,9 +11,18 @@ test.describe('Home page', () => {
   test('hero presents the positioning and a single H1', async ({ page }) => {
     const h1 = page.locator('h1');
     await expect(h1).toHaveCount(1);
-    await expect(h1).toContainText('Build. Automate. Optimize. Scale.');
+    await expect(h1).toContainText(hero.title);
     await expect(h1).toContainText('Naqash Thaheem');
     await expect(h1).toContainText('Technical Project Manager');
+  });
+
+  test('hero shows real products, loaded and in view', async ({ page }) => {
+    const images = page.getByTestId('hero-products').locator('img');
+    await expect(images).toHaveCount(3);
+    for (const img of await images.all()) {
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+      await expect(img).toHaveAttribute('alt', /\w{4}/);
+    }
   });
 
   test('primary CTAs lead to case studies and contact', async ({ page }) => {
@@ -35,7 +45,7 @@ test.describe('Home page', () => {
     await expect(page).toHaveURL(/\/services\/seo-organic-growth$/);
   });
 
-  test('shows the six featured case studies', async ({ page }) => {
+  test('shows the featured case studies', async ({ page }) => {
     const cards = page.getByTestId('case-study-card');
     await expect(cards).toHaveCount(featuredCaseStudies.length);
     expect(featuredCaseStudies.map((c) => c.name)).toEqual(

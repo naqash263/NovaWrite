@@ -29,7 +29,7 @@ export default function ToolSidebar({ hub }: { hub: ToolHub }) {
           if (!items.length) return null;
           return (
             <div key={category}>
-              <p className="mb-1 px-2 text-xs font-semibold uppercase tracking-wider text-slate-500">{categoryLabels[category]}</p>
+              <p className="mb-1 px-2 text-base font-semibold text-slate-500">{categoryLabels[category]}</p>
               <ul>
                 {items.map((tool) => (
                   <li key={tool.slug}>

@@ -5,8 +5,7 @@ import AdPlacement from '../components/AdPlacement';
 import { useSEO } from '../utils/seo';
 import { WorkflowCardSkeleton } from '../components/Skeleton';
 import WorkflowDownloadModal from '../components/WorkflowDownloadModal';
-import LazyImage from '../components/LazyImage';
-import { useHomeSettings } from '../hooks/useHomeSettings';
+import { PageHero } from '../components/site/ui';
 import { generateDateBasedUrl } from '../utils/urlHelpers';
 
 interface WorkflowCategory {
@@ -49,7 +48,6 @@ export default function Workflows() {
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
-  const { getImageUrl } = useHomeSettings();
   const [expandedWorkflows, setExpandedWorkflows] = useState<Set<number>>(new Set());
   const [downloadModal, setDownloadModal] = useState<{
     isOpen: boolean;
@@ -167,32 +165,11 @@ export default function Workflows() {
 
   return (
     <div className="bg-gray-50">
-      <div 
-        className="relative bg-cover bg-center py-24 md:py-32 mb-16 overflow-hidden"
-        style={{
-          backgroundImage: `linear-gradient(135deg, rgba(37, 99, 235, 0.85) 0%, rgba(147, 51, 234, 0.8) 50%, rgba(219, 39, 119, 0.85) 100%), url('${getImageUrl('workflows_image', '/images/AI Automation.png')}')`
-        }}
-      >
-        {/* Animated background elements */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div className="absolute -top-40 -right-40 w-80 h-80 bg-blue-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
-          <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-purple-400 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
-        </div>
-        <LazyImage
-          src={getImageUrl('workflows_image', '/images/AI Automation.png')}
-          alt="AI Automation Background"
-          className="absolute inset-0 w-full h-full object-cover -z-10 opacity-0"
-          placeholder="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTIwMCIgaGVpZ2h0PSIzMDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgZmlsbD0iIzI1NjNlYiIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMjQiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+QXV0b21hdGlvbiBXb3JrZmxvd3M8L3RleHQ+PC9zdmc+"
-        />
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <h1 className="text-5xl font-bold text-white mb-4">Automation Workflows</h1>
-          <p className="text-xl text-blue-100 max-w-3xl mx-auto">
-            Real-world examples of intelligent automation solutions that streamline operations, eliminate repetitive tasks, and drive business efficiency
-          </p>
-        </div>
+      <div className="mb-16">
+        <PageHero title="Automation Workflows" lead="Ready-made n8n and automation examples you can read, download and adapt." breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Workflow Templates' }]} />
       </div>
       
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-6 lg:px-8 pb-16">
         {/* Ad: Content Top */}
         <AdPlacement position="content-top" className="mb-8" />
         

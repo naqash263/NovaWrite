@@ -12,8 +12,8 @@ export const pageMeta = {
     path: '/',
     title: 'Naqash Thaheem | Technical Project Manager & AI Automation',
     description:
-      'UAE-based Technical Project Manager helping businesses plan, automate, integrate, test and deliver digital systems: AI automation, n8n, CRM, SEO and QA.',
-    keywords: ['technical project manager UAE', 'AI automation consultant', 'n8n automation', 'CRM implementation', 'technical SEO', 'QA automation'],
+      'Technical Project Manager in the UAE who plans, builds and tests websites, mobile apps, AI agents and automation, and handles SEO and digital marketing.',
+    keywords: ['technical project manager UAE', 'AI automation consultant', 'web development UAE', 'app development UAE', 'technical SEO', 'digital marketing UAE'],
   },
   about: {
     path: '/about',
@@ -24,10 +24,10 @@ export const pageMeta = {
   },
   services: {
     path: '/services',
-    title: 'Services: Project Management, AI Automation, SEO & QA',
+    title: 'Web, App, AI Automation, SEO & Marketing Services in UAE',
     description:
-      'Technical project management, AI and n8n automation, SEO and organic growth, CRM implementation, QA test automation and SaaS product consulting in the UAE.',
-    keywords: ['technical project management services', 'AI automation services', 'SEO services UAE', 'CRM implementation', 'QA automation services'],
+      'Services from one consultant in the UAE: websites, mobile apps, AI agents, automation, AI search, SEO, digital marketing, CRM, QA and project management.',
+    keywords: ['web development services UAE', 'app development UAE', 'AI automation services', 'SEO services UAE', 'digital marketing services UAE', 'technical project management services'],
   },
   caseStudies: {
     path: '/case-studies',

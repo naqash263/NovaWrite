@@ -13,7 +13,7 @@ export default defineConfig({
         name: 'Naqash Thaheem Portfolio',
         short_name: 'Naqash Portfolio',
         description: 'Professional portfolio showcasing automation workflows, AI solutions, and development expertise',
-        theme_color: '#2563eb',
+        theme_color: '#11565f',
         background_color: '#ffffff',
         display: 'standalone',
         orientation: 'portrait',
@@ -44,13 +44,15 @@ export default defineConfig({
         // Every navigation is answered with the precached index.html, so every chunk that
         // page imports must be precached in the same revision. Vendor chunks used to be
         // left out and fetched at runtime: when that fetch failed the precached shell could
-        // not boot (workbox "no-response" for vendor-*.js). Only lazy editor chunks stay out.
+        // not boot (workbox "no-response" for vendor-*.js). Only lazy editor chunks and images stay out.
         globIgnores: [
           '**/editor-*.js',
           '**/markdown-editor-*.js',
           'prerender/**',
+          // 20 MB of pictures; the images-cache rule below stores the ones people actually see
+          'images/**',
         ],
-        // The main vendor chunk is ~2.1 MB; the default limit (2 MiB) would silently drop it.
+        // Keeps a large startup chunk from being dropped silently by the default limit (2 MiB).
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         // Never answer API, sitemap or file requests with the app shell.
         navigateFallbackDenylist: [/^\/api\//, /^\/sitemap/, /\.[a-z0-9]+$/i],
@@ -191,93 +193,11 @@ export default defineConfig({
           ) {
             return 'react-core';
           }
-          // Vendor chunks - split more aggressively to avoid large chunks
-          if (id.includes('node_modules')) {
-            // React core (CRITICAL - must load synchronously with entry)
-            // Keep React and React-DOM in entry chunk for immediate availability
-            // Returning undefined keeps it in the entry chunk
-            if (id.includes('react') || id.includes('react-dom')) {
-              // Keep React in entry chunk - don't split it
-              return undefined;
-            }
-            // HTTP client (small) - no React dependency
-            if (id.includes('axios')) {
-              return 'http';
-            }
-            // React-related packages that might import React
-            // Put ALL React-related packages in react-vendor to ensure React is available
-            // But React itself stays in entry chunk (returned undefined above)
-            if (id.includes('react-') || 
-                id.includes('@react') || 
-                id.includes('react-router') ||
-                id.includes('@tanstack/react-query') ||
-                id.includes('react-hook-form') ||
-                id.includes('react-select') ||
-                id.includes('react-markdown') ||
-                id.includes('@uiw/react-md-editor')) {
-              return 'react-vendor';
-            }
-            // Markdown editor dependencies (no React) - split separately
-            if (id.includes('remark') || 
-                id.includes('rehype') ||
-                id.includes('unified') ||
-                id.includes('micromark') ||
-                id.includes('mdast')) {
-              return 'markdown-editor';
-            }
-            // PDF libraries - keep together in single chunk to avoid circular deps
-            // pdf-lib has internal circular dependencies, so keep it self-contained
-            if (id.includes('pdf-lib')) {
-              return 'pdf-lib'; // Single chunk for pdf-lib to avoid internal circular deps
-            }
-            if (id.includes('jspdf') || id.includes('@react-pdf')) {
-              return 'pdf-libs';
-            }
-            // Large utility libraries (no React dependency)
-            if (id.includes('lodash') || id.includes('date-fns') || id.includes('moment')) {
-              return 'utils';
-            }
-            // Chart/visualization libraries (if any)
-            if (id.includes('chart') || id.includes('d3') || id.includes('recharts')) {
-              return 'charts';
-            }
-            // Split remaining vendor by first-level package name to avoid huge chunks
-            const match = id.match(/node_modules\/(@[^/]+|[^/]+)/);
-            if (match) {
-              const packageName = match[1];
-              // Scoped packages - split problematic ones, group others
-              if (packageName.startsWith('@')) {
-                const scope = packageName.split('/')[0];
-                // Large scoped packages get their own chunk
-                if (scope === '@uiw' || scope === '@tanstack') {
-                  return `vendor-${scope.substring(1)}`;
-                }
-                // Split packages known to have circular dependencies
-                const problematicPackages = ['@heroicons', '@hookform', '@types'];
-                if (problematicPackages.some(pkg => packageName.includes(pkg))) {
-                  const fullPackage = packageName.replace('@', '').replace('/', '-');
-                  return `vendor-${fullPackage}`;
-                }
-                // For other scoped packages, split by full package name to avoid circular deps
-                // This prevents initialization order issues while still reducing chunk count
-                const fullPackage = packageName.replace('@', '').replace('/', '-');
-                return `vendor-${fullPackage}`;
-              }
-              // Individual packages - exclude React packages (already handled)
-              const largePackages = ['react', 'react-dom', 'react-router', 'axios'];
-              if (largePackages.some(pkg => packageName.includes(pkg))) {
-                return 'vendor-core';
-              }
-              // Group smaller individual packages together to reduce chunk count
-              // Only split large packages individually
-              const largeIndividualPackages = ['pdf-lib', 'jspdf', 'lodash', 'date-fns'];
-              if (largeIndividualPackages.some(pkg => packageName.includes(pkg))) {
-                return `vendor-${packageName}`;
-              }
-            }
-            // Default vendor chunk for smaller packages (no React dependency)
-            return 'vendor';
-          }
+          // Vite's import helper is needed by every page; on its own it cannot drag a large library in.
+          if (id.includes('vite/preload-helper')) return 'react-core';
+          // Everything else follows the dynamic imports, so a page only loads the libraries it uses.
+          // Grouping packages by name here used to put 2 MB of editor and PDF code on every page.
+          return undefined;
         },
         // Optimize asset naming for better caching
         assetFileNames: (assetInfo) => {

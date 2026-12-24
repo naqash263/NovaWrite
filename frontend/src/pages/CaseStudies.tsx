@@ -34,7 +34,6 @@ export default function CaseStudies() {
   return (
     <div className="bg-white text-slate-900">
       <PageHero
-        eyebrow="Portfolio"
         title="Case studies"
         lead="Projects that show the range of my work: SaaS and QA automation, AI and WhatsApp automation, CRM and data, sales operations, and technical lead generation."
         breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Case Studies' }]}
@@ -43,11 +42,10 @@ export default function CaseStudies() {
       <Section labelledBy="featured-heading">
         <SectionHeading
           id="featured-heading"
-          eyebrow="Featured"
           title="Featured projects"
           intro="Live products, client systems and automation, from first requirement to release."
         />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {featuredCaseStudies.map((study) => (
             <CaseStudyCard key={study.slug} study={study} />
           ))}
@@ -57,11 +55,10 @@ export default function CaseStudies() {
       <Section tone="muted" labelledBy="more-heading">
         <SectionHeading
           id="more-heading"
-          eyebrow="More work"
           title="Products, automation and business projects"
           intro="More live products and workflows, plus projects that apply project management to sales systems and business creation."
         />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {more.map((study) => (
             <CaseStudyCard key={study.slug} study={study} />
           ))}

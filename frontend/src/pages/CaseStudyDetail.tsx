@@ -11,7 +11,7 @@ import type { ReactNode } from 'react';
 function Block({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="scroll-mt-28 border-b border-slate-200 py-10 last:border-b-0">
-      <h2 id={id} className="mb-5 text-2xl font-semibold tracking-tight text-slate-900">
+      <h2 id={id} className="mb-5 font-display text-2xl font-semibold text-slate-900 sm:text-3xl">
         {title}
       </h2>
       {children}
@@ -77,7 +77,7 @@ function CaseStudyPage({ slug }: { slug: string }) {
         <dl className="mt-8 grid max-w-3xl gap-4 sm:grid-cols-3">
           {facts.map((f) => (
             <div key={f.label} className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3">
-              <dt className="text-xs uppercase tracking-wider text-slate-400">{f.label}</dt>
+              <dt className="text-sm text-slate-400">{f.label}</dt>
               <dd className="mt-1 font-medium text-white">{f.value}</dd>
             </div>
           ))}
@@ -120,7 +120,7 @@ function CaseStudyPage({ slug }: { slug: string }) {
                           height={image.height}
                           loading="lazy"
                           decoding="async"
-                          className="h-auto w-full rounded-xl border border-slate-200 shadow-sm"
+                          className="rise h-auto w-full rounded-xl border border-slate-200"
                         />
                       </a>
                       <figcaption className="mt-2 text-sm text-slate-600">{image.caption}</figcaption>
@@ -186,7 +186,7 @@ function CaseStudyPage({ slug }: { slug: string }) {
         <aside className="lg:pt-10">
           <div className="sticky top-32 space-y-6">
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
-              <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-slate-500">Services used</h2>
+              <h2 className="text-base font-semibold text-slate-500">Services used</h2>
               <ul className="mt-4 space-y-2">
                 {relatedServices.map((s) => (
                   <li key={s!.slug}>
@@ -210,8 +210,8 @@ function CaseStudyPage({ slug }: { slug: string }) {
       </Container>
 
       <Section tone="muted" labelledBy="related-heading">
-        <SectionHeading id="related-heading" eyebrow="Related work" title="Similar projects" />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <SectionHeading id="related-heading" title="Similar projects" />
+        <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
           {relatedCaseStudies(study).map((other) => (
             <CaseStudyCard key={other.slug} study={other} />
           ))}
@@ -223,11 +223,11 @@ function CaseStudyPage({ slug }: { slug: string }) {
       <nav aria-label="More case studies" className="border-t border-slate-200 bg-slate-50">
         <Container className="grid gap-4 py-10 sm:grid-cols-2">
           <Link to={`/case-studies/${prev.slug}`} rel="prev" className="rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-300">
-            <span className="text-xs uppercase tracking-wider text-slate-500">Previous</span>
+            <span className="text-sm text-slate-500">Previous</span>
             <span className="mt-1 block font-semibold text-slate-900">{prev.name}</span>
           </Link>
           <Link to={`/case-studies/${next.slug}`} rel="next" className="rounded-2xl border border-slate-200 bg-white p-5 text-right transition hover:border-blue-300">
-            <span className="text-xs uppercase tracking-wider text-slate-500">Next</span>
+            <span className="text-sm text-slate-500">Next</span>
             <span className="mt-1 block font-semibold text-slate-900">{next.name}</span>
           </Link>
         </Container>

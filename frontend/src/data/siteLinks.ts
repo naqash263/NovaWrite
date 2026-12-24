@@ -91,11 +91,41 @@ export const popularTools: SiteLink[] = [
 
 /** Free tools that fit what each service page is about. */
 export const serviceTools: Record<string, SiteLink[]> = {
+  'web-development': [
+    utility('html-formatter', 'HTML Formatter'),
+    utility('css-formatter', 'CSS Formatter'),
+    utility('color-picker', 'Color Picker'),
+    utility('webp-converter', 'WebP Converter'),
+  ],
+  'app-development': [
+    utility('image-resizer', 'Image Resizer'),
+    utility('json-formatter', 'JSON Formatter'),
+    utility('qr-code-generator', 'QR Code Generator'),
+    conversion('color-converter', 'Color Converter'),
+  ],
+  'digital-marketing': [
+    ai('grammar-checker', 'Grammar Checker'),
+    utility('qr-code-generator', 'QR Code Generator'),
+    utility('image-resizer', 'Image Resizer'),
+    conversion('percentage-calculator', 'Percentage Calculator'),
+  ],
   'technical-project-management': [
     conversion('date-calculator', 'Date Calculator'),
     conversion('time-zone-converter', 'Time Zone Converter'),
     utility('document-converter', 'Document Converter'),
     utility('excel-csv-converter', 'Excel CSV Converter'),
+  ],
+  'ai-agents-chatbots': [
+    utility('token-counter', 'Token Counter'),
+    ai('language-translator', 'Language Translator'),
+    ai('text-summarizer', 'Text Summarizer'),
+    utility('json-formatter', 'JSON Formatter'),
+  ],
+  'ai-search-optimization': [
+    ai('keyword-extractor', 'Keyword Extractor'),
+    utility('html-formatter', 'HTML Formatter'),
+    utility('json-formatter', 'JSON Formatter'),
+    utility('word-counter', 'Word Counter'),
   ],
   'ai-automation': [
     utility('curl-to-n8n-converter', 'cURL to n8n Converter'),

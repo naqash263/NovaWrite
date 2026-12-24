@@ -63,6 +63,21 @@ test.describe('Desktop navigation', () => {
     await expect(page).toHaveURL(/\/search\?q=n8n$/);
   });
 
+  test('menus stay inside the window at every desktop width', async ({ page }) => {
+    for (const width of [1024, 1100, 1280, 1536]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/');
+      const primary = page.getByRole('navigation', { name: 'Primary' });
+      for (const [button, id] of [['Services', 'services-menu'], ['Free Tools', 'tools-menu'], ['More', 'more-menu']]) {
+        await primary.getByRole('button', { name: button }).click();
+        const box = (await page.locator(`#${id}`).boundingBox())!;
+        expect(box.x, `${button} at ${width}`).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width, `${button} at ${width}`).toBeLessThanOrEqual(width);
+        await page.keyboard.press('Escape');
+      }
+    }
+  });
+
   test('"Book a consultation" opens the booking modal', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Book a consultation' }).first().click();

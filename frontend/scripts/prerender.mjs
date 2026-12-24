@@ -23,7 +23,7 @@ const vite = await createServer({ root, logLevel: 'error', server: { middlewareM
 const load = (p) => vite.ssrLoadModule(p);
 
 try {
-  const [{ profile, processSteps, faqs: homeFaqs, experienceAreas, skillGroups, backgroundPillars }, { services }, { caseStudies }, tools, { careerTools }, schema, { pageMeta }, siteLinks] =
+  const [{ profile, processSteps, faqs: homeFaqs, experienceAreas, skillGroups, backgroundPillars, hero, aiExamples }, { services, serviceGroups }, { caseStudies }, tools, { careerTools }, schema, { pageMeta }, siteLinks] =
     await Promise.all([
       load('/src/data/profile.ts'),
       load('/src/data/services.ts'),
@@ -44,6 +44,30 @@ try {
     faqs?.length ? `<section><h2>Frequently asked questions</h2>${faqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join('')}</section>` : '';
   const crumbs = (items) =>
     `<nav aria-label="Breadcrumb"><ol>${items.map((c) => `<li>${c.path ? `<a href="${esc(c.path)}">${esc(c.name)}</a>` : esc(c.name)}</li>`).join('')}</ol></nav>`;
+
+  // Services under their group headings, as in the menu and on /services
+  const groupedServices = (tag) =>
+    serviceGroups
+      .map((g) => {
+        const items = services.filter((s) => s.group === g.id).map((s) => ({ href: `/services/${s.slug}`, label: s.name, text: s.summary }));
+        return items.length ? `<${tag}>${esc(g.title)}</${tag}><p>${esc(g.text)}</p>${links(items)}` : '';
+      })
+      .join('');
+  const caseStudyBySlug = (slug) => {
+    const study = caseStudies.find((c) => c.slug === slug);
+    if (!study) throw new Error(`Link to unknown case study "${slug}"`);
+    return study;
+  };
+  // Live products on a service page: what it is, where it runs, the product link and the case study
+  const referencesHtml = (references) =>
+    references?.length
+      ? `<section><h2>Apps and sites you can try</h2>${references
+          .map((r) => {
+            const study = caseStudyBySlug(r.caseStudy);
+            return `<h3>${esc(study.name)}</h3><p>${esc(r.platform)}</p><p>${esc(r.text)}</p>${links([r.link, { href: `/case-studies/${study.slug}`, label: `${study.name} case study` }])}`;
+          })
+          .join('')}</section>`
+      : '';
 
   const siteNav = links([
     { href: '/', label: 'Home' },
@@ -106,8 +130,9 @@ try {
     title: pageMeta.home.title,
     description: pageMeta.home.description,
     jsonLd: [schema.personSchema(), schema.websiteSchema(), schema.businessSchema(services), schema.faqSchema(homeFaqs)],
-    body: `<h1>${esc(profile.name)}: ${esc(profile.headline)}</h1><p>${esc(profile.summary)}</p>${profile.intro.map((p) => `<p>${esc(p)}</p>`).join('')}
-      <section><h2>Services</h2>${links(services.map((s) => ({ href: `/services/${s.slug}`, label: s.name, text: s.summary })))}</section>
+    body: `<h1><span>${esc(hero.eyebrow)}</span> <span>${esc(hero.title)}</span></h1><p>${esc(hero.subtitle)}</p><p>${esc(profile.name)}: ${esc(profile.summary)}</p>${profile.intro.map((p) => `<p>${esc(p)}</p>`).join('')}
+      <section><h2>Services</h2>${groupedServices('h3')}</section>
+      <section><h2>AI that does a job, not a demo</h2><p>I add AI where it saves time or answers customers, connect it to the systems you already use, and test what it says before your customers see it.</p>${aiExamples.map((x) => `<h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>${links([{ href: `/case-studies/${x.caseStudy}`, label: `${caseStudyBySlug(x.caseStudy).name} case study` }])}`).join('')}</section>
       <section><h2>Featured case studies</h2>${links(caseStudies.filter((c) => c.featured).map((c) => ({ href: `/case-studies/${c.slug}`, label: c.name, text: c.tagline })))}</section>
       <section><h2>Free tools</h2>${siteLinks.toolGroups.map((g) => `<h3>${esc(g.title)}</h3>${links(toLinks(g.links))}`).join('')}<p><a href="/resources">All free tools</a></p></section>
       <section><h2>Project experience</h2>${list(experienceAreas)}</section>
@@ -133,8 +158,8 @@ try {
     route: '/services',
     title: pageMeta.services.title,
     description: pageMeta.services.description,
-    jsonLd: [schema.businessSchema(services), schema.breadcrumbSchema([home, { name: 'Services', path: '/services' }])],
-    body: `${crumbs([home, { name: 'Services' }])}<h1>Services</h1><p>${esc(profile.valueProposition)}</p>${links(services.map((s) => ({ href: `/services/${s.slug}`, label: s.name, text: s.summary })))}`,
+    jsonLd: [schema.businessSchema(services), schema.itemListSchema('Services', services.map((s) => ({ name: s.name, path: `/services/${s.slug}` }))), schema.breadcrumbSchema([home, { name: 'Services', path: '/services' }])],
+    body: `${crumbs([home, { name: 'Services' }])}<h1>Services: build it, grow it, run it</h1><p>${esc(profile.valueProposition)}</p>${groupedServices('h2')}`,
   });
   for (const s of services) {
     const p = `/services/${s.slug}`;
@@ -143,10 +168,11 @@ try {
       title: s.seoTitle,
       description: s.seoDescription,
       jsonLd: [schema.serviceSchema(s), schema.breadcrumbSchema([home, { name: 'Services', path: '/services' }, { name: s.name, path: p }]), schema.faqSchema(s.faqs)],
-      body: `${crumbs([home, { name: 'Services', path: '/services' }, { name: s.name }])}<h1>${esc(s.h1)}</h1><p>${esc(s.lead)}</p>
+      body: `${crumbs([home, { name: 'Services', path: '/services' }, { name: s.name }])}<h1>${esc(s.h1)}</h1><p>${esc(s.lead)}</p><p>${esc(s.answer)}</p>
+        ${referencesHtml(s.references)}
         ${s.sections.map((sec) => `<section><h2>${esc(sec.heading)}</h2>${sec.intro ? `<p>${esc(sec.intro)}</p>` : ''}${sec.steps ? `<ol>${sec.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${sec.list ? list(sec.list) : ''}${sec.cards ? sec.cards.map((c) => `<h3>${esc(c.title)}</h3><p>${esc(c.text)}</p>${c.examples ? list(c.examples) : ''}`).join('') : ''}</section>`).join('')}
         ${s.tools ? `<section><h2>Tools &amp; technologies</h2><p>${esc(s.tools.join(', '))}</p></section>` : ''}${faqHtml(s.faqs)}
-        <section><h2>Related case studies</h2>${links(caseStudies.filter((c) => c.services.includes(s.slug)).slice(0, 3).map((c) => ({ href: `/case-studies/${c.slug}`, label: c.name, text: c.tagline })))}</section>
+        <section><h2>Related case studies</h2>${links(caseStudies.filter((c) => c.services.includes(s.slug) && !(s.references ?? []).some((r) => r.caseStudy === c.slug)).slice(0, 3).map((c) => ({ href: `/case-studies/${c.slug}`, label: c.name, text: c.tagline })))}</section>
         <section><h2>Free tools</h2>${links(toLinks(siteLinks.serviceTools[s.slug] ?? []))}</section>
         <p><a href="/contact">Discuss your project</a></p>`,
     });

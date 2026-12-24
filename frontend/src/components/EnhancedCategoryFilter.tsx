@@ -80,7 +80,7 @@ export default function EnhancedCategoryFilter({
         >
           All Categories
           {!selectedCategory && (
-            <span className="ml-2 text-xs opacity-75">
+            <span className="ml-2 text-xs">
               ({categories.reduce((sum, cat) => sum + (cat.posts_count || 0), 0)})
             </span>
           )}

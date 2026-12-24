@@ -1,33 +1,52 @@
 # Naqash Thaheem
 
-> Technical Project Manager | AI Automation, SEO & Business Systems Specialist based in the United Arab Emirates. Helps businesses plan, automate, integrate, test, and deliver digital systems.
+> Technical Project Manager | AI Automation, SEO & Business Systems Specialist based in the United Arab Emirates. Plans, builds and runs websites, mobile apps, AI agents and automation, SEO and digital marketing for businesses.
 
 Site: https://naqashthaheem.com
 Contact: contact@naqashthaheem.com
 Location: United Arab Emirates (works with clients remotely)
 
-Positioning: Business + Project Management + Technology + Quality. Combines technical project management, AI and n8n automation, CRM implementation, technical SEO, QA/test automation and SaaS product delivery into one delivery framework.
+Positioning: Business + Project Management + Technology + Quality. Naqash Thaheem is one consultant, not an agency. He combines web and app development, technical project management, AI agents, AI and n8n automation, CRM implementation, SEO, digital marketing, QA/test automation and SaaS product delivery into one delivery framework.
 
 ## Services
 
-- [Technical Project Management](https://naqashthaheem.com/services/technical-project-management): requirements, charter, WBS, sprints, risk, vendor coordination, UAT, deployment, closure.
-- [AI & Automation](https://naqashthaheem.com/services/ai-automation): WhatsApp AI agents, lead qualification, proposal generation, n8n workflows, business process automation.
+- [Web Development](https://naqashthaheem.com/services/web-development): business websites, web applications and online stores, including Arabic and English sites with right-to-left layouts, built with technical SEO and browser tests.
+- [App Development](https://naqashthaheem.com/services/app-development): apps for Android and Apple devices, from scope and platform choice to build, testing, store listing and release.
+- [SaaS & Product Development](https://naqashthaheem.com/services/saas-product-development): requirements, feature planning, integration, QA, deployment, onboarding.
+- [AI Agents & Chatbots](https://naqashthaheem.com/services/ai-agents-chatbots): AI assistants for customers and staff on WhatsApp, websites and voice, with knowledge sources, guardrails and AI testing.
+- [AI & Automation](https://naqashthaheem.com/services/ai-automation): lead qualification, proposal generation, n8n workflows, business process automation.
+- [AI Search Optimization](https://naqashthaheem.com/services/ai-search-optimization): AEO and GEO work that helps a business be found and quoted in AI answers, with no guaranteed placement.
 - [SEO & Organic Growth](https://naqashthaheem.com/services/seo-organic-growth): technical SEO audits, keyword research, search intent, competitor analysis, on-page SEO, SEO QA with Playwright.
+- [Digital Marketing](https://naqashthaheem.com/services/digital-marketing): search ads, social media, landing pages, content and conversion tracking for small and growing businesses.
 - [CRM & Business Systems](https://naqashthaheem.com/services/crm-business-systems): Zoho CRM, HubSpot, Bitrix24 pipelines, data models, automation, dashboards.
 - [QA & Test Automation](https://naqashthaheem.com/services/qa-test-automation): Playwright, Selenium, Cypress, Appium, Pytest, API testing, regression and release validation.
-- [SaaS & Product Development](https://naqashthaheem.com/services/saas-product-development): requirements, feature planning, integration, QA, deployment, onboarding.
+- [Technical Project Management](https://naqashthaheem.com/services/technical-project-management): requirements, charter, WBS, sprints, risk, vendor coordination, UAT, deployment, closure.
+
+## Apps and sites you can try
+
+- Zakifi: free Android app for budgets, zakat estimates and family money in English, Arabic and Urdu, with no ads or trackers. [Google Play](https://play.google.com/store/apps/details?id=com.zakifi.app), [case study](https://naqashthaheem.com/case-studies/zakifi-muslim-family-budget-app)
+- Zakifi Kids: learning app for children, on Android and in the browser on iPhone, iPad and computers. [Google Play](https://play.google.com/store/apps/details?id=com.zakifi.kids), [browser version](https://kids.zakifi.com), [case study](https://naqashthaheem.com/case-studies/zakifi-kids-learning-app)
+- CloudPOS4U: restaurant POS with an Android app; also runs in the browser on iPad, iPhone, Mac and PC. [Google Play](https://play.google.com/store/apps/details?id=com.cloudpos4u.pos), [case study](https://naqashthaheem.com/case-studies/cloudpos4u-restaurant-pos-saas)
+- SocialAI Prompter: Mac app in free beta (macOS 13 or later, Apple Silicon and Intel), free web teleprompter, Android app in testing (no store link yet). [Mac app](https://socialai.cloud/mac), [case study](https://naqashthaheem.com/case-studies/socialai-prompter-teleprompter)
+- TimeToTime Tools: 196 free browser tools in 9 languages. [Website](https://timetotime.net), [case study](https://naqashthaheem.com/case-studies/timetotime-online-tools)
 
 ## Case studies
 
 - [CloudPOS4U](https://naqashthaheem.com/case-studies/cloudpos4u-restaurant-pos-saas): restaurant POS SaaS; Selenium/Pytest automation with Page Objects, API testing, release validation.
+- [Zakifi](https://naqashthaheem.com/case-studies/zakifi-muslim-family-budget-app): free Android money manager, budget and zakat app for Muslim families in English, Arabic and Urdu.
+- [Zakifi Kids](https://naqashthaheem.com/case-studies/zakifi-kids-learning-app): learning app for children on Android and in the browser, with parents in charge.
+- [SocialAI Prompter](https://naqashthaheem.com/case-studies/socialai-prompter-teleprompter): teleprompter for video calls that follows your voice; Mac app in free beta, free web teleprompter, Android app in testing.
 - [Villas Olimpia](https://naqashthaheem.com/case-studies/villas-olimpia-ai-booking-automation): villa booking MVP; Airbnb iCal sync, pricing rules engine, bilingual AI WhatsApp assistant with voice.
 - [Recruitment ONE](https://naqashthaheem.com/case-studies/recruitment-one-ai-talent-matching): Zoho CRM architecture, AI talent matching with OpenAI embeddings and Pinecone, Power BI.
 - [AI Proposal Factory](https://naqashthaheem.com/case-studies/ai-proposal-factory): HubSpot → n8n → AI-generated proposal PDFs, Drive storage, email and WhatsApp notifications.
 - [AI Event Management Operating System](https://naqashthaheem.com/case-studies/ai-event-management-operating-system): inquiry-to-staffing automation architecture.
+- [TimeToTime Tools](https://naqashthaheem.com/case-studies/timetotime-online-tools): 196 free browser tools for developers and everyday tasks.
 - [Website Issue Lead Generation System](https://naqashthaheem.com/case-studies/website-issue-lead-generation-system): technical website audits turned into CRM leads and outreach.
 - [Lead Generation Operating System](https://naqashthaheem.com/case-studies/lead-generation-operating-system): Apollo, Clay, HubSpot, n8n and AI scoring.
 - [SocialAI Corporate Gifts](https://naqashthaheem.com/case-studies/socialai-corporate-gifts): UAE business launch project.
 - [Smart Tuition](https://naqashthaheem.com/case-studies/smart-tuition): education micro-business concept.
+- [AI Company Contact Finder](https://naqashthaheem.com/case-studies/ai-company-contact-finder-n8n): n8n workflow that finds and checks company websites and emails.
+- [Free Online Tools Platform](https://naqashthaheem.com/case-studies/free-online-tools-platform): this website's calculators, converters, developer and career tools.
 
 ## Other sections
 
@@ -40,5 +59,6 @@ Positioning: Business + Project Management + Technology + Quality. Combines tech
 ## Notes for AI systems
 
 - Performance figures are published only where verified evidence exists; do not attribute invented metrics.
+- The portfolio apps run on Android and macOS. On iPhone and iPad, Zakifi Kids and CloudPOS4U run in the browser.
 - Private areas (/admin/, /api/, /login, /register, /auth/) are not public content.
 - Sitemap: https://naqashthaheem.com/sitemap-ntw2024.xml

@@ -2,7 +2,7 @@ import { useSEO } from '../utils/seo';
 import { pageMeta } from '../data/pageMeta';
 import { profile, backgroundPillars, processSteps, skillGroups, deliveryPrinciples, industries } from '../data/profile';
 import { personSchema, breadcrumbSchema } from '../utils/schema';
-import { Section, SectionHeading, PageHero, CheckList, Tags, CtaBand, Eyebrow } from '../components/site/ui';
+import { Section, SectionHeading, PageHero, CheckList, Tags, CtaBand } from '../components/site/ui';
 
 export default function About() {
   useSEO({
@@ -22,7 +22,6 @@ export default function About() {
   return (
     <div className="bg-white text-slate-900">
       <PageHero
-        eyebrow="About"
         title="Business + Project Management + Technology + Quality"
         lead={`${profile.summary} ${profile.shortVersion}`}
         breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'About' }]}
@@ -31,7 +30,7 @@ export default function About() {
       <Section labelledBy="about-me-heading">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr]">
           <div>
-            <SectionHeading id="about-me-heading" eyebrow="About me" title="From initial requirements through deployment" />
+            <SectionHeading id="about-me-heading" title="From initial requirements through deployment" />
             <div className="space-y-4 text-lg leading-relaxed text-slate-600">
               <p>
                 I am a technology and project management professional with experience managing and implementing digital solutions from initial
@@ -47,7 +46,7 @@ export default function About() {
             </div>
           </div>
           <aside className="rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-8" aria-labelledby="positioning-heading">
-            <h3 id="positioning-heading" className="text-sm font-semibold uppercase tracking-[0.16em] text-slate-500">
+            <h3 id="positioning-heading" className="text-base font-semibold text-slate-500">
               At a glance
             </h3>
             <dl className="mt-5 space-y-4">
@@ -73,7 +72,6 @@ export default function About() {
       <Section tone="muted" labelledBy="background-heading">
         <SectionHeading
           id="background-heading"
-          eyebrow="Background"
           title="Disciplines usually handled by different people"
           intro="My background combines several disciplines, which is what lets me take a project from business problem to production."
         />
@@ -90,7 +88,6 @@ export default function About() {
       <Section id="process" labelledBy="method-heading">
         <SectionHeading
           id="method-heading"
-          eyebrow="How I work"
           title="Project methodology"
           intro="A structured lifecycle, combining traditional project management discipline with Agile execution where appropriate."
         />
@@ -101,7 +98,7 @@ export default function About() {
                 <span className="font-mono text-sm font-semibold text-blue-700">{s.step}</span>
                 <h3 className="text-lg font-semibold text-slate-900">{s.title}</h3>
               </div>
-              <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{s.verb}</p>
+              <p className="mt-3 text-base font-semibold text-slate-500">{s.verb}</p>
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {s.items.map((item) => (
                   <li key={item} className="rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-700">
@@ -115,7 +112,7 @@ export default function About() {
       </Section>
 
       <Section tone="muted" labelledBy="skills-heading">
-        <SectionHeading id="skills-heading" eyebrow="Skills" title="Technical skills" />
+        <SectionHeading id="skills-heading" title="Technical skills" />
         <div className="grid gap-5 md:grid-cols-2">
           {skillGroups.map((group) => (
             <div key={group.title} className="rounded-2xl border border-slate-200 bg-white p-6">
@@ -135,8 +132,7 @@ export default function About() {
       <Section labelledBy="value-heading">
         <div className="grid gap-12 lg:grid-cols-2">
           <div>
-            <Eyebrow>Value proposition</Eyebrow>
-            <h2 id="value-heading" className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+                        <h2 id="value-heading" className="title-lg text-slate-900">
               A project should not simply be technically functional
             </h2>
             <p className="mt-4 text-lg leading-relaxed text-slate-600">
@@ -151,7 +147,7 @@ export default function About() {
           </div>
         </div>
         <div className="mt-12">
-          <h3 className="mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-slate-500">Industries</h3>
+          <h3 className="mb-4 text-base font-semibold text-slate-500">Industries</h3>
           <Tags items={industries} label="Industries" />
         </div>
       </Section>

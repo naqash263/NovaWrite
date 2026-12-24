@@ -16,37 +16,6 @@ interface CLSEntry extends PerformanceEntry {
   value: number;
 }
 
-// Preload critical resources
-const preloadCriticalResources = () => {
-  // Note: CSS is already loaded via main.tsx import, so no need to preload
-  // Preloading would cause warnings since the path changes in production builds
-
-  // Preload critical fonts
-  const criticalFonts = [
-    'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap'
-  ];
-
-  criticalFonts.forEach(href => {
-    const link = document.createElement('link');
-    link.rel = 'preload';
-    link.as = 'style';
-    link.href = href;
-    document.head.appendChild(link);
-    
-    // Also add the actual stylesheet
-    const styleLink = document.createElement('link');
-    styleLink.rel = 'stylesheet';
-    styleLink.href = href;
-    styleLink.media = 'print';
-    styleLink.onload = function() { 
-      if (styleLink.media) {
-        styleLink.media = 'all'; 
-      }
-    };
-    document.head.appendChild(styleLink);
-  });
-};
-
 // Lazy load non-critical resources
 const lazyLoadResources = () => {
   // Lazy load MD Editor when needed
@@ -56,8 +25,6 @@ const lazyLoadResources = () => {
 
   // Preconnect to external domains
   const externalDomains = [
-    'https://fonts.googleapis.com',
-    'https://fonts.gstatic.com',
     'https://www.google-analytics.com'
   ];
 
@@ -123,7 +90,6 @@ const registerServiceWorker = () => {
 export const PerformanceOptimizer: React.FC = () => {
   useEffect(() => {
     // Run performance optimizations
-    preloadCriticalResources();
     lazyLoadResources();
     
     if (import.meta.env.DEV) {

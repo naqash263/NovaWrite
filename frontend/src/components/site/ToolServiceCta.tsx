@@ -29,11 +29,15 @@ const pitches: Partial<Record<ToolCategory, Pitch>> = {
   security: automation,
   'ai-writing': {
     ...automation,
+    service: 'ai-agents-chatbots',
+    serviceName: 'AI Agents & Chatbots',
     heading: 'Want AI like this built into your business?',
     text: 'I integrate AI assistants into your website, CRM and support channels, with your data, tone and approval steps.',
   },
   'ai-analysis': {
     ...automation,
+    service: 'ai-agents-chatbots',
+    serviceName: 'AI Agents & Chatbots',
     heading: 'Want AI like this built into your business?',
     text: 'I integrate AI assistants into your website, CRM and support channels, with your data, tone and approval steps.',
   },
@@ -61,7 +65,7 @@ export default function ToolServiceCta({ category, toolSlug, toolName }: { categ
     <aside
       aria-label="Work with Naqash"
       data-testid="tool-service-cta"
-      className="mt-8 rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-6 sm:p-8"
+      className="mt-8 rounded-2xl border border-blue-100 bg-blue-50 p-6 sm:p-8"
     >
       <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">Beyond the free {toolName.toLowerCase()}</p>
       <h2 className="mt-2 text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">{pitch.heading}</h2>

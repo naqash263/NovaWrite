@@ -32,7 +32,7 @@ export default function ForgotPassword() {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-blue-100 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="min-h-screen bg-blue-50 py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-md mx-auto">
           <div className="text-center mb-8">
             <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
@@ -40,7 +40,7 @@ export default function ForgotPassword() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <h2 className="text-3xl font-bold text-gray-900 mb-2">Check Your Email</h2>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">Check Your Email</h1>
             <p className="text-gray-600">We've sent a password reset link to <strong>{email}</strong></p>
           </div>
 
@@ -76,10 +76,10 @@ export default function ForgotPassword() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-blue-100 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-blue-50 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md mx-auto">
         <div className="text-center mb-8">
-          <h2 className="text-4xl font-bold text-gray-900 mb-2">Forgot Password?</h2>
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">Forgot Password?</h1>
           <p className="text-gray-600">Enter your email address and we'll send you a reset link</p>
         </div>
 

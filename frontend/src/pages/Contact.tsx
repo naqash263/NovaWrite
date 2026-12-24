@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useSEO } from '../utils/seo';
 import apiClient from '../api/axios';
-import { useHomeSettings } from '../hooks/useHomeSettings';
-import { generateBreadcrumbSchema, generateFAQSchema, injectStructuredData } from '../utils/structuredData';
+import { profile } from '../data/profile';
+import { services } from '../data/services';
+import { PageHero } from '../components/site/ui';
+import { breadcrumbSchema, personSchema } from '../utils/schema';
 import { trackLead } from '../utils/analytics';
 
 interface FormData {
@@ -23,7 +25,6 @@ interface FormErrors {
 }
 
 export default function Contact() {
-  const { getImageUrl } = useHomeSettings();
   const { isAuthenticated } = useAuth();
   // CTAs elsewhere link here with ?topic=…&source=… so the enquiry is pre-filled and attributed.
   const [searchParams] = useSearchParams();
@@ -62,68 +63,17 @@ export default function Contact() {
   const MIN_MESSAGE_LENGTH = 10;
 
   useSEO({
-    title: 'Contact Naqash Thaheem - Free Consultation | AI Automation Expert',
-    description: 'Get in touch with Naqash Thaheem for AI automation, CRM integration, Power BI dashboards, and business intelligence projects. Get a free consultation for your automation needs. Remote services available worldwide.',
-    keywords: ['contact Naqash Thaheem', 'AI automation consultation', 'CRM integration services', 'Power BI development', 'business intelligence consulting', 'workflow automation expert', 'automation project quote', 'remote automation services', 'n8n consultant', 'Make.com specialist', 'Zoho CRM expert', 'free consultation', 'automation expert contact'],
+    title: 'Contact Naqash Thaheem | Websites, Apps, AI & SEO',
+    description: 'Tell Naqash Thaheem about your website, app, AI, SEO or automation project. Based in the UAE and working remotely. Use the form or email, with no obligation.',
+    keywords: ['contact Naqash Thaheem', 'website quote UAE', 'app development enquiry', 'AI agent consultation', 'SEO consultation UAE', 'n8n consultant'],
     url: '/contact',
-    image: 'https://naqashthaheem.com/images/Move_from_Data_to_Decisions_version_1.png',
-    structuredData: 'custom',
-    customStructuredData: {
-      "@context": "https://schema.org",
-      "@type": "ContactPage",
-      "name": "Contact Naqash Thaheem - AI Automation Expert",
-      "description": "Get in touch with Naqash Thaheem for AI automation, CRM integration, and business intelligence projects. Free consultation available.",
-      "url": "https://naqashthaheem.com/contact",
-      "image": "https://naqashthaheem.com/images/Move_from_Data_to_Decisions_version_1.png",
-      "mainEntity": {
-        "@type": "Person",
-        "name": "Naqash Thaheem",
-        "jobTitle": "Technical Project Manager & AI Automation Specialist",
-        "email": "contact@naqashthaheem.com",
-        "telephone": "+971-XX-XXX-XXXX",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Ajman",
-          "addressRegion": "Ajman",
-          "addressCountry": "AE",
-          "addressCountryName": "United Arab Emirates"
-        },
-        "sameAs": [
-          "https://www.linkedin.com/in/naqash-thaheem-297464147",
-          "https://github.com/naqash-thaheem"
-        ],
-        "knowsAbout": [
-          "AI Automation",
-          "CRM Integration",
-          "Business Intelligence",
-          "Workflow Automation",
-          "Data Processing"
-        ],
-        "offers": {
-          "@type": "Offer",
-          "itemOffered": {
-            "@type": "Service",
-            "name": "AI Automation Consultation",
-            "description": "Free consultation for AI automation, CRM integration, and business intelligence projects"
-          }
-        }
-      },
-      "potentialAction": {
-        "@type": "CommunicateAction",
-        "target": {
-          "@type": "EntryPoint",
-          "urlTemplate": "https://naqashthaheem.com/contact",
-          "actionPlatform": [
-            "http://schema.org/DesktopWebPlatform",
-            "http://schema.org/MobileWebPlatform"
-          ]
-        },
-        "result": {
-          "@type": "Message",
-          "name": "Contact Form Submission"
-        }
-      }
-    }
+    jsonLd: [
+      personSchema(),
+      breadcrumbSchema([
+        { name: 'Home', path: '/' },
+        { name: 'Contact', path: '/contact' },
+      ]),
+    ],
   });
 
   useEffect(() => {
@@ -144,93 +94,6 @@ export default function Contact() {
         inquiry_type: 'consultation',
         subject: prev.subject || `Free consultation: ${leadTopic}`,
       }));
-    }
-
-    // Add breadcrumb schema
-    const breadcrumbSchema = generateBreadcrumbSchema([
-      { name: 'Home', url: 'https://naqashthaheem.com' },
-      { name: 'Contact', url: 'https://naqashthaheem.com/contact' }
-    ]);
-    injectStructuredData(breadcrumbSchema);
-
-    // Add FAQ schema
-    const faqSchema = generateFAQSchema([
-      {
-        question: 'How can I contact Naqash Thaheem for automation services?',
-        answer: 'You can contact Naqash Thaheem via email at contact@naqashthaheem.com, through the contact form on this page, or via LinkedIn at www.linkedin.com/in/naqash-thaheem-297464147. He typically responds within 24 hours.'
-      },
-      {
-        question: 'What is the typical response time for inquiries?',
-        answer: 'Naqash Thaheem typically responds to all inquiries within 24 hours. For urgent projects, please mention it in your message for priority response.'
-      },
-      {
-        question: 'Does Naqash provide free consultations?',
-        answer: 'Yes, Naqash offers free initial consultations for all automation, CRM integration, and business intelligence projects. Contact him to discuss your specific needs and requirements.'
-      },
-      {
-        question: 'Are the services available remotely?',
-        answer: 'Yes, Naqash Thaheem provides remote automation services to clients worldwide including the US, UK, Canada, Australia, Germany, Netherlands, and Singapore.'
-      }
-    ]);
-    injectStructuredData(faqSchema);
-
-    // Add Open Graph and Twitter Card meta tags
-    const ogTitle = document.querySelector('meta[property="og:title"]');
-    const ogDescription = document.querySelector('meta[property="og:description"]');
-    const ogImage = document.querySelector('meta[property="og:image"]');
-    const ogUrl = document.querySelector('meta[property="og:url"]');
-    const twitterCard = document.querySelector('meta[name="twitter:card"]');
-    const twitterTitle = document.querySelector('meta[name="twitter:title"]');
-    const twitterDescription = document.querySelector('meta[name="twitter:description"]');
-    const twitterImage = document.querySelector('meta[name="twitter:image"]');
-
-    if (!ogTitle) {
-      const meta = document.createElement('meta');
-      meta.setAttribute('property', 'og:title');
-      meta.content = 'Contact Naqash Thaheem - Free Consultation | AI Automation Expert';
-      document.head.appendChild(meta);
-    }
-    if (!ogDescription) {
-      const meta = document.createElement('meta');
-      meta.setAttribute('property', 'og:description');
-      meta.content = 'Get in touch with Naqash Thaheem for AI automation, CRM integration, Power BI dashboards, and business intelligence projects. Free consultation available.';
-      document.head.appendChild(meta);
-    }
-    if (!ogImage) {
-      const meta = document.createElement('meta');
-      meta.setAttribute('property', 'og:image');
-          meta.content = 'https://naqashthaheem.com/images/Move_from_Data_to_Decisions_version_1.png';
-      document.head.appendChild(meta);
-    }
-    if (!ogUrl) {
-      const meta = document.createElement('meta');
-      meta.setAttribute('property', 'og:url');
-      meta.content = 'https://naqashthaheem.com/contact';
-      document.head.appendChild(meta);
-    }
-    if (!twitterCard) {
-      const meta = document.createElement('meta');
-      meta.setAttribute('name', 'twitter:card');
-      meta.content = 'summary_large_image';
-      document.head.appendChild(meta);
-    }
-    if (!twitterTitle) {
-      const meta = document.createElement('meta');
-      meta.setAttribute('name', 'twitter:title');
-      meta.content = 'Contact Naqash Thaheem - AI Automation Expert';
-      document.head.appendChild(meta);
-    }
-    if (!twitterDescription) {
-      const meta = document.createElement('meta');
-      meta.setAttribute('name', 'twitter:description');
-      meta.content = 'Get in touch for AI automation, CRM integration, and business intelligence projects. Free consultation available.';
-      document.head.appendChild(meta);
-    }
-    if (!twitterImage) {
-      const meta = document.createElement('meta');
-      meta.setAttribute('name', 'twitter:image');
-          meta.content = 'https://naqashthaheem.com/images/Move_from_Data_to_Decisions_version_1.png';
-      document.head.appendChild(meta);
     }
   }, []);
 
@@ -475,25 +338,11 @@ export default function Contact() {
 
   return (
     <div className="bg-gradient-to-b from-gray-50 to-white min-h-screen">
-      {/* Hero Section with Background Image */}
-      <div 
-        className="relative bg-cover bg-center py-20 mb-16 overflow-hidden"
-        style={{
-          backgroundImage: `linear-gradient(135deg, rgba(37, 99, 235, 0.85) 0%, rgba(147, 51, 234, 0.8) 50%, rgba(219, 39, 119, 0.85) 100%), url('${getImageUrl('contact_image', '/images/Move_from_Data_to_Decisions_version_1.png')}')`
-        }}
-      >
-        <div className="absolute inset-0 bg-black opacity-10"></div>
-        <div className="max-w-4xl mx-auto px-4 text-center relative z-10">
-          <h1 className="text-5xl md:text-6xl font-bold text-white mb-4 animate-fade-in">
-            Get In Touch
-          </h1>
-          <p className="text-xl md:text-2xl text-blue-100 animate-fade-in-delay">
-            Let's discuss your next automation project
-          </p>
-        </div>
+      <div className="mb-16">
+        <PageHero title="Tell me about your project" lead="A website, an app, more enquiries or a process to automate. A few lines are enough to start." breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Contact' }]} />
       </div>
       
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-6 lg:px-8 pb-16">
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Left Sidebar - Contact Info */}
           <div className="lg:col-span-1">
@@ -510,7 +359,7 @@ export default function Contact() {
                   </div>
                   <div>
                     <h3 className="font-semibold text-gray-900 mb-1">Email</h3>
-                    <a href="mailto:contact@naqashthaheem.com" className="text-blue-600 hover:underline transition-colors">
+                    <a href="mailto:contact@naqashthaheem.com" className="break-all text-blue-600 hover:underline transition-colors">
                       contact@naqashthaheem.com
                     </a>
                   </div>
@@ -537,19 +386,20 @@ export default function Contact() {
                   <div>
                     <h3 className="font-semibold text-gray-900 mb-1">Professional Networks</h3>
                     <div className="space-y-1">
-                      <p className="text-gray-600">LinkedIn / GitHub</p>
+                      <a href={profile.sameAs[0]} target="_blank" rel="noopener noreferrer" className="block text-blue-600 hover:underline">LinkedIn</a>
+                      <a href={profile.sameAs[1]} target="_blank" rel="noopener noreferrer" className="block text-blue-600 hover:underline">Fiverr</a>
                     </div>
                   </div>
                 </div>
               </div>
 
               <div className="mt-8 p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl">
-                <h3 className="font-semibold text-gray-900 mb-3">Areas of Expertise</h3>
+                <h3 className="font-semibold text-gray-900 mb-3">Services</h3>
                 <div className="flex flex-wrap gap-2">
-                  {['AI Automation', 'CRM Integration', 'Data Processing', 'Web Development', 'Business Intelligence'].map((skill) => (
-                    <span key={skill} className="bg-white px-3 py-1.5 rounded-full text-sm text-gray-700 font-medium shadow-sm">
-                      {skill}
-                    </span>
+                  {services.map((s) => (
+                    <Link key={s.slug} to={`/services/${s.slug}`} className="bg-white px-3 py-1.5 rounded-md text-sm text-gray-700 font-medium hover:text-blue-700">
+                      {s.name}
+                    </Link>
                   ))}
                 </div>
               </div>
@@ -562,8 +412,7 @@ export default function Contact() {
               <div className="mb-8">
                 <h2 className="text-3xl font-bold text-gray-900 mb-2">Send a Message</h2>
                 <p className="text-gray-600">
-                  I'm always interested in discussing new projects, automation opportunities, and innovative ideas.
-                  Feel free to reach out!
+                  Tell me what you need and when you need it. I will reply by email.
                 </p>
               </div>
               
@@ -592,7 +441,7 @@ export default function Contact() {
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
                     <label htmlFor="name" className="block text-sm font-semibold text-gray-700 mb-2">
-                      Your Name <span className="text-red-500">*</span>
+                      Your Name <span className="text-red-700">*</span>
                     </label>
                     <input
                       type="text"
@@ -614,7 +463,7 @@ export default function Contact() {
                   
                   <div>
                     <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">
-                      Email Address <span className="text-red-500">*</span>
+                      Email Address <span className="text-red-700">*</span>
                     </label>
                     <input
                       type="email"
@@ -699,7 +548,7 @@ export default function Contact() {
 
                 <div>
                   <label htmlFor="subject" className="block text-sm font-semibold text-gray-700 mb-2">
-                    Subject <span className="text-red-500">*</span>
+                    Subject <span className="text-red-700">*</span>
                   </label>
                   <input
                     type="text"
@@ -720,7 +569,7 @@ export default function Contact() {
 
                 <div>
                   <label htmlFor="message" className="block text-sm font-semibold text-gray-700 mb-2">
-                    Message <span className="text-red-500">*</span>
+                    Message <span className="text-red-700">*</span>
                     {aiAnalysis?.loading && (
                       <span className="ml-2 text-xs text-blue-600 font-normal">
                         <span className="inline-block animate-spin mr-1">⟳</span>

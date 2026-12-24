@@ -2,7 +2,7 @@ import { useSEO } from '../utils/seo';
 import { pageMeta } from '../data/pageMeta';
 import { services } from '../data/services';
 import { businessSchema, breadcrumbSchema, itemListSchema } from '../utils/schema';
-import { Section, SectionHeading, PageHero, ServiceCard, CtaBand, FlowSteps } from '../components/site/ui';
+import { Section, SectionHeading, PageHero, ServiceDirectory, CtaBand, FlowSteps } from '../components/site/ui';
 
 export default function Services() {
   useSEO({
@@ -26,29 +26,25 @@ export default function Services() {
   return (
     <div className="bg-white text-slate-900">
       <PageHero
-        eyebrow="Services"
-        title="Plan, build, automate, optimize, test and scale"
-        lead="I help businesses plan, build, automate, optimize, test, and scale digital systems, working across both the technical and business sides of digital transformation."
+        title="Services: build it, grow it, run it"
+        lead="Websites, apps and software, SEO and digital marketing, automation, CRM and testing. One person plans the work, keeps it on track and checks it before you see it."
         breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Services' }]}
       />
 
       <Section labelledBy="services-heading">
-        <SectionHeading id="services-heading" eyebrow="What I do" title="Six connected services" />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((service) => (
-            <ServiceCard key={service.slug} service={service} />
-          ))}
-        </div>
+        <h2 id="services-heading" className="sr-only">
+          All services
+        </h2>
+        <ServiceDirectory />
       </Section>
 
       <Section tone="muted" labelledBy="combined-heading">
         <SectionHeading
           id="combined-heading"
-          eyebrow="Why combined"
-          title="One delivery framework"
-          intro="What differentiates my approach is the ability to connect these areas in a single, accountable delivery path:"
+          title="How the services fit together"
+          intro="Most projects start in one place and need the others later. A common path looks like this:"
         />
-        <FlowSteps steps={['Project Management', 'AI & Automation', 'Software & SaaS', 'Technical SEO', 'Quality Assurance', 'Business Systems']} />
+        <FlowSteps steps={['Plan the project', 'Build the website or app', 'Test it', 'Launch', 'Bring in visitors', 'Automate the follow-up', 'Report and improve']} />
       </Section>
 
       <CtaBand />

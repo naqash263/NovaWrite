@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import { useSEO } from '../utils/seo';
 import { getService, services } from '../data/services';
-import { caseStudies } from '../data/caseStudies';
+import { caseStudies, getCaseStudy } from '../data/caseStudies';
 import { serviceTools } from '../data/siteLinks';
 import { serviceSchema, breadcrumbSchema, faqSchema } from '../utils/schema';
 import NotFound from './NotFound';
@@ -30,7 +30,8 @@ export default function ServiceDetail() {
 
 function ServicePage({ slug }: { slug: string }) {
   const service = getService(slug)!;
-  const related = caseStudies.filter((c) => c.services.includes(service.slug)).slice(0, 3);
+  const shown = service.references?.map((ref) => ref.caseStudy) ?? [];
+  const related = caseStudies.filter((c) => c.services.includes(service.slug) && !shown.includes(c.slug)).slice(0, 3);
   const others = services.filter((s) => s.slug !== service.slug);
 
   useSEO({
@@ -52,66 +53,127 @@ function ServicePage({ slug }: { slug: string }) {
   return (
     <div className="bg-white text-slate-900">
       <PageHero
-        eyebrow="Service"
         title={service.h1}
         lead={service.lead}
         breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Services', path: '/services' }, { name: service.name }]}
       >
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">
           <Link
-            to="/contact"
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-500"
+            to={`/contact?topic=${encodeURIComponent(service.name)}&source=${encodeURIComponent(`service:${service.slug}`)}`}
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-signal px-6 py-3.5 font-semibold text-slate-950 transition-colors hover:bg-white"
           >
             Discuss your project <ArrowRight />
           </Link>
           <Link
             to="/case-studies"
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/20 px-6 py-3 font-semibold text-white transition hover:bg-white/10"
+            className="py-2 font-semibold text-white underline sm:px-2 decoration-white/40 underline-offset-4 hover:decoration-white"
           >
             See case studies
           </Link>
         </div>
       </PageHero>
 
-      {service.sections.map((section, index) => {
-        const id = `section-${index}`;
-        return (
-          <Section key={section.heading} tone={index % 2 === 1 ? 'muted' : 'white'} labelledBy={id}>
-            <SectionHeading id={id} title={section.heading} intro={section.intro} />
-            {section.steps && <FlowSteps steps={section.steps} />}
-            {section.list && <CheckList items={section.list} columns={section.list.length > 12 ? 3 : 2} />}
-            {section.cards && (
-              <div className={`grid gap-5 sm:grid-cols-2 ${section.cards.length === 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-4'}`}>
-                {section.cards.map((card) => (
-                  <div key={card.title} className="rounded-2xl border border-slate-200 bg-white p-6">
-                    <h3 className="font-semibold text-slate-900">{card.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-600">{card.text}</p>
-                    {card.examples && (
-                      <ul className="mt-4 space-y-1.5 border-t border-slate-100 pt-4 text-sm text-slate-500">
-                        {card.examples.map((ex) => (
-                          <li key={ex}>&ldquo;{ex}&rdquo;</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
-          </Section>
-        );
-      })}
+      {/* Short answer: what this is and who it is for */}
+      <section aria-labelledby="answer-heading" className="bg-blue-50">
+        <Container className="grid gap-4 py-12 sm:py-14 lg:grid-cols-[260px_1fr] lg:gap-12">
+          <h2 id="answer-heading" className="font-display text-2xl font-semibold text-slate-900">
+            In short
+          </h2>
+          <p data-testid="service-answer" className="max-w-[68ch] text-lg leading-relaxed text-slate-800 sm:text-xl">
+            {service.answer}
+          </p>
+        </Container>
+      </section>
 
-      {service.tools && (
-        <Section tone={service.sections.length % 2 === 1 ? 'muted' : 'white'} labelledBy="tools-heading">
-          <SectionHeading id="tools-heading" eyebrow="Toolkit" title="Tools & technologies" />
-          <Tags items={service.tools} label="Tools and technologies" />
+      {service.references && (
+        <Section labelledBy="references-heading">
+          <SectionHeading id="references-heading" title="Apps and sites you can try" />
+          <ul className="grid gap-x-8 gap-y-12 sm:grid-cols-2" data-testid="service-references">
+            {service.references.map((ref) => {
+              const study = getCaseStudy(ref.caseStudy);
+              if (!study) return null;
+              return (
+                <li key={ref.caseStudy}>
+                  {study.cover && (
+                    <img src={study.cover} alt="" width={800} height={450} loading="lazy" decoding="async" className="rise aspect-video w-full rounded-xl object-cover" />
+                  )}
+                  <h3 className="mt-4 font-display text-2xl font-semibold text-slate-900">{study.name}</h3>
+                  <p className="font-medium text-blue-700">{ref.platform}</p>
+                  <p className="mt-2 max-w-[56ch] text-slate-600">{ref.text}</p>
+                  <p className="mt-3 flex flex-wrap gap-x-6 gap-y-2 font-semibold">
+                    <a href={ref.link.href} target="_blank" rel="noopener" className="text-blue-700 underline decoration-blue-300 underline-offset-4 hover:decoration-blue-700">
+                      {ref.link.label}
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                    <Link to={`/case-studies/${ref.caseStudy}`} className="text-blue-700 underline decoration-blue-300 underline-offset-4 hover:decoration-blue-700">
+                      {study.name} case study
+                    </Link>
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
         </Section>
       )}
 
+      <Container className="py-6 sm:py-10">
+        {service.sections.map((section, index) => {
+          const id = `section-${index}`;
+          const hasDetail = Boolean(section.steps || section.list || section.cards);
+          const wide = Boolean(section.cards && section.cards.length > 4);
+          return (
+            <section key={section.heading} aria-labelledby={id} className="border-t border-slate-200 py-12 first:border-t-0">
+              <div className={wide ? '' : 'grid gap-x-12 gap-y-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]'}>
+                <div className={wide ? 'mb-8 max-w-[65ch]' : ''}>
+                  <h2 id={id} className="font-display text-2xl font-semibold leading-tight text-slate-900 [text-wrap:balance] sm:text-3xl">
+                    {section.heading}
+                  </h2>
+                  {section.intro && hasDetail && <p className="mt-3 text-lg leading-relaxed text-slate-600">{section.intro}</p>}
+                </div>
+                <div className="space-y-6">
+                  {section.intro && !hasDetail && <p className="max-w-[65ch] text-lg leading-relaxed text-slate-700">{section.intro}</p>}
+                  {section.steps && <FlowSteps steps={section.steps} />}
+                  {section.list && <CheckList items={section.list} columns={2} />}
+                  {section.cards && (
+                    <dl className={`grid gap-x-10 gap-y-8 sm:grid-cols-2 ${wide ? 'lg:grid-cols-4' : section.cards.length === 3 ? 'lg:grid-cols-3' : ''}`}>
+                      {section.cards.map((card) => (
+                        <div key={card.title}>
+                          <dt>
+                            <h3 className="font-display text-lg font-semibold text-slate-900">{card.title}</h3>
+                          </dt>
+                          <dd className="mt-1.5 text-slate-600">
+                            {card.text}
+                            {card.examples && (
+                              <ul className="mt-3 space-y-1 text-slate-500">
+                                {card.examples.map((ex) => (
+                                  <li key={ex}>&ldquo;{ex}&rdquo;</li>
+                                ))}
+                              </ul>
+                            )}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  )}
+                </div>
+              </div>
+            </section>
+          );
+        })}
+        {service.tools && (
+          <section aria-labelledby="tools-heading" className="grid gap-x-12 gap-y-6 border-t border-slate-200 py-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)]">
+            <h2 id="tools-heading" className="font-display text-2xl font-semibold text-slate-900 sm:text-3xl">
+              Tools and technologies
+            </h2>
+            <Tags items={service.tools} label="Tools and technologies" />
+          </section>
+        )}
+      </Container>
+
       {related.length > 0 && (
-        <Section labelledBy="related-heading">
-          <SectionHeading id="related-heading" eyebrow="Proof of work" title="Related case studies" />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <Section tone="muted" labelledBy="related-heading">
+          <SectionHeading id="related-heading" title="Related case studies" />
+          <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((study) => (
               <CaseStudyCard key={study.slug} study={study} />
             ))}
@@ -120,15 +182,15 @@ function ServicePage({ slug }: { slug: string }) {
       )}
 
       {serviceTools[service.slug] && (
-        <Section labelledBy="free-tools-heading" className="border-t border-slate-200">
-          <SectionHeading id="free-tools-heading" eyebrow="Free tools" title="Try these while you are here" />
+        <Section labelledBy="free-tools-heading">
+          <SectionHeading id="free-tools-heading" title="Try these while you are here" />
           <LinkCards links={[...serviceTools[service.slug], { to: '/resources', label: 'All free tools' }]} />
         </Section>
       )}
 
       <Section tone="muted" labelledBy="faq-heading">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
-          <SectionHeading id="faq-heading" eyebrow="FAQ" title={`${service.name}: common questions`} />
+          <SectionHeading id="faq-heading" title={`${service.name}: common questions`} />
           <FaqList faqs={service.faqs} />
         </div>
       </Section>
@@ -137,8 +199,8 @@ function ServicePage({ slug }: { slug: string }) {
 
       <nav aria-label="Other services" className="border-t border-slate-200 bg-white py-12">
         <Container>
-          <p className="mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-slate-500">Other services</p>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <p className="mb-4 font-display text-xl font-semibold text-slate-900">Other services</p>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {others.map((s) => (
               <li key={s.slug}>
                 <Link

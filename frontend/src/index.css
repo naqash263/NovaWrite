@@ -1,6 +1,106 @@
+@import '@fontsource-variable/instrument-sans';
+@import '@fontsource-variable/bricolage-grotesque';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  /* Scale fallback fonts to the web font's x-height, so text barely moves when it loads */
+  body {
+    font-size-adjust: from-font;
+  }
+
+  /* Titles on every page share the display face. CV previews keep their own fonts. */
+  :where(h1, h2):not(:where(.cv-template, [data-cv-preview], .cv-preview-content) *) {
+    @apply font-display;
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  /* Page and section titles on the marketing pages */
+  .title-xl {
+    @apply font-display font-semibold tracking-tight;
+    font-size: clamp(2.25rem, 1.3rem + 3.6vw, 4.25rem);
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  .title-lg {
+    @apply font-display font-semibold tracking-tight;
+    font-size: clamp(1.875rem, 1.35rem + 1.9vw, 3rem);
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+}
+
+/* Motion. Everything is visible and usable without it; it only runs for people who allow it. */
+@keyframes settle {
+  from {
+    translate: 0 1.25rem;
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    translate: 0 1.75rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Page titles and lead images move but never start invisible, so they still paint at once */
+  .settle {
+    animation: settle 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .settle-fade {
+    animation: fade-up 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  /* Work images and steps rise into place as they scroll in. Browsers without support show them as they are. */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .rise {
+      animation: fade-up auto cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+  /* Menus open from their button */
+  .menu-panel {
+    transition: opacity 0.16s ease-out, margin-top 0.16s ease-out;
+  }
+  @starting-style {
+    .menu-panel {
+      opacity: 0;
+      margin-top: 0;
+    }
+  }
+  /* Arrows point where the link goes */
+  .arrow {
+    transition: translate 0.18s ease-out;
+  }
+  a:hover > .arrow,
+  button:hover > .arrow {
+    translate: 0.2rem;
+  }
+  /* Answers open and close smoothly */
+  @supports selector(::details-content) {
+    .faq {
+      interpolate-size: allow-keywords;
+    }
+    .faq::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition: block-size 0.25s ease-out, content-visibility 0.25s;
+      transition-behavior: allow-discrete;
+    }
+    .faq[open]::details-content {
+      block-size: auto;
+    }
+  }
+}
+@media print {
+  .rise {
+    animation: none;
+  }
+}
 
 /* Prevent horizontal overflow on all pages */
 html, body {
@@ -275,7 +375,7 @@ table.compact-table th {
 
 /* Prose links */
 .prose a {
-  color: #2563eb;
+  color: #146b75;
   text-decoration: none;
   font-weight: 500;
   transition: all 0.2s ease;
@@ -283,7 +383,7 @@ table.compact-table th {
 
 .prose a:hover {
   text-decoration: underline;
-  color: #1d4ed8;
+  color: #11565f;
 }
 
 /* Prose strong/bold */

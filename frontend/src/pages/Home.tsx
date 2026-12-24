@@ -5,23 +5,22 @@ import { PostCard } from '../components/PostCard';
 import { useSEO } from '../utils/seo';
 import { pageMeta } from '../data/pageMeta';
 import { useHomeSettings } from '../hooks/useHomeSettings';
-import { hero, profile, disciplines, experienceAreas, processSteps, automationQuestions, problemsSolved, industries, faqs } from '../data/profile';
+import { aiExamples, hero, profile, experienceAreas, processSteps, automationQuestions, problemsSolved, industries, faqs } from '../data/profile';
 import { services } from '../data/services';
-import { featuredCaseStudies } from '../data/caseStudies';
+import { featuredCaseStudies, getCaseStudy } from '../data/caseStudies';
 import { toolGroups } from '../data/siteLinks';
 import { personSchema, websiteSchema, businessSchema, faqSchema } from '../utils/schema';
 import {
   Container,
   Section,
   SectionHeading,
-  ServiceCard,
+  ServiceDirectory,
   CaseStudyCard,
   CheckList,
   Tags,
   FaqList,
   CtaBand,
   ArrowRight,
-  Eyebrow,
 } from '../components/site/ui';
 
 interface Post {
@@ -35,11 +34,12 @@ interface Post {
   user: { name: string };
 }
 
-const frameworkPillars = [
-  { title: 'Business', text: 'Solve the correct problem, with clear ownership and measurable outcomes.' },
-  { title: 'Project Management', text: 'Scope, milestones, risks, stakeholders, change control and UAT.' },
-  { title: 'Technology', text: 'AI, automation, APIs, CRM, SaaS and cloud that fit existing operations.' },
-  { title: 'Quality', text: 'Automated and manual testing so releases are reliable and maintainable.' },
+const liveProducts = [
+  { name: 'CloudPOS4U', where: 'Web and Android', to: '/case-studies/cloudpos4u-restaurant-pos-saas' },
+  { name: 'Zakifi', where: 'Android', to: '/case-studies/zakifi-muslim-family-budget-app' },
+  { name: 'Zakifi Kids', where: 'Android and web', to: '/case-studies/zakifi-kids-learning-app' },
+  { name: 'SocialAI Prompter', where: 'Mac and web', to: '/case-studies/socialai-prompter-teleprompter' },
+  { name: 'TimeToTime Tools', where: 'Web', to: '/case-studies/timetotime-online-tools' },
 ];
 
 export default function Home() {
@@ -84,89 +84,139 @@ export default function Home() {
       )}
 
       {/* Hero */}
-      <section aria-labelledby="hero-heading" className="relative overflow-hidden bg-slate-950 text-white">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage: 'linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)',
-            backgroundSize: '56px 56px',
-          }}
-        />
-        <div aria-hidden="true" className="pointer-events-none absolute -top-48 left-1/3 h-[28rem] w-[28rem] rounded-full bg-blue-600/30 blur-3xl" />
-        <Container className="relative grid gap-12 py-20 sm:py-24 lg:grid-cols-[1.35fr_1fr] lg:items-center lg:py-28">
+      <section aria-labelledby="hero-heading" className="overflow-hidden bg-blue-50">
+        <Container className="grid gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-14 lg:pb-24 lg:pt-20">
           <div>
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-slate-200">
-              <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
-              Available for new projects · {profile.location}
-            </div>
             <h1 id="hero-heading">
-              <span className="block text-base font-medium text-sky-300 sm:text-lg">
-                {profile.name}: Technical Project Manager, AI Automation &amp; Business Systems Specialist
-              </span>
-              <span className="mt-4 block text-5xl font-semibold tracking-tight sm:text-6xl">{hero.title}</span>
+              <span className="block text-lg font-medium text-blue-700">{hero.eyebrow}</span>
+              <span className="title-xl settle mt-4 block text-slate-900">{hero.title}</span>
             </h1>
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-300">{hero.subtitle}</p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link
-                to="/case-studies"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-3.5 font-semibold text-white shadow-lg shadow-blue-900/40 transition hover:bg-blue-500"
-              >
-                Explore projects <ArrowRight />
-              </Link>
+            <p className="mt-6 max-w-[54ch] text-lg leading-relaxed text-slate-700 sm:text-xl">{hero.subtitle}</p>
+            <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
               <Link
                 to="/contact"
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/20 px-6 py-3.5 font-semibold text-white transition hover:bg-white/10"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-6 py-3.5 font-semibold text-white transition-colors hover:bg-blue-900"
               >
-                Discuss a project
+                Discuss a project <ArrowRight />
+              </Link>
+              <Link to="/case-studies" className="py-2 font-semibold text-slate-900 underline sm:px-2 decoration-blue-300 decoration-2 underline-offset-4 hover:decoration-blue-700">
+                Explore projects
               </Link>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-sm sm:p-8">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-sky-300">One delivery framework</p>
-            <p className="mt-2 text-slate-300">Instead of treating AI, automation, CRM, QA and project management as isolated disciplines, I combine them.</p>
-            <ul className="mt-6 space-y-4">
-              {frameworkPillars.map((pillar, i) => (
-                <li key={pillar.title} className="flex gap-4">
-                  <span className="flex h-8 w-8 flex-none items-center justify-center rounded-lg bg-blue-600/20 font-mono text-xs text-sky-300 ring-1 ring-blue-400/30">
-                    {i + 1}
-                  </span>
-                  <div>
-                    <p className="font-semibold text-white">{pillar.title}</p>
-                    <p className="text-sm text-slate-400">{pillar.text}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+          {/* Real products, not illustrations */}
+          <div className="relative mx-auto w-full max-w-[560px] pb-10 pl-6 pr-2 sm:pl-14" data-testid="hero-products">
+            <img
+              src="/images/case-studies/cloudpos4u-pos.webp"
+              srcSet="/images/case-studies/cloudpos4u-pos-480.webp 480w, /images/case-studies/cloudpos4u-pos-800.webp 800w, /images/case-studies/cloudpos4u-pos.webp 1200w"
+              sizes="(min-width: 1024px) 464px, (min-width: 600px) 500px, 88vw"
+              alt="CloudPOS4U restaurant order screen on a counter terminal"
+              width={1200}
+              height={751}
+              fetchPriority="high"
+              className="settle w-full rounded-xl"
+            />
+            <img
+              src="/images/case-studies/zakifi-home.webp"
+              srcSet="/images/case-studies/zakifi-home-270.webp 270w, /images/case-studies/zakifi-home.webp 540w"
+              sizes="(min-width: 600px) 160px, 28vw"
+              alt="Zakifi budget app home screen on a phone"
+              width={540}
+              height={1169}
+              className="settle-fade absolute -bottom-2 left-0 w-[29%] rounded-[1.4rem] border-[5px] border-slate-950 sm:left-2"
+              style={{ animationDelay: '0.12s' }}
+            />
+            <img
+              src="/images/case-studies/socialai-strip.webp"
+              srcSet="/images/case-studies/socialai-strip-480.webp 480w, /images/case-studies/socialai-strip.webp 1200w"
+              sizes="(min-width: 600px) 290px, 55vw"
+              alt="SocialAI Prompter script strip on top of a video call"
+              width={1200}
+              height={750}
+              className="settle-fade relative -mt-6 ml-auto w-[62%] rounded-lg border-4 border-blue-50"
+              style={{ animationDelay: '0.24s' }}
+            />
           </div>
         </Container>
-        <div className="relative border-t border-white/10">
-          <Container className="py-5">
-            <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-400" aria-label="Disciplines">
-              {disciplines.map((d) => (
-                <li key={d} className="flex items-center gap-2">
-                  <span className="h-1 w-1 rounded-full bg-sky-400" aria-hidden="true" />
-                  {d}
-                </li>
-              ))}
-            </ul>
-          </Container>
-        </div>
       </section>
 
-      {/* Featured expertise */}
+      {/* Live products */}
+      <section aria-labelledby="live-heading" className="bg-slate-950 text-white">
+        <Container className="grid gap-x-12 gap-y-6 py-8 lg:grid-cols-[auto_1fr] lg:items-center">
+          <h2 id="live-heading" className="font-display text-xl font-semibold">
+            Live products you can open today
+          </h2>
+          <ul className="flex flex-wrap gap-x-8 gap-y-4 lg:justify-end">
+            {liveProducts.map((p) => (
+              <li key={p.name}>
+                <Link to={p.to} className="group block">
+                  <span className="block font-semibold group-hover:text-signal">{p.name}</span>
+                  <span className="block text-sm text-slate-400">{p.where}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Container>
+      </section>
+
+      {/* Services */}
       <Section labelledBy="expertise-heading">
         <SectionHeading
           id="expertise-heading"
-          eyebrow="Featured expertise"
-          title="Services that take technology from idea to production"
-          intro="Six connected capabilities, one accountable delivery partner."
+          title="What I can do for you"
+          intro="Hire me for one of these, or for the whole path from first idea to a tested launch and steady enquiries."
         />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((service) => (
-            <ServiceCard key={service.slug} service={service} />
+        <ServiceDirectory />
+      </Section>
+
+      {/* AI */}
+      <Section tone="dark" labelledBy="ai-heading">
+        <div className="max-w-[60ch]">
+          <h2 id="ai-heading" className="title-lg">
+            AI that does a job, not a demo
+          </h2>
+          <p className="mt-5 text-lg leading-relaxed text-slate-300">
+            I add AI where it saves time or answers customers, connect it to the systems you already use, and test what it says before your customers see it.
+          </p>
+        </div>
+        <ul className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+          {aiExamples.map((example) => (
+            <li key={example.title} className="rise border-t-2 border-signal pt-4">
+              <h3 className="font-display text-xl font-semibold">{example.title}</h3>
+              <p className="mt-2 text-slate-300">{example.text}</p>
+              <Link to={`/case-studies/${example.caseStudy}`} className="mt-3 inline-block font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
+                {getCaseStudy(example.caseStudy)?.name} case study
+              </Link>
+            </li>
           ))}
+        </ul>
+        <div className="mt-12 flex flex-col gap-4 sm:flex-row sm:items-center">
+          <Link to="/services/ai-agents-chatbots" className="inline-flex items-center justify-center gap-2 rounded-lg bg-signal px-6 py-3.5 font-semibold text-slate-950 transition-colors hover:bg-white">
+            AI agents and chatbots <ArrowRight />
+          </Link>
+          <Link to="/services/ai-search-optimization" className="py-2 font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white sm:px-2">
+            Get found in AI answers
+          </Link>
+        </div>
+
+        <div className="mt-20 grid gap-12 border-t border-white/15 pt-14 lg:grid-cols-2 lg:items-start">
+          <div>
+            <h2 id="approach-heading" className="font-display text-3xl font-semibold">
+              The process comes before the tool
+            </h2>
+            <p className="mt-4 text-lg leading-relaxed text-slate-300">
+              I don&apos;t begin by asking which AI tool to use. I ask what business process we are trying to improve, and choose the technology after these ten points are clear.
+            </p>
+          </div>
+          <ol className="grid gap-x-10 sm:grid-cols-2">
+            {automationQuestions.map((q, i) => (
+              <li key={q} className="flex items-baseline gap-4 border-t border-white/15 py-3.5 text-lg">
+                <span className="w-6 tabular-nums text-signal">{i + 1}</span>
+                <span className="text-slate-100">{q}</span>
+              </li>
+            ))}
+          </ol>
         </div>
       </Section>
 
@@ -174,8 +224,7 @@ export default function Home() {
       <Section tone="muted" labelledBy="about-heading">
         <div className="grid gap-12 lg:grid-cols-2">
           <div>
-            <Eyebrow>About</Eyebrow>
-            <h2 id="about-heading" className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+            <h2 id="about-heading" className="title-lg text-slate-900">
               Not simply building software
             </h2>
             {profile.intro.map((p) => (
@@ -187,8 +236,8 @@ export default function Home() {
               More about my background <ArrowRight />
             </Link>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-            <h3 className="mb-5 text-lg font-semibold text-slate-900">Project experience includes</h3>
+          <div>
+            <h3 className="mb-5 font-display text-xl font-semibold text-slate-900">Project experience includes</h3>
             <CheckList items={experienceAreas} />
           </div>
         </div>
@@ -199,7 +248,6 @@ export default function Home() {
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <SectionHeading
             id="projects-heading"
-            eyebrow="Featured projects"
             title="Case studies"
             intro="Live products in restaurant tech, family finance, children’s learning and AI, plus client work in hospitality, recruitment and events."
           />
@@ -207,19 +255,20 @@ export default function Home() {
             All case studies <ArrowRight />
           </Link>
         </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {featuredCaseStudies.map((study) => (
-            <CaseStudyCard key={study.slug} study={study} />
+        <div className="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-6">
+          {featuredCaseStudies.map((study, i) => (
+            <div key={study.slug} className={i < 2 || i > 4 ? 'lg:col-span-3' : 'lg:col-span-2'}>
+              <CaseStudyCard study={study} />
+            </div>
           ))}
         </div>
       </Section>
 
       {/* Free tools */}
-      <Section labelledBy="tools-heading" className="border-t border-slate-200">
+      <Section tone="muted" labelledBy="tools-heading">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <SectionHeading
             id="tools-heading"
-            eyebrow="Free tools"
             title="Tools you can use right now"
             intro="UAE salary and VAT calculators, a CV builder, PDF and image tools, converters and developer utilities. Free, with no sign-up."
           />
@@ -227,10 +276,10 @@ export default function Home() {
             All free tools <ArrowRight />
           </Link>
         </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-6">
           {toolGroups.map((group) => (
-            <div key={group.title} className="rounded-2xl border border-slate-200 bg-white p-6">
-              <h3 className="font-semibold text-slate-900">{group.title}</h3>
+            <div key={group.title}>
+              <h3 className="font-display text-lg font-semibold text-slate-900">{group.title}</h3>
               <ul className="mt-3 space-y-1">
                 {group.links.map((l) => (
                   <li key={l.to}>
@@ -246,19 +295,20 @@ export default function Home() {
       </Section>
 
       {/* Process */}
-      <Section tone="muted" labelledBy="process-heading">
+      <Section labelledBy="process-heading">
         <SectionHeading
           id="process-heading"
-          eyebrow="How I work"
           title="A structured delivery lifecycle"
           intro="Every engagement follows the same nine stages, scaled to the size of the project."
         />
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ol className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {processSteps.map((s) => (
-            <li key={s.step} className="rounded-2xl border border-slate-200 bg-white p-5">
-              <p className="font-mono text-xs font-semibold text-blue-700">{s.step}</p>
-              <h3 className="mt-1 font-semibold text-slate-900">{s.title}</h3>
-              <p className="mt-1.5 text-sm text-slate-600">
+            <li key={s.step} className="rise border-t-2 border-blue-700 pt-4">
+              <h3 className="font-display text-xl font-semibold text-slate-900">
+                <span className="mr-2 tabular-nums text-blue-700">{Number(s.step)}</span>
+                {s.title}
+              </h3>
+              <p className="mt-2 text-slate-600">
                 {s.verb}: {s.items.slice(0, 4).join(', ').toLowerCase()}
                 {s.items.length > 4 ? '…' : ''}
               </p>
@@ -270,48 +320,22 @@ export default function Home() {
         </Link>
       </Section>
 
-      {/* Automation approach */}
-      <Section tone="dark" labelledBy="approach-heading">
-        <div className="grid gap-12 lg:grid-cols-2 lg:items-start">
-          <div>
-            <Eyebrow dark>My approach to automation</Eyebrow>
-            <h2 id="approach-heading" className="text-3xl font-semibold tracking-tight sm:text-4xl">
-              The process comes before the tool
-            </h2>
-            <p className="mt-5 text-lg leading-relaxed text-slate-300">
-              I don&apos;t begin an automation project by asking <em>&ldquo;Which AI tool should we use?&rdquo;</em> I start with{' '}
-              <strong className="text-white">&ldquo;What business process are we trying to improve?&rdquo;</strong>
-            </p>
-            <p className="mt-4 leading-relaxed text-slate-400">Only after understanding these areas do I select the technology.</p>
-          </div>
-          <ol className="grid gap-3 sm:grid-cols-2">
-            {automationQuestions.map((q, i) => (
-              <li key={q} className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3">
-                <span className="font-mono text-xs text-sky-300">{String(i + 1).padStart(2, '0')}</span>
-                <span className="text-slate-100">{q}</span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </Section>
-
       {/* Problems */}
       <Section labelledBy="problems-heading">
         <SectionHeading
           id="problems-heading"
-          eyebrow="Problems I help solve"
           title="Sound familiar?"
           intro="I can help when a company says:"
         />
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {problemsSolved.map((p) => (
-            <li key={p} className="rounded-xl border border-slate-200 bg-slate-50 px-5 py-4 text-slate-700">
+        <ul className="gap-x-12 sm:columns-2">
+          {problemsSolved.slice(0, 10).map((p) => (
+            <li key={p} className="break-inside-avoid border-t border-slate-200 py-4 font-display text-xl text-slate-900">
               &ldquo;{p}&rdquo;
             </li>
           ))}
         </ul>
         <div className="mt-12">
-          <h3 className="mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-slate-500">Industries</h3>
+          <h3 className="mb-4 font-display text-xl font-semibold text-slate-900">Industries</h3>
           <Tags items={industries} label="Industries" />
         </div>
       </Section>
@@ -320,7 +344,7 @@ export default function Home() {
       {posts.length > 0 && (
         <Section tone="muted" labelledBy="insights-heading">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <SectionHeading id="insights-heading" eyebrow="Blog" title="Latest insights" intro="Notes on automation, AI, SEO and delivery." />
+            <SectionHeading id="insights-heading" title="Latest insights" intro="Notes on automation, AI, SEO and delivery." />
             <Link to="/blog" className="mb-10 inline-flex flex-none items-center gap-1.5 font-semibold text-blue-700 hover:text-blue-800">
               View all posts <ArrowRight />
             </Link>
@@ -336,7 +360,7 @@ export default function Home() {
       {/* FAQ */}
       <Section labelledBy="faq-heading">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.6fr]">
-          <SectionHeading id="faq-heading" eyebrow="FAQ" title="Frequently asked questions" />
+          <SectionHeading id="faq-heading" title="Frequently asked questions" />
           <FaqList faqs={faqs} />
         </div>
       </Section>
