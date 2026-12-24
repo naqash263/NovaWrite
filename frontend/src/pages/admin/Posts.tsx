@@ -35,6 +35,7 @@ interface Post {
   excerpt?: string | null;
   featured_image?: string | null;
   is_published: boolean;
+  published_at?: string | null;
   category_id: number | null;
   category?: Category | null;
   tags?: Tag[] | null;
@@ -59,13 +60,16 @@ interface PostsPage {
 const PER_PAGE = 10;
 const MAX_CONTENT_LENGTH = 1000000;
 
+type PublishMode = 'draft' | 'now' | 'schedule';
+
 const emptyForm = {
   title: '',
   content: '',
   excerpt: '',
   featured_image: '',
   category_id: '',
-  is_published: false,
+  publish: 'draft' as PublishMode,
+  publish_at: '',
   meta_description: '',
   meta_keywords: '',
   tags: [] as number[],
@@ -101,7 +105,7 @@ function serverErrors(error: unknown): FormErrors {
   const errors = (error as { response?: { data?: { errors?: Record<string, string[]> } } })?.response?.data?.errors ?? {};
   const result: FormErrors = {};
   for (const [key, messages] of Object.entries(errors)) {
-    const field = key.split('.')[0] as keyof FormState;
+    const field = (key === 'published_at' ? 'publish_at' : key.split('.')[0]) as keyof FormState;
     if (!result[field]) result[field] = messages?.[0];
   }
   return result;
@@ -125,6 +129,13 @@ async function fetchPosts(page: number): Promise<PostsPage> {
     perPage: Number(meta.per_page) || PER_PAGE,
   };
 }
+
+const isScheduled = (post: Pick<Post, 'is_published' | 'published_at'>) => post.is_published && !!post.published_at && new Date(post.published_at) > new Date();
+
+/** A date as the date-time field wants it, in this computer's own time zone. */
+const toLocalInput = (date: Date) => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
+const formatDateTime = (value: string) => new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
 const formatDate = (value?: string) => {
   if (!value) return '—';
@@ -171,7 +182,7 @@ export default function Posts() {
     return posts.filter((post) => {
       if (term && ![post.title, post.content, post.excerpt].some((v) => typeof v === 'string' && v.toLowerCase().includes(term))) return false;
       if (filters.category && String(post.category_id ?? '') !== filters.category) return false;
-      if (filters.status && (filters.status === 'published') !== Boolean(post.is_published)) return false;
+      if (filters.status && filters.status !== (isScheduled(post) ? 'scheduled' : post.is_published ? 'published' : 'draft')) return false;
       if (filters.approval_status && post.approval_status !== filters.approval_status) return false;
       if (filters.tags.length && !asList<Tag>(post.tags).some((tag) => filters.tags.includes(String(tag.id)))) return false;
       const date = new Date(post.created_at || post.updated_at || '');
@@ -247,7 +258,8 @@ export default function Posts() {
       excerpt: post.excerpt ?? '',
       featured_image: post.featured_image ?? '',
       category_id: post.category_id ? String(post.category_id) : '',
-      is_published: Boolean(post.is_published),
+      publish: isScheduled(post) ? 'schedule' : post.is_published ? 'now' : 'draft',
+      publish_at: isScheduled(post) ? toLocalInput(new Date(post.published_at!)) : '',
       meta_description: post.meta_description ?? '',
       meta_keywords: post.meta_keywords ?? '',
       tags: asList<Tag>(post.tags).map((tag) => tag.id),
@@ -270,10 +282,22 @@ export default function Posts() {
     if (!formData.category_id) next.category_id = 'Select a category.';
     if (!formData.content.trim()) next.content = 'Content is required.';
     if (formData.meta_keywords.length > 255) next.meta_keywords = 'Meta keywords must be 255 characters or fewer.';
+    const publishAt = new Date(formData.publish_at);
+    if (formData.publish === 'schedule' && !(publishAt > new Date())) next.publish_at = 'Choose a date and time in the future.';
     setErrors(next);
     if (Object.keys(next).length) return;
+    const { publish } = formData;
+    const fields: Partial<FormState> = { ...formData };
+    delete fields.publish;
+    delete fields.publish_at;
+    const editing = posts.find((p) => p.id === editingId);
     saveMutation.mutate({
-      ...formData,
+      ...fields,
+      is_published: publish !== 'draft',
+      // Bringing a scheduled post forward needs an explicit date; otherwise the server keeps or sets it
+      ...(publish === 'schedule' ? { published_at: publishAt.toISOString() } : publish === 'now' && editing && isScheduled(editing) ? { published_at: new Date().toISOString() } : {}),
+      // The owner writes and publishes here, so no second approval is needed
+      ...(publish === 'schedule' || (publish === 'now' && !editingId) ? { approval_status: 'approved' } : {}),
       title: formData.title.trim(),
       category_id: Number(formData.category_id),
       content: processContent(formData.content),
@@ -328,6 +352,7 @@ export default function Posts() {
               <select aria-label="Filter by status" className={`${inputClass} lg:w-36`} value={filters.status} onChange={(e) => setFilters({ ...filters, status: e.target.value })}>
                 <option value="">All statuses</option>
                 <option value="published">Published</option>
+                <option value="scheduled">Scheduled</option>
                 <option value="draft">Draft</option>
               </select>
               <select
@@ -445,7 +470,14 @@ export default function Posts() {
                     </td>
                     <td className="whitespace-nowrap">{categoryName(post) ?? <span className="text-slate-400">—</span>}</td>
                     <td>
-                      <Badge tone={post.is_published ? 'success' : 'neutral'}>{post.is_published ? 'Published' : 'Draft'}</Badge>
+                      {isScheduled(post) ? (
+                        <>
+                          <Badge tone="info">Scheduled</Badge>
+                          <p className="mt-1 whitespace-nowrap text-xs text-slate-500">{formatDateTime(post.published_at!)}</p>
+                        </>
+                      ) : (
+                        <Badge tone={post.is_published ? 'success' : 'neutral'}>{post.is_published ? 'Published' : 'Draft'}</Badge>
+                      )}
                     </td>
                     <td>
                       <div className="flex items-center gap-1">
@@ -606,10 +638,32 @@ export default function Posts() {
             </Field>
           </section>
 
-          <label className="flex items-center gap-2 text-sm font-medium text-slate-700">
-            <input type="checkbox" className="h-4 w-4 rounded border-slate-300 text-blue-600" checked={formData.is_published} onChange={(e) => update('is_published', e.target.checked)} />
-            Published
-          </label>
+          <div className="grid gap-4 border-t border-slate-200 pt-4 sm:grid-cols-2">
+            <Field label="Publishing">
+              {(props) => (
+                <select
+                  {...props}
+                  className={inputClass}
+                  value={formData.publish}
+                  onChange={(e) => {
+                    const publish = e.target.value as PublishMode;
+                    const tomorrow = new Date(Date.now() + 86400000);
+                    tomorrow.setHours(9, 0, 0, 0);
+                    setFormData((prev) => ({ ...prev, publish, publish_at: publish === 'schedule' ? prev.publish_at || toLocalInput(tomorrow) : prev.publish_at }));
+                  }}
+                >
+                  <option value="draft">Keep as draft</option>
+                  <option value="now">Published</option>
+                  <option value="schedule">Schedule for later</option>
+                </select>
+              )}
+            </Field>
+            {formData.publish === 'schedule' && (
+              <Field label="Publish on" required hint="Your computer's time. The post appears by itself." error={errors.publish_at}>
+                {(props) => <input {...props} type="datetime-local" className={inputClass} min={toLocalInput(new Date())} value={formData.publish_at} onChange={(e) => update('publish_at', e.target.value)} />}
+              </Field>
+            )}
+          </div>
         </form>
       </Modal>
 

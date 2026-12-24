@@ -139,4 +139,33 @@ class ContentPageTest extends TestCase
             $this->assertStringNotContainsString('href', HtmlCleaner::clean('<a href="'.$url.'">x</a>'));
         }
     }
+
+    public function test_community_cases_reach_crawlers_with_sources_and_without_scripts(): void
+    {
+        Schema::create('issue_categories', function (Blueprint $t) { $t->id(); $t->string('name'); $t->timestamps(); });
+        Schema::create('issues', function (Blueprint $t) {
+            $t->id();
+            foreach (['title', 'slug', 'summary', 'description', 'resolution_notes', 'status', 'sources', 'guest_name', 'guest_email'] as $c) { $t->text($c)->nullable(); }
+            $t->integer('category_id')->nullable(); $t->integer('user_id')->nullable(); $t->timestamps();
+        });
+        $dates = ['created_at' => now(), 'updated_at' => now()];
+        DB::table('issues')->insert(['title' => 'Late webhook', 'slug' => 'late-webhook', 'summary' => 'Answer first.', 'description' => '<p>Slow.</p>', 'resolution_notes' => '<h3>Fix</h3><p>Do it <a href="#source-1">[1]</a></p>', 'status' => 'resolved', 'user_id' => 1,
+            'sources' => json_encode([['title' => 'Guide', 'publisher' => 'Docs', 'url' => 'https://docs.example.com/a']])] + $dates);
+        DB::table('issues')->insert(['title' => 'Guest question', 'slug' => 'guest-question', 'description' => "Hi <script>alert(1)</script>\n\nBye", 'status' => 'open', 'guest_name' => 'Sam', 'guest_email' => 'sam@example.com'] + $dates);
+
+        $html = $this->get('/community/issues/late-webhook')->assertOk()->getContent();
+        $this->assertStringContainsString('<title>Late webhook - Community Issue | Naqash Thaheem</title>', $html);
+        $this->assertStringContainsString('content="Answer first."', $html);
+        $this->assertStringContainsString('<li id="source-1"><a href="https://docs.example.com/a">Guide</a>, Docs</li>', $html);
+        $this->assertStringContainsString('"@type":"TechArticle"', $html);
+        $this->assertStringContainsString('"citation":[{', $html);
+        $this->assertStringContainsString('/community/issues/late-webhook"', $html);
+
+        $html = $this->get('/community/issues/2')->assertOk()->getContent();
+        $this->assertStringContainsString('"@type":"DiscussionForumPosting"', $html);
+        $this->assertStringContainsString('By Sam', $html);
+        $this->assertStringNotContainsString('<script>alert', $html);
+        $this->assertStringNotContainsString('sam@example.com', $html);
+        $this->get('/community/issues/nothing-here')->assertNotFound();
+    }
 }

@@ -5,6 +5,7 @@ import { useAuth } from '../../hooks/useAuth';
 import CommentSection from '../../components/comments/CommentSection';
 import Button from '../../components/ui/Button';
 import Textarea from '../../components/ui/Textarea';
+import { metaDescription } from '../../utils/schema';
 import { useSEO } from '../../utils/seo';
 import AdPlacement from '../../components/AdPlacement';
 
@@ -22,6 +23,11 @@ interface Issue {
   is_pinned: boolean;
   labels?: string[];
   resolution_notes?: string;
+  /** Cleaned by the server. Never insert the raw fields as HTML: anyone can post here. */
+  description_html?: string;
+  resolution_html?: string;
+  summary?: string | null;
+  sources?: { title: string; publisher: string; url: string; checked_at?: string }[] | null;
   resolved_at?: string;
   created_at: string;
   updated_at: string;
@@ -65,7 +71,7 @@ export default function IssueDetail() {
 
   useSEO({
     title: issue ? `${issue.title} - Community Issue | Naqash Thaheem` : 'Issue Detail',
-    description: issue ? issue.description.replace(/<[^>]+>/g, '').substring(0, 160) : 'View issue details',
+    description: issue ? metaDescription(issue.summary, issue.description) : 'View issue details',
     url: issue ? `/community/issues/${issue.slug || issue.id}` : `/community/issues/${id}`,
     type: 'article',
     publishedTime: issue?.created_at,
@@ -154,7 +160,7 @@ export default function IssueDetail() {
       const response = await apiClient.post(`/issues/${issue.id}/mark-solved`, payload);
 
       if (response.data.success) {
-        setIssue(response.data.data);
+        setIssue({ ...issue, ...response.data.data });
         setShowSolutionModal(false);
         setSolution('');
         setGuestEmail('');
@@ -309,9 +315,16 @@ export default function IssueDetail() {
                 <AdPlacement position="content-top" className="my-6" />
 
                 {/* Description */}
+                {issue.summary && (
+                  <div className="mb-6 rounded-lg border-l-4 border-blue-700 bg-blue-50 p-4">
+                    <h2 className="mb-1 text-lg font-semibold text-gray-900">Quick answer</h2>
+                    <p className="text-gray-800">{issue.summary}</p>
+                  </div>
+                )}
+
                 <div className="prose max-w-none mb-6">
-                  <h2 className="text-xl font-semibold text-gray-900 mb-4">Issue Description</h2>
-                  <div dangerouslySetInnerHTML={{ __html: issue.description }} />
+                  <h2 className="text-xl font-semibold text-gray-900 mb-4">{issue.sources?.length ? 'The problem' : 'Issue Description'}</h2>
+                  {issue.description_html ? <div dangerouslySetInnerHTML={{ __html: issue.description_html }} /> : <p className="whitespace-pre-wrap">{issue.description}</p>}
                 </div>
 
                 {/* Labels */}
@@ -341,8 +354,30 @@ export default function IssueDetail() {
                   </div>
                 )}
 
+                {!!issue.sources?.length && (
+                  <>
+                    <section className="prose mb-6 max-w-none">
+                      <h2 className="mb-4 text-xl font-semibold text-gray-900">Solution</h2>
+                      {issue.resolution_html ? <div className="break-words" dangerouslySetInnerHTML={{ __html: issue.resolution_html }} /> : <p className="whitespace-pre-wrap">{issue.resolution_notes}</p>}
+                    </section>
+                    <section className="mb-6 rounded-lg bg-gray-50 p-4" aria-labelledby="sources-heading">
+                      <h2 id="sources-heading" className="mb-2 text-lg font-semibold text-gray-900">Sources</h2>
+                      <ol className="list-decimal space-y-1 pl-5 text-gray-700">
+                        {issue.sources.map((source, i) => (
+                          <li key={source.url} id={`source-${i + 1}`} className="scroll-mt-24 break-words">
+                            <a href={source.url} target="_blank" rel="noopener" className="text-blue-700 underline">{source.title}</a>, {source.publisher}
+                          </li>
+                        ))}
+                      </ol>
+                      <p className="mt-3 text-sm text-gray-600">
+                        This case was researched and written with the help of AI from the public sources above. Each source was opened and checked on the day of publishing. Test changes on a copy before you use them on a live system.
+                      </p>
+                    </section>
+                  </>
+                )}
+
                 {/* Resolution Notes */}
-                {issue.status === 'resolved' && issue.resolution_notes && (
+                {issue.status === 'resolved' && issue.resolution_notes && !issue.sources?.length && (
                   <div className="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg">
                     <h2 className="text-lg font-semibold text-green-900 mb-2">Solution</h2>
                     <p className="text-green-800 whitespace-pre-wrap">{issue.resolution_notes}</p>

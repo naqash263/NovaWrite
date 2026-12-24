@@ -1,0 +1,57 @@
+name: Publish community case
+
+# One researched community case a day. The server checks it (CasePublisher) and refuses it when a
+# source does not open, a quote is not on the page, or a case was already published that day.
+# Start it with scripts/publish-case.sh; the rules are in docs/daily-case.md.
+on:
+  workflow_dispatch:
+    inputs:
+      payload:
+        description: 'The case as JSON, compressed with gzip and written as base64'
+        required: true
+      dry_run:
+        description: 'Check only, publish nothing'
+        type: boolean
+        default: false
+      request_id:
+        description: 'Lets the script find its own run'
+        required: false
+
+run-name: Community case ${{ inputs.request_id }}
+
+permissions: {}
+
+concurrency:
+  group: publish-case
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - name: Check the payload
+      env:
+        CASE_PAYLOAD: ${{ inputs.payload }}
+      run: printf %s "$CASE_PAYLOAD" | grep -qE '^[A-Za-z0-9+/=]+$' && printf %s "$CASE_PAYLOAD" | base64 -d | gunzip | jq -e 'type == "object"'
+
+    - name: Check and publish on the server
+      uses: appleboy/ssh-action@v0.1.5
+      env:
+        CASE_PAYLOAD: ${{ inputs.payload }}
+        CASE_FLAGS: ${{ inputs.dry_run && '--dry-run' || '--no-interaction' }}
+      with:
+        host: ${{ secrets.HOST }}
+        username: ${{ secrets.USERNAME }}
+        key: ${{ secrets.SSH_KEY }}
+        passphrase: ${{ secrets.SSH_PASSPHRASE }}
+        port: 21098
+        timeout: 60s
+        command_timeout: 300s
+        envs: CASE_PAYLOAD,CASE_FLAGS
+        script: |
+          set -e
+          cd ~/naqashthaheem.com/public_html/api
+          file=$(mktemp)
+          trap 'rm -f "$file"' EXIT
+          printf %s "$CASE_PAYLOAD" | base64 -d | gunzip > "$file"
+          php artisan cases:publish --file="$file" "$CASE_FLAGS"

@@ -24,7 +24,7 @@ class SitemapController extends Controller
         $lastWorkflowUpdate = Cache::get('workflows.last_updated', now()->subDays(1))->timestamp;
         $lastIssueUpdate = Cache::get('issues.last_updated', now()->subDays(1))->timestamp;
         // $lastCourseUpdate = Cache::get('courses.last_updated', now()->subDays(1))->timestamp; // Commented out: courses not included
-        $cacheKey = 'sitemap.xml.v4.' . max($lastPostUpdate, $lastWorkflowUpdate, $lastIssueUpdate);
+        $cacheKey = 'sitemap.xml.v4.' . max($lastPostUpdate, $lastWorkflowUpdate, $lastIssueUpdate) . '.' . md5(Post::latestLiveDate());
         
         $sitemap = Cache::remember($cacheKey, 3600, function () {
             return $this->generateSitemap();
@@ -215,8 +215,7 @@ class SitemapController extends Controller
 
         // Blog posts
         try {
-            $posts = Post::where('is_published', true)
-                ->where('approval_status', 'approved')
+            $posts = Post::live()
                 ->select('slug', 'updated_at', 'published_at', 'featured_image')
                 ->orderBy('published_at', 'desc')
                 ->get();

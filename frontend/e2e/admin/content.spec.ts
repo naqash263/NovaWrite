@@ -491,7 +491,7 @@ test.describe('/admin/posts', () => {
     const editor = dialog.getByPlaceholder('Write your content here... You can use Markdown or HTML');
     await editor.fill('## Intro\nFirst line');
     await expect(dialog.getByText('19 characters')).toBeVisible();
-    await dialog.getByLabel('Published').check();
+    await dialog.getByLabel('Publishing').selectOption('now');
 
     const [request] = await Promise.all([page.waitForRequest((r) => isApi(r, 'POST', '/api/admin/posts')), dialog.getByRole('button', { name: 'Create post' }).click()]);
     expect(request.postDataJSON()).toEqual({
@@ -501,6 +501,7 @@ test.describe('/admin/posts', () => {
       featured_image: '',
       category_id: 1,
       is_published: true,
+      approval_status: 'approved',
       meta_description: '',
       meta_keywords: '',
       tags: [1],
@@ -523,6 +524,39 @@ test.describe('/admin/posts', () => {
     const [request] = await Promise.all([page.waitForRequest((r) => isApi(r, 'PUT', '/api/admin/posts/1')), dialog.getByRole('button', { name: 'Update post' }).click()]);
     expect(request.postDataJSON()).toMatchObject({ title: 'Scoping n8n projects', category_id: 1, content: '<p>Start with the process.</p>', tags: [1], is_published: true });
     await expect(page.getByText('Post updated')).toBeVisible();
+  });
+
+  test('schedules a post, shows its time and can publish it early', async ({ page }) => {
+    const later = new Date(Date.now() + 3 * 86400000);
+    const scheduled = { ...posts[0], id: 7, title: 'Later post', published_at: later.toISOString() };
+    await mock(page, '/api/admin/posts', { ...paginator, data: [...posts, scheduled] }, { method: 'GET' });
+    await mock(page, '/api/admin/posts/2', posts[1], { method: 'PUT' });
+    await mock(page, '/api/admin/posts/7', scheduled, { method: 'PUT' });
+    await page.goto('/admin/posts');
+    const table = page.getByRole('table', { name: 'Blog posts' });
+    await expect(table.getByRole('row', { name: /Later post/ })).toContainText('Scheduled');
+    await page.getByLabel('Filter by status').selectOption('scheduled');
+    await expect(table.getByRole('row')).toHaveCount(2);
+    await page.getByLabel('Filter by status').selectOption('');
+
+    await page.getByRole('button', { name: 'Edit Technical SEO Checks' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Edit post' });
+    await dialog.getByLabel('Publishing').selectOption('schedule');
+    const when = dialog.getByLabel('Publish on');
+    await expect(when).toHaveValue(/T09:00$/);
+    await when.fill('2020-01-01T10:00');
+    await dialog.getByRole('button', { name: 'Update post' }).click();
+    await expect(dialog.getByText('Choose a date and time in the future.')).toBeVisible();
+    await when.fill('2090-05-04T10:30');
+    const [save] = await Promise.all([page.waitForRequest((r) => isApi(r, 'PUT', '/api/admin/posts/2')), dialog.getByRole('button', { name: 'Update post' }).click()]);
+    const expected = await page.evaluate(() => new Date('2090-05-04T10:30').toISOString());
+    expect(save.postDataJSON()).toMatchObject({ is_published: true, approval_status: 'approved', published_at: expected });
+    expect(save.postDataJSON()).not.toHaveProperty('publish_at');
+
+    await page.getByRole('button', { name: 'Edit Later post' }).click();
+    await dialog.getByLabel('Publishing').selectOption('now');
+    const [early] = await Promise.all([page.waitForRequest((r) => isApi(r, 'PUT', '/api/admin/posts/7')), dialog.getByRole('button', { name: 'Update post' }).click()]);
+    expect(new Date(early.postDataJSON().published_at).getTime()).toBeLessThanOrEqual(Date.now());
   });
 
   test('rejects a pending post with a reason', async ({ page }) => {

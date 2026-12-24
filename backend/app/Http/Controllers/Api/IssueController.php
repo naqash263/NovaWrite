@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Issue;
 use App\Models\User;
+use App\Support\HtmlCleaner;
 use App\Models\IssueCategory;
 use App\Models\IssueUpvote;
 use App\Models\IssueLabel;
@@ -641,6 +642,10 @@ class IssueController extends Controller
             $userId = Auth::id();
             $guestIp = $request->ip();
             $issue->is_upvoted = $issue->isUpvotedBy($userId, $guestIp);
+
+            // Anyone can post here, so the page only ever receives cleaned markup
+            $issue->description_html = HtmlCleaner::article($issue->description);
+            $issue->resolution_html = HtmlCleaner::article($issue->resolution_notes);
 
             // Get related issues for internal linking (prevent orphan URLs)
             $relatedIssues = $this->getRelatedIssues($issue);
