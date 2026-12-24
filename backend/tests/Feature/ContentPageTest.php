@@ -153,7 +153,7 @@ class ContentPageTest extends TestCase
             'sources' => json_encode([['title' => 'Guide', 'publisher' => 'Docs', 'url' => 'https://docs.example.com/a']])] + $dates);
         DB::table('issues')->insert(['title' => 'Guest question', 'slug' => 'guest-question', 'description' => "Hi <script>alert(1)</script>\n\nBye", 'status' => 'open', 'guest_name' => 'Sam', 'guest_email' => 'sam@example.com'] + $dates);
 
-        $html = $this->get('/community/issues/late-webhook')->assertOk()->getContent();
+        $html = $this->get('/api/page/community/issues/late-webhook')->assertOk()->getContent();
         $this->assertStringContainsString('<title>Late webhook - Community Issue | Naqash Thaheem</title>', $html);
         $this->assertStringContainsString('content="Answer first."', $html);
         $this->assertStringContainsString('<li id="source-1"><a href="https://docs.example.com/a">Guide</a>, Docs</li>', $html);
@@ -167,5 +167,13 @@ class ContentPageTest extends TestCase
         $this->assertStringNotContainsString('<script>alert', $html);
         $this->assertStringNotContainsString('sam@example.com', $html);
         $this->get('/community/issues/nothing-here')->assertNotFound();
+    }
+
+    /** The live rules are written by the deploy script; a rule only in public/.htaccess never reaches the server. */
+    public function test_live_and_repository_rewrite_rules_send_the_same_pages_here(): void
+    {
+        $rules = fn (string $file) => preg_match_all('~^\s*(RewriteRule .* /api/page/\$1 \[L\])$~m', file_get_contents(base_path($file)), $m) ? $m[1] : [];
+        $this->assertCount(2, $rules('../frontend/public/.htaccess'));
+        $this->assertSame($rules('../frontend/public/.htaccess'), $rules('../scripts/deploy-production.sh'));
     }
 }
