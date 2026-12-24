@@ -1,9 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { SlidersHorizontal, ThumbsUp } from 'lucide-react';
+import { ArrowRight, PageHero } from '../../components/site/ui';
+import { IconTile } from '../../components/site/visual';
+import { art, topicIcon } from '../../components/site/visualData';
 import apiClient from '../../api/axios';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import { useSEO } from '../../utils/seo';
+import { breadcrumbSchema } from '../../utils/schema';
+import { pageHeroes, pageMeta } from '../../data/pageMeta';
 import AdPlacement from '../../components/AdPlacement';
 
 interface Issue {
@@ -69,11 +75,14 @@ export default function Issues() {
     total: 0,
   });
 
+  const [showFilters, setShowFilters] = useState(false);
+
   useSEO({
-    title: 'IT Community Forum - Ask Questions & Get Help | Naqash Thaheem',
-    description: 'Join our IT community forum to ask technical questions, get programming help, discuss system administration, and connect with other IT professionals.',
-    keywords: ['IT forum', 'programming help', 'technical support', 'IT community', 'tech questions', 'system administration', 'devops', 'cloud services'],
-    url: '/community/issues'
+    title: pageMeta.community.title,
+    description: pageMeta.community.description,
+    keywords: pageMeta.community.keywords,
+    url: pageMeta.community.path,
+    jsonLd: [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Community', path: pageMeta.community.path }])],
   });
 
   useEffect(() => {
@@ -187,21 +196,11 @@ export default function Issues() {
     const colors: Record<string, string> = {
       open: 'bg-green-100 text-green-800',
       in_progress: 'bg-blue-100 text-blue-800',
-      resolved: 'bg-gray-100 text-gray-800',
+      resolved: 'bg-emerald-100 text-emerald-900',
       closed: 'bg-gray-200 text-gray-700',
       duplicate: 'bg-yellow-100 text-yellow-800',
     };
     return colors[status] || 'bg-gray-100 text-gray-800';
-  };
-
-  const getPriorityColor = (priority: string) => {
-    const colors: Record<string, string> = {
-      critical: 'bg-red-100 text-red-800',
-      high: 'bg-orange-100 text-orange-800',
-      medium: 'bg-yellow-100 text-yellow-800',
-      low: 'bg-blue-100 text-blue-800',
-    };
-    return colors[priority] || 'bg-gray-100 text-gray-800';
   };
 
   const formatDate = (dateString: string) => {
@@ -213,14 +212,41 @@ export default function Issues() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12">
-      <div className="max-w-7xl mx-auto px-4">
+    <div className="min-h-screen bg-gray-50">
+      <PageHero
+        title={pageHeroes.community.title}
+        lead={pageHeroes.community.lead}
+        picture={art('community')}
+        pictureOnPhone
+        breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Community' }]}
+      >
+        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Link to="/community/issues/create" className="inline-flex items-center gap-2 rounded-lg bg-signal px-6 py-3.5 font-semibold text-slate-950 transition-colors hover:bg-white">
+            Ask a question <ArrowRight />
+          </Link>
+          {!loading && stats && (
+            <p className="text-slate-300">
+              <strong className="text-white">{stats.closed}</strong> solved of <strong className="text-white">{stats.total}</strong>
+            </p>
+          )}
+        </div>
+      </PageHero>
+      <div className="max-w-7xl mx-auto px-4 py-10">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Sidebar */}
           <aside className="lg:col-span-1">
-            <div className="sticky top-4 space-y-6">
+            <button
+              type="button"
+              aria-expanded={showFilters}
+              aria-controls="issue-filters"
+              onClick={() => setShowFilters((open) => !open)}
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 font-semibold text-blue-700 ring-1 ring-slate-200 lg:hidden"
+            >
+              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> Filter and sort
+            </button>
+            <div id="issue-filters" className={`sticky top-4 mt-4 space-y-6 lg:mt-0 lg:block ${showFilters ? '' : 'hidden'}`}>
               {/* Filters */}
-              <div className="bg-white rounded-lg shadow-md p-6">
+              <div className="rounded-2xl bg-white p-6 ring-1 ring-slate-200">
                 <h3 className="text-lg font-bold text-gray-900 mb-4">Filters</h3>
                 
                 {/* Status Filter */}
@@ -304,44 +330,6 @@ export default function Issues() {
                     ))}
                   </select>
                   
-                  {/* Category Pills for Quick Filter */}
-                  {!categoriesLoading && categories.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {categories.map(cat => (
-                        <button
-                          key={cat.id}
-                          onClick={() => {
-                            const newValue = categoryFilter === String(cat.id) ? '' : String(cat.id);
-                            setCategoryFilter(newValue);
-                            setCurrentPage(1);
-                            setSearchParams(prev => {
-                              if (newValue) prev.set('category_id', newValue);
-                              else prev.delete('category_id');
-                              prev.delete('page');
-                              return prev;
-                            });
-                          }}
-                          className={`px-3 py-1 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 ${
-                            categoryFilter === String(cat.id)
-                              ? 'text-white shadow-md'
-                              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                          }`}
-                          style={categoryFilter === String(cat.id) ? { backgroundColor: cat.color } : {}}
-                        >
-                          <span>{cat.name}</span>
-                          {cat.issues_count !== undefined && (
-                            <span className={`px-1.5 py-0.5 rounded-full text-xs font-semibold ${
-                              categoryFilter === String(cat.id)
-                                ? 'bg-white/20 text-white'
-                                : 'bg-gray-200 text-gray-600'
-                            }`}>
-                              {cat.issues_count}
-                            </span>
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  )}
                 </div>
 
                 {/* Sort By */}
@@ -394,51 +382,7 @@ export default function Issues() {
 
           {/* Main Content */}
           <div className="lg:col-span-3">
-            {/* Breadcrumb Navigation for SEO */}
-            <nav className="mb-4" aria-label="Breadcrumb">
-              <ol className="flex items-center space-x-2 text-sm text-gray-500">
-                <li>
-                  <Link to="/" className="hover:text-gray-900">Home</Link>
-                </li>
-                <li>/</li>
-                <li>
-                  <Link to="/community/issues" className="hover:text-gray-900">Community</Link>
-                </li>
-                <li>/</li>
-                <li className="text-gray-900">Issues</li>
-              </ol>
-            </nav>
-
-            {/* Header */}
-            <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
-                <div>
-                  <h1 className="title-lg text-slate-900">IT Community Forum</h1>
-                  <p className="mt-2 text-lg text-gray-700">Ask technical questions, get programming help, and connect with IT professionals</p>
-                  <p className="text-gray-600 mt-2 text-sm sm:text-base">Join our community to share knowledge, solve problems, and learn from experts</p>
-                  {/* Issues Count Stats */}
-                  {!loading && stats && (
-                    <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-semibold text-gray-900">{stats.total}</span>
-                        <span className="text-gray-600">total</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-semibold text-green-600">{stats.open}</span>
-                        <span className="text-gray-600">open</span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-semibold text-gray-500">{stats.closed}</span>
-                        <span className="text-gray-600">closed</span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-                <Link to="/community/issues/create" className="flex-shrink-0">
-                  <Button className="w-full sm:w-auto">Ask a Question</Button>
-                </Link>
-              </div>
-
+            <div className="mb-6">
               {/* Search */}
               <Input
                 placeholder="Search issues..."
@@ -460,6 +404,29 @@ export default function Issues() {
                 }
               />
             </div>
+
+            {!categoriesLoading && categories.length > 0 && (
+              <nav aria-labelledby="topics-heading" className="mb-6">
+                <h2 id="topics-heading" className="mb-3 font-display text-xl font-semibold text-slate-900">Browse by topic</h2>
+                <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+                  {categories.filter((cat) => cat.issues_count !== 0).slice(0, 10).map((cat, i) => (
+                    <li key={cat.id}>
+                      <Link
+                        to={`/community/issues?category_id=${cat.id}`}
+                        aria-current={categoryFilter === String(cat.id) ? 'true' : undefined}
+                        className="flex h-full flex-col items-start gap-3 rounded-2xl bg-white p-4 ring-1 ring-slate-200 transition-shadow hover:shadow-md aria-[current]:ring-2 aria-[current]:ring-blue-700"
+                      >
+                        <IconTile icon={topicIcon(cat.name)} tone={i} />
+                        <span className="font-semibold leading-snug text-slate-900">
+                          {cat.name}
+                          {cat.issues_count !== undefined && <span className="block text-sm font-normal text-slate-500">{cat.issues_count} cases</span>}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
 
             {/* Ad: Content Top */}
             <AdPlacement position="content-top" className="mb-6" />
@@ -483,107 +450,40 @@ export default function Issues() {
               </div>
             ) : (
               <>
-                {/* Internal linking section for SEO - prevent orphan URLs */}
-                <div className="mb-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
-                  <h2 className="text-lg font-semibold text-gray-900 mb-2">Browse by Category</h2>
-                  <div className="flex flex-wrap gap-2">
-                    {categories.slice(0, 8).map(cat => (
-                      <Link
-                        key={cat.id}
-                        to={`/community/issues?category_id=${cat.id}`}
-                        className="px-3 py-1 rounded-full text-sm font-medium text-white hover:opacity-90 transition-opacity"
-                        style={{ backgroundColor: cat.color }}
-                      >
-                        {cat.name} {cat.issues_count !== undefined && `(${cat.issues_count})`}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
                 <div className="space-y-4">
                   {issues.map((issue, index) => (
                     <React.Fragment key={issue.id}>
-                      <div className="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-2">
-                              {issue.is_pinned && (
-                                <span className="text-yellow-500">📌</span>
-                              )}
-                              <Link to={`/community/issues/${issue.slug || issue.id}`}>
-                                <h3 className="text-xl font-semibold text-gray-900 hover:text-blue-600">
-                                  {issue.title}
-                                </h3>
-                              </Link>
-                            </div>
-                          
-                          <p className="text-gray-600 mb-4 line-clamp-2">
-                            {issue.description.replace(/<[^>]+>/g, '').substring(0, 200)}...
-                          </p>
-
-                          <div className="flex items-center gap-3 flex-wrap">
-                            <span className={`px-3 py-1 rounded-full text-sm font-semibold ${getStatusColor(issue.status)}`}>
-                              {issue.status.replace('_', ' ').toUpperCase()}
-                            </span>
-                            <span className={`px-3 py-1 rounded-full text-sm font-semibold ${getPriorityColor(issue.priority)}`}>
-                              {issue.priority.toUpperCase()}
-                            </span>
+                      <article className="flex items-start gap-4 rounded-2xl bg-white p-4 ring-1 ring-slate-200 transition-shadow hover:shadow-md sm:p-5">
+                        <IconTile icon={topicIcon(issue.category?.name)} tone={issue.category?.id ?? 0} className="hidden h-14 w-14 sm:flex" />
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-lg font-semibold leading-snug text-slate-900">
+                            {issue.is_pinned && <span aria-label="Pinned">📌 </span>}
+                            <Link to={`/community/issues/${issue.slug || issue.id}`} className="hover:text-blue-700">
+                              {issue.title}
+                            </Link>
+                          </h3>
+                          <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-slate-500">
+                            <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${getStatusColor(issue.status)}`}>{issue.status === 'resolved' ? '✓ Solved' : issue.status.replace('_', ' ')}</span>
                             {issue.category && (
-                              <Link
-                                to={`/community/issues?category_id=${issue.category.id}`}
-                                className="px-3 py-1 rounded-full text-sm font-semibold text-white shadow-sm hover:opacity-90 transition-opacity"
-                                style={{ backgroundColor: issue.category.color }}
-                              >
+                              <Link to={`/community/issues?category_id=${issue.category.id}`} className="font-medium text-blue-700 hover:underline">
                                 {issue.category.name}
                               </Link>
                             )}
-                            {issue.labels && issue.labels.length > 0 && (
-                              <div className="flex items-center gap-1 flex-wrap">
-                                {issue.labels.slice(0, 3).map((label, idx) => (
-                                  <span
-                                    key={idx}
-                                    className="px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700"
-                                  >
-                                    {label}
-                                  </span>
-                                ))}
-                                {issue.labels.length > 3 && (
-                                  <span className="text-xs text-gray-500">+{issue.labels.length - 3}</span>
-                                )}
-                              </div>
-                            )}
-                            <span className="text-sm text-gray-500">
-                              by {issue.user?.name || issue.guest_name || 'Anonymous'}
-                            </span>
-                            <span className="text-sm text-gray-500">
-                              {formatDate(issue.created_at)}
-                            </span>
-                          </div>
+                            <span>{formatDate(issue.created_at)}</span>
+                            {issue.comments_count > 0 && <span>{issue.comments_count} comments</span>}
+                          </p>
                         </div>
+                        <button
+                          onClick={() => handleUpvote(issue.id)}
+                          aria-label={`Upvote ${issue.title}`}
+                          aria-pressed={!!issue.is_upvoted}
+                          className={`flex flex-none items-center gap-1.5 rounded-lg px-3 py-2 transition-colors ${issue.is_upvoted ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+                        >
+                          <ThumbsUp className="h-4 w-4" aria-hidden="true" />
+                          {issue.upvotes_count}
+                        </button>
+                      </article>
 
-                        <div className="flex flex-col items-end gap-2 ml-4">
-                          <button
-                            onClick={() => handleUpvote(issue.id)}
-                            className={`flex items-center gap-1 px-3 py-1 rounded-lg transition-colors ${
-                              issue.is_upvoted
-                                ? 'bg-blue-100 text-blue-600'
-                                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                            }`}
-                          >
-                            <svg className="w-5 h-5" fill={issue.is_upvoted ? 'currentColor' : 'none'} stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5" />
-                            </svg>
-                            <span>{issue.upvotes_count}</span>
-                          </button>
-                          <div className="flex items-center gap-1 text-sm text-gray-500">
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                            </svg>
-                            <span>{issue.comments_count}</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    
                     {/* Ad: Between Issues - Show after every 5 issues */}
                     {(index + 1) % 5 === 0 && (index + 1) < issues.length && (
                       <div className="my-6">

@@ -2,6 +2,7 @@ import { useSEO } from '../utils/seo';
 import { pageMeta } from '../data/pageMeta';
 import { services } from '../data/services';
 import { businessSchema, breadcrumbSchema, itemListSchema } from '../utils/schema';
+import { art } from '../components/site/visualData';
 import { Section, SectionHeading, PageHero, ServiceDirectory, CtaBand, FlowSteps } from '../components/site/ui';
 
 export default function Services() {
@@ -27,8 +28,9 @@ export default function Services() {
     <div className="bg-white text-slate-900">
       <PageHero
         title="Services: build it, grow it, run it"
-        picture="/images/case-studies/zakifi-cover.webp"
-        lead="Websites, apps and software, SEO and digital marketing, automation, CRM and testing. One person plans the work, keeps it on track and checks it before you see it."
+        picture={art('service-web-development')}
+        pictureOnPhone
+        lead="Websites, apps, AI, marketing and testing. One person plans the work and checks it before you see it."
         breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Services' }]}
       />
 

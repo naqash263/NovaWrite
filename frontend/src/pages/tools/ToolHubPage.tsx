@@ -4,6 +4,7 @@ import { useSEO } from '../../utils/seo';
 import { breadcrumbSchema, faqSchema, toolHubSchema } from '../../utils/schema';
 import { categoryLabels, getLegacyTool, hubs, toolPath, toolsInHub, type ToolHub } from '../../data/tools';
 import { Container, FaqList, PageHero } from '../../components/site/ui';
+import { art } from '../../components/site/visualData';
 import AdPlacement from '../../components/AdPlacement';
 
 const hubFaqs: Record<ToolHub, { question: string; answer: string }[]> = {
@@ -64,6 +65,8 @@ function HubContent({ hub }: { hub: ToolHub }) {
         eyebrow={`${tools.length} free tools`}
         title={info.h1}
         lead={info.intro}
+        picture={art(hub === 'utility-tools' ? 'tools-utility' : hub === 'conversion-tools' ? 'tools-conversion' : 'tools-ai')}
+        pictureOnPhone
         breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Resources', path: '/resources' }, { name: info.name }]}
       >
         <div className="mt-8 max-w-xl">
@@ -82,9 +85,6 @@ function HubContent({ hub }: { hub: ToolHub }) {
       </PageHero>
 
       <Container className="py-10">
-        <p className="mb-8 max-w-3xl leading-relaxed text-slate-600" data-testid="hub-answer">
-          {info.answer}
-        </p>
         <AdPlacement position="content-top" />
         {info.categories.map((category) => {
           const items = visible.filter((t) => t.category === category);
@@ -100,14 +100,14 @@ function HubContent({ hub }: { hub: ToolHub }) {
                     <Link
                       to={toolPath(tool)}
                       data-testid="tool-card"
-                      className="group flex h-full gap-4 rounded-2xl border border-slate-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-md"
+                      className="group flex h-full items-center gap-4 rounded-2xl bg-white p-4 ring-1 ring-slate-200 transition-shadow hover:shadow-md"
                     >
-                      <span className="flex h-11 w-11 flex-none items-center justify-center rounded-xl bg-slate-50 text-2xl ring-1 ring-slate-200" aria-hidden="true">
+                      <span className="flex h-14 w-14 flex-none items-center justify-center rounded-2xl bg-blue-50 text-3xl" aria-hidden="true">
                         {tool.icon}
                       </span>
                       <span>
                         <span className="block font-semibold text-slate-900 group-hover:text-blue-700">{tool.name}</span>
-                        <span className="mt-1 block text-sm leading-relaxed text-slate-600">{tool.summary}</span>
+                        <span className="mt-0.5 line-clamp-2 text-sm text-slate-600">{tool.summary}</span>
                       </span>
                     </Link>
                   </li>
@@ -122,7 +122,10 @@ function HubContent({ hub }: { hub: ToolHub }) {
           </p>
         )}
 
-        <section aria-labelledby="hub-faq" className="mt-4 max-w-3xl">
+        <p className="mb-8 mt-4 max-w-3xl leading-relaxed text-slate-600" data-testid="hub-answer">
+          {info.answer}
+        </p>
+        <section aria-labelledby="hub-faq" className="max-w-3xl">
           <h2 id="hub-faq" className="mb-4 text-xl font-semibold tracking-tight">
             Frequently asked questions
           </h2>

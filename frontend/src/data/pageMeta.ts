@@ -71,6 +71,13 @@ export const pageMeta = {
       'Free automation workflow templates to read, download and adapt: n8n and other examples for CRM, marketing reports, data processing and daily business tasks.',
     keywords: ['n8n workflow templates', 'automation workflow templates', 'free n8n workflows', 'CRM automation', 'workflow examples', 'business process automation'],
   },
+  community: {
+    path: '/community/issues',
+    title: 'IT Community: Problems and Solutions | Naqash Thaheem',
+    description:
+      'Technical problems and how they were solved: n8n and automation, AI tools, web development, databases, cloud, DevOps and networking. Search or ask a question.',
+    keywords: ['IT forum', 'programming help', 'technical support', 'n8n help', 'automation problems', 'system administration', 'DevOps', 'cloud services'],
+  },
 } satisfies Record<string, PageMeta>;
 
 /** What happens after a message, on the contact page. */
@@ -82,4 +89,5 @@ export const pageHeroes = {
   projects: { title: 'My Projects', lead: 'Client work and my own products in web development, AI automation and business systems.' },
   blog: { title: 'Blog', lead: 'Guides on automation, AI, SEO, websites, CRM and data.' },
   workflows: { title: 'Automation Workflows', lead: 'Ready-made n8n and automation examples you can read, download and adapt.' },
+  community: { title: 'IT Community Forum', lead: 'Real technical problems and how they were solved. Search, or ask your own question.' },
 };

@@ -34,6 +34,18 @@
   }
 }
 
+/* Code in articles: no typed-out backticks, and one plain dark block instead of light strips */
+.prose :where(code)::before,
+.prose :where(code)::after {
+  content: none !important;
+}
+.prose pre code {
+  background: transparent !important;
+  color: inherit !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
 /* The 3D stage melts into the page instead of ending at its canvas */
 .stage-canvas {
   mask-image: linear-gradient(to right, transparent, #000 16%, #000 90%, transparent), linear-gradient(to top, transparent, #000 14%);
@@ -127,6 +139,18 @@
   .tick {
     animation: draw 0.5s 0.35s ease-out backwards;
   }
+  /* A signal travels along the drawn workflow */
+  @keyframes flow {
+    from {
+      left: 0;
+    }
+    to {
+      left: 100%;
+    }
+  }
+  .flow-dot {
+    animation: flow 3.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+  }
   /* Arrows point where the link goes */
   .arrow {
     transition: translate 0.18s ease-out;
@@ -137,16 +161,16 @@
   }
   /* Answers open and close smoothly */
   @supports selector(::details-content) {
-    .faq {
+    :is(.faq, .fold) {
       interpolate-size: allow-keywords;
     }
-    .faq::details-content {
+    :is(.faq, .fold)::details-content {
       block-size: 0;
       overflow: clip;
       transition: block-size 0.25s ease-out, content-visibility 0.25s;
       transition-behavior: allow-discrete;
     }
-    .faq[open]::details-content {
+    :is(.faq, .fold)[open]::details-content {
       block-size: auto;
     }
   }

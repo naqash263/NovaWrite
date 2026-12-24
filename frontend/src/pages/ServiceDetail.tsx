@@ -5,6 +5,7 @@ import { caseStudies, getCaseStudy } from '../data/caseStudies';
 import { serviceTools } from '../data/siteLinks';
 import { serviceSchema, breadcrumbSchema, faqSchema } from '../utils/schema';
 import NotFound from './NotFound';
+import { Fold, Picture } from '../components/site/visual';
 import {
   Section,
   SectionHeading,
@@ -15,7 +16,6 @@ import {
   FaqList,
   CtaBand,
   CaseStudyCard,
-  ServiceIcon,
   ArrowRight,
   Container,
   LinkCards,
@@ -76,13 +76,16 @@ function ServicePage({ slug }: { slug: string }) {
 
       {/* Short answer: what this is and who it is for */}
       <section aria-labelledby="answer-heading" className="bg-blue-50">
-        <Container className="grid gap-4 py-12 sm:py-14 lg:grid-cols-[260px_1fr] lg:gap-12">
-          <h2 id="answer-heading" className="font-display text-2xl font-semibold text-slate-900">
-            In short
-          </h2>
-          <p data-testid="service-answer" className="max-w-[68ch] text-lg leading-relaxed text-slate-800 sm:text-xl">
-            {service.answer}
-          </p>
+        <Container className="grid items-center gap-8 py-12 sm:py-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
+          <Picture name={`service-${service.slug}`} className="rise rounded-2xl" />
+          <div>
+            <h2 id="answer-heading" className="font-display text-2xl font-semibold text-slate-900">
+              In short
+            </h2>
+            <p data-testid="service-answer" className="mt-3 max-w-[60ch] text-lg leading-relaxed text-slate-800">
+              {service.answer}
+            </p>
+          </div>
         </Container>
       </section>
 
@@ -132,7 +135,16 @@ function ServicePage({ slug }: { slug: string }) {
                 <div className="space-y-6">
                   {section.intro && !hasDetail && <p className="max-w-[65ch] text-lg leading-relaxed text-slate-700">{section.intro}</p>}
                   {section.steps && <FlowSteps steps={section.steps} />}
-                  {section.list && <CheckList items={section.list} columns={2} />}
+                  {section.list && (
+                    <div>
+                      <CheckList items={section.list.length > 8 ? section.list.slice(0, 6) : section.list} columns={2} />
+                      {section.list.length > 8 && (
+                        <Fold label={`Show ${section.list.length - 6} more`}>
+                          <CheckList items={section.list.slice(6)} columns={2} />
+                        </Fold>
+                      )}
+                    </div>
+                  )}
                   {section.cards && (
                     <dl className={`grid gap-x-10 gap-y-8 sm:grid-cols-2 ${wide ? 'lg:grid-cols-4' : section.cards.length === 3 ? 'lg:grid-cols-3' : ''}`}>
                       {section.cards.map((card) => (
@@ -204,9 +216,11 @@ function ServicePage({ slug }: { slug: string }) {
               <li key={s.slug}>
                 <Link
                   to={`/services/${s.slug}`}
-                  className="flex items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition hover:border-blue-300 hover:text-blue-700"
+                  className="flex items-center gap-3 overflow-hidden rounded-xl border border-slate-200 pr-4 text-sm font-medium text-slate-700 transition hover:border-blue-300 hover:text-blue-700"
                 >
-                  <ServiceIcon icon={s.icon} className="h-5 w-5 flex-none text-blue-700" />
+                  <span className="w-24 flex-none">
+                    <Picture name={`service-${s.slug}`} />
+                  </span>
                   {s.name}
                 </Link>
               </li>

@@ -175,7 +175,7 @@ test.describe('Rendered service pages', () => {
 
       await expect(page.locator('script[data-page-jsonld]')).not.toHaveCount(0);
       const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((json) => JSON.parse(json) as JsonLd);
-      const faqs = await page.locator('main details').evaluateAll((items) =>
+      const faqs = await page.locator('main details.faq').evaluateAll((items) =>
         items.map((d) => ({
           question: (d.querySelector('h3')?.textContent ?? '').replace(/\s+/g, ' ').trim(),
           answer: (d.querySelector('p')?.textContent ?? '').replace(/\s+/g, ' ').trim(),

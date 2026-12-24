@@ -241,6 +241,7 @@ try {
   listPage('projects', 'Projects', {
     body: `<section><h2>Case studies</h2>${links(caseStudies.map((c) => ({ href: `/case-studies/${c.slug}`, label: c.name, text: c.tagline })))}</section>`,
   });
+  listPage('community', 'Community', { body: `<p>${esc(pageMeta.community.description)}</p><p><a href="/community/issues/create">Ask a question</a></p>` });
   listPage('blog', 'Blog', { body: `<p>${esc(pageMeta.blog.description)}</p>` });
   listPage('workflows', 'Workflow Templates', { image: '/images/AI%20Automation.png', body: `<p>${esc(pageMeta.workflows.description)}</p>` });
 

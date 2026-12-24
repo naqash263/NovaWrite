@@ -40,7 +40,7 @@ export interface CaseStudy {
   sections: CaseStudySection[];
   outcome: string[];
   links?: { label: string; href: string }[]; // live product pages
-  /** Card, page header and link preview. art-*.webp are illustrations from scripts/case-study-art, for work without public screenshots. */
+  /** Card, page header and link preview. art-*.webp are made-up desk scenes from scripts/site-art, for work without public screenshots. */
   cover: string;
   images?: CaseStudyImage[]; // real product screens, shown under the overview
   imagesNote?: string;

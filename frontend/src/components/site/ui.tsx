@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { serviceGroups, services, type Service } from '../../data/services';
 import type { CaseStudy } from '../../data/caseStudies';
+import { ServiceTile } from './visual';
 
 export function Container({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <div className={`mx-auto w-full max-w-[1200px] px-5 sm:px-6 lg:px-8 ${className}`}>{children}</div>;
@@ -98,40 +99,25 @@ export function ArrowRight({ className = 'h-4 w-4' }: { className?: string }) {
   );
 }
 
-function ServiceRow({ service }: { service: Service }) {
-  return (
-    <Link
-      to={`/services/${service.slug}`}
-      data-testid="service-card"
-      className="group flex items-start gap-4 border-t border-slate-200 py-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 sm:gap-6"
-    >
-      <ServiceIcon icon={service.icon} className="mt-1 h-6 w-6 flex-none text-blue-700" />
-      <span className="flex-1">
-        <span className="block font-display text-xl font-semibold text-slate-900 group-hover:text-blue-700 sm:text-2xl">{service.name}</span>
-        <span className="mt-1.5 block max-w-[62ch] text-slate-600">{service.summary}</span>
-      </span>
-      <ArrowRight className="mt-2 h-5 w-5 flex-none text-slate-400 transition-transform motion-safe:group-hover:translate-x-1 group-hover:text-blue-700" />
-    </Link>
-  );
-}
-
 /** Every service, grouped by what the client wants done. */
 export function ServiceDirectory({ headingLevel: Heading = 'h3' }: { headingLevel?: 'h2' | 'h3' }) {
   return (
     <div className="space-y-12">
       {serviceGroups.map((group) => (
-        <div key={group.id} className="grid gap-4 lg:grid-cols-[260px_1fr] lg:gap-12">
-          <div>
-            <Heading className="font-display text-2xl font-semibold text-slate-900">{group.title}</Heading>
-            <p className="mt-1 text-slate-600">{group.text}</p>
+        <div key={group.id}>
+          <div className="mb-5 flex flex-wrap items-baseline gap-x-4">
+            <Heading className="font-display text-3xl font-semibold text-slate-900">{group.title}</Heading>
+            <p className="text-slate-600">{group.text}</p>
           </div>
-          <div className="border-b border-slate-200">
+          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {services
               .filter((s) => s.group === group.id)
               .map((service) => (
-                <ServiceRow key={service.slug} service={service} />
+                <li key={service.slug} className="rise">
+                  <ServiceTile service={service} />
+                </li>
               ))}
-          </div>
+          </ul>
         </div>
       ))}
     </div>
@@ -184,23 +170,18 @@ export function LinkCards({ links }: { links: { to: string; label: string }[] })
   );
 }
 
-/** Renders a "A → B → C" process as an ordered, wrapping flow. */
-export function FlowSteps({ steps, dark = false }: { steps: string[]; dark?: boolean }) {
+/** Renders a "A → B → C" process as a numbered path. */
+export function FlowSteps({ steps }: { steps: string[] }) {
+  const colors = ['bg-blue-700 text-white', 'bg-signal text-slate-950', 'bg-orange-400 text-slate-950', 'bg-emerald-600 text-white'];
   return (
-    <ol className="flex flex-wrap items-center gap-2" data-testid="flow-steps">
+    <ol className="grid grid-cols-2 gap-x-2 gap-y-6 sm:grid-cols-3 xl:grid-cols-4" data-testid="flow-steps">
       {steps.map((step, i) => (
-        <li key={step} className="flex items-center gap-2">
-          <span
-            className={`inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium ${dark ? 'bg-white/10 text-slate-100' : 'bg-blue-50 text-slate-800'}`}
-          >
-            <span className={`font-mono text-[11px] ${dark ? 'text-sky-300' : 'text-blue-700'}`}>{String(i + 1).padStart(2, '0')}</span>
-            {step}
+        <li key={step} className="rise relative pr-3">
+          {i < steps.length - 1 && <span className="absolute left-12 right-0 top-[1.35rem] border-t-2 border-dashed border-slate-300" aria-hidden="true" />}
+          <span className={`relative flex h-11 w-11 items-center justify-center rounded-full font-display text-lg font-semibold ${colors[i % colors.length]}`} aria-hidden="true">
+            {i + 1}
           </span>
-          {i < steps.length - 1 && (
-            <svg className={`h-4 w-4 flex-none ${dark ? 'text-slate-500' : 'text-slate-400'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-            </svg>
-          )}
+          <span className="mt-2 block font-medium leading-snug text-slate-800">{step}</span>
         </li>
       ))}
     </ol>
@@ -268,6 +249,7 @@ export function PageHero({
   lead,
   breadcrumbs,
   picture,
+  pictureOnPhone = false,
   children,
 }: {
   eyebrow?: string;
@@ -275,6 +257,8 @@ export function PageHero({
   lead?: string;
   /** Decorative product picture beside the title on wide screens. */
   picture?: string;
+  /** Also show it under the text on phones. */
+  pictureOnPhone?: boolean;
   breadcrumbs?: { name: string; path?: string }[];
   children?: ReactNode;
 }) {
@@ -289,15 +273,15 @@ export function PageHero({
           {children}
         </div>
         {picture && (
-          <div className="hidden [perspective:1400px] lg:block" aria-hidden="true">
+          <div className={`[perspective:1400px] lg:mt-0 lg:block ${pictureOnPhone ? 'mt-8' : 'hidden'}`} aria-hidden="true">
             <img
               src={picture}
               alt=""
               width={1200}
               height={675}
-              loading="lazy"
+              loading={pictureOnPhone ? 'eager' : 'lazy'}
               decoding="async"
-              className="settle-fade w-[118%] max-w-none rounded-xl shadow-2xl ring-1 ring-white/15 [transform:rotateY(-18deg)_rotateX(5deg)]"
+              className="settle-fade w-full max-w-none rounded-xl shadow-2xl ring-1 ring-white/15 lg:w-[118%] lg:[transform:rotateY(-18deg)_rotateX(5deg)]"
             />
           </div>
         )}
