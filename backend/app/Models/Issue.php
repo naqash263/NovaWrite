@@ -34,6 +34,11 @@ class Issue extends Model
         'ip_address',
     ];
 
+    protected $hidden = ['guest_email', 'ip_address'];
+
+    /** Lets the page ask a guest for the email they used, without showing it. */
+    protected $appends = ['has_guest_email'];
+
     protected $casts = [
         'labels' => 'array',
         'views_count' => 'integer',
@@ -75,6 +80,11 @@ class Issue extends Model
         }
 
         return $slug;
+    }
+
+    public function getHasGuestEmailAttribute(): bool
+    {
+        return ! empty($this->attributes['guest_email']);
     }
 
     /**

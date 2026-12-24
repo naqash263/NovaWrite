@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Issue;
+use App\Models\User;
 use App\Models\IssueCategory;
 use App\Models\IssueUpvote;
 use App\Models\IssueLabel;
@@ -34,7 +35,7 @@ class IssueController extends Controller
     public function index(Request $request): JsonResponse
     {
         try {
-            $query = Issue::with(['user', 'category', 'assignee', 'resolver', 'mergedIssues']);
+            $query = Issue::with(['user:'.User::PUBLIC_COLUMNS, 'category', 'assignee:'.User::PUBLIC_COLUMNS, 'resolver:'.User::PUBLIC_COLUMNS, 'mergedIssues']);
 
             // Search filter - optimized for performance and word-based search
             if ($request->has('search') && !empty(trim($request->search))) {
@@ -588,14 +589,14 @@ class IssueController extends Controller
             // Try to find by ID first (if numeric), then by slug
             $issue = null;
             if (is_numeric($id)) {
-                $issue = Issue::with(['user', 'category', 'assignee', 'resolver', 'upvotes', 'mergedIssues', 'mergedInto'])
+                $issue = Issue::with(['user:'.User::PUBLIC_COLUMNS, 'category', 'assignee:'.User::PUBLIC_COLUMNS, 'resolver:'.User::PUBLIC_COLUMNS, 'upvotes', 'mergedIssues', 'mergedInto'])
                     ->where('id', $id)
                     ->first();
             }
             
             // If not found by ID or ID is not numeric, try slug
             if (!$issue) {
-                $issue = Issue::with(['user', 'category', 'assignee', 'resolver', 'upvotes', 'mergedIssues', 'mergedInto'])
+                $issue = Issue::with(['user:'.User::PUBLIC_COLUMNS, 'category', 'assignee:'.User::PUBLIC_COLUMNS, 'resolver:'.User::PUBLIC_COLUMNS, 'upvotes', 'mergedIssues', 'mergedInto'])
                     ->where('slug', $id)
                     ->first();
             }
@@ -623,8 +624,8 @@ class IssueController extends Controller
                 // If stored count doesn't match actual count, update it
                 if ($storedCount != $actualCount || $storedCount < 0 || $storedCount === null) {
                     $issue->comments_count = max(0, $actualCount);
+                    // No refresh() here: it would reload the people with all their private columns
                     $issue->updateQuietly(['comments_count' => $issue->comments_count]);
-                    $issue->refresh();
                 }
             } catch (\Exception $e) {
                 Log::warning('Could not verify comments count for issue ' . $issue->id . ': ' . $e->getMessage());
@@ -828,7 +829,7 @@ class IssueController extends Controller
             \Cache::put('issues.last_updated', now(), now()->addDays(30));
             \App\Http\Controllers\Api\SitemapController::clearCache();
 
-            $issue->load(['user', 'category', 'assignee']);
+            $issue->load(['user:'.User::PUBLIC_COLUMNS, 'category', 'assignee:'.User::PUBLIC_COLUMNS]);
 
             return response()->json([
                 'success' => true,

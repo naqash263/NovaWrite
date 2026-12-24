@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Post;
+use App\Models\User;
 use App\Models\N8nConfiguration;
 use App\Events\NewBlogPost;
 use Illuminate\Http\Request;
@@ -27,10 +28,10 @@ class PostController extends Controller
     {
         // Create cache key based on request parameters and last update timestamp
         $lastUpdated = Cache::get('posts.last_updated', now()->subDays(1));
-        $cacheKey = 'posts.index.' . md5(serialize($request->all()) . $lastUpdated->timestamp);
+        $cacheKey = 'posts.index.v2.' . md5(serialize($request->all()) . $lastUpdated->timestamp);
         
         return Cache::remember($cacheKey, 900, function () use ($request) { // 15 minutes cache
-            $query = Post::with(['category', 'user', 'tags'])
+            $query = Post::with(['category', 'user:'.User::PUBLIC_COLUMNS, 'tags'])
                 ->where('is_published', true)
                 ->where('approval_status', 'approved'); // Only show approved posts
 
@@ -246,10 +247,10 @@ class PostController extends Controller
 
     public function show($idOrSlug)
     {
-        $cacheKey = "post.{$idOrSlug}";
+        $cacheKey = "post.v2.{$idOrSlug}";
         
         $post = Cache::remember($cacheKey, 1800, function () use ($idOrSlug) { // 30 minutes cache
-            return Post::with(['category', 'user', 'tags'])
+            return Post::with(['category', 'user:'.User::PUBLIC_COLUMNS, 'tags'])
                 ->where('is_published', true)
                 ->where('approval_status', 'approved') // Only show approved posts
                 ->where(function($query) use ($idOrSlug) {
@@ -376,8 +377,8 @@ class PostController extends Controller
         // Clear individual post caches (we'll clear the most recent ones)
         $recentPosts = Post::orderBy('created_at', 'desc')->take(10)->get();
         foreach ($recentPosts as $post) {
-            Cache::forget("post.{$post->id}");
-            Cache::forget("post.{$post->slug}");
+            Cache::forget("post.v2.{$post->id}");
+            Cache::forget("post.v2.{$post->slug}");
         }
         
         // Clear posts index caches with common parameter combinations
@@ -390,7 +391,7 @@ class PostController extends Controller
         ];
         
         foreach ($commonParams as $params) {
-            $cacheKey = 'posts.index.' . md5($params);
+            $cacheKey = 'posts.index.v2.' . md5($params);
             Cache::forget($cacheKey);
         }
         
@@ -441,7 +442,7 @@ class PostController extends Controller
             }
         }
 
-        $query = Post::with(['category', 'user', 'tags'])
+        $query = Post::with(['category', 'user:'.User::PUBLIC_COLUMNS, 'tags'])
             ->where('is_published', true)
             ->where('approval_status', 'approved');
 

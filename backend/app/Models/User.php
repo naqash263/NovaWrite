@@ -32,7 +32,13 @@ class User extends Authenticatable implements JWTSubject
         'remember_token',
         'two_factor_secret',
         'two_factor_recovery_codes',
+        'email_verification_token',
+        'password_reset_token',
+        'password_reset_expires_at',
     ];
+
+    /** What visitors may see about an author or commenter: with(['user:'.User::PUBLIC_COLUMNS]) */
+    public const PUBLIC_COLUMNS = 'id,name,avatar';
 
     protected function casts(): array
     {

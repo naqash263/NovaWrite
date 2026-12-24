@@ -29,6 +29,8 @@ class Comment extends Model
         'user_agent',
     ];
 
+    protected $hidden = ['guest_email', 'ip_address', 'user_agent'];
+
     protected $casts = [
         'is_approved' => 'boolean',
         'is_edited' => 'boolean',
