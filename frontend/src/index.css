@@ -34,6 +34,20 @@
   }
 }
 
+/* The 3D stage melts into the page instead of ending at its canvas */
+.stage-canvas {
+  mask-image: linear-gradient(to right, transparent, #000 16%, #000 90%, transparent), linear-gradient(to top, transparent, #000 14%);
+  mask-composite: intersect;
+}
+
+/* Light behind dark page headers */
+.hero-light {
+  background:
+    radial-gradient(46rem 26rem at 88% 8%, rgb(37 130 138 / 0.55), transparent 70%),
+    radial-gradient(30rem 20rem at 62% 110%, rgb(255 190 61 / 0.16), transparent 70%),
+    #082026;
+}
+
 /* Motion. Everything is visible and usable without it; it only runs for people who allow it. */
 @keyframes settle {
   from {
@@ -45,6 +59,26 @@
     opacity: 0;
     translate: 0 1.75rem;
   }
+}
+@keyframes from-left {
+  from {
+    opacity: 0;
+    translate: -2.5rem 0;
+  }
+}
+@keyframes rise-far {
+  from {
+    opacity: 0;
+    translate: 0 4rem;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.part-draw {
+  stroke-dasharray: 1;
 }
 @media (prefers-reduced-motion: no-preference) {
   /* Page titles and lead images move but never start invisible, so they still paint at once */
@@ -60,6 +94,22 @@
       animation: fade-up auto cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
       animation-timeline: view();
       animation-range: entry 0% entry 70%;
+    }
+  }
+  /* Pieces of an illustration arrive one after another as it scrolls in */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .part-up,
+    .part-left,
+    .part-draw {
+      animation: rise-far auto cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+    }
+    .part-left {
+      animation-name: from-left;
+    }
+    .part-draw {
+      animation-name: draw;
     }
   }
   /* Menus open from their button */
@@ -97,7 +147,10 @@
   }
 }
 @media print {
-  .rise {
+  .rise,
+  .part-up,
+  .part-left,
+  .part-draw {
     animation: none;
   }
 }

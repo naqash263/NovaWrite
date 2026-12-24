@@ -5,23 +5,25 @@ import { PostCard } from '../components/PostCard';
 import { useSEO } from '../utils/seo';
 import { pageMeta } from '../data/pageMeta';
 import { useHomeSettings } from '../hooks/useHomeSettings';
-import { aiExamples, hero, profile, experienceAreas, processSteps, automationQuestions, problemsSolved, industries, faqs } from '../data/profile';
+import { aiExamples, profile, processSteps, automationQuestions, problemsSolved, industries, faqs } from '../data/profile';
 import { services } from '../data/services';
 import { featuredCaseStudies, getCaseStudy } from '../data/caseStudies';
 import { toolGroups } from '../data/siteLinks';
 import { personSchema, websiteSchema, businessSchema, faqSchema } from '../utils/schema';
 import {
-  Container,
   Section,
   SectionHeading,
-  ServiceDirectory,
   CaseStudyCard,
-  CheckList,
   Tags,
   FaqList,
   CtaBand,
   ArrowRight,
+  ServiceIcon,
 } from '../components/site/ui';
+import { ServicePanels } from '../components/site/ServicePanels';
+import { HomeHero } from '../components/site/HomeHero';
+import { useProductStage } from '../components/site/stage/useProductStage';
+import type { Service } from '../data/services';
 
 interface Post {
   id: number;
@@ -34,15 +36,12 @@ interface Post {
   user: { name: string };
 }
 
-const liveProducts = [
-  { name: 'CloudPOS4U', where: 'Web and Android', to: '/case-studies/cloudpos4u-restaurant-pos-saas' },
-  { name: 'Zakifi', where: 'Android', to: '/case-studies/zakifi-muslim-family-budget-app' },
-  { name: 'Zakifi Kids', where: 'Android and web', to: '/case-studies/zakifi-kids-learning-app' },
-  { name: 'SocialAI Prompter', where: 'Mac and web', to: '/case-studies/socialai-prompter-teleprompter' },
-  { name: 'TimeToTime Tools', where: 'Web', to: '/case-studies/timetotime-online-tools' },
-];
+// One picture per item, in the order of the lists in data/profile.ts
+const aiIcons: Service['icon'][] = ['agent', 'web', 'aisearch', 'crm'];
+const stepIcons: Service['icon'][] = ['seo', 'pm', 'marketing', 'saas', 'web', 'qa', 'app', 'crm', 'ai'];
 
 export default function Home() {
+  const stage = useProductStage();
   const [posts, setPosts] = useState<Post[]>([]);
   const { getSettingValue, getBooleanSetting } = useHomeSettings();
 
@@ -83,82 +82,7 @@ export default function Home() {
         </div>
       )}
 
-      {/* Hero */}
-      <section aria-labelledby="hero-heading" className="overflow-hidden bg-blue-50">
-        <Container className="grid gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:gap-14 lg:pb-24 lg:pt-20">
-          <div>
-            <h1 id="hero-heading">
-              <span className="block text-lg font-medium text-blue-700">{hero.eyebrow}</span>
-              <span className="title-xl settle mt-4 block text-slate-900">{hero.title}</span>
-            </h1>
-            <p className="mt-6 max-w-[54ch] text-lg leading-relaxed text-slate-700 sm:text-xl">{hero.subtitle}</p>
-            <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
-              <Link
-                to="/contact"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-6 py-3.5 font-semibold text-white transition-colors hover:bg-blue-900"
-              >
-                Discuss a project <ArrowRight />
-              </Link>
-              <Link to="/case-studies" className="py-2 font-semibold text-slate-900 underline sm:px-2 decoration-blue-300 decoration-2 underline-offset-4 hover:decoration-blue-700">
-                Explore projects
-              </Link>
-            </div>
-          </div>
-
-          {/* Real products, not illustrations */}
-          <div className="relative mx-auto w-full max-w-[560px] pb-10 pl-6 pr-2 sm:pl-14" data-testid="hero-products">
-            <img
-              src="/images/case-studies/cloudpos4u-pos.webp"
-              srcSet="/images/case-studies/cloudpos4u-pos-480.webp 480w, /images/case-studies/cloudpos4u-pos-800.webp 800w, /images/case-studies/cloudpos4u-pos.webp 1200w"
-              sizes="(min-width: 1024px) 464px, (min-width: 600px) 500px, 88vw"
-              alt="CloudPOS4U restaurant order screen on a counter terminal"
-              width={1200}
-              height={751}
-              fetchPriority="high"
-              className="settle w-full rounded-xl"
-            />
-            <img
-              src="/images/case-studies/zakifi-home.webp"
-              srcSet="/images/case-studies/zakifi-home-270.webp 270w, /images/case-studies/zakifi-home.webp 540w"
-              sizes="(min-width: 600px) 160px, 28vw"
-              alt="Zakifi budget app home screen on a phone"
-              width={540}
-              height={1169}
-              className="settle-fade absolute -bottom-2 left-0 w-[29%] rounded-[1.4rem] border-[5px] border-slate-950 sm:left-2"
-              style={{ animationDelay: '0.12s' }}
-            />
-            <img
-              src="/images/case-studies/socialai-strip.webp"
-              srcSet="/images/case-studies/socialai-strip-480.webp 480w, /images/case-studies/socialai-strip.webp 1200w"
-              sizes="(min-width: 600px) 290px, 55vw"
-              alt="SocialAI Prompter script strip on top of a video call"
-              width={1200}
-              height={750}
-              className="settle-fade relative -mt-6 ml-auto w-[62%] rounded-lg border-4 border-blue-50"
-              style={{ animationDelay: '0.24s' }}
-            />
-          </div>
-        </Container>
-      </section>
-
-      {/* Live products */}
-      <section aria-labelledby="live-heading" className="bg-slate-950 text-white">
-        <Container className="grid gap-x-12 gap-y-6 py-8 lg:grid-cols-[auto_1fr] lg:items-center">
-          <h2 id="live-heading" className="font-display text-xl font-semibold">
-            Live products you can open today
-          </h2>
-          <ul className="flex flex-wrap gap-x-8 gap-y-4 lg:justify-end">
-            {liveProducts.map((p) => (
-              <li key={p.name}>
-                <Link to={p.to} className="group block">
-                  <span className="block font-semibold group-hover:text-signal">{p.name}</span>
-                  <span className="block text-sm text-slate-400">{p.where}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </section>
+      <HomeHero stage={stage} />
 
       {/* Services */}
       <Section labelledBy="expertise-heading">
@@ -167,7 +91,7 @@ export default function Home() {
           title="What I can do for you"
           intro="Hire me for one of these, or for the whole path from first idea to a tested launch and steady enquiries."
         />
-        <ServiceDirectory />
+        <ServicePanels />
       </Section>
 
       {/* AI */}
@@ -181,8 +105,11 @@ export default function Home() {
           </p>
         </div>
         <ul className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
-          {aiExamples.map((example) => (
-            <li key={example.title} className="rise border-t-2 border-signal pt-4">
+          {aiExamples.map((example, i) => (
+            <li key={example.title} className="rise">
+              <span className="mb-5 grid h-16 w-16 place-items-center rounded-2xl bg-signal text-slate-950">
+                <ServiceIcon icon={aiIcons[i]} className="h-8 w-8" />
+              </span>
               <h3 className="font-display text-xl font-semibold">{example.title}</h3>
               <p className="mt-2 text-slate-300">{example.text}</p>
               <Link to={`/case-studies/${example.caseStudy}`} className="mt-3 inline-block font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
@@ -209,11 +136,11 @@ export default function Home() {
               I don&apos;t begin by asking which AI tool to use. I ask what business process we are trying to improve, and choose the technology after these ten points are clear.
             </p>
           </div>
-          <ol className="grid gap-x-10 sm:grid-cols-2">
+          <ol className="flex flex-wrap gap-3">
             {automationQuestions.map((q, i) => (
-              <li key={q} className="flex items-baseline gap-4 border-t border-white/15 py-3.5 text-lg">
-                <span className="w-6 tabular-nums text-signal">{i + 1}</span>
-                <span className="text-slate-100">{q}</span>
+              <li key={q} className="flex items-center gap-2.5 rounded-full bg-white/10 py-2 pl-2 pr-4 font-medium">
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-signal text-sm tabular-nums text-slate-950">{i + 1}</span>
+                {q}
               </li>
             ))}
           </ol>
@@ -221,27 +148,18 @@ export default function Home() {
       </Section>
 
       {/* About teaser */}
-      <Section tone="muted" labelledBy="about-heading">
-        <div className="grid gap-12 lg:grid-cols-2">
-          <div>
-            <h2 id="about-heading" className="title-lg text-slate-900">
-              Not simply building software
-            </h2>
-            {profile.intro.map((p) => (
-              <p key={p} className="mt-4 text-lg leading-relaxed text-slate-600">
-                {p}
-              </p>
-            ))}
-            <Link to="/about" className="mt-6 inline-flex items-center gap-1.5 font-semibold text-blue-700 hover:text-blue-800">
-              More about my background <ArrowRight />
-            </Link>
-          </div>
-          <div>
-            <h3 className="mb-5 font-display text-xl font-semibold text-slate-900">Project experience includes</h3>
-            <CheckList items={experienceAreas} />
-          </div>
+      <section aria-labelledby="about-heading" className="grid bg-blue-50 lg:grid-cols-2">
+        <img src="/images/case-studies/cloudpos4u-kitchen-display.webp" alt="CloudPOS4U kitchen display above a restaurant counter" width={1200} height={751} loading="lazy" decoding="async" className="h-full max-h-[34rem] w-full object-cover" />
+        <div className="px-5 py-14 sm:px-10 lg:max-w-[600px] lg:self-center lg:px-14">
+          <h2 id="about-heading" className="title-lg text-slate-900">
+            Not simply building software
+          </h2>
+          <p className="mt-4 text-lg leading-relaxed text-slate-700">{profile.intro[0]}</p>
+          <Link to="/about" className="mt-6 inline-flex items-center gap-1.5 font-semibold text-blue-700 hover:text-blue-800">
+            More about my background <ArrowRight />
+          </Link>
         </div>
-      </Section>
+      </section>
 
       {/* Featured case studies */}
       <Section labelledBy="projects-heading">
@@ -301,17 +219,14 @@ export default function Home() {
           title="A structured delivery lifecycle"
           intro="Every engagement follows the same nine stages, scaled to the size of the project."
         />
-        <ol className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-          {processSteps.map((s) => (
-            <li key={s.step} className="rise border-t-2 border-blue-700 pt-4">
-              <h3 className="font-display text-xl font-semibold text-slate-900">
-                <span className="mr-2 tabular-nums text-blue-700">{Number(s.step)}</span>
-                {s.title}
-              </h3>
-              <p className="mt-2 text-slate-600">
-                {s.verb}: {s.items.slice(0, 4).join(', ').toLowerCase()}
-                {s.items.length > 4 ? '…' : ''}
-              </p>
+        <ol className="grid grid-cols-3 gap-x-2 gap-y-10 lg:grid-cols-9">
+          {processSteps.map((s, i) => (
+            <li key={s.step} className="rise relative text-center text-[0.95rem]">
+              {i > 0 && <span aria-hidden="true" className="absolute right-[calc(50%+2.6rem)] top-8 hidden w-[calc(100%-5.2rem)] border-t-2 border-blue-200 lg:block" />}
+              <span className="relative mx-auto grid h-16 w-16 place-items-center rounded-full bg-blue-700 text-white ring-8 ring-white">
+                <ServiceIcon icon={stepIcons[i]} className="h-7 w-7" />
+              </span>
+              <h3 className="mt-3 font-display font-semibold leading-tight text-slate-900">{s.title}</h3>
             </li>
           ))}
         </ol>
@@ -321,15 +236,15 @@ export default function Home() {
       </Section>
 
       {/* Problems */}
-      <Section labelledBy="problems-heading">
+      <Section tone="muted" labelledBy="problems-heading">
         <SectionHeading
           id="problems-heading"
           title="Sound familiar?"
           intro="I can help when a company says:"
         />
-        <ul className="gap-x-12 sm:columns-2">
-          {problemsSolved.slice(0, 10).map((p) => (
-            <li key={p} className="break-inside-avoid border-t border-slate-200 py-4 font-display text-xl text-slate-900">
+        <ul className="flex flex-col gap-4">
+          {problemsSolved.slice(0, 6).map((p, i) => (
+            <li key={p} className={`rise max-w-[34rem] rounded-3xl px-6 py-4 font-display text-xl ${i % 2 ? 'self-end rounded-br-md bg-blue-700 text-white' : 'self-start rounded-bl-md bg-white text-slate-900'}`}>
               &ldquo;{p}&rdquo;
             </li>
           ))}

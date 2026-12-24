@@ -12,6 +12,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router-dom';
 import { createServer } from 'vite';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,11 +22,11 @@ const dist = path.join(root, 'dist');
 const outDir = path.join(dist, 'prerender');
 const SITE = 'https://naqashthaheem.com';
 
-const vite = await createServer({ root, logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom' });
+const vite = await createServer({ root, logLevel: 'error', server: { middlewareMode: true, hmr: false }, appType: 'custom', optimizeDeps: { noDiscovery: true, include: [] } });
 const load = (p) => vite.ssrLoadModule(p);
 
 try {
-  const [{ profile, processSteps, faqs: homeFaqs, experienceAreas, skillGroups, backgroundPillars, hero, aiExamples }, { services, serviceGroups }, { caseStudies }, tools, { careerTools }, schema, { pageMeta, pageHeroes }, siteLinks] =
+  const [{ profile, processSteps, faqs: homeFaqs, skillGroups, backgroundPillars, aiExamples }, { services, serviceGroups }, { caseStudies }, tools, { careerTools }, schema, { pageMeta, pageHeroes }, siteLinks, { heroPicture }, { HomeHero }] =
     await Promise.all([
       load('/src/data/profile.ts'),
       load('/src/data/services.ts'),
@@ -33,6 +36,8 @@ try {
       load('/src/utils/schema.ts'),
       load('/src/data/pageMeta.ts'),
       load('/src/data/siteLinks.ts'),
+      load('/src/components/site/stage/products.ts'),
+      load('/src/components/site/HomeHero.tsx'),
     ]);
   const { allTools, hubs, toolPath, toolsInHub, categoryLabels, getToolBySlug } = tools;
 
@@ -88,13 +93,16 @@ try {
       <section><h2>Explore</h2>${links([{ href: '/projects', label: 'All Projects' }, { href: '/workflows', label: 'Workflow Templates' }, { href: '/community/issues', label: 'Community' }, { href: '/privacy-policy', label: 'Privacy Policy' }, { href: '/terms-of-service', label: 'Terms of Service' }])}</section>
     </footer>`;
 
-  function render({ route, title, description, image, jsonLd, body, robots = 'index, follow, max-image-preview:large, max-snippet:-1' }) {
+  function render({ route, title, description, image, preload, jsonLd, body, robots = 'index, follow, max-image-preview:large, max-snippet:-1' }) {
     const url = `${SITE}${route}`;
     const head = [
       `<link rel="canonical" href="${esc(url)}" />`,
       `<meta property="og:url" content="${esc(url)}" />`,
+      ...(preload ? [preload] : []),
       ...jsonLd.map((block) => `<script type="application/ld+json">${JSON.stringify(block).replace(/</g, '\\u003c')}</script>`),
-      `<style>html.js #root > [data-prerender]{display:none}</style>`,
+      route === '/'
+        ? `<style>html.js [data-prerender] > :not(main),html.js [data-prerender] > main > :not([data-first-view]){display:none}html.js [data-header-space]{height:65px;background:#fff}@media(min-width:1024px){html.js [data-header-space]{height:73px}}</style>`
+        : `<style>html.js #root > [data-prerender]{display:none}</style>`,
     ].join('\n    ');
     let html = template
       .replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)}</title>`)
@@ -123,20 +131,24 @@ try {
   const routes = [];
   const add = (page) => routes.push(render(page));
   const home = { name: 'Home', path: '/' };
+  // The first view is the real component, shown until React replaces it. The strip on top holds the header's place.
+  const still = { canvas: null, ready: false, active: 0, playing: true, show() {}, toggle() {} };
+  const firstView = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(HomeHero, { stage: still }))).replace(/<link rel="preload"[^>]*>/g, '');
 
   // Home
   add({
     route: '/',
     title: pageMeta.home.title,
     description: pageMeta.home.description,
+    // The hero picture is drawn by React; this lets the browser fetch it before the scripts run
+    preload: `<link rel="preload" as="image" type="image/webp" imagesrcset="${heroPicture.srcSet}" imagesizes="${heroPicture.sizes}" fetchpriority="high" />`,
     jsonLd: [schema.personSchema(), schema.websiteSchema(), schema.businessSchema(services), schema.faqSchema(homeFaqs)],
-    body: `<h1><span>${esc(hero.eyebrow)}</span> <span>${esc(hero.title)}</span></h1><p>${esc(hero.subtitle)}</p><p>${esc(profile.name)}: ${esc(profile.summary)}</p>${profile.intro.map((p) => `<p>${esc(p)}</p>`).join('')}
-      <section><h2>Services</h2>${groupedServices('h3')}</section>
+    body: `<div data-first-view><div data-header-space></div>${firstView}</div><p>${esc(profile.name)}: ${esc(profile.summary)}</p><p>${esc(profile.intro[0])}</p>
+      <section><h2>Services</h2>${serviceGroups.map((g) => `<h3>${esc(g.title)}</h3><p>${esc(g.text)}</p>${links(services.filter((s) => s.group === g.id).map((s) => ({ href: `/services/${s.slug}`, label: s.name })))}`).join('')}</section>
       <section><h2>AI that does a job, not a demo</h2><p>I add AI where it saves time or answers customers, connect it to the systems you already use, and test what it says before your customers see it.</p>${aiExamples.map((x) => `<h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>${links([{ href: `/case-studies/${x.caseStudy}`, label: `${caseStudyBySlug(x.caseStudy).name} case study` }])}`).join('')}</section>
       <section><h2>Featured case studies</h2>${links(caseStudies.filter((c) => c.featured).map((c) => ({ href: `/case-studies/${c.slug}`, label: c.name, text: c.tagline })))}</section>
       <section><h2>Free tools</h2>${siteLinks.toolGroups.map((g) => `<h3>${esc(g.title)}</h3>${links(toLinks(g.links))}`).join('')}<p><a href="/resources">All free tools</a></p></section>
-      <section><h2>Project experience</h2>${list(experienceAreas)}</section>
-      <section><h2>How I work</h2><ol>${processSteps.map((s) => `<li><strong>${esc(s.title)}</strong>: ${esc(s.items.join(', '))}</li>`).join('')}</ol></section>
+      <section><h2>How I work</h2><ol>${processSteps.map((s) => `<li>${esc(s.title)}</li>`).join('')}</ol></section>
       ${faqHtml(homeFaqs)}<p><a href="/contact">Discuss a project</a></p>`,
   });
 

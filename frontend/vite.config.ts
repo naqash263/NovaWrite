@@ -51,6 +51,8 @@ export default defineConfig({
           'prerender/**',
           // 20 MB of pictures; the images-cache rule below stores the ones people actually see
           'images/**',
+          // The 3D stage loads after the page and is not needed offline
+          '**/scene-*.js',
         ],
         // Keeps a large startup chunk from being dropped silently by the default limit (2 MiB).
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,

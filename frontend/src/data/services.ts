@@ -1113,3 +1113,20 @@ export const services: Service[] = [
 export function getService(slug: string | undefined) {
   return services.find((s) => s.slug === slug);
 }
+
+/** Real product screen shown beside the title of each service page. */
+export const servicePictures: Record<string, string> = Object.fromEntries(
+  Object.entries({
+    'web-development': 'timetotime-home',
+    'app-development': 'zakifi-cover',
+    'saas-product-development': 'cloudpos4u-dashboard',
+    'ai-agents-chatbots': 'cloudpos4u-pos',
+    'ai-automation': 'socialai-settings',
+    'seo-organic-growth': 'platform-tools',
+    'ai-search-optimization': 'timetotime-documents',
+    'digital-marketing': 'platform-cover',
+    'crm-business-systems': 'cloudpos4u-inventory',
+    'qa-test-automation': 'cloudpos4u-kitchen-display',
+    'technical-project-management': 'cloudpos4u-cover',
+  }).map(([slug, name]) => [slug, `/images/case-studies/${name}.webp`]),
+);

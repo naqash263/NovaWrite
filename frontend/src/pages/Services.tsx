@@ -27,6 +27,7 @@ export default function Services() {
     <div className="bg-white text-slate-900">
       <PageHero
         title="Services: build it, grow it, run it"
+        picture="/images/case-studies/zakifi-cover.webp"
         lead="Websites, apps and software, SEO and digital marketing, automation, CRM and testing. One person plans the work, keeps it on track and checks it before you see it."
         breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Services' }]}
       />

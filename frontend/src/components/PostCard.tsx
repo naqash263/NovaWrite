@@ -86,7 +86,7 @@ export function PostCard({ post }: PostCardProps) {
           <Link
             to={generateDateBasedUrl('blog', post.slug, post.published_at)}
             className="text-blue-600 font-semibold hover:text-blue-700"
-            aria-label={`Read full article: ${post.title}`}
+            aria-label={`Read more: ${post.title}`}
           >
             Read More →
           </Link>

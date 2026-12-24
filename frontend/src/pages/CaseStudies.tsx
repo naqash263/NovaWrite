@@ -35,6 +35,7 @@ export default function CaseStudies() {
     <div className="bg-white text-slate-900">
       <PageHero
         title="Case studies"
+        picture="/images/case-studies/cloudpos4u-pos.webp"
         lead="Projects that show the range of my work: SaaS and QA automation, AI and WhatsApp automation, CRM and data, sales operations, and technical lead generation."
         breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Case Studies' }]}
       />

@@ -23,6 +23,7 @@ export default function About() {
     <div className="bg-white text-slate-900">
       <PageHero
         title="Business + Project Management + Technology + Quality"
+        picture="/images/case-studies/cloudpos4u-kitchen-display.webp"
         lead={`${profile.summary} ${profile.shortVersion}`}
         breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'About' }]}
       />
