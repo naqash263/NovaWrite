@@ -26,9 +26,10 @@ on:
       plan:
         description: 'Plan for the review-cases actions'
         required: false
-        default: 'answers-back-1'
+        default: 'answers-back-2'
         type: choice
         options:
+        - answers-back-2
         - answers-back-1
         - answer-review-2026-12
 
