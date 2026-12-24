@@ -3,6 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import apiClient from '../api/axios';
 import AdPlacement from '../components/AdPlacement';
 import { useSEO } from '../utils/seo';
+import { pageHeroes, pageMeta } from '../data/pageMeta';
+import { breadcrumbSchema } from '../utils/schema';
 import { WorkflowCardSkeleton } from '../components/Skeleton';
 import WorkflowDownloadModal from '../components/WorkflowDownloadModal';
 import { PageHero } from '../components/site/ui';
@@ -71,23 +73,12 @@ export default function Workflows() {
   }, [searchInput]);
 
   useSEO({
-    title: 'AI Automation Workflows & Solutions - Download Free Templates | Naqash Thaheem',
-    description: 'Download free AI automation workflows, CRM integration templates, data processing pipelines, and business automation solutions. Includes n8n, Make.com, Zapier workflow examples for businesses. Created by Technical Project Manager Naqash Thaheem.',
-    keywords: ['AI automation workflows', 'workflow templates', 'CRM automation', 'business process automation', 'n8n workflows', 'Make.com workflows', 'Zapier automation', 'Zoho CRM integration', 'data pipelines', 'workflow examples', 'automation solutions', 'download workflow templates', 'free automation tools', 'business intelligence workflows', 'data processing automation', 'workflow library'],
-    url: '/workflows',
+    title: pageMeta.workflows.title,
+    description: pageMeta.workflows.description,
+    keywords: pageMeta.workflows.keywords,
+    url: pageMeta.workflows.path,
     image: '/images/AI Automation.png',
-    structuredData: 'website',
-    customStructuredData: {
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      'name': 'AI Automation Workflows',
-      'description': 'Free AI automation workflow templates and solutions for businesses',
-      'url': 'https://naqashthaheem.com/workflows',
-      'mainEntity': {
-        '@type': 'ItemList',
-        'itemListElement': []
-      }
-    }
+    jsonLd: [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Workflow Templates', path: pageMeta.workflows.path }])],
   });
 
   const { data: categories = [], isLoading: categoriesLoading } = useQuery<WorkflowCategory[]>({
@@ -166,7 +157,7 @@ export default function Workflows() {
   return (
     <div className="bg-gray-50">
       <div className="mb-16">
-        <PageHero title="Automation Workflows" lead="Ready-made n8n and automation examples you can read, download and adapt." breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Workflow Templates' }]} />
+        <PageHero title={pageHeroes.workflows.title} lead={pageHeroes.workflows.lead} breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Workflow Templates' }]} />
       </div>
       
       <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-6 lg:px-8 pb-16">

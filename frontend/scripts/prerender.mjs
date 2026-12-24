@@ -23,7 +23,7 @@ const vite = await createServer({ root, logLevel: 'error', server: { middlewareM
 const load = (p) => vite.ssrLoadModule(p);
 
 try {
-  const [{ profile, processSteps, faqs: homeFaqs, experienceAreas, skillGroups, backgroundPillars, hero, aiExamples }, { services, serviceGroups }, { caseStudies }, tools, { careerTools }, schema, { pageMeta }, siteLinks] =
+  const [{ profile, processSteps, faqs: homeFaqs, experienceAreas, skillGroups, backgroundPillars, hero, aiExamples }, { services, serviceGroups }, { caseStudies }, tools, { careerTools }, schema, { pageMeta, pageHeroes }, siteLinks] =
     await Promise.all([
       load('/src/data/profile.ts'),
       load('/src/data/services.ts'),
@@ -210,6 +210,28 @@ try {
         <section><h2>Free tools for this kind of work</h2>${links(toLinks(siteLinks.caseStudyTools(c)))}</section>`,
     });
   }
+
+  // Contact, projects, blog and workflows. The last three list database content that changes
+  // between deploys, so only the parts of the page that do not are written here.
+  const listPage = (key, name, { jsonLd = [], image, body }) =>
+    add({
+      route: pageMeta[key].path,
+      title: pageMeta[key].title,
+      description: pageMeta[key].description,
+      image,
+      jsonLd: [...jsonLd, schema.breadcrumbSchema([home, { name, path: pageMeta[key].path }])],
+      body: `${crumbs([home, { name }])}<h1>${esc(pageHeroes[key].title)}</h1><p>${esc(pageHeroes[key].lead)}</p>${body}`,
+    });
+  listPage('contact', 'Contact', {
+    jsonLd: [schema.personSchema()],
+    body: `<section><h2>Contact Information</h2><p>Email: <a href="mailto:contact@naqashthaheem.com">contact@naqashthaheem.com</a></p><p>Location: Ajman, United Arab Emirates</p>${links([{ href: profile.sameAs[0], label: 'LinkedIn' }, { href: profile.sameAs[1], label: 'Fiverr' }])}</section>
+      <section><h2>Services</h2>${links(services.map((s) => ({ href: `/services/${s.slug}`, label: s.name })))}</section>`,
+  });
+  listPage('projects', 'Projects', {
+    body: `<section><h2>Case studies</h2>${links(caseStudies.map((c) => ({ href: `/case-studies/${c.slug}`, label: c.name, text: c.tagline })))}</section>`,
+  });
+  listPage('blog', 'Blog', { body: `<p>${esc(pageMeta.blog.description)}</p>` });
+  listPage('workflows', 'Workflow Templates', { image: '/images/AI%20Automation.png', body: `<p>${esc(pageMeta.workflows.description)}</p>` });
 
   // Resources, hubs, tools
   add({

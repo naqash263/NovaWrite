@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import apiClient from '../api/axios';
 import AdPlacement from '../components/AdPlacement';
 import { useSEO } from '../utils/seo';
+import { pageHeroes, pageMeta } from '../data/pageMeta';
+import { breadcrumbSchema } from '../utils/schema';
 import LazyImage from '../components/LazyImage';
 import { PageHero } from '../components/site/ui';
 
@@ -40,22 +42,11 @@ export default function Projects() {
   }, [searchInput]);
 
   useSEO({
-    title: 'My Projects - Portfolio Showcase | Naqash Thaheem',
-    description: 'Explore my portfolio of AI automation projects, web applications, and business intelligence solutions. Real-world projects showcasing expertise in automation, CRM integration, and data analytics.',
-    keywords: ['portfolio projects', 'AI automation projects', 'web development projects', 'business intelligence projects', 'CRM integration projects', 'data analytics projects', 'Naqash Thaheem projects'],
-    url: '/projects',
-    structuredData: 'website',
-    customStructuredData: {
-      '@context': 'https://schema.org',
-      '@type': 'CollectionPage',
-      'name': 'My Projects',
-      'description': 'Portfolio showcase of AI automation and business intelligence projects',
-      'url': 'https://naqashthaheem.com/projects',
-      'mainEntity': {
-        '@type': 'ItemList',
-        'itemListElement': []
-      }
-    }
+    title: pageMeta.projects.title,
+    description: pageMeta.projects.description,
+    keywords: pageMeta.projects.keywords,
+    url: pageMeta.projects.path,
+    jsonLd: [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Projects', path: pageMeta.projects.path }])],
   });
 
   const { data: projects = [], isLoading } = useQuery<Project[]>({
@@ -87,7 +78,7 @@ export default function Projects() {
   return (
     <div className="bg-gray-50">
       <div className="mb-16">
-        <PageHero title="My Projects" lead="Client work and my own products in web development, AI automation and business systems." breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Projects' }]} />
+        <PageHero title={pageHeroes.projects.title} lead={pageHeroes.projects.lead} breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Projects' }]} />
       </div>
       
       <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-6 lg:px-8 pb-16">

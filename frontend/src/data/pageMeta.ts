@@ -43,4 +43,40 @@ export const pageMeta = {
       'Free online tools: PDF and image utilities, developer formatters, unit converters, AI writing tools and career tools like a CV builder. No signup needed.',
     keywords: ['free online tools', 'pdf tools', 'unit converter', 'ai writing tools', 'cv builder', 'developer tools'],
   },
+  contact: {
+    path: '/contact',
+    title: 'Contact Naqash Thaheem | Websites, Apps, AI & SEO',
+    description:
+      'Tell Naqash Thaheem about your website, app, AI, SEO or automation project. Based in the UAE and working remotely. Use the form or email, with no obligation.',
+    keywords: ['contact Naqash Thaheem', 'website quote UAE', 'app development enquiry', 'AI agent consultation', 'SEO consultation UAE', 'n8n consultant'],
+  },
+  projects: {
+    path: '/projects',
+    title: 'Projects: Web, AI & Business Systems | Naqash Thaheem',
+    description:
+      'Client work and own products by Naqash Thaheem in the UAE: web applications, AI automation, CRM integration and business systems, with details of each project.',
+    keywords: ['portfolio projects', 'AI automation projects', 'web development projects', 'CRM integration projects', 'Naqash Thaheem projects'],
+  },
+  blog: {
+    path: '/blog',
+    title: 'Blog: Automation, AI, SEO, CRM & Data | Naqash Thaheem',
+    description:
+      'Practical guides on workflow automation, AI, SEO, websites, CRM integration and Power BI dashboards from Technical Project Manager Naqash Thaheem.',
+    keywords: ['AI automation', 'CRM integration', 'Power BI', 'workflow automation', 'n8n', 'Zoho CRM', 'SEO', 'UAE tech blog'],
+  },
+  workflows: {
+    path: '/workflows',
+    title: 'Free n8n & Automation Workflow Templates | Naqash Thaheem',
+    description:
+      'Free automation workflow templates to read, download and adapt: n8n and other examples for CRM, marketing reports, data processing and daily business tasks.',
+    keywords: ['n8n workflow templates', 'automation workflow templates', 'free n8n workflows', 'CRM automation', 'workflow examples', 'business process automation'],
+  },
 } satisfies Record<string, PageMeta>;
+
+/** Heading and intro of the list pages, shared by the React page and its prerendered copy. */
+export const pageHeroes = {
+  contact: { title: 'Tell me about your project', lead: 'A website, an app, more enquiries or a process to automate. A few lines are enough to start.' },
+  projects: { title: 'My Projects', lead: 'Client work and my own products in web development, AI automation and business systems.' },
+  blog: { title: 'Blog', lead: 'Guides on automation, AI, SEO, websites, CRM and data.' },
+  workflows: { title: 'Automation Workflows', lead: 'Ready-made n8n and automation examples you can read, download and adapt.' },
+};

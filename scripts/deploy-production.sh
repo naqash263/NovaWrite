@@ -322,6 +322,9 @@ cat > ~/naqashthaheem.com/public_html/.htaccess << 'EOF'
 <IfModule mod_rewrite.c>
     RewriteEngine On
     
+    # An outdated sitemap.xml is still on the server; send anyone who asks for it to the current one
+    RewriteRule ^sitemap\.xml$ https://naqashthaheem.com/sitemap-ntw2024.xml [R=301,L]
+
     # Handle sitemap requests - route to backend API
     RewriteCond %{REQUEST_URI} ^/sitemap-ntw2024\.xml$ [NC]
     RewriteRule ^sitemap-ntw2024\.xml$ /api/sitemap-ntw2024.xml [L]

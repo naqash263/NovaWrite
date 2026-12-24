@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect } from './fixtures';
-import { pageMeta } from '../src/data/pageMeta';
+import { pageHeroes, pageMeta } from '../src/data/pageMeta';
 import { services } from '../src/data/services';
 import { caseStudies } from '../src/data/caseStudies';
 import { allTools, hubs, toolPath } from '../src/data/tools';
@@ -60,5 +60,22 @@ test.describe('Prerendered HTML', () => {
       if (words < 80) problems.push(`${route}: only ${words} words of crawlable text`);
     }
     expect(problems, problems.join('\n')).toEqual([]);
+  });
+
+  test('contact, projects, blog and workflows have the same heading and intro as the live page', async ({ page }) => {
+    for (const key of Object.keys(pageHeroes) as (keyof typeof pageHeroes)[]) {
+      const { title, lead } = pageHeroes[key];
+      const html = decode(fs.readFileSync(path.join(dir, `${pageMeta[key].path.slice(1)}.html`), 'utf8'));
+      expect(html).toContain(`<h1>${title}</h1><p>${lead}</p>`);
+      await page.goto(pageMeta[key].path);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+      await expect(page.getByText(lead)).toBeVisible();
+      await expect(page).toHaveTitle(pageMeta[key].title);
+    }
+  });
+
+  test('the deploy redirects the outdated sitemap.xml to the current one', () => {
+    for (const file of ['../scripts/deploy-production.sh', 'public/.htaccess'])
+      expect(fs.readFileSync(path.resolve(process.cwd(), file), 'utf8')).toContain('RewriteRule ^sitemap\\.xml$ https://naqashthaheem.com/sitemap-ntw2024.xml [R=301,L]');
   });
 });

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { useSEO } from '../utils/seo';
+import { pageHeroes, pageMeta } from '../data/pageMeta';
 import apiClient from '../api/axios';
 import { profile } from '../data/profile';
 import { services } from '../data/services';
@@ -63,17 +64,11 @@ export default function Contact() {
   const MIN_MESSAGE_LENGTH = 10;
 
   useSEO({
-    title: 'Contact Naqash Thaheem | Websites, Apps, AI & SEO',
-    description: 'Tell Naqash Thaheem about your website, app, AI, SEO or automation project. Based in the UAE and working remotely. Use the form or email, with no obligation.',
-    keywords: ['contact Naqash Thaheem', 'website quote UAE', 'app development enquiry', 'AI agent consultation', 'SEO consultation UAE', 'n8n consultant'],
-    url: '/contact',
-    jsonLd: [
-      personSchema(),
-      breadcrumbSchema([
-        { name: 'Home', path: '/' },
-        { name: 'Contact', path: '/contact' },
-      ]),
-    ],
+    title: pageMeta.contact.title,
+    description: pageMeta.contact.description,
+    keywords: pageMeta.contact.keywords,
+    url: pageMeta.contact.path,
+    jsonLd: [personSchema(), breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Contact', path: pageMeta.contact.path }])],
   });
 
   useEffect(() => {
@@ -339,7 +334,7 @@ export default function Contact() {
   return (
     <div className="bg-gradient-to-b from-gray-50 to-white min-h-screen">
       <div className="mb-16">
-        <PageHero title="Tell me about your project" lead="A website, an app, more enquiries or a process to automate. A few lines are enough to start." breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Contact' }]} />
+        <PageHero title={pageHeroes.contact.title} lead={pageHeroes.contact.lead} breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Contact' }]} />
       </div>
       
       <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-6 lg:px-8 pb-16">
