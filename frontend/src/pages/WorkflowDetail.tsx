@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import apiClient from '../api/axios';
-import { extractSlugFromUrl } from '../utils/urlHelpers';
+import { extractSlugFromUrl, generateDateBasedUrl } from '../utils/urlHelpers';
 import AdPlacement from '../components/AdPlacement';
 import CommentSection from '../components/comments/CommentSection';
 import { useSEO } from '../utils/seo';
+import { breadcrumbSchema, cleanSeoTitle, contentSchema, metaDescription } from '../utils/schema';
 import { PageLoader } from '../components/LoadingComponents';
 import WorkflowDownloadModal from '../components/WorkflowDownloadModal';
 
@@ -72,29 +73,8 @@ export default function WorkflowDetail() {
     isPremium: false,
   });
 
-  // Generate a proper SEO description
-  const getDescription = () => {
-    if (!workflow) return 'Loading workflow details...';
-    
-    // Priority: meta_description > product_description > description > summary
-    let description = workflow.meta_description || 
-                     workflow.product_description || 
-                     workflow.description || 
-                     workflow.summary || 
-                     '';
-    
-    // If still too short, add default text
-    if (description.length < 120) {
-      description = `${workflow.title} - Download this AI automation workflow template by Technical Project Manager Naqash Thaheem. ${workflow.summary || 'Free workflow template for business automation and process improvement.'}`;
-    }
-    
-    // Ensure description is within optimal length
-    if (description.length > 160) {
-      description = description.substring(0, 157) + '...';
-    }
-    
-    return description;
-  };
+  const description = workflow ? metaDescription(workflow.meta_description, workflow.summary, workflow.product_description, workflow.description) : '';
+  const canonicalPath = workflow ? generateDateBasedUrl('workflows', workflow.slug, workflow.published_at || workflow.created_at) : undefined;
 
   const getKeywords = () => {
     if (!workflow) return [];
@@ -121,64 +101,23 @@ export default function WorkflowDetail() {
 
   const getTitle = () => {
     if (!workflow) return 'Loading...';
-    return workflow.seo_title || `${workflow.title} | AI Automation Workflow by Naqash Thaheem`;
+    return cleanSeoTitle(workflow.seo_title) || `${workflow.title} | AI Automation Workflow by Naqash Thaheem`;
   };
 
   useSEO({
     title: getTitle(),
-    description: getDescription(),
+    description,
     keywords: getKeywords(),
-    url: `/workflows/${slug || ''}`,
-    image: workflow?.image_url || '/images/AI Automation.png',
+    url: canonicalPath,
+    image: workflow?.image_url || '/images/AI%20Automation.png',
     type: 'article',
-    publishedTime: workflow?.created_at,
+    publishedTime: workflow?.published_at || workflow?.created_at,
     modifiedTime: workflow?.updated_at,
     author: 'Naqash Thaheem',
-    structuredData: workflow ? 'custom' as const : undefined,
-    customStructuredData: workflow ? {
-      '@context': 'https://schema.org',
-      '@type': ['SoftwareApplication', 'Product'],
-      'name': workflow.title,
-      'description': workflow.product_description || workflow.meta_description || workflow.description || workflow.summary || '',
-      'url': workflow ? (() => {
-        const date = (workflow.published_at || workflow.created_at || new Date().toISOString());
-        const publishDate = new Date(date);
-        const year = publishDate.getFullYear();
-        const month = String(publishDate.getMonth() + 1).padStart(2, '0');
-        const day = String(publishDate.getDate()).padStart(2, '0');
-        return `https://naqashthaheem.com/workflows/${year}/${month}/${day}/${workflow.slug}`;
-      })() : `https://naqashthaheem.com/workflows/${actualSlug}`,
-      'image': workflow.image_url ? `https://naqashthaheem.com${workflow.image_url}` : 'https://naqashthaheem.com/images/AI Automation.png',
-      'applicationCategory': 'Automation Tool',
-      'applicationSubCategory': 'Business Process Automation',
-      'operatingSystem': 'Web-based',
-      'offers': {
-        '@type': 'Offer',
-        'price': '0',
-        'priceCurrency': 'USD',
-        'availability': 'https://schema.org/InStock',
-        'url': `https://naqashthaheem.com/workflows/${slug}`
-      },
-      'author': {
-        '@type': 'Person',
-        'name': 'Naqash Thaheem',
-        'url': 'https://naqashthaheem.com/about',
-        'jobTitle': 'Technical Project Manager & AI Automation Specialist'
-      },
-      'publisher': {
-        '@type': 'Person',
-        'name': 'Naqash Thaheem',
-        'url': 'https://naqashthaheem.com'
-      },
-      'datePublished': workflow.created_at,
-      'dateModified': workflow.updated_at,
-      'keywords': getKeywords().join(', '),
-      'inLanguage': 'en-US',
-      'isAccessibleForFree': true,
-      'category': workflow.category?.name || 'Automation',
-      'featureList': workflow.benefits || [],
-      'softwareRequirements': workflow.tools || []
-    } : undefined
+    jsonLd: workflow && canonicalPath ? [
+      contentSchema({ type: 'TechArticle', title: workflow.title, description, path: canonicalPath, image: workflow.image_url || '/images/AI%20Automation.png', published: workflow.published_at || workflow.created_at, modified: workflow.updated_at, section: workflow.category?.name }),
+      breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Workflow Templates', path: '/workflows' }, { name: workflow.title, path: canonicalPath }]),
+    ] : undefined,
   });
 
   useEffect(() => {

@@ -308,6 +308,9 @@ if [ "$ARTISAN_WORKS" = 1 ]; then
   bash ../scripts/backend-packages.sh swap
 fi
 
+# A cached route list would hide routes added by this deploy; Laravel reads routes/ without it
+rm -f ~/naqashthaheem.com/public_html/api/bootstrap/cache/routes-*.php
+
 # Set up .htaccess for API
 echo -e "${BLUE}⚙️ Setting up API routing...${NC}"
 cat > ~/naqashthaheem.com/public_html/api/.htaccess << 'EOF'
@@ -329,6 +332,10 @@ cat > ~/naqashthaheem.com/public_html/.htaccess << 'EOF'
     RewriteCond %{REQUEST_URI} ^/sitemap-ntw2024\.xml$ [NC]
     RewriteRule ^sitemap-ntw2024\.xml$ /api/sitemap-ntw2024.xml [L]
     
+    # Blog posts, workflow templates and projects come from the database, so the backend writes
+    # their HTML (ContentPageController) for crawlers that do not run JavaScript.
+    RewriteRule ^((?:blog|workflows|projects)/.+?)/?$ /api/page/$1 [L]
+
     # Handle API requests
     RewriteCond %{REQUEST_URI} ^/api/(.*)$
     RewriteRule ^api/(.*)$ api/public/$1 [L]
@@ -370,6 +377,16 @@ EOF
 
 echo -e "${BLUE}🩺 Checking the live API...${NC}"
 bash ~/naqashthaheem.com/scripts/backend-packages.sh verify || exit 1
+
+# Article pages are written by the backend. If it cannot do that, go back to serving the app
+# shell, which still shows them to visitors, instead of leaving them broken.
+ARTICLE_CHECK=$(curl -s -m 20 -w '%{http_code}' "https://naqashthaheem.com/blog/deploy-check-$(date +%s)" || true)
+if [[ "$ARTICLE_CHECK" == *'id="root"'* && "$ARTICLE_CHECK" == *404 ]]; then
+  echo -e "${GREEN}✅ Article pages are served by the backend${NC}"
+else
+  echo "::warning::Article pages failed their check (HTTP ${ARTICLE_CHECK: -3}); serving the app shell for them"
+  sed -i '\#/api/page/#d' ~/naqashthaheem.com/public_html/.htaccess
+fi
 
 echo -e "${GREEN}✅ Deployment completed successfully!${NC}"
 echo -e "${BLUE}🌐 Your site is now live at: https://naqashthaheem.com${NC}"

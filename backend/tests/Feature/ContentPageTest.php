@@ -1,0 +1,142 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Post;
+use App\Models\Project;
+use App\Models\Workflow;
+use App\Support\HtmlCleaner;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Tests\TestCase;
+
+/** Blog posts, workflows and projects reach crawlers as real HTML, and never break the app for visitors. */
+class ContentPageTest extends TestCase
+{
+    private string $frontend;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->frontend = sys_get_temp_dir().'/content-page-'.uniqid();
+        mkdir($this->frontend.'/prerender', 0777, true);
+        $head = '<title>Home</title><meta name="description" content="home"/><meta name="robots" content="index, follow"/><meta property="og:type" content="website"/><meta property="og:title" content="home"/><meta property="og:image" content="default.png"/><meta property="og:image:width" content="1200"/><script type="application/ld+json">{"old":1}</script>';
+        file_put_contents($this->frontend.'/index.html', "<html><head>{$head}</head><body><div id=\"root\"></div></body></html>");
+        file_put_contents($this->frontend.'/prerender/blog.html', "<html><head>{$head}<link rel=\"canonical\" href=\"https://x/blog\" /><meta property=\"og:url\" content=\"https://x/blog\" /></head><body><div id=\"root\"><div data-prerender><header>nav</header><main><h1>Blog</h1></main><footer>foot</footer></div></div></body></html>");
+        config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:', 'cache.default' => 'array', 'app.url' => 'https://naqashthaheem.com', 'app.frontend_path' => $this->frontend]);
+
+        Schema::create('users', function (Blueprint $t) { $t->id(); $t->string('name'); $t->string('email'); $t->timestamps(); });
+        foreach (['categories', 'workflow_categories'] as $table) {
+            Schema::create($table, function (Blueprint $t) { $t->id(); $t->string('name'); $t->timestamps(); });
+        }
+        Schema::create('posts', function (Blueprint $t) {
+            $t->id();
+            foreach (['title', 'slug', 'excerpt', 'content', 'featured_image', 'approval_status', 'access_level', 'meta_description'] as $c) { $t->text($c)->nullable(); }
+            $t->integer('category_id')->nullable(); $t->integer('user_id')->nullable(); $t->boolean('is_published')->default(false); $t->timestamp('published_at')->nullable(); $t->timestamps();
+        });
+        foreach (['workflows' => ['instructions', 'tools', 'benefits', 'tags', 'estimated_time', 'difficulty', 'access_level'], 'projects' => ['technologies', 'features', 'project_url', 'github_url']] as $table => $columns) {
+            Schema::create($table, function (Blueprint $t) use ($columns) {
+                $t->id();
+                foreach (['title', 'slug', 'summary', 'description', 'product_description', 'meta_description', 'seo_title', 'image_url', 'status', ...$columns] as $c) { $t->text($c)->nullable(); }
+                $t->integer('workflow_category_id')->nullable(); $t->boolean('is_published')->default(false); $t->timestamp('published_at')->nullable(); $t->timestamps();
+            });
+        }
+        DB::table('users')->insert(['id' => 1, 'name' => 'Naqash', 'email' => 'private@example.com']);
+        DB::table('categories')->insert(['id' => 1, 'name' => 'Guides']);
+    }
+
+    protected function tearDown(): void
+    {
+        array_map('unlink', [$this->frontend.'/index.html', ...glob($this->frontend.'/prerender/*')]);
+        rmdir($this->frontend.'/prerender');
+        rmdir($this->frontend);
+        parent::tearDown();
+    }
+
+    private function blogPost(array $with = []): Post
+    {
+        return Post::create($with + ['title' => 'Save $1 & <b>time</b>', 'slug' => 'save-time', 'excerpt' => 'Short intro.', 'content' => '<h1>Inside</h1><p onclick="x()">Körper costs $10 \1</p><script>alert(1)</script><a href="javascript:alert(1)">bad</a><a href="/services">good</a>', 'category_id' => 1, 'user_id' => 1, 'is_published' => true, 'approval_status' => 'approved', 'access_level' => 'public', 'published_at' => '2025-12-20 23:30:00', 'featured_image' => '/api/storage/a.png']);
+    }
+
+    public function test_post_has_its_own_metadata_and_text(): void
+    {
+        $this->blogPost();
+        foreach (['/blog/2025/12/20/save-time', '/blog/save-time', '/api/page/blog/2025/12/20/save-time'] as $url) {
+            $response = $this->get($url)->assertOk()->assertHeader('Content-Type', 'text/html; charset=utf-8');
+            $this->assertStringContainsString('no-cache', $response->headers->get('Cache-Control'));
+            $this->assertEmpty($response->headers->getCookies());
+            $html = $response->getContent();
+            $this->assertStringContainsString('<title>Save $1 &amp; &lt;b&gt;time&lt;/b&gt; | Naqash Thaheem</title>', $html);
+            $this->assertStringContainsString('<meta name="description" content="Short intro."', $html);
+            $this->assertStringContainsString('<link rel="canonical" href="https://naqashthaheem.com/blog/2025/12/20/save-time"', $html);
+            $this->assertStringContainsString('<meta property="og:image" content="https://naqashthaheem.com/api/storage/a.png"', $html);
+            $this->assertStringNotContainsString('og:image:width', $html);
+            $this->assertSame(1, substr_count($html, '<h1>'));
+            $this->assertStringContainsString('<h2>Inside</h2><p>Körper costs $10 \1</p>', $html);
+            $this->assertStringContainsString('<a>bad</a><a href="/services">good</a>', $html);
+            $this->assertStringContainsString('<header>nav</header>', $html);
+            foreach (['alert', 'onclick', '{"old":1}', 'private@example.com'] as $unwanted) {
+                $this->assertStringNotContainsString($unwanted, $html);
+            }
+            preg_match_all('~<script type="application/ld\+json">(.*?)</script>~s', $html, $blocks);
+            [$article, $crumbs] = array_map(fn ($json) => json_decode($json, true, 512, JSON_THROW_ON_ERROR), $blocks[1]);
+            $this->assertSame(['BlogPosting', 'Save $1 & <b>time</b>', 'Guides', '2025-12-20T23:30:00Z'], [$article['@type'], $article['headline'], $article['articleSection'], $article['datePublished']]);
+            $this->assertCount(3, $crumbs['itemListElement']);
+        }
+    }
+
+    public function test_workflow_and_project_pages(): void
+    {
+        Workflow::create(['title' => 'Report flow', 'slug' => 'report-flow', 'summary' => 'Weekly reports.', 'description' => '<p>Collects data</p>', 'seo_title' => 'Report flow with Google Ads,', 'tools' => ['"n8n"', 'Gmail'], 'instructions' => "Set up<br>Run", 'is_published' => true, 'status' => 'published', 'published_at' => '2025-12-31 08:00:00']);
+        Project::create(['title' => 'POS', 'slug' => 'pos', 'summary' => 'Restaurant POS.', 'description' => '<p>Orders</p>', 'technologies' => ['Laravel'], 'project_url' => 'https://cloudpos4u.com', 'status' => 'completed', 'is_published' => true]);
+
+        $html = $this->get('/workflows/report-flow')->assertOk()->getContent();
+        $this->assertStringContainsString('<title>Report flow with Google Ads</title>', $html);
+        $this->assertStringContainsString('href="https://naqashthaheem.com/workflows/2025/12/31/report-flow"', $html);
+        $this->assertStringContainsString('<ul><li>n8n</li><li>Gmail</li></ul>', $html);
+
+        $html = $this->get('/projects/pos')->assertOk()->getContent();
+        $this->assertStringContainsString('<title>POS | Project by Naqash Thaheem</title>', $html);
+        $this->assertStringContainsString('<a href="https://cloudpos4u.com">', $html);
+    }
+
+    public function test_hidden_and_unknown_pages(): void
+    {
+        $this->blogPost(['slug' => 'draft', 'is_published' => false]);
+        $this->blogPost(['slug' => 'pending', 'approval_status' => 'pending']);
+        $this->blogPost(['slug' => 'members', 'access_level' => 'restricted']);
+        foreach (['/blog/draft', '/blog/pending', '/blog/nope', '/blog/a/b', '/projects/nope'] as $url) {
+            $html = $this->get($url)->assertNotFound()->getContent();
+            $this->assertStringContainsString('content="noindex, follow"', $html);
+            $this->assertStringContainsString('<div id="root"></div>', $html);
+        }
+        $html = $this->get('/blog/members')->assertOk()->getContent();
+        $this->assertStringNotContainsString('Körper', $html);
+    }
+
+    public function test_database_failure_still_serves_the_app(): void
+    {
+        Schema::drop('posts');
+        $this->get('/blog/save-time')->assertOk()->assertSee('<div id="root"></div>', false);
+    }
+
+    public function test_sitemap_lists_published_projects(): void
+    {
+        Project::create(['title' => 'POS', 'slug' => 'pos', 'status' => 'completed', 'is_published' => true]);
+        Project::create(['title' => 'Secret', 'slug' => 'secret', 'status' => 'completed', 'is_published' => false]);
+        $xml = $this->get('/api/sitemap-ntw2024.xml')->assertOk()->getContent();
+        $this->assertStringContainsString('/projects/pos</loc>', $xml);
+        $this->assertStringNotContainsString('/projects/secret', $xml);
+    }
+
+    public function test_cleaner_handles_broken_markup(): void
+    {
+        $this->assertSame('', HtmlCleaner::clean(null));
+        $this->assertSame('<p>a &lt; b</p><ul><li>one</li><li>two</li></ul>', HtmlCleaner::clean('<div><p>a &lt; b</p><ul><li>one<li>two</ul>'));
+        $this->assertSame('<img src="/a.png" alt="x &quot;y&quot;">', HtmlCleaner::clean('<img src="/a.png" onerror="x" alt=\'x "y"\'><iframe src="https://e"></iframe>'));
+        foreach (["java\nscript:alert(1)", ' javascript:x', 'data:text/html,x', '//evil.example'] as $url) {
+            $this->assertStringNotContainsString('href', HtmlCleaner::clean('<a href="'.$url.'">x</a>'));
+        }
+    }
+}

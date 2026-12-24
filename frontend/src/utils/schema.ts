@@ -251,3 +251,45 @@ export function toolHubSchema(hub: HubInfo, tools: ToolContent[]) {
     },
   };
 }
+
+/** Blog post, workflow or project. backend ContentPageController writes the same block for crawlers. */
+export function contentSchema(c: {
+  type: 'BlogPosting' | 'TechArticle' | 'CreativeWork';
+  title: string;
+  description: string;
+  path: string;
+  image?: string;
+  published?: string | null;
+  modified?: string | null;
+  section?: string;
+  author?: string;
+}) {
+  const url = abs(c.path);
+  return {
+    '@context': 'https://schema.org',
+    '@type': c.type,
+    [c.type === 'CreativeWork' ? 'name' : 'headline']: c.title,
+    description: c.description,
+    url,
+    mainEntityOfPage: url,
+    image: c.image && abs(c.image),
+    datePublished: c.published || undefined,
+    dateModified: c.modified || undefined,
+    articleSection: c.section,
+    author: { '@type': 'Person', name: c.author || profile.name, url: abs('/about') },
+  };
+}
+
+/** First non-empty text as one plain line that fits a search result. Mirrors HtmlCleaner::summary. */
+export function metaDescription(...candidates: (string | null | undefined)[]): string {
+  for (const html of candidates) {
+    if (!html) continue;
+    const doc = new DOMParser().parseFromString(html.replace(/</g, ' <'), 'text/html');
+    const text = (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+    if (text) return text.length > 160 ? `${text.slice(0, 157).trimEnd()}...` : text;
+  }
+  return '';
+}
+
+/** Stored SEO titles are cut at a fixed length and can end in a separator. */
+export const cleanSeoTitle = (title?: string | null) => (title || '').replace(/[\s,|-]+$/, '').trim();

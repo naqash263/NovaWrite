@@ -1,6 +1,7 @@
 /**
  * Generate date-based URL for blog posts and workflows
  * Format: /blog/YYYY/MM/DD/slug or /workflows/YYYY/MM/DD/slug
+ * UTC, so every reader gets the address in the sitemap whatever their time zone.
  */
 export function generateDateBasedUrl(
   type: 'blog' | 'workflows',
@@ -10,9 +11,9 @@ export function generateDateBasedUrl(
 ): string {
   const date = publishedAt || updatedAt || new Date().toISOString();
   const publishDate = new Date(date);
-  const year = publishDate.getFullYear();
-  const month = String(publishDate.getMonth() + 1).padStart(2, '0');
-  const day = String(publishDate.getDate()).padStart(2, '0');
+  const year = publishDate.getUTCFullYear();
+  const month = String(publishDate.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(publishDate.getUTCDate()).padStart(2, '0');
   
   return `/${type}/${year}/${month}/${day}/${slug}`;
 }
