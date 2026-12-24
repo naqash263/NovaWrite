@@ -35,6 +35,17 @@ class HtmlCleaner
         return $body ? trim(self::children($body)) : '';
     }
 
+    /** Cleaned markup; text typed without any keeps its line breaks. */
+    public static function article(?string $text): string
+    {
+        $text = trim((string) $text);
+        if ($text === '' || preg_match('~</?(?:p|div|br|h[1-6]|ul|ol|li|pre|code|a|b|strong|em|i|table|blockquote)\b[^>]*>~i', $text)) {
+            return self::clean($text);
+        }
+
+        return implode('', array_map(fn ($part) => '<p>'.nl2br(e(trim($part)), false).'</p>', preg_split('/\R{2,}/', $text)));
+    }
+
     /** One line of plain text, cut to a length search results can show. */
     public static function summary(?string $html, int $max = 160): string
     {

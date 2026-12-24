@@ -28,12 +28,11 @@ class PostController extends Controller
     {
         // Create cache key based on request parameters and last update timestamp
         $lastUpdated = Cache::get('posts.last_updated', now()->subDays(1));
-        $cacheKey = 'posts.index.v2.' . md5(serialize($request->all()) . $lastUpdated->timestamp);
+        $cacheKey = 'posts.index.v2.' . md5(serialize($request->all()) . $lastUpdated->timestamp . Post::latestLiveDate());
         
         return Cache::remember($cacheKey, 900, function () use ($request) { // 15 minutes cache
             $query = Post::with(['category', 'user:'.User::PUBLIC_COLUMNS, 'tags'])
-                ->where('is_published', true)
-                ->where('approval_status', 'approved'); // Only show approved posts
+                ->live(); // Only show approved posts
 
             // Search filter
             if ($request->has('search')) {
@@ -205,6 +204,8 @@ class PostController extends Controller
             'featured_image' => 'nullable|string',
             'category_id' => 'required|exists:categories,id',
             'is_published' => 'boolean',
+            'published_at' => 'nullable|date',
+            'approval_status' => 'nullable|in:pending,approved',
             'meta_description' => 'nullable|string',
             'meta_keywords' => 'nullable|string|max:255',
             'tags' => 'nullable|array',
@@ -220,7 +221,9 @@ class PostController extends Controller
             'category_id' => $request->category_id,
             'user_id' => auth('api')->id(),
             'is_published' => $request->is_published ?? false,
-            'published_at' => $request->is_published ? now() : null,
+            // A future date schedules the post
+            'published_at' => $request->is_published ? ($request->date('published_at')?->utc() ?? now()) : null,
+            'approval_status' => $request->approval_status ?? 'pending',
             'meta_description' => $request->meta_description,
             'meta_keywords' => $request->meta_keywords,
         ]);
@@ -231,7 +234,7 @@ class PostController extends Controller
         }
 
         // Dispatch event for push notifications (only for published posts)
-        if ($post->is_published) {
+        if ($post->is_published && ! $post->published_at?->isFuture()) {
             event(new NewBlogPost($post));
         }
 
@@ -251,8 +254,7 @@ class PostController extends Controller
         
         $post = Cache::remember($cacheKey, 1800, function () use ($idOrSlug) { // 30 minutes cache
             return Post::with(['category', 'user:'.User::PUBLIC_COLUMNS, 'tags'])
-                ->where('is_published', true)
-                ->where('approval_status', 'approved') // Only show approved posts
+                ->live()
                 ->where(function($query) use ($idOrSlug) {
                     if (is_numeric($idOrSlug)) {
                         $query->where('id', $idOrSlug);
@@ -280,6 +282,7 @@ class PostController extends Controller
             'featured_image' => 'nullable|string',
             'category_id' => 'required|exists:categories,id',
             'is_published' => 'boolean',
+            'published_at' => 'nullable|date',
             'meta_description' => 'nullable|string',
             'meta_keywords' => 'nullable|string|max:255',
             'approval_status' => 'nullable|in:pending,approved,rejected,draft',
@@ -298,7 +301,7 @@ class PostController extends Controller
             'featured_image' => $request->featured_image,
             'category_id' => $request->category_id,
             'is_published' => $request->is_published ?? $post->is_published,
-            'published_at' => $request->is_published && !$post->is_published ? now() : $post->published_at,
+            'published_at' => $request->is_published ? ($request->date('published_at')?->utc() ?? ($post->is_published ? $post->published_at : now())) : $post->published_at,
             'meta_description' => $request->meta_description,
             'meta_keywords' => $request->meta_keywords,
             'approval_status' => $request->approval_status ?? $post->approval_status,
@@ -443,8 +446,7 @@ class PostController extends Controller
         }
 
         $query = Post::with(['category', 'user:'.User::PUBLIC_COLUMNS, 'tags'])
-            ->where('is_published', true)
-            ->where('approval_status', 'approved');
+            ->live();
 
         if ($includeUpdated) {
             // Get posts created OR updated after the since timestamp

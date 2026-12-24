@@ -40,8 +40,8 @@ Route::get('/ads.txt', [App\Http\Controllers\Api\Admin\AdSenseSettingsController
 Route::get('/sitemap-ntw2024.xml', [App\Http\Controllers\Api\SitemapController::class, 'index']);
 
 
-// Blog posts, workflow templates and projects as HTML. The site's .htaccess sends these URLs to
+// Blog posts, workflow templates, projects and community cases as HTML. The site's .htaccess sends these URLs to
 // /api/page/...; Laravel sees the original address. No session or cookies are needed.
 Route::get('/{type}/{path}', [App\Http\Controllers\ContentPageController::class, 'show'])
-    ->where(['type' => 'blog|workflows|projects', 'path' => '.+'])
+    ->where(['type' => 'blog|workflows|projects|community', 'path' => '.+'])
     ->withoutMiddleware('web');

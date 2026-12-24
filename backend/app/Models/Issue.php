@@ -10,10 +10,15 @@ use Illuminate\Support\Str;
 
 class Issue extends Model
 {
+    /** Shown under every researched case; the page (IssueDetail.tsx) says the same. */
+    public const RESEARCH_NOTE = 'This case was researched and written with the help of AI from the public sources above. Each source was opened and checked on the day of publishing. Test changes on a copy before you use them on a live system.';
+
     protected $fillable = [
         'title',
         'slug',
         'description',
+        'summary',
+        'sources',
         'user_id',
         'guest_name',
         'guest_email',
@@ -41,6 +46,7 @@ class Issue extends Model
 
     protected $casts = [
         'labels' => 'array',
+        'sources' => 'array',
         'views_count' => 'integer',
         'upvotes_count' => 'integer',
         'comments_count' => 'integer',

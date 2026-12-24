@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Traits\HasAccessControl;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Post extends Model
@@ -39,6 +40,19 @@ class Post extends Model
             'allowed_user_ids' => 'array',
             'allowed_group_ids' => 'array',
         ];
+    }
+
+    /** What visitors may see. A scheduled post is published with a future date, so it appears by itself. */
+    public function scopeLive(Builder $query): void
+    {
+        $query->where('is_published', true)->where('approval_status', 'approved')
+            ->where(fn (Builder $q) => $q->whereNull('published_at')->orWhere('published_at', '<=', now()));
+    }
+
+    /** Part of every cached list's name: it changes the moment a scheduled post goes live. */
+    public static function latestLiveDate(): string
+    {
+        return (string) self::live()->max('published_at');
     }
 
     public function category()

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Issue;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Workflow;
@@ -11,12 +12,12 @@ use Illuminate\Http\Response;
 use Throwable;
 
 /**
- * HTML for blog posts, workflow templates and projects, for crawlers that do not run JavaScript.
+ * HTML for blog posts, workflow templates, projects and community cases, for crawlers that do not run JavaScript.
  *
  * These pages live in the database, so the build-time prerenderer (frontend/scripts/prerender.mjs)
  * cannot write them. The prerendered /blog page is used as the template: it has the app's scripts,
  * header and footer, and hides its static content once JavaScript runs. React then renders the page
- * as before. Titles, descriptions and URLs must match BlogPost, WorkflowDetail and ProjectDetail.
+ * as before. Titles, descriptions and URLs must match BlogPost, WorkflowDetail, ProjectDetail and IssueDetail.
  */
 class ContentPageController extends Controller
 {
@@ -26,6 +27,7 @@ class ContentPageController extends Controller
         abort_if($shell === false, 503);
 
         try {
+            $path = $type === 'community' ? preg_replace('~^issues/~', '', $path) : $path;
             $slug = preg_match('~^(?:\d{4}/\d{2}/\d{2}/)?([^/]+)$~', $path, $match) ? $match[1] : null;
             $record = $slug === null ? null : $this->find($type, $slug);
 
@@ -54,18 +56,21 @@ class ContentPageController extends Controller
         return config('app.frontend_path') ?? dirname(base_path());
     }
 
-    private function find(string $type, string $slug): Post|Workflow|Project|null
+    private function find(string $type, string $slug): Post|Workflow|Project|Issue|null
     {
         return match ($type) {
             // Same rules as the public API, which also accepts a post id
-            'blog' => Post::with(['category', 'user'])->where('is_published', true)->where('approval_status', 'approved')
+            'blog' => Post::with(['category', 'user'])->live()
                 ->where(preg_match('/^\d{1,9}$/', $slug) ? 'id' : 'slug', $slug)->first(),
             'workflows' => Workflow::with('category')->published()->where('slug', $slug)->first(),
             'projects' => Project::published()->where('slug', $slug)->first(),
+            // By number or address, as the API does
+            'community' => (ctype_digit($slug) && strlen($slug) < 10 ? Issue::with(['category', 'user'])->find((int) $slug) : null)
+                ?? Issue::with(['category', 'user'])->where('slug', $slug)->first(),
         };
     }
 
-    private function page(string $type, Post|Workflow|Project $record): array
+    private function page(string $type, Post|Workflow|Project|Issue $record): array
     {
         $published = $record->published_at ?? $record->created_at;
         $common = [
@@ -88,6 +93,10 @@ class ContentPageController extends Controller
                 'category' => $record->category?->name,
                 'body' => $this->paragraph($record->excerpt).HtmlCleaner::clean($record->content),
             ];
+        }
+
+        if ($type === 'community') {
+            return [...$common, ...$this->communityCase($record)];
         }
 
         $isWorkflow = $type === 'workflows';
@@ -121,6 +130,30 @@ class ContentPageController extends Controller
         ];
     }
 
+    private function communityCase(Issue $issue): array
+    {
+        $sources = $issue->sources ?? [];
+        $solved = $issue->status === 'resolved' ? (string) $issue->resolution_notes : '';
+        $list = implode('', array_map(fn ($s, $i) => '<li id="source-'.($i + 1).'"><a href="'.e($s['url']).'">'.e($s['title']).'</a>, '.e($s['publisher']).'</li>', $sources, array_keys($sources)));
+
+        return [
+            'title' => $issue->title.' - Community Issue | Naqash Thaheem',
+            'description' => $this->description($issue->summary, $issue->description),
+            'path' => '/community/issues/'.($issue->slug ?: $issue->id),
+            'image' => null,
+            'author' => $issue->user?->name ?: ($issue->guest_name ?: 'Anonymous'),
+            // A researched article cites its sources; the others are questions people posted
+            'schema' => $sources ? 'TechArticle' : 'DiscussionForumPosting',
+            'citation' => array_map(fn ($s) => ['@type' => 'CreativeWork', 'name' => $s['title'], 'url' => $s['url'], 'publisher' => ['@type' => 'Organization', 'name' => $s['publisher']]], $sources),
+            'parent' => ['Community', '/community/issues'],
+            'category' => $issue->category?->name,
+            'body' => $this->section('Quick answer', $this->paragraph($issue->summary))
+                .$this->section($sources ? 'The problem' : 'Issue Description', HtmlCleaner::article($issue->description))
+                .$this->section('Solution', HtmlCleaner::article($solved))
+                .$this->section('Sources', $list === '' ? '' : '<ol>'.$list.'</ol><p>'.e(Issue::RESEARCH_NOTE).'</p>'),
+        ];
+    }
+
     private function fill(string $html, array $page): string
     {
         $url = $this->url($page['path']);
@@ -138,7 +171,9 @@ class ContentPageController extends Controller
             'datePublished' => $page['published']?->toIso8601ZuluString(),
             'dateModified' => $page['modified']?->toIso8601ZuluString(),
             'articleSection' => $page['category'],
-            'author' => ['@type' => 'Person', 'name' => $page['author'], 'url' => $this->url('/about')],
+            'text' => $page['schema'] === 'DiscussionForumPosting' ? HtmlCleaner::summary($page['body'], 5000) : null,
+            'citation' => $page['citation'] ?? null,
+            'author' => array_filter(['@type' => 'Person', 'name' => $page['author'], 'url' => $page['author'] === 'Naqash Thaheem' || $page['parent'][1] !== '/community/issues' ? $this->url('/about') : null]),
         ]);
         $crumbs = ['@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => [
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => $this->url('/')],
