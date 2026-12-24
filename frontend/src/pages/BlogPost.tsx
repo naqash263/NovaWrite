@@ -10,8 +10,8 @@ import TableOfContents from '../components/TableOfContents';
 import { useSEO } from '../utils/seo';
 import { services } from '../data/services';
 import { popularTools } from '../data/siteLinks';
-import { generateBlogPostSchema, generateBreadcrumbSchema, injectStructuredData } from '../utils/structuredData';
-import { extractSlugFromUrl } from '../utils/urlHelpers';
+import { breadcrumbSchema, contentSchema, metaDescription } from '../utils/schema';
+import { extractSlugFromUrl, generateDateBasedUrl } from '../utils/urlHelpers';
 import { API_CONFIG } from '../config/api';
 
 interface Post {
@@ -50,10 +50,8 @@ export default function BlogPost() {
   const [isImageModalOpen, setIsImageModalOpen] = useState(false);
 
   // Calculate SEO values safely
-  const getDescription = () => {
-    if (!post) return '';
-    return post.meta_description || post.excerpt || (post.content ? post.content.substring(0, 160).replace(/<[^>]+>/g, '') : '');
-  };
+  const description = post ? metaDescription(post.meta_description, post.excerpt, post.content) : '';
+  const canonicalPath = post ? generateDateBasedUrl('blog', post.slug, post.published_at, post.updated_at) : undefined;
 
   const getKeywords = () => {
     if (!post) return [];
@@ -72,72 +70,19 @@ export default function BlogPost() {
 
   useSEO({
     title: post ? `${post.title} | Naqash Thaheem` : 'Loading...',
-    description: getDescription(),
+    description,
     type: 'article',
     image: getFeaturedImageUrl(),
-    url: post ? (post.published_at ? `/blog/${new Date(post.published_at).getFullYear()}/${String(new Date(post.published_at).getMonth() + 1).padStart(2, '0')}/${String(new Date(post.published_at).getDate()).padStart(2, '0')}/${post.slug}` : `/blog/${post.slug}`) : `/blog/${actualSlug}`,
+    url: canonicalPath,
     author: post?.user?.name || 'Naqash Thaheem',
     publishedTime: post?.published_at,
     modifiedTime: post?.updated_at,
     keywords: getKeywords(),
-    customStructuredData: post ? {
-      article: generateBlogPostSchema({
-        title: post.title,
-        description: getDescription(),
-        publishedAt: post.published_at,
-        modifiedAt: post.updated_at,
-        slug: slug || '',
-        featuredImage: getFeaturedImageUrl(),
-        author: post.user?.name || 'Naqash Thaheem',
-        category: post.category?.name
-      }),
-      breadcrumb: generateBreadcrumbSchema([
-        { name: 'Home', url: 'https://naqashthaheem.com' },
-        { name: 'Blog', url: 'https://naqashthaheem.com/blog' },
-        { name: post.category.name, url: `https://naqashthaheem.com/blog?category=${post.category.id}` },
-        { name: post.title, url: `https://naqashthaheem.com/blog/${slug}` }
-      ])
-    } : undefined
+    jsonLd: post && canonicalPath ? [
+      contentSchema({ type: 'BlogPosting', title: post.title, description, path: canonicalPath, image: getFeaturedImageUrl(), published: post.published_at, modified: post.updated_at, section: post.category?.name, author: post.user?.name }),
+      breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog' }, { name: post.title, path: canonicalPath }]),
+    ] : undefined,
   });
-
-  useEffect(() => {
-    if (post && actualSlug) {
-      // Inject structured data for the article
-      const description = post.meta_description || post.excerpt || (post.content ? post.content.substring(0, 160).replace(/<[^>]+>/g, '') : '');
-      const featuredImageUrl = post.featured_image 
-        ? (post.featured_image.startsWith('http') ? post.featured_image : `${window.location.origin}${post.featured_image}`)
-        : undefined;
-
-      const articleSchema = generateBlogPostSchema({
-        title: post.title,
-        description: description,
-        publishedAt: post.published_at,
-        modifiedAt: post.updated_at,
-        slug: slug || '',
-        featuredImage: featuredImageUrl,
-        author: post.user?.name || 'Naqash Thaheem',
-        category: post.category?.name
-      });
-
-      const breadcrumbSchema = generateBreadcrumbSchema([
-        { name: 'Home', url: 'https://naqashthaheem.com' },
-        { name: 'Blog', url: 'https://naqashthaheem.com/blog' },
-        { name: post.category.name, url: `https://naqashthaheem.com/blog?category=${post.category.id}` },
-        { name: post.title, url: `https://naqashthaheem.com/blog/${slug}` }
-      ]);
-
-      // Inject multiple schemas
-      injectStructuredData(articleSchema);
-      injectStructuredData(breadcrumbSchema);
-
-      // Cleanup function to remove scripts when component unmounts
-      return () => {
-        const existingScripts = document.querySelectorAll('script[type="application/ld+json"]');
-        existingScripts.forEach(script => script.remove());
-      };
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [post, slug]);
 
   const fetchPost = async () => {
     try {

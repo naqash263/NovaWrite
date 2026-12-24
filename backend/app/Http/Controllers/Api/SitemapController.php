@@ -24,7 +24,7 @@ class SitemapController extends Controller
         $lastWorkflowUpdate = Cache::get('workflows.last_updated', now()->subDays(1))->timestamp;
         $lastIssueUpdate = Cache::get('issues.last_updated', now()->subDays(1))->timestamp;
         // $lastCourseUpdate = Cache::get('courses.last_updated', now()->subDays(1))->timestamp; // Commented out: courses not included
-        $cacheKey = 'sitemap.xml.v3.' . max($lastPostUpdate, $lastWorkflowUpdate, $lastIssueUpdate);
+        $cacheKey = 'sitemap.xml.v4.' . max($lastPostUpdate, $lastWorkflowUpdate, $lastIssueUpdate);
         
         $sitemap = Cache::remember($cacheKey, 3600, function () {
             return $this->generateSitemap();
@@ -42,10 +42,10 @@ class SitemapController extends Controller
     {
         Cache::forget('sitemap.xml');
         // Also clear any timestamped cache keys
-        Cache::forget('sitemap.xml.v3.' . Cache::get('posts.last_updated', now())->timestamp);
-        Cache::forget('sitemap.xml.v3.' . Cache::get('workflows.last_updated', now())->timestamp);
-        Cache::forget('sitemap.xml.v3.' . Cache::get('issues.last_updated', now())->timestamp);
-        // Cache::forget('sitemap.xml.v3.' . Cache::get('courses.last_updated', now())->timestamp); // Commented out: courses not included
+        Cache::forget('sitemap.xml.v4.' . Cache::get('posts.last_updated', now())->timestamp);
+        Cache::forget('sitemap.xml.v4.' . Cache::get('workflows.last_updated', now())->timestamp);
+        Cache::forget('sitemap.xml.v4.' . Cache::get('issues.last_updated', now())->timestamp);
+        // Cache::forget('sitemap.xml.v4.' . Cache::get('courses.last_updated', now())->timestamp); // Commented out: courses not included
     }
 
     /**
@@ -312,7 +312,7 @@ class SitemapController extends Controller
         // Projects (if Project model exists)
         try {
             if (class_exists(\App\Models\Project::class)) {
-                $projects = \App\Models\Project::where('status', 'published')
+                $projects = \App\Models\Project::published()
                     ->select('slug', 'updated_at', 'created_at', 'image_url')
                     ->orderBy('created_at', 'desc')
                     ->get();

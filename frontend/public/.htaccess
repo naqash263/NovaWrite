@@ -16,6 +16,10 @@ RewriteRule ^sitemap\.xml$ https://naqashthaheem.com/sitemap-ntw2024.xml [R=301,
 RewriteCond %{REQUEST_URI} ^/sitemap-ntw2024\.xml$ [NC]
 RewriteRule ^sitemap-ntw2024\.xml$ /api/sitemap-ntw2024.xml [L]
 
+# Blog posts, workflow templates and projects come from the database, so the backend writes
+# their HTML (ContentPageController) for crawlers that do not run JavaScript.
+RewriteRule ^((?:blog|workflows|projects)/.+?)/?$ /api/page/$1 [L]
+
 # Handle storage files first - redirect to backend storage
 RewriteCond %{REQUEST_URI} ^/storage/(.*)$
 RewriteRule ^storage/(.*)$ /api/storage/$1 [L]

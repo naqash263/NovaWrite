@@ -4,6 +4,7 @@ import apiClient from '../api/axios';
 import AdPlacement from '../components/AdPlacement';
 import CommentSection from '../components/comments/CommentSection';
 import { useSEO } from '../utils/seo';
+import { breadcrumbSchema, cleanSeoTitle, contentSchema, metaDescription } from '../utils/schema';
 import { PageLoader } from '../components/LoadingComponents';
 import LazyImage from '../components/LazyImage';
 
@@ -27,6 +28,7 @@ interface Project {
   start_date?: string;
   end_date?: string;
   created_at: string;
+  published_at?: string;
   updated_at: string;
 }
 
@@ -37,25 +39,8 @@ export default function ProjectDetail() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  const getDescription = () => {
-    if (!project) return 'Loading project details...';
-    
-    let description = project.meta_description || 
-                     project.product_description || 
-                     project.description || 
-                     project.summary || 
-                     '';
-    
-    if (description.length < 120) {
-      description = `${project.title} - ${project.summary || 'A project by Naqash Thaheem showcasing expertise in AI automation and business intelligence.'}`;
-    }
-    
-    if (description.length > 160) {
-      description = description.substring(0, 157) + '...';
-    }
-    
-    return description;
-  };
+  const description = project ? metaDescription(project.meta_description, project.summary, project.product_description, project.description) : '';
+  const canonicalPath = project ? `/projects/${project.slug}` : undefined;
 
   const getKeywords = () => {
     if (!project) return [];
@@ -79,41 +64,23 @@ export default function ProjectDetail() {
 
   const getTitle = () => {
     if (!project) return 'Loading...';
-    return project.seo_title || `${project.title} | Project by Naqash Thaheem`;
+    return cleanSeoTitle(project.seo_title) || `${project.title} | Project by Naqash Thaheem`;
   };
 
   useSEO({
     title: getTitle(),
-    description: getDescription(),
+    description,
     keywords: getKeywords(),
-    url: `/projects/${slug || ''}`,
-    image: project?.image_url || '/images/og-default.png',
+    url: canonicalPath,
+    image: project?.image_url || undefined,
     type: 'article',
-    publishedTime: project?.created_at,
+    publishedTime: project?.published_at || project?.created_at,
     modifiedTime: project?.updated_at,
     author: 'Naqash Thaheem',
-    structuredData: project ? 'custom' as const : undefined,
-    customStructuredData: project ? {
-      '@context': 'https://schema.org',
-      '@type': ['CreativeWork', 'SoftwareApplication'],
-      'name': project.title,
-      'description': project.product_description || project.meta_description || project.description || project.summary || '',
-      'url': `https://naqashthaheem.com/projects/${slug}`,
-      'image': project.image_url ? `https://naqashthaheem.com${project.image_url}` : 'https://naqashthaheem.com/images/og-default.png',
-      'applicationCategory': 'WebApplication',
-      'author': {
-        '@type': 'Person',
-        'name': 'Naqash Thaheem',
-        'url': 'https://naqashthaheem.com/about',
-        'jobTitle': 'Technical Project Manager & AI Automation Specialist'
-      },
-      'datePublished': project.created_at,
-      'dateModified': project.updated_at,
-      'keywords': getKeywords().join(', '),
-      'inLanguage': 'en-US',
-      'programmingLanguage': project.technologies?.join(', ') || '',
-      'featureList': project.features || []
-    } : undefined
+    jsonLd: project && canonicalPath ? [
+      contentSchema({ type: 'CreativeWork', title: project.title, description, path: canonicalPath, image: project.image_url || undefined, published: project.published_at || project.created_at, modified: project.updated_at }),
+      breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Projects', path: '/projects' }, { name: project.title, path: canonicalPath }]),
+    ] : undefined,
   });
 
   useEffect(() => {
