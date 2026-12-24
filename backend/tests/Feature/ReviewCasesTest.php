@@ -115,19 +115,21 @@ class ReviewCasesTest extends TestCase
         $this->getJson('/api/issue-categories')->assertJsonPath('data.0.issues_count', $kept);
     }
 
-    public function test_a_case_comes_back_with_a_new_answer(): void
+    #[\PHPUnit\Framework\Attributes\TestWith(['answers-back-1'])]
+    #[\PHPUnit\Framework\Attributes\TestWith(['answers-back-2'])]
+    public function test_a_case_comes_back_with_a_new_answer(string $plan): void
     {
-        $back = json_decode(file_get_contents(database_path('plans/answers-back-1.json')), true)['correct'];
+        $back = json_decode(file_get_contents(database_path("plans/{$plan}.json")), true)['correct'];
         $this->review(['--apply' => true]);
         foreach ($back as $row) {
             DB::table('issues')->where('id', $row['id'])->update(['resolution_notes' => $row['old']]);
         }
         $listed = Issue::listed()->count();
         $before = $this->rows();
-        $run = fn (array $options = []) => $this->artisan('cases:review', ['plan' => 'answers-back-1'] + $options);
+        $run = fn (array $options = []) => $this->artisan('cases:review', ['plan' => $plan] + $options);
 
         Http::swap(new \Illuminate\Http\Client\Factory);
-        Http::fake(['docs.docker.com/*' => Http::response('', 404), '*' => Http::response('<p>Nothing useful</p>')]);
+        Http::fake([parse_url($back[0]['link'], PHP_URL_HOST).'/*' => Http::response('', 404), '*' => Http::response('<p>Nothing useful</p>')]);
         $run()->expectsOutputToContain('LINK 404')->expectsOutputToContain('LINK without')->assertSuccessful();
         $this->assertSame($before, $this->rows());
 

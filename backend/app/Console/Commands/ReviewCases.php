@@ -108,19 +108,25 @@ class ReviewCases extends Command
     /** A source must open, and must contain the setting or phrase that the answer relies on. */
     private function checkSources(array $rows): void
     {
-        foreach (array_filter($rows, fn ($row) => $row['link'] ?? null) as $row) {
+        $rows = array_values(array_filter($rows, fn ($row) => $row['link'] ?? null));
+        $pages = [];
+        // Ten at a time, so that a hundred sources stay well inside the time limit of the SSH step
+        foreach (array_chunk($rows, 10, true) as $part) {
+            $pages += Http::pool(fn ($pool) => array_map(fn ($i) => $pool->as((string) $i)->timeout(20)->withHeaders(['User-Agent' => 'Mozilla/5.0 (compatible; link check)'])->get($rows[$i]['link']), array_keys($part)));
+        }
+        foreach ($rows as $i => $row) {
             $link = $row['link'];
-            $body = '';
-            try {
-                $page = Http::timeout(15)->withHeaders(['User-Agent' => 'Mozilla/5.0 (compatible; link check)'])->get($link);
-                [$status, $body] = [$page->status(), $page->body()];
-            } catch (\Throwable) {
-                $status = 'no answer';
-            }
+            $page = $pages[$i] ?? null;
+            $answered = $page instanceof \Illuminate\Http\Client\Response;
+            [$status, $body] = $answered ? [$page->status(), $page->body()] : ['no answer', ''];
             if ($status !== 200) {
                 $this->line("LINK {$status}: {$row['id']} {$link}");
-            } elseif (isset($row['proof']) && mb_stripos((string) preg_replace('/[\s\x{A0}]+/u', ' ', html_entity_decode(strip_tags($body), ENT_QUOTES | ENT_HTML5)), $row['proof']) === false) {
-                $this->line("LINK without \"{$row['proof']}\": {$row['id']} {$link}");
+            } elseif (isset($row['proof'])) {
+                $text = (string) preg_replace('/[\s\x{A0}]+/u', ' ', html_entity_decode(strip_tags($body), ENT_QUOTES | ENT_HTML5));
+                if (mb_stripos($text, $row['proof']) === false) {
+                    // A short text means that the page is filled in by a script
+                    $this->line("LINK without \"{$row['proof']}\": {$row['id']} {$link} (".mb_strlen($text).' characters)');
+                }
             }
         }
     }
