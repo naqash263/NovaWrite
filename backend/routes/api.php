@@ -496,6 +496,7 @@ Route::middleware([\App\Http\Middleware\ApiAuth::class, 'admin'])->prefix('admin
     Route::get('{id}', [\App\Http\Controllers\Api\Admin\LeadController::class, 'show'])->whereNumber('id');
     Route::patch('{id}', [\App\Http\Controllers\Api\Admin\LeadController::class, 'update'])->whereNumber('id');
     Route::delete('{id}', [\App\Http\Controllers\Api\Admin\LeadController::class, 'destroy'])->whereNumber('id');
+    Route::post('{id}/reply', [\App\Http\Controllers\Api\Admin\LeadController::class, 'reply'])->whereNumber('id')->middleware('throttle:20,1');
 });
 
 
