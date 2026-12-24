@@ -9,6 +9,8 @@ import Pagination from '../components/Pagination';
 import AdvancedFilters from '../components/AdvancedFilters';
 import AdPlacement from '../components/AdPlacement';
 import { useSEO } from '../utils/seo';
+import { pageHeroes, pageMeta } from '../data/pageMeta';
+import { breadcrumbSchema } from '../utils/schema';
 import DateGroupedPosts from '../components/DateGroupedPosts';
 import RecentPosts from '../components/RecentPosts';
 import EnhancedTagFilter from '../components/EnhancedTagFilter';
@@ -61,10 +63,11 @@ export default function Blog() {
   const [showSidebar, setShowSidebar] = useState(false);
 
   useSEO({
-    title: 'Blog - AI Automation & Business Intelligence | Naqash Thaheem',
-    description: 'Expert insights on AI automation, CRM integration, Power BI dashboards, and business process optimization from Technical Project Manager Naqash Thaheem.',
-    keywords: ['AI automation', 'CRM integration', 'Power BI', 'business intelligence', 'workflow automation', 'n8n', 'Zoho CRM', 'systems analysis', 'UAE tech'],
-    url: '/blog'
+    title: pageMeta.blog.title,
+    description: pageMeta.blog.description,
+    keywords: pageMeta.blog.keywords,
+    url: pageMeta.blog.path,
+    jsonLd: [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Blog', path: pageMeta.blog.path }])],
   });
 
   // Debounce search input
@@ -265,8 +268,8 @@ export default function Blog() {
   return (
     <div className="bg-gray-50 min-h-screen pb-16">
       <PageHero
-        title="Blog"
-        lead="Guides on automation, AI, SEO, websites, CRM and data."
+        title={pageHeroes.blog.title}
+        lead={pageHeroes.blog.lead}
         breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Blog' }]}
       />
       <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-6 lg:px-8 py-10">
