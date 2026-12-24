@@ -4,12 +4,13 @@ import { Link } from 'react-router-dom';
 import {
   Bot, Braces, Calendar, Clock, Cloud, Code2, Database, FileText, Globe, Image, Mail, MessageCircle, Search, Server, Sheet, Users, Webhook, Workflow, Wrench, type LucideIcon,
 } from 'lucide-react';
+import { artSrcSet } from '../../data/pageMeta';
 import type { Service } from '../../data/services';
 import { ArrowRight } from './ui';
 import { art } from './visualData';
 
 export function Picture({ name, className = '' }: { name: string; className?: string }) {
-  return <img src={art(name)} alt="" width={1200} height={675} loading="lazy" decoding="async" className={`aspect-video w-full object-cover ${className}`} />;
+  return <img srcSet={artSrcSet(art(name))} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, calc(100vw - 2.5rem)" src={art(name)} alt="" width={1200} height={675} loading="lazy" decoding="async" className={`aspect-video w-full object-cover ${className}`} />;
 }
 
 const tones = ['bg-blue-100 text-blue-800', 'bg-amber-100 text-amber-900', 'bg-orange-100 text-orange-900', 'bg-emerald-100 text-emerald-900', 'bg-sky-100 text-sky-900'];

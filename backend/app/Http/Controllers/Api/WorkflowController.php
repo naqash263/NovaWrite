@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Workflow;
 use App\Models\WorkflowCategory;
+use App\Support\HtmlCleaner;
 use Illuminate\Http\Request;
 
 class WorkflowController extends Controller
@@ -133,6 +134,16 @@ class WorkflowController extends Controller
 
         if ($request->has('paginate') && $request->paginate) {
             return $query->paginate($perPage);
+        }
+
+        // The list page shows cards; the long texts are only on the workflow's own page
+        if ($request->input('view') === 'cards') {
+            return response()->json($query->get()->map(fn (Workflow $workflow) => [
+                ...$workflow->only(['id', 'title', 'slug', 'tools', 'estimated_time', 'difficulty', 'is_premium', 'published_at', 'created_at']),
+                'summary' => HtmlCleaner::summary($workflow->summary ?: $workflow->description, 200),
+                'category' => $workflow->category?->only(['id', 'name']),
+                'files' => $workflow->files->take(1)->map(fn ($file) => ['id' => $file->id, 'display_name' => $file->display_name, 'file' => $file->file?->only(['name'])])->values(),
+            ]));
         }
 
         $workflows = $query->get();

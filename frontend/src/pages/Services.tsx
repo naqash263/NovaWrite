@@ -2,8 +2,8 @@ import { useSEO } from '../utils/seo';
 import { pageMeta } from '../data/pageMeta';
 import { services } from '../data/services';
 import { businessSchema, breadcrumbSchema, itemListSchema } from '../utils/schema';
-import { art } from '../components/site/visualData';
-import { Section, SectionHeading, PageHero, ServiceDirectory, CtaBand, FlowSteps } from '../components/site/ui';
+import { ListHero } from '../components/site/ListHero';
+import { Section, SectionHeading, ServiceDirectory, CtaBand, FlowSteps } from '../components/site/ui';
 
 export default function Services() {
   useSEO({
@@ -26,13 +26,7 @@ export default function Services() {
 
   return (
     <div className="bg-white text-slate-900">
-      <PageHero
-        title="Services: build it, grow it, run it"
-        picture={art('service-web-development')}
-        pictureOnPhone
-        lead="Websites, apps, AI, marketing and testing. One person plans the work and checks it before you see it."
-        breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Services' }]}
-      />
+      <ListHero page="services" />
 
       <Section labelledBy="services-heading">
         <h2 id="services-heading" className="sr-only">

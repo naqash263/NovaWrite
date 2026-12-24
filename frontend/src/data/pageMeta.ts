@@ -83,11 +83,17 @@ export const pageMeta = {
 /** What happens after a message, on the contact page. */
 export const contactSteps = ['You send a few lines', 'I reply with questions or ideas', 'You get a clear first step'];
 
+/** Desk pictures (scripts/site-art) also exist 720 pixels wide, for phones and cards. */
+export const artSrcSet = (src: string) => (src.startsWith('/images/art/') ? `${src.replace('/art/', '/art/720/')} 720w, ${src} 1200w` : undefined);
+/** How wide a page's top picture is shown; the preload in scripts/prerender.mjs must say the same. */
+export const heroPictureSizes = '(min-width: 1024px) 600px, calc(100vw - 2.5rem)';
+
 /** Heading and intro of the list pages, shared by the React page and its prerendered copy. */
 export const pageHeroes = {
   contact: { title: 'Tell me about your project', lead: 'Say what you need in a few lines. I reply by email.' },
-  projects: { title: 'My Projects', lead: 'Client work and my own products in web development, AI automation and business systems.' },
+  projects: { title: 'My Projects', lead: 'Client work and my own products in web development, AI automation and business systems.', name: 'Projects', picture: '/images/art/service-saas-product-development.webp' },
+  services: { title: 'Services: build it, grow it, run it', lead: 'Websites, apps, AI, marketing and testing. One person plans the work and checks it before you see it.', name: 'Services', picture: '/images/art/service-web-development.webp' },
   blog: { title: 'Blog', lead: 'Guides on automation, AI, SEO, websites, CRM and data.' },
-  workflows: { title: 'Automation Workflows', lead: 'Ready-made n8n and automation examples you can read, download and adapt.' },
+  workflows: { title: 'Automation Workflows', lead: 'Ready-made n8n and automation examples you can read, download and adapt.', name: 'Workflow Templates', picture: '/images/art/workflows.webp' },
   community: { title: 'IT Community Forum', lead: 'Real technical problems and how they were solved. Search, or ask your own question.' },
 };

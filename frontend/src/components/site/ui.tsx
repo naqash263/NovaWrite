@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { serviceGroups, services, type Service } from '../../data/services';
 import type { CaseStudy } from '../../data/caseStudies';
+import { artSrcSet, heroPictureSizes } from '../../data/pageMeta';
 import { ServiceTile } from './visual';
 
 export function Container({ children, className = '' }: { children: ReactNode; className?: string }) {
@@ -275,11 +276,14 @@ export function PageHero({
         {picture && (
           <div className={`[perspective:1400px] lg:mt-0 lg:block ${pictureOnPhone ? 'mt-8' : 'hidden'}`} aria-hidden="true">
             <img
+              srcSet={artSrcSet(picture)}
+              sizes={artSrcSet(picture) && heroPictureSizes}
               src={picture}
               alt=""
               width={1200}
               height={675}
               loading={pictureOnPhone ? 'eager' : 'lazy'}
+              fetchPriority={pictureOnPhone ? 'high' : undefined}
               decoding="async"
               className="settle-fade w-full max-w-none rounded-xl shadow-2xl ring-1 ring-white/15 lg:w-[118%] lg:[transform:rotateY(-18deg)_rotateX(5deg)]"
             />

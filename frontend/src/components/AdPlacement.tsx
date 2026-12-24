@@ -6,11 +6,47 @@ interface AdPlacementProps {
   className?: string;
 }
 
+// Different ad formats for different positions
+function adConfig(position: AdPlacementProps['position']) {
+  switch (position) {
+    case 'sidebar':
+      return {
+        adFormat: 'vertical' as const,
+        fullWidthResponsive: true,
+        style: { minHeight: '600px' }
+      };
+    case 'header':
+    case 'footer':
+      return {
+        adFormat: 'horizontal' as const,
+        fullWidthResponsive: true,
+        style: { minHeight: '90px' }
+      };
+    case 'between-posts':
+      return {
+        adFormat: 'rectangle' as const,
+        fullWidthResponsive: true,
+        style: { minHeight: '280px', margin: '20px 0' }
+      };
+    default:
+      // In-content units usually render 250–280px tall on mobile; reserve it to avoid layout shift
+      // (index.css collapses the box again if AdSense reports the slot as unfilled).
+      return {
+        adFormat: 'auto' as const,
+        fullWidthResponsive: true,
+        style: { minHeight: '250px' }
+      };
+  }
+}
+
 /**
  * Pre-configured AdSense placements with optimal positioning
  */
 export default function AdPlacement({ position, className = '' }: AdPlacementProps) {
   const { isEnabled, getSlot, settings, isLoading } = useAdSenseSettings();
+
+  // Keep the ad's place until we know whether there is one, so the page does not jump
+  if (isLoading && position) return <div className={`ad-placement ad-placement-${position} ${className}`} style={{ minHeight: adConfig(position).style.minHeight }} aria-hidden="true" />;
 
   // Safety check: if position is undefined, return null
   if (!position) {
@@ -84,40 +120,7 @@ export default function AdPlacement({ position, className = '' }: AdPlacementPro
     });
   }
 
-  // Different ad formats for different positions
-  const getAdConfig = () => {
-    switch (position) {
-      case 'sidebar':
-        return {
-          adFormat: 'vertical' as const,
-          fullWidthResponsive: true,
-          style: { minHeight: '600px' }
-        };
-      case 'header':
-      case 'footer':
-        return {
-          adFormat: 'horizontal' as const,
-          fullWidthResponsive: true,
-          style: { minHeight: '90px' }
-        };
-      case 'between-posts':
-        return {
-          adFormat: 'rectangle' as const,
-          fullWidthResponsive: true,
-          style: { minHeight: '280px', margin: '20px 0' }
-        };
-      default:
-        // In-content units usually render 250–280px tall on mobile; reserve it to avoid layout shift
-        // (index.css collapses the box again if AdSense reports the slot as unfilled).
-        return {
-          adFormat: 'auto' as const,
-          fullWidthResponsive: true,
-          style: { minHeight: '250px' }
-        };
-    }
-  };
-
-  const config = getAdConfig();
+  const config = adConfig(position);
 
   // Wrap in container with proper styling
   // Always show in dev mode, or if enabled in production

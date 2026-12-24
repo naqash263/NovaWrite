@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import './index.css'
 import App from './App.tsx'
+import { firstPageReady } from './firstPage'
 
 // The service worker is registered by vite-plugin-pwa's injected registerSW.js.
 
@@ -49,10 +50,17 @@ const queryClient = new QueryClient({
   },
 })
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
-  </StrictMode>,
-)
+// Pages that arrive with their first view keep it until their code is here
+const firstViewShown = document.querySelector('[data-first-view]') ? firstPageReady(window.location.pathname) : null
+
+const start = () =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <QueryClientProvider client={queryClient}>
+        <App />
+      </QueryClientProvider>
+    </StrictMode>,
+  )
+
+if (firstViewShown) void firstViewShown.then(start)
+else start()

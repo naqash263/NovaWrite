@@ -5,7 +5,7 @@
   venv/bin/python scripts/site-art/render.py /tmp/screens [name ...]
 
 Product screens come from public/images/case-studies; the others are example screens. Output is PNG in
-<screens folder>/out; convert to WebP (1200x675) afterwards. Light: Blender's bundled CC0 interiors.
+<screens folder>/out; convert to WebP (1200x675, and 720 wide into art/720) afterwards. Light: Blender's bundled CC0 interiors.
 """
 import math, os, random, sys
 import bpy
