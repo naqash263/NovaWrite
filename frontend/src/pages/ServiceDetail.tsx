@@ -95,9 +95,7 @@ function ServicePage({ slug }: { slug: string }) {
               if (!study) return null;
               return (
                 <li key={ref.caseStudy}>
-                  {study.cover && (
-                    <img src={study.cover} alt="" width={800} height={450} loading="lazy" decoding="async" className="rise aspect-video w-full rounded-xl object-cover" />
-                  )}
+                  <img src={study.cover} alt="" width={800} height={450} loading="lazy" decoding="async" className="rise aspect-video w-full rounded-xl object-cover" />
                   <h3 className="mt-4 font-display text-2xl font-semibold text-slate-900">{study.name}</h3>
                   <p className="font-medium text-blue-700">{ref.platform}</p>
                   <p className="mt-2 max-w-[56ch] text-slate-600">{ref.text}</p>

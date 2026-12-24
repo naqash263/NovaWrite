@@ -138,17 +138,6 @@ export function ServiceDirectory({ headingLevel: Heading = 'h3' }: { headingLeve
   );
 }
 
-/** Client work without public screenshots gets a small drawing of what goes in, what happens and what comes out. */
-const drawnCovers: Record<string, [Service['icon'], Service['icon'], Service['icon']]> = {
-  'villas-olimpia-ai-booking-automation': ['agent', 'ai', 'pm'],
-  'recruitment-one-ai-talent-matching': ['crm', 'aisearch', 'qa'],
-  'ai-proposal-factory': ['saas', 'ai', 'pm'],
-  'ai-event-management-operating-system': ['marketing', 'pm', 'crm'],
-  'website-issue-lead-generation-system': ['web', 'seo', 'agent'],
-  'lead-generation-operating-system': ['seo', 'crm', 'marketing'],
-  'smart-tuition': ['app', 'crm', 'qa'],
-};
-
 export function CaseStudyCard({ study }: { study: CaseStudy }) {
   return (
     <Link
@@ -157,31 +146,20 @@ export function CaseStudyCard({ study }: { study: CaseStudy }) {
       className="group block focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-4"
     >
       <span className="rise block overflow-hidden rounded-xl bg-blue-50">
-        {study.cover ? (
-          <img
-            src={study.cover}
-            alt=""
-            width={800}
-            height={450}
-            loading="lazy"
-            decoding="async"
-            className="aspect-video w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
-          />
-        ) : (
-          <span aria-hidden="true" className="relative flex aspect-video items-center justify-center gap-[7%] bg-blue-800 text-white">
-            <span className="absolute inset-x-[18%] top-1/2 border-t-2 border-dashed border-white/30" />
-            {(drawnCovers[study.slug] ?? (['web', 'ai', 'qa'] as const)).map((icon, i) => (
-              <span key={icon} className={`relative grid aspect-square w-[21%] place-items-center rounded-2xl ${i === 1 ? 'scale-125 bg-signal text-slate-950' : 'bg-blue-900 text-white'}`}>
-                <ServiceIcon icon={icon} className="h-1/2 w-1/2" />
-              </span>
-            ))}
-          </span>
-        )}
+        <img
+          src={study.cover}
+          alt=""
+          width={800}
+          height={450}
+          loading="lazy"
+          decoding="async"
+          className="aspect-video w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
+        />
       </span>
       <h3 className="mt-4 font-display text-xl font-semibold text-slate-900 group-hover:text-blue-700">{study.name}</h3>
       <p className="mt-1 text-slate-600">{study.tagline}</p>
       <p className="mt-2 text-sm text-slate-500">
-        {study.cover ? `${study.industry} · ` : ''}
+        {study.industry} ·{' '}
         {study.stack.slice(0, 3).join(', ')}
       </p>
     </Link>
