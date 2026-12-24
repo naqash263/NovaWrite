@@ -62,6 +62,7 @@ export default function IssueDetail() {
     same_user: any[];
     similar_title: any[];
   } | null>(null);
+  const [underReview, setUnderReview] = useState(false);
   const [loading, setLoading] = useState(true);
   const [upvoting, setUpvoting] = useState(false);
   const [showSolutionModal, setShowSolutionModal] = useState(false);
@@ -75,6 +76,7 @@ export default function IssueDetail() {
     description: issue ? metaDescription(issue.summary, issue.description) : 'View issue details',
     url: issue ? `/community/issues/${issue.slug || issue.id}` : `/community/issues/${id}`,
     type: 'article',
+    ...(underReview && { robots: 'noindex, follow' }),
     publishedTime: issue?.created_at,
     modifiedTime: issue?.updated_at,
     keywords: issue ? [
@@ -107,6 +109,7 @@ export default function IssueDetail() {
       }
       if (response.data.success) {
         setIssue(response.data.data);
+        setUnderReview(response.data.under_review === true);
         // Set related issues if provided
         if (response.data.related_issues) {
           setRelatedIssues(response.data.related_issues);
@@ -383,11 +386,17 @@ export default function IssueDetail() {
                   </>
                 )}
 
+                {underReview && (
+                  <p className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-900">
+                    The answer to this case was taken back because it could not be confirmed. It will return after a check against the official documentation.
+                  </p>
+                )}
+
                 {/* Resolution Notes */}
                 {issue.status === 'resolved' && issue.resolution_notes && !issue.sources?.length && (
                   <div className="mt-6 p-4 bg-green-50 border border-green-200 rounded-lg">
                     <h2 className="text-lg font-semibold text-green-900 mb-2">Solution</h2>
-                    <p className="text-green-800 whitespace-pre-wrap">{issue.resolution_notes}</p>
+                    {issue.resolution_html ? <div className="prose max-w-none break-words" dangerouslySetInnerHTML={{ __html: issue.resolution_html }} /> : <p className="text-green-800 whitespace-pre-wrap">{issue.resolution_notes}</p>}
                     {issue.resolver && (
                       <p className="text-sm text-green-700 mt-2">
                         Marked as solved by {issue.resolver.name} on {issue.resolved_at ? new Date(issue.resolved_at).toLocaleDateString('en-US', {

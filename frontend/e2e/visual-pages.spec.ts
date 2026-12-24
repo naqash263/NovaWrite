@@ -149,3 +149,17 @@ test('a merged community case opens the case that replaced it', async ({ page })
   await expect(page).toHaveURL(/\/community\/issues\/best-case$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Best case' })).toBeVisible();
 });
+
+test('a case shows its corrected answer with code, and an answer taken back shows a note and no index', async ({ page }) => {
+  const base = { status: 'resolved', priority: 'low', labels: [], description: 'It fails', created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z', views_count: 1, upvotes_count: 0, comments_count: 0 };
+  await page.route('**/api/**', (route) => route.fulfill({ json: { success: true, data: [] } }));
+  await page.route('**/api/issues/corrected', (route) => route.fulfill({ json: { success: true, under_review: false, data: { ...base, id: 1, title: 'Corrected case', slug: 'corrected', resolution_notes: 'x', resolution_html: '<h3>Fix</h3><p>Use this:</p><pre><code>docker login\ndocker pull image</code></pre>' } } }));
+  await page.route('**/api/issues/taken-back', (route) => route.fulfill({ json: { success: true, under_review: true, data: { ...base, id: 2, title: 'Old case', slug: 'taken-back', status: 'closed', resolution_notes: null } } }));
+  await page.goto('/community/issues/corrected');
+  await expect(page.locator('pre code')).toContainText('docker login');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /^index/);
+  await page.goto('/community/issues/taken-back');
+  await expect(page.getByText('was taken back')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Solution' })).toHaveCount(0);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
+});

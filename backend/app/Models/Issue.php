@@ -13,6 +13,9 @@ class Issue extends Model
     /** Shown under every researched case; the page (IssueDetail.tsx) says the same. */
     public const RESEARCH_NOTE = 'This case was researched and written with the help of AI from the public sources above. Each source was opened and checked on the day of publishing. Test changes on a copy before you use them on a live system.';
 
+    /** Shown in place of an answer that was taken back; IssueDetail.tsx says the same. */
+    public const REVIEW_NOTE = 'The answer to this case was taken back because it could not be confirmed. It will return after a check against the official documentation.';
+
     protected $fillable = [
         'title',
         'slug',
@@ -131,6 +134,18 @@ class Issue extends Model
     public function mergedInto(): BelongsTo
     {
         return $this->belongsTo(Issue::class, 'merged_into');
+    }
+
+    /** Its answer was found to be faulty: the page stays, without the answer, out of lists and search engines. */
+    public function isUnderReview(): bool
+    {
+        return $this->status === 'closed' && $this->is_locked && ! $this->merged_into;
+    }
+
+    /** What visitors and search engines are shown: no merged cases and none under review. */
+    public function scopeListed($query)
+    {
+        return $query->whereNull('merged_into')->whereNot(fn ($q) => $q->where('status', 'closed')->where('is_locked', true));
     }
 
     /** The case that replaced this one, through later merges too; null when this case was not merged. */
@@ -261,7 +276,7 @@ class Issue extends Model
      */
     public function recalculateCommentsCount(): void
     {
-        $actualCount = $this->comments()->count();
+        $actualCount = $this->comments()->where('is_approved', true)->count();
         $this->update(['comments_count' => max(0, $actualCount)]);
     }
 

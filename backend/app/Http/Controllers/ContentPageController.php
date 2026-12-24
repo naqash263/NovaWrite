@@ -46,7 +46,12 @@ class ContentPageController extends Controller
 
             $template = @file_get_contents($this->frontendPath().'/prerender/blog.html');
 
-            return $this->html($template === false ? $shell : $this->fill($template, $this->page($type, $record)));
+            $html = $template === false ? $shell : $this->fill($template, $this->page($type, $record));
+            if ($record instanceof Issue && $record->isUnderReview()) {
+                $html = $this->replaceMeta($html, 'name', 'robots', 'noindex, follow');
+            }
+
+            return $this->html($html);
         } catch (Throwable $e) {
             // The app can still load the page itself
             report($e);
@@ -155,6 +160,7 @@ class ContentPageController extends Controller
             'body' => $this->section('Quick answer', $this->paragraph($issue->summary))
                 .$this->section($sources ? 'The problem' : 'Issue Description', HtmlCleaner::article($issue->description))
                 .$this->section('Solution', HtmlCleaner::article($solved))
+                .($issue->isUnderReview() ? '<p>'.e(Issue::REVIEW_NOTE).'</p>' : '')
                 .$this->section('Sources', $list === '' ? '' : '<ol>'.$list.'</ol><p>'.e(Issue::RESEARCH_NOTE).'</p>'),
         ];
     }
