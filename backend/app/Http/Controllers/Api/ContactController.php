@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Services\EmailService;
+use App\Services\LeadNotifier;
 use App\Services\ContactAiService;
 use App\Models\Contact;
 use Illuminate\Http\Request;
@@ -14,12 +14,12 @@ use Illuminate\Support\Facades\Schema;
 
 class ContactController extends Controller
 {
-    protected $emailService;
+    protected $leads;
     protected $aiService;
 
-    public function __construct(EmailService $emailService, ContactAiService $aiService)
+    public function __construct(LeadNotifier $leads, ContactAiService $aiService)
     {
-        $this->emailService = $emailService;
+        $this->leads = $leads;
         $this->aiService = $aiService;
     }
 
@@ -70,56 +70,7 @@ class ContactController extends Controller
                 'user_agent' => $request->userAgent(),
             ] + self::sourceAttribute($request->source));
 
-            // Prepare email variables for N8n
-            $variables = [
-                'contact_name' => $contact->name,
-                'contact_email' => $contact->email,
-                'contact_phone' => $contact->phone ?? 'Not provided',
-                'contact_company' => $contact->company ?? 'Not provided',
-                'contact_subject' => $contact->subject,
-                'contact_message' => $contact->message,
-                'inquiry_type' => ucfirst($contact->inquiry_type),
-                'submission_date' => $contact->created_at->format('F j, Y \a\t g:i A'),
-                'app_name' => config('app.name'),
-                'app_url' => config('app.url'),
-                'contact_id' => $contact->id,
-            ];
-
-            // Add file information if attached
-            if ($contact->file_id && $contact->file) {
-                $variables['file_name'] = $contact->file->name;
-                $variables['file_url'] = $contact->file->url ?? '';
-            }
-
-            // Send email to admin via N8n
-            $emailSent = $this->emailService->sendTemplateEmail(
-                'contact_form',
-                $variables,
-                config('mail.from.address', 'contact@naqashthaheem.com'),
-                config('mail.from.name', 'Naqash Thaheem')
-            );
-
-            // Send auto-reply to user via N8n
-            $autoReplySent = $this->emailService->sendTemplateEmail(
-                'contact_form_auto_reply',
-                [
-                    'user_name' => $contact->name,
-                    'user_email' => $contact->email,
-                    'app_name' => config('app.name'),
-                    'app_url' => config('app.url'),
-                    'support_email' => config('mail.from.address', 'contact@naqashthaheem.com'),
-                    'current_year' => date('Y'),
-                ],
-                $contact->email,
-                $contact->name
-            );
-
-            Log::info('Contact form submitted', [
-                'contact_id' => $contact->id,
-                'email' => $contact->email,
-                'email_sent' => $emailSent,
-                'auto_reply_sent' => $autoReplySent,
-            ]);
+            $this->leads->notifyAfterResponse($contact);
 
             return response()->json([
                 'success' => true,

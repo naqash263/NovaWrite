@@ -294,7 +294,7 @@ export default function Contact() {
     setSubmitStatus({ type: null, message: '' });
 
     try {
-      const response = await apiClient.post('/contact', { ...formData, source: leadSource });
+      const response = await apiClient.post('/contact', { ...formData, source: leadSource }, { timeout: 30000 });
       trackLead('contact', { inquiry_type: formData.inquiry_type, lead_source: leadSource });
       setSubmitStatus({
         type: 'success',
@@ -324,7 +324,7 @@ export default function Contact() {
     } catch (error: any) {
       setSubmitStatus({
         type: 'error',
-        message: error.response?.data?.message || error.response?.data?.errors?.[Object.keys(error.response.data.errors || {})[0]]?.[0] || 'Something went wrong. Please try again.'
+        message: error.response?.data?.message || error.response?.data?.errors?.[Object.keys(error.response.data.errors || {})[0]]?.[0] || 'Your message could not be sent. Please email contact@naqashthaheem.com instead.'
       });
     } finally {
       setIsSubmitting(false);

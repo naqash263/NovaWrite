@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Contact;
 use App\Models\N8nConfiguration;
+use App\Services\LeadNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
@@ -72,9 +73,11 @@ class BookingController extends Controller
             Log::error('Booking could not be stored', ['service' => $request->service_name, 'error' => $e->getMessage()]);
         }
 
-        $forwarded = $this->forwardToN8n($request);
-
-        if (!$contact && !$forwarded) {
+        if ($contact) {
+            // The request is safe, so the visitor does not wait for emails or n8n
+            app(LeadNotifier::class)->notifyAfterResponse($contact);
+            app()->terminating(fn () => $this->forwardToN8n($request));
+        } elseif (!$this->forwardToN8n($request)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unable to submit your request right now. Please email contact@naqashthaheem.com.',
@@ -119,7 +122,8 @@ class BookingController extends Controller
                         'source' => 'website_booking_form',
                     ],
                 ],
-                'timeout' => $config->webhook_timeout ?? 30,
+                'timeout' => min(15, (int) $config->webhook_timeout ?: 15),
+                'connect_timeout' => 5,
                 'headers' => ['Content-Type' => 'application/json', 'Accept' => 'application/json'],
             ]);
 

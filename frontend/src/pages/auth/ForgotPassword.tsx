@@ -22,8 +22,8 @@ export default function ForgotPassword() {
       setSuccess(true);
     } catch (err: any) {
       setError(
-        err.response?.data?.message || 
-        'Failed to send reset email. Please try again.'
+        err.response?.data?.message ||
+        (err.response?.status === 422 ? 'No account uses this email address.' : 'The reset email could not be sent. Please try again.')
       );
     } finally {
       setLoading(false);
@@ -41,7 +41,7 @@ export default function ForgotPassword() {
               </svg>
             </div>
             <h1 className="text-3xl font-bold text-gray-900 mb-2">Check Your Email</h1>
-            <p className="text-gray-600">We've sent a password reset link to <strong>{email}</strong></p>
+            <p className="text-gray-600">We are sending a password reset link to <strong>{email}</strong></p>
           </div>
 
           <div className="bg-white rounded-2xl shadow-xl p-8 text-center">
@@ -50,7 +50,7 @@ export default function ForgotPassword() {
                 Please check your email and click the reset link to create a new password.
               </p>
               <p className="text-sm text-gray-500">
-                The link will expire in 1 hour for security reasons.
+                The link works for 24 hours. If it is not in your inbox in a few minutes, check your spam folder.
               </p>
             </div>
 

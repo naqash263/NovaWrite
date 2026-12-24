@@ -16,6 +16,7 @@ on:
         - fix-encryption-keys
         - run-migrations-only
         - check-migration-status
+        - check-email
 
 jobs:
   database-management:
@@ -55,6 +56,11 @@ jobs:
           fi
           
           case "${{ github.event.inputs.action }}" in
+            "check-email")
+              echo -e "${BLUE}📧 Sending test emails to the site owner...${NC}"
+              (cd ~/naqashthaheem.com/public_html/api && php artisan email:check)
+              ;;
+              
             "check-permissions")
               echo -e "${BLUE}🔍 Checking database permissions...${NC}"
               bash ~/naqashthaheem.com/scripts/db-psql.sh -c "

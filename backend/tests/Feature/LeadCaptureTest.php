@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\ApiToken;
 use App\Models\Contact;
 use App\Models\User;
+use App\Services\DirectMailer;
 use App\Services\EmailService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -75,6 +76,7 @@ class LeadCaptureTest extends TestCase
         ApiToken::create(['user_id' => $admin->id, 'name' => 'test', 'token' => $this->adminToken]);
         ApiToken::create(['user_id' => $member->id, 'name' => 'test', 'token' => $this->memberToken]);
 
+        $this->mock(DirectMailer::class, fn ($mock) => $mock->shouldReceive('send')->andReturn('server'));
         $this->mock(EmailService::class, fn ($mock) => $mock->shouldReceive('sendTemplateEmail')->andReturn(false));
     }
 
