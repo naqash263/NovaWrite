@@ -5,6 +5,8 @@ import { breadcrumbSchema, faqSchema, itemListSchema } from '../utils/schema';
 import { allTools, hubs, toolPath, toolsInHub, type ToolHub } from '../data/tools';
 import { careerTools } from '../data/careerTools';
 import { Container, FaqList, PageHero, ArrowRight } from '../components/site/ui';
+import { Picture } from '../components/site/visual';
+import { art } from '../components/site/visualData';
 import AdPlacement from '../components/AdPlacement';
 
 const popularSlugs = [
@@ -61,7 +63,9 @@ export default function Resources() {
       <PageHero
         eyebrow={`${total} free tools`}
         title="Free Online Tools & Career Resources"
-        lead="Practical, tested tools for documents, images, development, conversions, AI writing and your career. No signup, no watermarks, and most tools run entirely in your browser."
+        lead="For documents, images, code, conversions, AI writing and your career. No signup and no watermarks."
+        picture={art('tools-utility')}
+        pictureOnPhone
         breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Resources' }]}
       />
 
@@ -78,14 +82,20 @@ export default function Resources() {
                   <Link
                     to={`/resources/${h}`}
                     data-testid="hub-card"
-                    className="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg"
+                    className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200 transition-shadow hover:shadow-lg"
                   >
+                    <Picture name={h === 'utility-tools' ? 'tools-utility' : h === 'conversion-tools' ? 'tools-conversion' : 'tools-ai'} />
+                    <span className="flex flex-1 flex-col p-6">
                     <span className="text-sm font-medium text-blue-700">{tools.length} tools</span>
                     <span className="mt-1 text-xl font-semibold text-slate-900 group-hover:text-blue-700">{hubs[h].name}</span>
-                    <span className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{hubs[h].intro}</span>
-                    <span className="mt-4 text-sm text-slate-500">{tools.slice(0, 4).map((t) => t.name).join(' · ')}</span>
+                    <span className="mt-3 flex gap-2 text-2xl" aria-hidden="true">
+                      {tools.slice(0, 6).map((t) => (
+                        <span key={t.slug}>{t.icon}</span>
+                      ))}
+                    </span>
                     <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-blue-700">
                       Browse {hubs[h].name.toLowerCase()} <ArrowRight />
+                    </span>
                     </span>
                   </Link>
                 </li>
@@ -102,11 +112,11 @@ export default function Resources() {
           <h2 id="popular-heading" className="mb-5 text-2xl font-semibold tracking-tight">
             Popular tools
           </h2>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {popular.map((tool) => (
               <li key={tool.slug}>
-                <Link to={toolPath(tool)} className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 transition hover:border-blue-300">
-                  <span className="text-xl" aria-hidden="true">
+                <Link to={toolPath(tool)} className="flex h-full flex-col items-center gap-3 rounded-2xl bg-white px-3 py-5 text-center ring-1 ring-slate-200 transition-shadow hover:shadow-md">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-3xl" aria-hidden="true">
                     {tool.icon}
                   </span>
                   <span className="font-medium text-slate-800">{tool.name}</span>
@@ -116,24 +126,29 @@ export default function Resources() {
           </ul>
         </section>
 
-        <section aria-labelledby="career-heading" className="mt-12">
-          <h2 id="career-heading" className="mb-2 text-2xl font-semibold tracking-tight">
-            Career tools
-          </h2>
-          <p className="mb-5 text-slate-600">Build your CV, prepare for interviews and plan your next career move.</p>
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <section aria-labelledby="career-heading" className="mt-12 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center">
+          <div>
+            <Picture name="tools-career" className="rise rounded-2xl" />
+            <h2 id="career-heading" className="mt-5 text-2xl font-semibold tracking-tight">
+              Career tools
+            </h2>
+            <p className="mt-1 text-slate-600">Build your CV, prepare for interviews and plan your next step.</p>
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2">
             {careerTools.map((tool) => (
               <li key={tool.slug}>
                 <Link
                   to={`/resources/${tool.slug}`}
                   data-testid="career-card"
-                  className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-md"
+                  className="flex h-full items-center gap-4 rounded-2xl bg-white p-4 ring-1 ring-slate-200 transition-shadow hover:shadow-md"
                 >
-                  <span className="text-2xl" aria-hidden="true">
+                  <span className="flex h-12 w-12 flex-none items-center justify-center rounded-xl bg-orange-100 text-2xl" aria-hidden="true">
                     {tool.icon}
                   </span>
-                  <span className="mt-3 font-semibold text-slate-900">{tool.name}</span>
-                  <span className="mt-1 text-sm leading-relaxed text-slate-600">{tool.summary}</span>
+                  <span>
+                    <span className="block font-semibold text-slate-900">{tool.name}</span>
+                    <span className="mt-0.5 line-clamp-2 text-sm text-slate-600">{tool.summary}</span>
+                  </span>
                 </Link>
               </li>
             ))}

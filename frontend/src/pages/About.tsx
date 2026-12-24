@@ -1,8 +1,15 @@
 import { useSEO } from '../utils/seo';
 import { pageMeta } from '../data/pageMeta';
 import { profile, backgroundPillars, processSteps, skillGroups, deliveryPrinciples, industries } from '../data/profile';
+import { Boxes, Bot, Building2, ClipboardList, Code2, Compass, FileText, FlaskConical, GraduationCap, Megaphone, Rocket, Search, ShieldCheck, Smartphone, Cloud, BarChart3, Flag, PencilRuler } from 'lucide-react';
+import { Fold, IconTile, Picture } from '../components/site/visual';
+import { art } from '../components/site/visualData';
 import { personSchema, breadcrumbSchema } from '../utils/schema';
 import { Section, SectionHeading, PageHero, CheckList, Tags, CtaBand } from '../components/site/ui';
+
+const pillarIcons = [ClipboardList, Code2, Bot, ShieldCheck, Building2, Search];
+const stepIcons = [Compass, FileText, ClipboardList, PencilRuler, Code2, FlaskConical, Rocket, GraduationCap, Flag];
+const skillIcons = [ClipboardList, Bot, Smartphone, Megaphone, Search, Boxes, ShieldCheck, Code2, Cloud, BarChart3];
 
 export default function About() {
   useSEO({
@@ -23,8 +30,9 @@ export default function About() {
     <div className="bg-white text-slate-900">
       <PageHero
         title="Business + Project Management + Technology + Quality"
-        picture="/images/case-studies/cloudpos4u-kitchen-display.webp"
-        lead={`${profile.summary} ${profile.shortVersion}`}
+        picture={art('service-technical-project-management')}
+        pictureOnPhone
+        lead={profile.shortVersion}
         breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'About' }]}
       />
 
@@ -33,17 +41,9 @@ export default function About() {
           <div>
             <SectionHeading id="about-me-heading" title="From initial requirements through deployment" />
             <div className="space-y-4 text-lg leading-relaxed text-slate-600">
-              <p>
-                I am a technology and project management professional with experience managing and implementing digital solutions from initial
-                requirements through deployment.
-              </p>
               {profile.intro.map((p) => (
                 <p key={p}>{p}</p>
               ))}
-              <p>
-                This combination allows me to communicate with both business stakeholders and technical teams while keeping the project focused on
-                measurable business outcomes.
-              </p>
             </div>
           </div>
           <aside className="rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-8" aria-labelledby="positioning-heading">
@@ -74,39 +74,46 @@ export default function About() {
         <SectionHeading
           id="background-heading"
           title="Disciplines usually handled by different people"
-          intro="My background combines several disciplines, which is what lets me take a project from business problem to production."
+          intro="One person who can take a project from business problem to production."
         />
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {backgroundPillars.map((pillar) => (
-            <div key={pillar.title} className="rounded-2xl border border-slate-200 bg-white p-6">
-              <h3 className="font-semibold text-slate-900">{pillar.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">{pillar.text}</p>
+          {backgroundPillars.map((pillar, i) => (
+            <div key={pillar.title} className="rise flex gap-4 rounded-2xl bg-white p-6 ring-1 ring-slate-200">
+              <IconTile icon={pillarIcons[i % pillarIcons.length]} tone={i} className="h-14 w-14" />
+              <div>
+                <h3 className="font-display text-lg font-semibold text-slate-900">{pillar.title}</h3>
+                <p className="mt-1 line-clamp-3 text-sm leading-relaxed text-slate-600">{pillar.text}</p>
+              </div>
             </div>
           ))}
         </div>
       </Section>
 
       <Section id="process" labelledBy="method-heading">
-        <SectionHeading
-          id="method-heading"
-          title="Project methodology"
-          intro="A structured lifecycle, combining traditional project management discipline with Agile execution where appropriate."
-        />
-        <ol className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {processSteps.map((s) => (
-            <li key={s.step} className="rounded-2xl border border-slate-200 bg-white p-6">
-              <div className="flex items-baseline gap-3">
-                <span className="font-mono text-sm font-semibold text-blue-700">{s.step}</span>
-                <h3 className="text-lg font-semibold text-slate-900">{s.title}</h3>
+        <div className="mb-10 grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
+          <Picture name="method" className="rise rounded-2xl" />
+          <div className="[&>div]:mb-0">
+            <SectionHeading id="method-heading" title="Project methodology" intro="Nine clear steps, with Agile delivery where it helps. Open a step to see what it covers." />
+          </div>
+        </div>
+        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {processSteps.map((s, i) => (
+            <li key={s.step} className="rise rounded-2xl p-5 ring-1 ring-slate-200">
+              <div className="flex items-center gap-4">
+                <IconTile icon={stepIcons[i % stepIcons.length]} tone={i} />
+                <h3 className="font-display text-xl font-semibold text-slate-900">
+                  <span className="text-slate-400">{Number(s.step)}.</span> {s.title}
+                </h3>
               </div>
-              <p className="mt-3 text-base font-semibold text-slate-500">{s.verb}</p>
-              <ul className="mt-2 flex flex-wrap gap-1.5">
+              <Fold label={s.verb}>
+              <ul className="flex flex-wrap gap-1.5">
                 {s.items.map((item) => (
                   <li key={item} className="rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-700">
                     {item}
                   </li>
                 ))}
               </ul>
+              </Fold>
             </li>
           ))}
         </ol>
@@ -114,10 +121,14 @@ export default function About() {
 
       <Section tone="muted" labelledBy="skills-heading">
         <SectionHeading id="skills-heading" title="Technical skills" />
-        <div className="grid gap-5 md:grid-cols-2">
-          {skillGroups.map((group) => (
-            <div key={group.title} className="rounded-2xl border border-slate-200 bg-white p-6">
-              <h3 className="mb-4 font-semibold text-slate-900">{group.title}</h3>
+        <div className="grid items-start gap-4 sm:grid-cols-2">
+          {skillGroups.map((group, i) => (
+            <div key={group.title} className="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
+              <div className="flex items-center gap-4">
+                <IconTile icon={skillIcons[i % skillIcons.length]} tone={i} />
+                <h3 className="font-display text-lg font-semibold text-slate-900">{group.title}</h3>
+              </div>
+              <Fold label={`${group.skills.length} skills`}>
               <ul className="flex flex-wrap gap-1.5" aria-label={`${group.title} skills`}>
                 {group.skills.map((skill) => (
                   <li key={skill} className="rounded-md border border-slate-200 px-2 py-1 text-xs text-slate-700">
@@ -125,6 +136,7 @@ export default function About() {
                   </li>
                 ))}
               </ul>
+              </Fold>
             </div>
           ))}
         </div>
