@@ -87,33 +87,15 @@ class AuthController extends Controller
         $verificationToken = $user->generateEmailVerificationToken();
         $verificationUrl = config('app.url') . '/verify-email?token=' . $verificationToken . '&email=' . urlencode($user->email);
 
-        // Send verification email via N8n
-        try {
-            $emailService = app(\App\Services\EmailService::class);
-            $userType = $user->isAdmin() ? 'admin' : 'user';
-            $result = $emailService->sendEmailVerificationEmail($user, $verificationUrl, $userType);
-            
-            if ($result) {
-                Log::info("Verification email sent to new user via N8n", ['user_email' => $user->email]);
-            } else {
-                Log::warning("Verification email failed to send via N8n", ['user_email' => $user->email]);
+        app()->terminating(function () use ($user, $verificationUrl) {
+            try {
+                $emails = app(\App\Services\EmailService::class);
+                $emails->sendEmailVerificationEmail($user, $verificationUrl, $user->isAdmin() ? 'admin' : 'user');
+                $emails->sendWelcomeEmail($user);
+            } catch (\Throwable $e) {
+                report($e);
             }
-        } catch (\Exception $e) {
-            // Log error but don't fail registration
-            Log::error('Failed to send verification email via N8n: ' . $e->getMessage(), [
-                'user_email' => $user->email,
-                'trace' => $e->getTraceAsString()
-            ]);
-        }
-
-        // Send welcome email directly
-        try {
-            $emailService = app(\App\Services\EmailService::class);
-            $emailService->sendWelcomeEmail($user);
-            Log::info("Welcome email sent to new user", ['user_email' => $user->email]);
-        } catch (\Exception $e) {
-            Log::error('Failed to send welcome email: ' . $e->getMessage());
-        }
+        });
 
         return response()->json([
             'success' => true,
@@ -320,34 +302,18 @@ class AuthController extends Controller
 
         $resetUrl = config('app.url') . '/reset-password?token=' . $token . '&email=' . urlencode($user->email);
 
-        // Send email directly without using queue system
-        try {
-            Log::info("Sending password reset email directly", [
-                'user_email' => $user->email,
-                'reset_url' => $resetUrl
-            ]);
-            
-            $emailService = app(\App\Services\EmailService::class);
-            $success = $emailService->sendPasswordResetEmail($user, $resetUrl);
-            
-            if ($success) {
-                Log::info("Password reset email sent successfully", [
-                    'user_email' => $user->email
-                ]);
-            } else {
-                Log::error("Failed to send password reset email", [
-                    'user_email' => $user->email
-                ]);
+        app()->terminating(function () use ($user, $resetUrl) {
+            try {
+                if (!app(\App\Services\EmailService::class)->sendPasswordResetEmail($user, $resetUrl)) {
+                    Log::error('Password reset email was not sent', ['user_id' => $user->id]);
+                }
+            } catch (\Throwable $e) {
+                report($e);
             }
-        } catch (\Exception $e) {
-            Log::error("Error sending password reset email: " . $e->getMessage(), [
-                'user_email' => $user->email,
-                'exception' => $e->getTraceAsString()
-            ]);
-        }
+        });
 
         return response()->json([
-            'message' => 'Password reset email sent successfully!',
+            'message' => 'We are sending you a link to choose a new password. It works for 24 hours. Check your spam folder if it is not in your inbox in a few minutes.',
         ], 200);
     }
 

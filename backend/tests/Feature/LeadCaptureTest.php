@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\ApiToken;
 use App\Models\Contact;
 use App\Models\User;
+use App\Services\DirectMailer;
 use App\Services\EmailService;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -75,6 +76,7 @@ class LeadCaptureTest extends TestCase
         ApiToken::create(['user_id' => $admin->id, 'name' => 'test', 'token' => $this->adminToken]);
         ApiToken::create(['user_id' => $member->id, 'name' => 'test', 'token' => $this->memberToken]);
 
+        $this->mock(DirectMailer::class, fn ($mock) => $mock->shouldReceive('send')->andReturn('server'));
         $this->mock(EmailService::class, fn ($mock) => $mock->shouldReceive('sendTemplateEmail')->andReturn(false));
     }
 
@@ -97,6 +99,12 @@ class LeadCaptureTest extends TestCase
         $contact = Contact::first();
         $this->assertSame('tool:json-formatter', $contact->source);
         $this->assertSame('consultation', $contact->inquiry_type);
+    }
+
+    public function test_automated_submissions_are_dropped(): void
+    {
+        $this->postJson('/api/contact', $this->contactPayload(['website' => 'http://spam.example']))->assertCreated();
+        $this->assertSame(0, Contact::count());
     }
 
     public function test_booking_is_stored_even_when_n8n_is_not_configured(): void

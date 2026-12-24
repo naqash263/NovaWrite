@@ -4,7 +4,6 @@ import { useAuth } from '../hooks/useAuth';
 import { useInstallPrompt } from '../hooks/useInstallPrompt';
 import InstallBanner from './InstallBanner';
 import NotificationSettings from './NotificationSettings';
-import ServiceBookingModal from './ServiceBookingModal';
 import SiteHeader from './site/SiteHeader';
 import SiteFooter from './site/SiteFooter';
 import AdminShell from './admin/AdminShell';
@@ -26,10 +25,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     }
   };
   const [notificationSettingsOpen, setNotificationSettingsOpen] = useState(false);
-  const [bookingModal, setBookingModal] = useState<{ isOpen: boolean; serviceName: string }>({
-    isOpen: false,
-    serviceName: '',
-  });
   const isAdmin = location.pathname.startsWith('/admin');
   const isLoginPage = location.pathname === '/admin/login';
 
@@ -96,7 +91,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         onLogout={() => logout('/')}
         canInstall={canInstall}
         onInstall={handleInstall}
-        onBook={() => setBookingModal({ isOpen: true, serviceName: 'Consultation' })}
       />
 
       <main id="main-content" className="flex-1">{children}</main>
@@ -115,12 +109,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </div>
       )}
 
-      {/* Service Booking Modal */}
-      <ServiceBookingModal
-        isOpen={bookingModal.isOpen}
-        onClose={() => setBookingModal({ isOpen: false, serviceName: '' })}
-        serviceName={bookingModal.serviceName}
-      />
     </div>
   );
 }

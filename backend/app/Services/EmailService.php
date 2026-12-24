@@ -75,7 +75,7 @@ class EmailService
     /**
      * Send email using a template with direct send and status logging
      */
-    public function sendTemplateEmail(string $templateName, array $variables, string $to, ?string $toName = null, ?string $userType = null): bool
+    public function sendTemplateEmail(string $templateName, array $variables, string $to, ?string $toName = null, ?string $userType = null, bool $direct = true): bool
     {
         try {
             // Check if email is unsubscribed
@@ -85,6 +85,11 @@ class EmailService
                     'template' => $templateName
                 ]);
                 return false;
+            }
+
+            // This server first; n8n only when that fails or the template is missing here
+            if ($direct && $this->sendDirect($templateName, $variables, $to, $toName)) {
+                return true;
             }
 
             $config = N8nConfiguration::getActive();
@@ -168,6 +173,42 @@ class EmailService
             }
             return false;
         }
+    }
+
+    private function sendDirect(string $templateName, array $variables, string $to, ?string $toName): bool
+    {
+        try {
+            $template = EmailTemplate::getByName($templateName);
+            if (!$template) {
+                return false;
+            }
+            $html = $template->type === 'html';
+            $email = $template->render($variables);
+            // Values come from visitors: they must not add markup to the message
+            $body = $html ? $template->render(array_map(fn ($value) => is_scalar($value) ? e((string) $value) : '', $variables))['body'] : $email['body'];
+            $route = app(DirectMailer::class)->send($to, $email['subject'], $body, $html);
+        } catch (\Throwable $e) {
+            Log::warning("Direct email failed for template {$templateName}, trying n8n", ['error' => DirectMailer::withoutAddresses($e->getMessage())]);
+            return false;
+        }
+
+        try {
+            EmailQueue::create([
+                'action' => $templateName,
+                'recipient_email' => $to,
+                'recipient_name' => $toName,
+                'details' => ['sent_by' => $route],
+                'max_attempts' => 1,
+                'status' => 'completed',
+                'completed_at' => now(),
+                'attempts' => 1,
+                'provider_name' => $route,
+            ]);
+        } catch (\Throwable $e) {
+            Log::warning('Email record not saved: ' . $e->getMessage());
+        }
+
+        return true;
     }
 
     /**
@@ -284,8 +325,7 @@ class EmailService
     {
         try {
             Log::info("sendPasswordResetEmail called", [
-                'user_email' => $user->email,
-                'reset_url' => $resetUrl
+                'user_email' => $user->email
             ]);
             
             // Check if there's already a pending password reset email for this user in the last 10 minutes

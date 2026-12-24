@@ -73,9 +73,12 @@ export const pageMeta = {
   },
 } satisfies Record<string, PageMeta>;
 
+/** What happens after a message, on the contact page. */
+export const contactSteps = ['You send a few lines', 'I reply with questions or ideas', 'You get a clear first step'];
+
 /** Heading and intro of the list pages, shared by the React page and its prerendered copy. */
 export const pageHeroes = {
-  contact: { title: 'Tell me about your project', lead: 'A website, an app, more enquiries or a process to automate. A few lines are enough to start.' },
+  contact: { title: 'Tell me about your project', lead: 'Say what you need in a few lines. I reply by email.' },
   projects: { title: 'My Projects', lead: 'Client work and my own products in web development, AI automation and business systems.' },
   blog: { title: 'Blog', lead: 'Guides on automation, AI, SEO, websites, CRM and data.' },
   workflows: { title: 'Automation Workflows', lead: 'Ready-made n8n and automation examples you can read, download and adapt.' },

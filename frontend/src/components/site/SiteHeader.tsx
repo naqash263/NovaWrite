@@ -15,7 +15,6 @@ interface SiteHeaderProps {
   onLogout: () => void;
   canInstall: boolean;
   onInstall: (source: string) => void;
-  onBook: () => void;
 }
 
 const moreLinks = [
@@ -39,7 +38,7 @@ function Chevron({ open }: { open: boolean }) {
   );
 }
 
-export default function SiteHeader({ user, onLogout, canInstall, onInstall, onBook }: SiteHeaderProps) {
+export default function SiteHeader({ user, onLogout, canInstall, onInstall }: SiteHeaderProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const [openMenu, setOpenMenu] = useState<Menu>(null);
@@ -293,14 +292,13 @@ export default function SiteHeader({ user, onLogout, canInstall, onInstall, onBo
             </Link>
           )}
 
-          <button
-            type="button"
-            onClick={onBook}
+          <Link
+            to="/contact?source=header"
             className="hidden whitespace-nowrap rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 sm:block"
           >
             <span className="lg:hidden xl:inline">Book a consultation</span>
             <span className="hidden lg:inline xl:hidden">Book a call</span>
-          </button>
+          </Link>
 
           <button
             type="button"
@@ -379,16 +377,13 @@ export default function SiteHeader({ user, onLogout, canInstall, onInstall, onBo
               ))}
             </ul>
             <div className="space-y-2 border-t border-slate-100 pt-4">
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  onBook();
-                }}
-                className="w-full rounded-lg bg-slate-950 px-4 py-3 font-semibold text-white"
+              <Link
+                to="/contact?source=header"
+                onClick={() => setMobileOpen(false)}
+                className="block w-full text-center rounded-lg bg-slate-950 px-4 py-3 font-semibold text-white"
               >
                 Book a consultation
-              </button>
+              </Link>
               {canInstall && (
                 <button type="button" onClick={() => onInstall('mobile_menu')} className="w-full rounded-lg border border-slate-300 px-4 py-3 font-medium text-slate-700">
                   Install app

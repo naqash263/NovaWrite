@@ -49,8 +49,7 @@ test('developer tool shows a service CTA that pre-fills and attributes the enqui
   await expect(page).toHaveURL(/\/contact\?topic=AI%20%26%20Automation&source=tool%3Ajson-formatter$/);
   expect(await events(page, 'cta_click')).toEqual([{ cta: 'tool_service_contact', service: 'ai-automation', tool_slug: 'json-formatter' }]);
 
-  await expect(page.locator('#subject')).toHaveValue('Free consultation: AI & Automation');
-  await expect(page.locator('#inquiry_type')).toHaveValue('consultation');
+  await expect(page.getByRole('radio', { name: 'AI or automation' })).toBeChecked();
 });
 
 test('tools without a matching service (e.g. health calculators) show no CTA', async ({ page }) => {
@@ -72,28 +71,52 @@ test('first button press in a tool sends one tool_use event', async ({ page }) =
   expect(uses[0]).toMatchObject({ tool_slug: 'uuid-generator', tool_hub: 'utility-tools' });
 });
 
-test('contact form sends the lead source and a generate_lead event; guests get a link hint instead of uploads', async ({ page }) => {
+test('contact form sends the lead source and a generate_lead event', async ({ page }) => {
   let posted: Record<string, unknown> | null = null;
   await page.route(
     (url) => url.pathname === '/api/contact',
     async (route) => {
       posted = route.request().postDataJSON();
-      await route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ success: true, message: 'Thanks, I will reply within one business day.' }) });
+      await route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ success: true }) });
     },
   );
   await page.goto('/contact?topic=CRM%20%26%20Business%20Systems&source=tool%3Aloan-calculator');
+  await expect(page.getByRole('radio', { name: 'Something else' })).toBeChecked();
+  await page.getByLabel('Tell me in a few lines').fill('We would like our quotes and reports automated in the CRM.');
+  await page.getByLabel('Name', { exact: true }).fill('Sara Buyer');
+  await page.getByLabel('Email', { exact: true }).fill('sara@example.com');
+  await page.getByRole('button', { name: 'Send message' }).click();
 
-  await expect(page.locator('input[type="file"]')).toHaveCount(0);
-  await expect(page.getByText(/Paste a link \(Google Drive, Dropbox, Loom\)/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Your message has arrived' })).toBeFocused();
+  await expect(page.getByTestId('contact-sent')).toContainText('sara@example.com');
+  expect(posted).toMatchObject({ name: 'Sara Buyer', source: 'tool:loan-calculator', inquiry_type: 'project', subject: 'CRM & Business Systems', phone: null, website: '' });
+  expect(await events(page, 'generate_lead')).toEqual([{ form: 'contact', inquiry_type: 'project', lead_source: 'tool:loan-calculator' }]);
+});
 
-  await page.locator('#name').fill('Sara Buyer');
-  await page.locator('#email').fill('sara@example.com');
-  await page.locator('#message').fill('We would like our quotes and reports automated in the CRM.');
-  await page.getByRole('button', { name: /send message/i }).click();
+test('contact form explains what is missing, keeps the draft and recovers from a failure', async ({ page }) => {
+  await page.goto('/contact');
+  await page.getByRole('button', { name: 'Send message' }).click();
+  for (const text of ['Choose one.', 'Write a few words about what you need.', 'Enter your name.']) await expect(page.getByText(text)).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Website' })).toBeFocused();
 
-  await expect(page.getByText('Thanks, I will reply within one business day.')).toBeVisible();
-  expect(posted).toMatchObject({ source: 'tool:loan-calculator', inquiry_type: 'consultation', subject: 'Free consultation: CRM & Business Systems' });
-  expect(await events(page, 'generate_lead')).toEqual([{ form: 'contact', inquiry_type: 'consultation', lead_source: 'tool:loan-calculator' }]);
+  await page.getByText('Mobile app', { exact: true }).click();
+  await expect(page.getByText('Choose one.')).toHaveCount(0);
+  await page.getByLabel('Tell me in a few lines').fill('An app for our delivery drivers.');
+  await page.getByLabel('Name', { exact: true }).fill('Omar');
+  await page.getByLabel('Email', { exact: true }).fill('omar@');
+  await page.getByLabel('Name', { exact: true }).focus();
+  await expect(page.getByText('Enter an email address like name@example.com.')).toBeVisible();
+  await page.getByLabel('Email', { exact: true }).fill('omar@example.com');
+  await expect(page.getByText('Enter an email address like name@example.com.')).toHaveCount(0);
+
+  await page.reload();
+  await expect(page.getByLabel('Tell me in a few lines')).toHaveValue('An app for our delivery drivers.');
+
+  await page.route((url) => url.pathname === '/api/contact', (route) => route.fulfill({ status: 500, json: { success: false } }));
+  await page.getByText('Mobile app', { exact: true }).click();
+  await page.getByRole('button', { name: 'Send message' }).click();
+  await expect(page.getByText(/Your message was not sent\. Please try again, or email contact@naqashthaheem\.com\./)).toBeVisible();
+  await expect(page.getByLabel('Tell me in a few lines')).toHaveValue('An app for our delivery drivers.');
 });
 
 test('privacy policy discloses advertising cookies and opt-out links', async ({ page }) => {
