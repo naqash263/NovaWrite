@@ -1,7 +1,7 @@
 import { Suspense, lazy } from 'react';
 // Not lazy: the static page already shows its first view, and a loading spinner would replace it
 import Home from './pages/Home';
-import { Projects, Services, Workflows } from './firstPage';
+import { Issues, Projects, Services, Workflows } from './firstPage';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import RouteAnalytics from './components/analytics/RouteAnalytics';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -78,7 +78,6 @@ const CoverLetterGenerator = lazy(() => import('./pages/resources/CoverLetterGen
 const N8nConfigurations = lazy(() => import('./pages/admin/N8nConfigurations'));
 const EmailQueue = lazy(() => import('./pages/admin/EmailQueue'));
 const EmailLogs = lazy(() => import('./pages/admin/EmailLogs'));
-const Issues = lazy(() => import('./pages/community/Issues'));
 const IssueDetail = lazy(() => import('./pages/community/IssueDetail'));
 const CreateIssue = lazy(() => import('./pages/community/CreateIssue'));
 const AdminIssues = lazy(() => import('./pages/admin/Issues'));

@@ -22,13 +22,17 @@ const workflows = firstPage(() => import('./pages/Workflows'));
 const projects = firstPage(() => import('./pages/Projects'));
 const services = firstPage(() => import('./pages/Services'));
 
+const community = firstPage(() => import('./pages/community/Issues'));
+
+export const Issues = community.Page;
 export const Workflows = workflows.Page;
 export const Projects = projects.Page;
 export const Services = services.Page;
 
-const preloads: Record<string, () => Promise<void>> = { '/workflows': workflows.preload, '/projects': projects.preload, '/services': services.preload };
+const preloads: Record<string, () => Promise<void>> = { '/workflows': workflows.preload, '/projects': projects.preload, '/services': services.preload, '/community/issues': community.preload };
 
 /** Resolves when the page at this address can be drawn at once; never fails, React shows errors itself. */
+// eslint-disable-next-line react-refresh/only-export-components
 export async function firstPageReady(pathname: string): Promise<void> {
   try {
     await preloads[pathname.replace(/\/+$/, '')]?.();

@@ -1,15 +1,16 @@
 import React, { useState, useEffect } from 'react';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, ThumbsUp } from 'lucide-react';
-import { ArrowRight, PageHero } from '../../components/site/ui';
+import { CommunityHero } from '../../components/site/ListHero';
 import { IconTile } from '../../components/site/visual';
-import { art, topicIcon } from '../../components/site/visualData';
+import { topicIcon } from '../../components/site/visualData';
 import apiClient from '../../api/axios';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import { useSEO } from '../../utils/seo';
 import { breadcrumbSchema } from '../../utils/schema';
-import { pageHeroes, pageMeta } from '../../data/pageMeta';
+import { pageMeta } from '../../data/pageMeta';
 import AdPlacement from '../../components/AdPlacement';
 
 interface Issue {
@@ -50,29 +51,80 @@ interface IssueCategory {
   issues_count?: number;
 }
 
+interface IssueList {
+  issues: Issue[];
+  pagination: { current_page: number; last_page: number; per_page: number; total: number };
+}
+
+const noPages: IssueList['pagination'] = { current_page: 1, last_page: 1, per_page: 15, total: 0 };
+
 export default function Issues() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [issues, setIssues] = useState<Issue[]>([]);
-  const [categories, setCategories] = useState<IssueCategory[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [categoriesLoading, setCategoriesLoading] = useState(true);
-  const [stats, setStats] = useState<{
-    total: number;
-    open: number;
-    closed: number;
-    resolved: number;
-  } | null>(null);
-  const [search, setSearch] = useState(searchParams.get('search') || '');
-  const [statusFilter, setStatusFilter] = useState(searchParams.get('status') || '');
-  const [priorityFilter, setPriorityFilter] = useState(searchParams.get('priority') || '');
-  const [categoryFilter, setCategoryFilter] = useState(searchParams.get('category_id') || '');
-  const [sortBy, setSortBy] = useState(searchParams.get('sort_by') || 'created_at');
-  const [currentPage, setCurrentPage] = useState(parseInt(searchParams.get('page') || '1'));
-  const [pagination, setPagination] = useState({
-    current_page: 1,
-    last_page: 1,
-    per_page: 15,
-    total: 0,
+  // The address holds the filters, so links, reloads and the back button all work
+  const urlSearch = searchParams.get('search') ?? '';
+  const statusFilter = searchParams.get('status') ?? '';
+  const priorityFilter = searchParams.get('priority') ?? '';
+  const categoryFilter = searchParams.get('category_id') ?? '';
+  const sortBy = searchParams.get('sort_by') ?? 'created_at';
+  const currentPage = Math.max(1, Number(searchParams.get('page')) || 1);
+  const queryClient = useQueryClient();
+
+  const change = (values: Record<string, string>, replace = false) =>
+    setSearchParams(
+      (prev) => {
+        for (const [key, value] of Object.entries(values)) {
+          if (value) prev.set(key, value);
+          else prev.delete(key);
+        }
+        // Another filter starts at its first page
+        if (!('page' in values)) prev.delete('page');
+        return prev;
+      },
+      { replace },
+    );
+
+  // What is typed goes into the address after a short pause
+  const [search, setSearch] = useState(urlSearch);
+  const [knownSearch, setKnownSearch] = useState(urlSearch);
+  if (knownSearch !== urlSearch) {
+    setKnownSearch(urlSearch);
+    if (search.trim() !== urlSearch) setSearch(urlSearch);
+  }
+  useEffect(() => {
+    if (search.trim() === urlSearch) return;
+    const timer = setTimeout(() => change({ search: search.trim() }, true), 400);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
+
+  const listKey = ['community-issues', urlSearch, statusFilter, priorityFilter, categoryFilter, sortBy, currentPage];
+  const { data: list, isLoading: loading } = useQuery({
+    queryKey: listKey,
+    queryFn: async (): Promise<IssueList> => {
+      const params = Object.fromEntries(
+        Object.entries({ view: 'cards', per_page: 15, page: currentPage, search: urlSearch, status: statusFilter, priority: priorityFilter, category_id: categoryFilter, sort_by: sortBy, sort_order: 'desc' }).filter(([, value]) => value !== ''),
+      );
+      const { data } = await apiClient.get('/issues', { params });
+      return { issues: data.data ?? [], pagination: data.pagination ?? noPages };
+    },
+    placeholderData: keepPreviousData,
+    staleTime: 60 * 1000,
+  });
+  const issues = list?.issues ?? [];
+  const pagination = list?.pagination ?? noPages;
+
+  const { data: categories = [], isLoading: categoriesLoading } = useQuery({
+    queryKey: ['community-categories'],
+    queryFn: async () => ((await apiClient.get('/issue-categories')).data.data ?? []) as IssueCategory[],
+    staleTime: 5 * 60 * 1000,
+  });
+  const { data: stats } = useQuery({
+    queryKey: ['community-stats'],
+    queryFn: async () => {
+      const { data } = (await apiClient.get('/issues/stats')).data as { data: { total?: number; closed?: number; resolved?: number } };
+      return { total: data.total ?? 0, solved: (data.closed ?? 0) + (data.resolved ?? 0) };
+    },
+    staleTime: 5 * 60 * 1000,
   });
 
   const [showFilters, setShowFilters] = useState(false);
@@ -85,107 +137,15 @@ export default function Issues() {
     jsonLd: [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Community', path: pageMeta.community.path }])],
   });
 
-  useEffect(() => {
-    fetchCategories();
-    fetchStats();
-  }, []);
-
-  const fetchStats = async () => {
-    try {
-      const response = await apiClient.get('/issues/stats');
-      if (response.data.success && response.data.data) {
-        setStats({
-          total: response.data.data.total || 0,
-          open: response.data.data.open || 0,
-          closed: (response.data.data.closed || 0) + (response.data.data.resolved || 0), // Combine closed and resolved
-          resolved: response.data.data.resolved || 0,
-        });
-      }
-    } catch (error) {
-      console.error('Error fetching stats:', error);
-    }
-  };
-
-  useEffect(() => {
-    setCurrentPage(1); // Reset to page 1 when filters change
-    fetchIssues();
-  }, [search, statusFilter, priorityFilter, categoryFilter, sortBy]);
-
-  useEffect(() => {
-    fetchIssues();
-  }, [currentPage]);
-
-  const fetchCategories = async () => {
-    setCategoriesLoading(true);
-    try {
-      const response = await apiClient.get('/issue-categories');
-      console.log('Categories API response:', response.data);
-      
-      // Handle different response formats
-      if (response.data.success && response.data.data) {
-        setCategories(response.data.data);
-        console.log('Categories set:', response.data.data);
-      } else if (Array.isArray(response.data)) {
-        // Handle direct array response
-        setCategories(response.data);
-        console.log('Categories set (array):', response.data);
-      } else if (response.data.data && Array.isArray(response.data.data)) {
-        setCategories(response.data.data);
-        console.log('Categories set (nested):', response.data.data);
-      } else {
-        console.warn('Unexpected categories response format:', response.data);
-        setCategories([]);
-      }
-    } catch (error: any) {
-      console.error('Error fetching categories:', error);
-      console.error('Error response:', error.response?.data);
-      setCategories([]);
-    } finally {
-      setCategoriesLoading(false);
-    }
-  };
-
-  const fetchIssues = async () => {
-    setLoading(true);
-    try {
-      const params: any = {
-        page: currentPage,
-        per_page: 15,
-      };
-
-      if (search) params.search = search;
-      if (statusFilter) params.status = statusFilter;
-      if (priorityFilter) params.priority = priorityFilter;
-      if (categoryFilter) params.category_id = categoryFilter;
-      if (sortBy) {
-        params.sort_by = sortBy;
-        params.sort_order = 'desc';
-      }
-      params.page = currentPage;
-
-      const response = await apiClient.get('/issues', { params });
-      
-      if (response.data.success) {
-        setIssues(response.data.data || []);
-        setPagination(response.data.pagination || pagination);
-      }
-    } catch (error) {
-      console.error('Error fetching issues:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleUpvote = async (issueId: number) => {
     try {
       const response = await apiClient.post(`/issues/${issueId}/upvote`);
       if (response.data.success) {
         // Update local state
-        setIssues(issues.map(issue => 
-          issue.id === issueId 
-            ? { ...issue, is_upvoted: response.data.upvoted, upvotes_count: response.data.upvotes_count }
-            : issue
-        ));
+        queryClient.setQueryData<IssueList>(listKey, (old) => old && {
+          ...old,
+          issues: old.issues.map((issue) => (issue.id === issueId ? { ...issue, is_upvoted: response.data.upvoted, upvotes_count: response.data.upvotes_count } : issue)),
+        });
       }
     } catch (error) {
       console.error('Error toggling upvote:', error);
@@ -213,24 +173,7 @@ export default function Issues() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <PageHero
-        title={pageHeroes.community.title}
-        lead={pageHeroes.community.lead}
-        picture={art('community')}
-        pictureOnPhone
-        breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Community' }]}
-      >
-        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-          <Link to="/community/issues/create" className="inline-flex items-center gap-2 rounded-lg bg-signal px-6 py-3.5 font-semibold text-slate-950 transition-colors hover:bg-white">
-            Ask a question <ArrowRight />
-          </Link>
-          {!loading && stats && (
-            <p className="text-slate-300">
-              <strong className="text-white">{stats.closed}</strong> solved of <strong className="text-white">{stats.total}</strong>
-            </p>
-          )}
-        </div>
-      </PageHero>
+      <CommunityHero stats={stats} />
       <div className="max-w-7xl mx-auto px-4 py-10">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Sidebar */}
@@ -247,23 +190,15 @@ export default function Issues() {
             <div id="issue-filters" className={`sticky top-4 mt-4 space-y-6 lg:mt-0 lg:block ${showFilters ? '' : 'hidden'}`}>
               {/* Filters */}
               <div className="rounded-2xl bg-white p-6 ring-1 ring-slate-200">
-                <h3 className="text-lg font-bold text-gray-900 mb-4">Filters</h3>
+                <h2 className="text-lg font-bold text-gray-900 mb-4">Filters</h2>
                 
                 {/* Status Filter */}
                 <div className="mb-4">
                   <label className="block text-sm font-medium text-gray-700 mb-2">Status</label>
                   <select
+                    aria-label="Status"
                     value={statusFilter}
-                    onChange={(e) => {
-                      setStatusFilter(e.target.value);
-                      setCurrentPage(1);
-                      setSearchParams(prev => {
-                        if (e.target.value) prev.set('status', e.target.value);
-                        else prev.delete('status');
-                        prev.delete('page');
-                        return prev;
-                      });
-                    }}
+                    onChange={(e) => change({ status: e.target.value })}
                     className="w-full rounded-lg border border-gray-300 px-3 py-2"
                   >
                     <option value="">All Status</option>
@@ -278,17 +213,9 @@ export default function Issues() {
                 <div className="mb-4">
                   <label className="block text-sm font-medium text-gray-700 mb-2">Priority</label>
                   <select
+                    aria-label="Priority"
                     value={priorityFilter}
-                    onChange={(e) => {
-                      setPriorityFilter(e.target.value);
-                      setCurrentPage(1);
-                      setSearchParams(prev => {
-                        if (e.target.value) prev.set('priority', e.target.value);
-                        else prev.delete('priority');
-                        prev.delete('page');
-                        return prev;
-                      });
-                    }}
+                    onChange={(e) => change({ priority: e.target.value })}
                     className="w-full rounded-lg border border-gray-300 px-3 py-2"
                   >
                     <option value="">All Priorities</option>
@@ -308,17 +235,9 @@ export default function Issues() {
                     )}
                   </label>
                   <select
+                    aria-label="Category"
                     value={categoryFilter}
-                    onChange={(e) => {
-                      setCategoryFilter(e.target.value);
-                      setCurrentPage(1);
-                      setSearchParams(prev => {
-                        if (e.target.value) prev.set('category_id', e.target.value);
-                        else prev.delete('category_id');
-                        prev.delete('page');
-                        return prev;
-                      });
-                    }}
+                    onChange={(e) => change({ category_id: e.target.value })}
                     className="w-full rounded-lg border border-gray-300 px-3 py-2"
                     disabled={categoriesLoading}
                   >
@@ -336,16 +255,9 @@ export default function Issues() {
                 <div className="mb-4">
                   <label className="block text-sm font-medium text-gray-700 mb-2">Sort By</label>
                   <select
+                    aria-label="Sort by"
                     value={sortBy}
-                    onChange={(e) => {
-                      setSortBy(e.target.value);
-                      setCurrentPage(1);
-                      setSearchParams(prev => {
-                        prev.set('sort_by', e.target.value);
-                        prev.delete('page');
-                        return prev;
-                      });
-                    }}
+                    onChange={(e) => change({ sort_by: e.target.value })}
                     className="w-full rounded-lg border border-gray-300 px-3 py-2"
                   >
                     <option value="created_at">Newest</option>
@@ -360,15 +272,7 @@ export default function Issues() {
                 {(statusFilter || priorityFilter || categoryFilter || search) && (
                   <Button
                     variant="outline"
-                    onClick={() => {
-                      setStatusFilter('');
-                      setPriorityFilter('');
-                      setCategoryFilter('');
-                      setSearch('');
-                      setSortBy('created_at');
-                      setCurrentPage(1);
-                      setSearchParams({});
-                    }}
+                    onClick={() => setSearchParams({})}
                     className="w-full"
                   >
                     Clear All Filters
@@ -387,16 +291,7 @@ export default function Issues() {
               <Input
                 placeholder="Search issues..."
                 value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setCurrentPage(1);
-                  setSearchParams(prev => {
-                    if (e.target.value) prev.set('search', e.target.value);
-                    else prev.delete('search');
-                    prev.delete('page');
-                    return prev;
-                  });
-                }}
+                onChange={(e) => setSearch(e.target.value)}
                 leftIcon={
                   <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -405,6 +300,16 @@ export default function Issues() {
               />
             </div>
 
+            {categoriesLoading && (
+              <div className="mb-6" aria-hidden="true">
+                <div className="mb-3 h-7 w-40 rounded bg-slate-200" />
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+                  {Array.from({ length: 10 }, (_, i) => (
+                    <div key={i} className="h-[9.25rem] rounded-2xl bg-white ring-1 ring-slate-200" />
+                  ))}
+                </div>
+              </div>
+            )}
             {!categoriesLoading && categories.length > 0 && (
               <nav aria-labelledby="topics-heading" className="mb-6">
                 <h2 id="topics-heading" className="mb-3 font-display text-xl font-semibold text-slate-900">Browse by topic</h2>
@@ -504,14 +409,7 @@ export default function Issues() {
               <div className="mt-6 flex justify-center items-center gap-2">
                 <Button
                   variant="outline"
-                  onClick={() => {
-                    const newPage = Math.max(1, currentPage - 1);
-                    setCurrentPage(newPage);
-                    setSearchParams(prev => {
-                      prev.set('page', String(newPage));
-                      return prev;
-                    });
-                  }}
+                  onClick={() => change({ page: String(Math.max(1, currentPage - 1)) })}
                   disabled={currentPage === 1}
                 >
                   Previous
@@ -521,14 +419,7 @@ export default function Issues() {
                 </span>
                 <Button
                   variant="outline"
-                  onClick={() => {
-                    const newPage = Math.min(pagination.last_page, currentPage + 1);
-                    setCurrentPage(newPage);
-                    setSearchParams(prev => {
-                      prev.set('page', String(newPage));
-                      return prev;
-                    });
-                  }}
+                  onClick={() => change({ page: String(Math.min(pagination.last_page, currentPage + 1)) })}
                   disabled={currentPage === pagination.last_page}
                 >
                   Next

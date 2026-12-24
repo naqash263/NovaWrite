@@ -95,5 +95,5 @@ export const pageHeroes = {
   services: { title: 'Services: build it, grow it, run it', lead: 'Websites, apps, AI, marketing and testing. One person plans the work and checks it before you see it.', name: 'Services', picture: '/images/art/service-web-development.webp' },
   blog: { title: 'Blog', lead: 'Guides on automation, AI, SEO, websites, CRM and data.' },
   workflows: { title: 'Automation Workflows', lead: 'Ready-made n8n and automation examples you can read, download and adapt.', name: 'Workflow Templates', picture: '/images/art/workflows.webp' },
-  community: { title: 'IT Community Forum', lead: 'Real technical problems and how they were solved. Search, or ask your own question.' },
+  community: { title: 'IT Community Forum', lead: 'Real technical problems and how they were solved. Search, or ask your own question.', name: 'Community', picture: '/images/art/community.webp' },
 };
