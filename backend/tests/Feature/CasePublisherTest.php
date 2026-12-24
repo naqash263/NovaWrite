@@ -46,6 +46,9 @@ class CasePublisherTest extends TestCase
         Http::fake([
             'docs.example.com/*' => Http::response('<html><script>var x="hidden words that nobody can read here"</script><p>Respond to the <b>webhook</b> &ldquo;immediately&rdquo; before you do slow work.</p></html>'),
             'forum.example.org/*' => Http::response('<p>The sender gives up after ten seconds and tries again.</p>'),
+            // Larger than PHP's pattern limits, as real documentation pages are
+            'big.example.org/*' => Http::response('<!doctype html><html><head><script>'.str_repeat('a < b; ', 300000).'</script></head><body><p>Raise the <code>limit</code> above the longest job.</p></body></html>'),
+            'raw.example.org/*' => Http::response("if (\$a < \$b) { return; }\n// Release the reserved job after it has expired\n\$x->go();", 200, ['Content-Type' => 'text/plain']),
             'gone.example.org/*' => Http::response('', 404),
         ]);
     }
@@ -95,6 +98,8 @@ class CasePublisherTest extends TestCase
     {
         $this->assertSame('', $this->problems());
         $source = fn (array $with) => ['sources' => [$with + $this->case()['sources'][0], ...array_slice($this->case()['sources'], 1)]];
+        $this->assertSame('', $this->problems($source(['url' => 'https://big.example.org/', 'quote' => 'Raise the limit above the longest job'])));
+        $this->assertSame('', $this->problems($source(['url' => 'https://raw.example.org/a.php', 'quote' => 'Release the reserved job after it has expired'])));
         foreach ([
             'quoted words are not on the page' => $source(['quote' => 'This sentence was never written on that page']),
             'source 1: the quoted words' => $source(['quote' => 'hidden words that nobody can read']),

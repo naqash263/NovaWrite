@@ -143,20 +143,38 @@ class CasePublisher
             $answer = $answers[$i] ?? null;
             if (! $answer instanceof Response || ! $answer->successful()) {
                 $problems[] = "source {$n}: did not open".($answer instanceof Response ? ' ('.$answer->status().')' : '');
-            } elseif (! str_contains($this->plain($answer->body()), $this->plain(e($source['quote'])))) {
-                $problems[] = "source {$n}: the quoted words are not on the page";
+            } else {
+                $body = mb_scrub($answer->body());
+                $page = $this->plain(preg_match('~<html\b|<!doctype html~i', $body) ? $this->visibleText($body) : $body);
+                if (! str_contains($page, $this->plain($source['quote']))) {
+                    $problems[] = "source {$n}: the quoted words are not on the page (".mb_strlen($page).' letters read)';
+                }
             }
         }
 
         return $problems;
     }
 
-    /** Comparable text: no markup, spaces, punctuation style or letter case. */
-    private function plain(string $html): string
+    /** What a reader can see. Walks the page instead of one big pattern, which gives up on large pages. */
+    private function visibleText(string $html): string
     {
-        $html = preg_replace('~<(script|style|noscript)\b.*?</\1\s*>~is', ' ', mb_scrub($html)) ?? '';
-        $text = html_entity_decode(preg_replace('/<[^>]*>/', '', $html) ?? '', ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        foreach (['script', 'style', 'noscript'] as $tag) {
+            $kept = '';
+            $from = 0;
+            while (($start = stripos($html, "<{$tag}", $from)) !== false) {
+                $kept .= substr($html, $from, $start - $from).' ';
+                $end = stripos($html, "</{$tag}", $start);
+                $from = $end === false ? strlen($html) : $end;
+            }
+            $html = $kept.substr($html, $from);
+        }
 
+        return html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+
+    /** Comparable text: no spaces, punctuation style or letter case. */
+    private function plain(string $text): string
+    {
         return preg_replace('/[^\pL\pN]+/u', '', mb_strtolower($text)) ?? '';
     }
 

@@ -332,9 +332,10 @@ cat > ~/naqashthaheem.com/public_html/.htaccess << 'EOF'
     RewriteCond %{REQUEST_URI} ^/sitemap-ntw2024\.xml$ [NC]
     RewriteRule ^sitemap-ntw2024\.xml$ /api/sitemap-ntw2024.xml [L]
     
-    # Blog posts, workflow templates and projects come from the database, so the backend writes
+    # Blog posts, workflow templates, projects and community cases come from the database, so the backend writes
     # their HTML (ContentPageController) for crawlers that do not run JavaScript.
     RewriteRule ^((?:blog|workflows|projects)/.+?)/?$ /api/page/$1 [L]
+    RewriteRule ^(community/issues/(?!create/?$)[^/]+)/?$ /api/page/$1 [L]
 
     # Handle API requests
     RewriteCond %{REQUEST_URI} ^/api/(.*)$
