@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Http;
 
 /**
  * Applies a reviewed plan from database/plans to the imported community cases:
- * publishes corrected answers, takes back faulty ones and hides the comments that came with the import.
+ * publishes corrected answers (and brings a case back with "restore"), takes back faulty ones and hides the comments that came with the import.
  *
  * Nothing is deleted. The plan holds the earlier answer and status, so --undo needs no other backup.
  */
@@ -26,15 +26,16 @@ class ReviewCases extends Command
     {
         $name = (string) $this->argument('plan');
         $plan = preg_match('/^[a-z0-9-]+$/', $name) ? json_decode((string) @file_get_contents(database_path("plans/{$name}.json")), true) : null;
-        if (! isset($plan['correct'], $plan['take_back'], $plan['comments_before']) || ($this->option('apply') && $this->option('undo'))) {
+        if (! isset($plan['correct']) || ($this->option('apply') && $this->option('undo'))) {
             $this->line('REJECTED: no such plan, or both --apply and --undo');
 
             return self::FAILURE;
         }
+        $plan += ['take_back' => [], 'comments_before' => null];
         $undo = (bool) $this->option('undo');
         $write = $undo || $this->option('apply');
         if (! $write) {
-            $this->checkLinks($plan['correct']);
+            $this->checkSources($plan['correct']);
         }
 
         [$corrected, $takenBack, $comments, $skipped] = DB::transaction(function () use ($plan, $undo, $write) {
@@ -45,14 +46,17 @@ class ReviewCases extends Command
                 $new = $this->answer($row);
                 [$from, $to] = $undo ? [$new, $row['old']] : [$row['old'], $new];
                 $case = $cases->get($row['id']);
-                if (! $case || $case->slug !== $row['slug'] || $case->merged_into || $case->resolution_notes !== $from) {
+                $restore = $row['restore'] ?? false;
+                // A case that comes back is under review before, and visible after
+                if (! $case || $case->slug !== $row['slug'] || $case->merged_into || $case->resolution_notes !== $from || $case->isUnderReview() !== ($restore && ! $undo)) {
                     $skipped[] = "{$row['id']} answer is not the expected one";
 
                     continue;
                 }
                 if ($write) {
                     // The date tells search engines that the page changed
-                    DB::table('issues')->where('id', $case->id)->update(['resolution_notes' => $to, 'updated_at' => now()]);
+                    DB::table('issues')->where('id', $case->id)->update(['resolution_notes' => $to, 'updated_at' => now()]
+                        + ($restore ? ['status' => $undo ? 'closed' : 'resolved', 'is_locked' => $undo] : []));
                 }
                 $corrected++;
             }
@@ -72,8 +76,8 @@ class ReviewCases extends Command
             }
 
             // Comments the import wrote under the name of the case's own author, never those of visitors
-            $query = DB::table('comments')->where('commentable_type', 'Issue')->whereNotNull('user_id')
-                ->where('created_at', '<', $plan['comments_before'])->where('is_approved', ! $undo)
+            $query = DB::table('comments')->when(! $plan['comments_before'], fn ($q) => $q->whereRaw('1 = 0'))->where('commentable_type', 'Issue')->whereNotNull('user_id')
+                ->where('created_at', '<', $plan['comments_before'] ?? now())->where('is_approved', ! $undo)
                 ->whereExists(fn ($q) => $q->from('issues')->whereColumn('issues.id', 'comments.commentable_id')->whereColumn('issues.user_id', 'comments.user_id'));
             $comments = $write ? $query->update(['is_approved' => $undo]) : $query->count();
 
@@ -101,17 +105,22 @@ class ReviewCases extends Command
             .'<p>'.($link ? 'Read more: <a href="'.e($link).'">'.e(parse_url($link, PHP_URL_HOST)).'</a>. ' : '').'This answer was corrected in December 2026. Test changes on a copy before you use them on a live system.</p>');
     }
 
-    /** Readers should not be sent to pages that no longer exist. */
-    private function checkLinks(array $rows): void
+    /** A source must open, and must contain the setting or phrase that the answer relies on. */
+    private function checkSources(array $rows): void
     {
-        foreach (array_unique(array_filter(array_column($rows, 'link'))) as $link) {
+        foreach (array_filter($rows, fn ($row) => $row['link'] ?? null) as $row) {
+            $link = $row['link'];
+            $body = '';
             try {
-                $status = Http::timeout(15)->withHeaders(['User-Agent' => 'Mozilla/5.0 (compatible; link check)'])->get($link)->status();
+                $page = Http::timeout(15)->withHeaders(['User-Agent' => 'Mozilla/5.0 (compatible; link check)'])->get($link);
+                [$status, $body] = [$page->status(), $page->body()];
             } catch (\Throwable) {
                 $status = 'no answer';
             }
             if ($status !== 200) {
-                $this->line("LINK {$status}: {$link}");
+                $this->line("LINK {$status}: {$row['id']} {$link}");
+            } elseif (isset($row['proof']) && mb_stripos(html_entity_decode(strip_tags($body), ENT_QUOTES | ENT_HTML5), $row['proof']) === false) {
+                $this->line("LINK without \"{$row['proof']}\": {$row['id']} {$link}");
             }
         }
     }

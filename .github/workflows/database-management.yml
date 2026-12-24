@@ -23,6 +23,14 @@ on:
         - review-cases-check
         - review-cases-apply
         - review-cases-undo
+      plan:
+        description: 'Plan for the review-cases actions'
+        required: false
+        default: 'answers-back-1'
+        type: choice
+        options:
+        - answers-back-1
+        - answer-review-2026-12
 
 jobs:
   database-management:
@@ -78,7 +86,7 @@ jobs:
               # Corrected answers, answers taken back and invented comments; "check" changes nothing
               mode="${{ github.event.inputs.action }}"; mode="${mode#review-cases-}"
               flag="--no-interaction"; [ "$mode" = "check" ] || flag="--$mode"
-              (cd ~/naqashthaheem.com/public_html/api && php artisan cases:review answer-review-2026-12 "$flag") || exit 1
+              (cd ~/naqashthaheem.com/public_html/api && php artisan cases:review "${{ github.event.inputs.plan }}" "$flag") || exit 1
               ;;
               
             "check-permissions")
