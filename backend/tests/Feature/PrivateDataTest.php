@@ -101,7 +101,7 @@ class PrivateDataTest extends TestCase
             DB::table('issues')->insert(['id' => $id, 'title' => "Case {$id}", 'slug' => "case-{$id}", 'description' => 'Long problem text', 'status' => 'open', 'comments_count' => 5, 'created_at' => now(), 'updated_at' => now()]);
         }
         DB::table('issue_upvotes')->insert(['issue_id' => 3, 'guest_ip' => '127.0.0.1']);
-        DB::table('comments')->insert(['commentable_type' => 'Issue', 'commentable_id' => 3, 'content' => 'x']);
+        DB::table('comments')->insert(['commentable_type' => 'Issue', 'commentable_id' => 3, 'content' => 'x', 'is_approved' => 1]);
 
         $this->getJson('/api/issues?view=cards')->assertOk(); // corrects the stored comment counts once
         DB::enableQueryLog();

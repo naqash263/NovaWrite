@@ -38,9 +38,9 @@ class IssueController extends Controller
         try {
             $query = Issue::with(['user:'.User::PUBLIC_COLUMNS, 'category', 'assignee:'.User::PUBLIC_COLUMNS, 'resolver:'.User::PUBLIC_COLUMNS, 'mergedIssues:id,title,slug,status,merged_into']);
 
-            // Visitors see each problem once; the admin list also shows merged cases
+            // Visitors see each problem once and only checked answers; the admin list shows every case
             if ($request->input('view') === 'cards' || $request->boolean('hide_merged')) {
-                $query->whereNull('merged_into');
+                $query->listed();
             }
 
             // Search filter - optimized for performance and word-based search
@@ -183,7 +183,7 @@ class IssueController extends Controller
             $ids = $issues->pluck('id');
             $voter = $userId ? ['user_id', $userId] : ['guest_ip', $guestIp];
             $upvoted = $voter[1] ? IssueUpvote::whereIn('issue_id', $ids)->where(...$voter)->pluck('issue_id')->flip() : collect();
-            $commentCounts = Comment::where('commentable_type', 'Issue')->whereIn('commentable_id', $ids)
+            $commentCounts = Comment::where('commentable_type', 'Issue')->where('is_approved', true)->whereIn('commentable_id', $ids)
                 ->groupBy('commentable_id')->selectRaw('commentable_id, count(*) as total')->pluck('total', 'commentable_id');
 
             $issues->getCollection()->each(function (Issue $issue) use ($upvoted, $commentCounts) {
@@ -612,6 +612,7 @@ class IssueController extends Controller
                 // Use direct query for more reliable count
                 $actualCount = Comment::where('commentable_type', 'Issue')
                     ->where('commentable_id', $issue->id)
+                    ->where('is_approved', true)
                     ->count();
                 
                 $storedCount = $issue->comments_count ?? 0;
@@ -637,6 +638,10 @@ class IssueController extends Controller
             $guestIp = $request->ip();
             $issue->is_upvoted = $issue->isUpvotedBy($userId, $guestIp);
 
+            if ($issue->isUnderReview()) {
+                $issue->resolution_notes = null;
+            }
+
             // Anyone can post here, so the page only ever receives cleaned markup
             $issue->description_html = HtmlCleaner::article($issue->description);
             $issue->resolution_html = HtmlCleaner::article($issue->resolution_notes);
@@ -647,6 +652,7 @@ class IssueController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $issue,
+                'under_review' => $issue->isUnderReview(),
                 'merged_target' => $issue->mergedTarget()?->only(['id', 'slug']),
                 'related_issues' => $relatedIssues
             ]);
@@ -675,7 +681,7 @@ class IssueController extends Controller
                 $sameCategory = Issue::where('category_id', $issue->category_id)
                     ->where('id', '!=', $issue->id)
                     ->where('status', '!=', 'duplicate')
-                    ->whereNull('merged_into')
+                    ->listed()
                     ->select('id', 'title', 'slug', 'status', 'priority', 'comments_count', 'upvotes_count', 'created_at')
                     ->with(['category:id,name,color'])
                     ->orderBy('created_at', 'desc')
@@ -703,7 +709,7 @@ class IssueController extends Controller
                 $sameUser = Issue::where('user_id', $issue->user_id)
                     ->where('id', '!=', $issue->id)
                     ->where('status', '!=', 'duplicate')
-                    ->whereNull('merged_into')
+                    ->listed()
                     ->select('id', 'title', 'slug', 'status', 'priority', 'comments_count', 'upvotes_count', 'created_at')
                     ->with(['category:id,name,color'])
                     ->orderBy('created_at', 'desc')
@@ -729,7 +735,7 @@ class IssueController extends Controller
             // Get similar issues by title (excluding current and duplicates)
             $similarIssues = Issue::where('id', '!=', $issue->id)
                 ->where('status', '!=', 'duplicate')
-                ->whereNull('merged_into')
+                ->listed()
                 ->select('id', 'title', 'slug', 'status', 'priority', 'comments_count', 'upvotes_count', 'created_at', 'category_id')
                 ->with(['category:id,name,color'])
                 ->orderBy('created_at', 'desc')
@@ -1237,7 +1243,7 @@ class IssueController extends Controller
     {
         try {
             $stats = [
-                'total' => Issue::whereNull('merged_into')->count(),
+                'total' => Issue::listed()->count(),
                 'open' => Issue::where('status', 'open')->count(),
                 'in_progress' => Issue::where('status', 'in_progress')->count(),
                 'resolved' => Issue::where('status', 'resolved')->count(),

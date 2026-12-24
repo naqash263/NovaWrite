@@ -286,9 +286,9 @@ class SitemapController extends Controller
         //     \Log::warning('Error fetching courses for sitemap: ' . $e->getMessage());
         // }
 
-        // Issues (community issues - exclude locked issues)
+        // Issues (community issues - without merged cases and those under review)
         try {
-            $issues = Issue::where('is_locked', false)
+            $issues = Issue::listed()
                 ->select('id', 'slug', 'updated_at', 'created_at')
                 ->orderBy('created_at', 'desc')
                 ->get();

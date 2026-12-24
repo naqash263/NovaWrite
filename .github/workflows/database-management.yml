@@ -20,6 +20,9 @@ on:
         - merge-cases-check
         - merge-cases-apply
         - merge-cases-undo
+        - review-cases-check
+        - review-cases-apply
+        - review-cases-undo
 
 jobs:
   database-management:
@@ -69,6 +72,13 @@ jobs:
               mode="${{ github.event.inputs.action }}"; mode="${mode#merge-cases-}"
               flag="--no-interaction"; [ "$mode" = "check" ] || flag="--$mode"
               (cd ~/naqashthaheem.com/public_html/api && php artisan cases:merge similar-cases-2026-12 "$flag") || exit 1
+              ;;
+              
+            "review-cases-check"|"review-cases-apply"|"review-cases-undo")
+              # Corrected answers, answers taken back and invented comments; "check" changes nothing
+              mode="${{ github.event.inputs.action }}"; mode="${mode#review-cases-}"
+              flag="--no-interaction"; [ "$mode" = "check" ] || flag="--$mode"
+              (cd ~/naqashthaheem.com/public_html/api && php artisan cases:review answer-review-2026-12 "$flag") || exit 1
               ;;
               
             "check-permissions")

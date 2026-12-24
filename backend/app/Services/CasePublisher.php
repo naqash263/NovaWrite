@@ -193,7 +193,7 @@ class CasePublisher
     {
         $words = fn (string $t) => array_unique(array_filter(preg_split('/[^\pL\pN]+/u', mb_strtolower($t)), fn ($w) => mb_strlen($w) > 2 && ! in_array($w, ['the', 'and', 'for', 'with', 'not', 'when', 'after', 'how', 'fix', 'from'], true)));
         $new = $words($title);
-        foreach (Issue::pluck('title') as $existing) {
+        foreach (Issue::listed()->pluck('title') as $existing) {
             $old = $words($existing);
             if ($old && $new && count(array_intersect($new, $old)) / min(count($new), count($old)) >= 0.7) {
                 return $existing;
