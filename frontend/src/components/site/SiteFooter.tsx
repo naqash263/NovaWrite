@@ -3,6 +3,7 @@ import { services } from '../../data/services';
 import { featuredCaseStudies } from '../../data/caseStudies';
 import { popularTools } from '../../data/siteLinks';
 import { profile } from '../../data/profile';
+import WhatsAppLink from './WhatsAppLink';
 
 const companyLinks = [
   { to: '/about', label: 'About' },
@@ -44,6 +45,9 @@ export default function SiteFooter() {
               <a href={`mailto:${profile.email}`} className="block text-slate-300 hover:text-white">
                 {profile.email}
               </a>
+              <WhatsAppLink place="footer" className="block text-slate-300 hover:text-white">
+                WhatsApp {profile.whatsapp}
+              </WhatsAppLink>
             </address>
             <ul className="mt-5 flex gap-4 text-sm">
               <li>

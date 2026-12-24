@@ -6,6 +6,7 @@ import { services, type Service, type ServiceGroup } from '../../data/services';
 import { trackLead } from '../../utils/analytics';
 import type { FormProgress } from './stage/ContactStage';
 import { ArrowRight, ServiceIcon } from './ui';
+import WhatsAppLink from './WhatsAppLink';
 
 type Need = 'website' | 'app' | 'ai' | 'marketing' | 'other';
 
@@ -158,6 +159,12 @@ export default function ContactForm({ topic, source, onProgress }: { topic: stri
         </h2>
         <p className="mt-3 text-lg text-slate-700">
           Thank you, {form.name.trim()}. I will reply to <strong>{form.email.trim()}</strong>.
+        </p>
+        <p className="mt-2 text-lg text-slate-700">
+          In a hurry?{' '}
+          <WhatsAppLink topic={topic} place="contact_sent" className="font-semibold text-blue-700 underline decoration-blue-300 underline-offset-4 hover:decoration-blue-700">
+            Chat on WhatsApp
+          </WhatsAppLink>
         </p>
         <Link to="/case-studies" className="mt-6 inline-flex items-center gap-2 font-semibold text-blue-700 underline decoration-blue-300 underline-offset-4 hover:decoration-blue-700">
           See my work while you wait <ArrowRight />
