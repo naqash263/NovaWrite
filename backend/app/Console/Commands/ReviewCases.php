@@ -119,7 +119,7 @@ class ReviewCases extends Command
             }
             if ($status !== 200) {
                 $this->line("LINK {$status}: {$row['id']} {$link}");
-            } elseif (isset($row['proof']) && mb_stripos(html_entity_decode(strip_tags($body), ENT_QUOTES | ENT_HTML5), $row['proof']) === false) {
+            } elseif (isset($row['proof']) && mb_stripos((string) preg_replace('/[\s\x{A0}]+/u', ' ', html_entity_decode(strip_tags($body), ENT_QUOTES | ENT_HTML5)), $row['proof']) === false) {
                 $this->line("LINK without \"{$row['proof']}\": {$row['id']} {$link}");
             }
         }
