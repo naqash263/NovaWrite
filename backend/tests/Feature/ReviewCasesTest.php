@@ -115,6 +115,36 @@ class ReviewCasesTest extends TestCase
         $this->getJson('/api/issue-categories')->assertJsonPath('data.0.issues_count', $kept);
     }
 
+    public function test_a_case_comes_back_with_a_new_answer(): void
+    {
+        $back = json_decode(file_get_contents(database_path('plans/answers-back-1.json')), true)['correct'];
+        $this->review(['--apply' => true]);
+        foreach ($back as $row) {
+            DB::table('issues')->where('id', $row['id'])->update(['resolution_notes' => $row['old']]);
+        }
+        $listed = Issue::listed()->count();
+        $before = $this->rows();
+        $run = fn (array $options = []) => $this->artisan('cases:review', ['plan' => 'answers-back-1'] + $options);
+
+        Http::swap(new \Illuminate\Http\Client\Factory);
+        Http::fake(['docs.docker.com/*' => Http::response('', 404), '*' => Http::response('<p>Nothing useful</p>')]);
+        $run()->expectsOutputToContain('LINK 404')->expectsOutputToContain('LINK without')->assertSuccessful();
+        $this->assertSame($before, $this->rows());
+
+        $run(['--apply' => true])->assertSuccessful();
+        $this->assertSame($listed + count($back), Issue::listed()->count());
+        foreach ($back as $row) {
+            $case = Issue::find($row['id']);
+            $this->assertSame('resolved', $case->status);
+            $this->assertStringContainsString('<h3>', $case->resolution_notes);
+            $this->assertSame(substr_count($row['answer'], '<pre>'), substr_count($case->resolution_notes, '<pre>'));
+            $this->assertDoesNotMatchRegularExpression('/`|\*\*/', preg_replace('~<pre>.*?</pre>~s', '', $case->resolution_notes), $row['slug']);
+        }
+        $this->get('/api/page/community/issues/'.$back[0]['slug'])->assertOk()->assertSee('content="index, follow', false)->assertSee('<h2>Solution</h2>', false);
+        $run(['--undo' => true])->assertSuccessful();
+        $this->assertSame($before, $this->rows());
+    }
+
     public function test_only_comments_from_the_import_are_hidden_and_changed_cases_are_left_alone(): void
     {
         $comment = fn ($user, $date) => ['commentable_type' => 'Issue', 'commentable_id' => 999999, 'user_id' => $user, 'created_at' => $date, 'updated_at' => $date];
