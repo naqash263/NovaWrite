@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useNavigate, useParams, Link } from 'react-router-dom';
 import apiClient from '../../api/axios';
 import { useAuth } from '../../hooks/useAuth';
 import CommentSection from '../../components/comments/CommentSection';
@@ -54,6 +54,7 @@ interface Issue {
 
 export default function IssueDetail() {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { isAuthenticated, user } = useAuth();
   const [issue, setIssue] = useState<Issue | null>(null);
   const [relatedIssues, setRelatedIssues] = useState<{
@@ -98,6 +99,12 @@ export default function IssueDetail() {
     setLoading(true);
     try {
       const response = await apiClient.get(`/issues/${id}`);
+      // A merged case opens the case that replaced it, as the server does for a direct visit
+      const target = response.data.merged_target;
+      if (target) {
+        navigate(`/community/issues/${target.slug || target.id}`, { replace: true });
+        return;
+      }
       if (response.data.success) {
         setIssue(response.data.data);
         // Set related issues if provided

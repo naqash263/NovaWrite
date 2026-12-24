@@ -17,6 +17,9 @@ on:
         - run-migrations-only
         - check-migration-status
         - check-email
+        - merge-cases-check
+        - merge-cases-apply
+        - merge-cases-undo
 
 jobs:
   database-management:
@@ -59,6 +62,13 @@ jobs:
             "check-email")
               echo -e "${BLUE}📧 Sending test emails to the site owner...${NC}"
               (cd ~/naqashthaheem.com/public_html/api && php artisan email:check)
+              ;;
+              
+            "merge-cases-check"|"merge-cases-apply"|"merge-cases-undo")
+              # Reviewed plan in backend/database/plans; "check" changes nothing
+              mode="${{ github.event.inputs.action }}"; mode="${mode#merge-cases-}"
+              flag="--no-interaction"; [ "$mode" = "check" ] || flag="--$mode"
+              (cd ~/naqashthaheem.com/public_html/api && php artisan cases:merge similar-cases-2026-12 "$flag") || exit 1
               ;;
               
             "check-permissions")

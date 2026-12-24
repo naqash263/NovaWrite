@@ -140,3 +140,12 @@ test('community topics, search and paging change the list, and the list loads on
   expect(asked.filter((a) => a.includes('|w'))).toHaveLength(1);
   await expect(page).toHaveURL(/search=webhook/);
 });
+
+test('a merged community case opens the case that replaced it', async ({ page }) => {
+  await page.route('**/api/**', (route) => route.fulfill({ json: { success: true, data: [] } }));
+  await page.route('**/api/issues/old-case', (route) => route.fulfill({ json: { success: true, data: { id: 1, title: 'Old case', slug: 'old-case' }, merged_target: { id: 2, slug: 'best-case' } } }));
+  await page.route('**/api/issues/best-case', (route) => route.fulfill({ json: { success: true, merged_target: null, data: { id: 2, title: 'Best case', slug: 'best-case', description: 'Text', status: 'resolved', priority: 'low', labels: [], created_at: '2026-01-01T00:00:00Z', updated_at: '2026-01-01T00:00:00Z', views_count: 1, upvotes_count: 0, comments_count: 0 } } }));
+  await page.goto('/community/issues/old-case');
+  await expect(page).toHaveURL(/\/community\/issues\/best-case$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Best case' })).toBeVisible();
+});

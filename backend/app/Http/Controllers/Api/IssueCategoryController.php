@@ -17,7 +17,7 @@ class IssueCategoryController extends Controller
             // Use withCount in the query builder for better performance
             $categories = IssueCategory::active()
                 ->ordered()
-                ->withCount('issues')
+                ->withCount(['issues' => fn ($query) => $query->whereNull('merged_into')])
                 ->get();
 
             // Ensure all categories have issues_count set (fallback to 0 if null)

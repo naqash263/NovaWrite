@@ -101,7 +101,7 @@ export default function Search() {
         .catch(() => []),
       
       // Search issues
-      apiClient.get(`/issues?search=${encodeURIComponent(searchQuery)}&per_page=10`)
+      apiClient.get(`/issues?search=${encodeURIComponent(searchQuery)}&per_page=10&hide_merged=1`)
         .then(res => res.data.data || res.data || [])
         .then(data => data.map((item: any) => ({
           type: 'issue' as const,

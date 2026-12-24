@@ -36,7 +36,12 @@ class IssueController extends Controller
     public function index(Request $request): JsonResponse
     {
         try {
-            $query = Issue::with(['user:'.User::PUBLIC_COLUMNS, 'category', 'assignee:'.User::PUBLIC_COLUMNS, 'resolver:'.User::PUBLIC_COLUMNS, 'mergedIssues']);
+            $query = Issue::with(['user:'.User::PUBLIC_COLUMNS, 'category', 'assignee:'.User::PUBLIC_COLUMNS, 'resolver:'.User::PUBLIC_COLUMNS, 'mergedIssues:id,title,slug,status,merged_into']);
+
+            // Visitors see each problem once; the admin list also shows merged cases
+            if ($request->input('view') === 'cards' || $request->boolean('hide_merged')) {
+                $query->whereNull('merged_into');
+            }
 
             // Search filter - optimized for performance and word-based search
             if ($request->has('search') && !empty(trim($request->search))) {
@@ -579,14 +584,14 @@ class IssueController extends Controller
             // Try to find by ID first (if numeric), then by slug
             $issue = null;
             if (is_numeric($id)) {
-                $issue = Issue::with(['user:'.User::PUBLIC_COLUMNS, 'category', 'assignee:'.User::PUBLIC_COLUMNS, 'resolver:'.User::PUBLIC_COLUMNS, 'upvotes', 'mergedIssues', 'mergedInto'])
+                $issue = Issue::with(['user:'.User::PUBLIC_COLUMNS, 'category', 'assignee:'.User::PUBLIC_COLUMNS, 'resolver:'.User::PUBLIC_COLUMNS, 'upvotes', 'mergedIssues:id,title,slug,status,merged_into'])
                     ->where('id', $id)
                     ->first();
             }
             
             // If not found by ID or ID is not numeric, try slug
             if (!$issue) {
-                $issue = Issue::with(['user:'.User::PUBLIC_COLUMNS, 'category', 'assignee:'.User::PUBLIC_COLUMNS, 'resolver:'.User::PUBLIC_COLUMNS, 'upvotes', 'mergedIssues', 'mergedInto'])
+                $issue = Issue::with(['user:'.User::PUBLIC_COLUMNS, 'category', 'assignee:'.User::PUBLIC_COLUMNS, 'resolver:'.User::PUBLIC_COLUMNS, 'upvotes', 'mergedIssues:id,title,slug,status,merged_into'])
                     ->where('slug', $id)
                     ->first();
             }
@@ -642,6 +647,7 @@ class IssueController extends Controller
             return response()->json([
                 'success' => true,
                 'data' => $issue,
+                'merged_target' => $issue->mergedTarget()?->only(['id', 'slug']),
                 'related_issues' => $relatedIssues
             ]);
         } catch (\Exception $e) {
@@ -1231,7 +1237,7 @@ class IssueController extends Controller
     {
         try {
             $stats = [
-                'total' => Issue::count(),
+                'total' => Issue::whereNull('merged_into')->count(),
                 'open' => Issue::where('status', 'open')->count(),
                 'in_progress' => Issue::where('status', 'in_progress')->count(),
                 'resolved' => Issue::where('status', 'resolved')->count(),
