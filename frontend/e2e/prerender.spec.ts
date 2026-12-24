@@ -66,7 +66,8 @@ test.describe('Prerendered HTML', () => {
     for (const key of Object.keys(pageHeroes) as (keyof typeof pageHeroes)[]) {
       const { title, lead } = pageHeroes[key];
       const html = decode(fs.readFileSync(path.join(dir, `${pageMeta[key].path.slice(1)}.html`), 'utf8'));
-      expect(html).toContain(`<h1>${title}</h1><p>${lead}</p>`);
+      // Plain tags, or the page's own first view with its classes
+      expect(html.match(/<h1[^>]*>([^<]*)<\/h1>\s*<p[^>]*>([^<]*)<\/p>/)?.slice(1), key).toEqual([title, lead]);
       await page.goto(pageMeta[key].path);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
       await expect(page.getByText(lead)).toBeVisible();

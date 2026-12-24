@@ -4,10 +4,11 @@ import { useQuery } from '@tanstack/react-query';
 import apiClient from '../api/axios';
 import AdPlacement from '../components/AdPlacement';
 import { useSEO } from '../utils/seo';
-import { pageHeroes, pageMeta } from '../data/pageMeta';
+import { pageMeta } from '../data/pageMeta';
 import { breadcrumbSchema } from '../utils/schema';
 import LazyImage from '../components/LazyImage';
-import { CaseStudyCard, CtaBand, PageHero } from '../components/site/ui';
+import { CaseStudyCard, CtaBand } from '../components/site/ui';
+import { ListHero } from '../components/site/ListHero';
 import { caseStudies, type CaseStudy } from '../data/caseStudies';
 
 interface Project {
@@ -70,7 +71,7 @@ export default function Projects() {
   return (
     <div className="bg-gray-50">
       <div className="mb-16">
-        <PageHero title={pageHeroes.projects.title} lead={pageHeroes.projects.lead} picture="/images/case-studies/cloudpos4u-pos.webp" pictureOnPhone breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Projects' }]} />
+        <ListHero page="projects" />
       </div>
       
       <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-6 lg:px-8 pb-16">

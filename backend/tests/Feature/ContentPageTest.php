@@ -176,4 +176,23 @@ class ContentPageTest extends TestCase
         $this->assertCount(2, $rules('../frontend/public/.htaccess'));
         $this->assertSame($rules('../frontend/public/.htaccess'), $rules('../scripts/deploy-production.sh'));
     }
+
+    public function test_workflow_cards_are_short_and_large_answers_are_compressed(): void
+    {
+        Schema::create('workflow_files', function (Blueprint $t) { $t->id(); $t->integer('workflow_id'); $t->integer('file_id')->nullable(); $t->string('display_name')->nullable(); $t->integer('order')->default(0); $t->timestamps(); });
+        foreach (range(1, 12) as $n) {
+            Workflow::create(['title' => "Flow {$n}", 'slug' => "flow-{$n}", 'summary' => str_repeat('Saves time. ', 40), 'description' => 'Long text', 'instructions' => 'Secret steps', 'status' => 'published', 'is_published' => true, 'published_at' => now(), 'tools' => ['n8n', 'Gmail']]);
+        }
+
+        $cards = $this->getJson('/api/workflows?view=cards')->assertOk()->assertHeaderMissing('Content-Encoding');
+        $this->assertCount(12, $cards->json());
+        $this->assertSame(['n8n', 'Gmail'], $cards->json('0.tools'));
+        $this->assertLessThanOrEqual(200, strlen($cards->json('0.summary')));
+        $this->assertStringNotContainsString('Secret steps', $cards->getContent());
+        $this->assertStringContainsString('Secret steps', $this->getJson('/api/workflows')->getContent());
+
+        $packed = $this->withHeader('Accept-Encoding', 'gzip, br')->get('/api/workflows?view=cards')->assertOk()->assertHeader('Content-Encoding', 'gzip');
+        $this->assertStringContainsString('Accept-Encoding', implode(',', $packed->headers->all('Vary')));
+        $this->assertSame($cards->json(), json_decode(gzdecode($packed->getContent()), true));
+    }
 }

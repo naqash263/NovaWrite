@@ -175,6 +175,7 @@ export default defineConfig({
     }
   },
   build: {
+    manifest: true, // read and removed by scripts/prerender.mjs
     outDir: 'dist',
     emptyOutDir: true,
     target: 'esnext',

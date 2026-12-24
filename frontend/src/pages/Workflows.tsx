@@ -4,14 +4,13 @@ import { Clock, Download, Gauge } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import apiClient from '../api/axios';
 import { WorkflowPicture } from '../components/site/visual';
-import { art } from '../components/site/visualData';
 import AdPlacement from '../components/AdPlacement';
 import { useSEO } from '../utils/seo';
-import { pageHeroes, pageMeta } from '../data/pageMeta';
+import { pageMeta } from '../data/pageMeta';
 import { breadcrumbSchema } from '../utils/schema';
 import { WorkflowCardSkeleton } from '../components/Skeleton';
 import WorkflowDownloadModal from '../components/WorkflowDownloadModal';
-import { PageHero } from '../components/site/ui';
+import { ListHero } from '../components/site/ListHero';
 import { generateDateBasedUrl } from '../utils/urlHelpers';
 
 interface WorkflowCategory {
@@ -84,7 +83,7 @@ export default function Workflows() {
     jsonLd: [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Workflow Templates', path: pageMeta.workflows.path }])],
   });
 
-  const { data: categories = [], isLoading: categoriesLoading } = useQuery<WorkflowCategory[]>({
+  const { data: categories = [] } = useQuery<WorkflowCategory[]>({
     queryKey: ['workflow-categories'],
     queryFn: async () => {
       const response = await apiClient.get('/workflow-categories');
@@ -103,10 +102,10 @@ export default function Workflows() {
     retryDelay: attemptIndex => Math.min(1000 * 2 ** attemptIndex, 30000),
   });
 
-  const { data: workflows = [], isLoading: workflowsLoading } = useQuery<Workflow[]>({
+  const { data: workflows = [], isLoading } = useQuery<Workflow[]>({
     queryKey: ['workflows', selectedCategory, searchQuery],
     queryFn: async () => {
-      const params = new URLSearchParams();
+      const params = new URLSearchParams({ view: 'cards' });
       if (selectedCategory) params.append('category_id', selectedCategory.toString());
       if (searchQuery) params.append('search', searchQuery);
       
@@ -145,12 +144,10 @@ export default function Workflows() {
     });
   };
 
-  const isLoading = categoriesLoading || workflowsLoading;
-
   return (
     <div className="bg-gray-50">
       <div className="mb-16">
-        <PageHero title={pageHeroes.workflows.title} lead={pageHeroes.workflows.lead} picture={art('workflows')} pictureOnPhone breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Workflow Templates' }]} />
+        <ListHero page="workflows" />
       </div>
       
       <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-6 lg:px-8 pb-16">
@@ -222,18 +219,18 @@ export default function Workflows() {
               const href = generateDateBasedUrl('workflows', workflow.slug, workflow.published_at || workflow.created_at || new Date().toISOString());
               const file = workflow.files?.[0];
               return (
-                <article key={workflow.id} className="rise flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200 transition-shadow hover:shadow-lg">
+                <article key={workflow.id} className="flex flex-col [contain-intrinsic-size:auto_27rem] [content-visibility:auto] overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200 transition-shadow hover:shadow-lg">
                   <WorkflowPicture tools={workflow.tools} />
                   <div className="flex flex-1 flex-col p-5">
                     <p className="flex flex-wrap items-center gap-x-3 text-sm font-medium text-blue-700">
                       {workflow.category?.name}
                       {workflow.is_premium && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900">Premium</span>}
                     </p>
-                    <h3 className="mt-1 font-display text-xl font-semibold leading-snug text-slate-900">
+                    <h2 className="mt-1 font-display text-xl font-semibold leading-snug text-slate-900">
                       <Link to={href} className="hover:text-blue-700">
                         {workflow.title}
                       </Link>
-                    </h3>
+                    </h2>
                     <p className="mt-2 line-clamp-2 text-slate-600">{workflow.summary || workflow.description}</p>
                     <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-500">
                       {workflow.estimated_time && (

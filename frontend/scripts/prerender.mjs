@@ -26,7 +26,7 @@ const vite = await createServer({ root, logLevel: 'error', server: { middlewareM
 const load = (p) => vite.ssrLoadModule(p);
 
 try {
-  const [{ profile, processSteps, faqs: homeFaqs, skillGroups, backgroundPillars, aiExamples }, { services, serviceGroups }, { caseStudies }, tools, { careerTools }, schema, { pageMeta, pageHeroes, contactSteps }, siteLinks, { heroPicture }, { HomeHero }] =
+  const [{ profile, processSteps, faqs: homeFaqs, skillGroups, backgroundPillars, aiExamples }, { services, serviceGroups }, { caseStudies }, tools, { careerTools }, schema, { pageMeta, pageHeroes, contactSteps, artSrcSet, heroPictureSizes }, siteLinks, { heroPicture }, { HomeHero }, { ListHero }] =
     await Promise.all([
       load('/src/data/profile.ts'),
       load('/src/data/services.ts'),
@@ -38,6 +38,7 @@ try {
       load('/src/data/siteLinks.ts'),
       load('/src/components/site/stage/products.ts'),
       load('/src/components/site/HomeHero.tsx'),
+      load('/src/components/site/ListHero.tsx'),
     ]);
   const { allTools, hubs, toolPath, toolsInHub, categoryLabels, getToolBySlug } = tools;
 
@@ -93,15 +94,16 @@ try {
       <section><h2>Explore</h2>${links([{ href: '/projects', label: 'All Projects' }, { href: '/workflows', label: 'Workflow Templates' }, { href: '/community/issues', label: 'Community' }, { href: '/privacy-policy', label: 'Privacy Policy' }, { href: '/terms-of-service', label: 'Terms of Service' }])}</section>
     </footer>`;
 
-  function render({ route, title, description, image, preload, jsonLd, body, robots = 'index, follow, max-image-preview:large, max-snippet:-1' }) {
+  function render({ route, title, description, image, preload, hero, jsonLd, body, robots = 'index, follow, max-image-preview:large, max-snippet:-1' }) {
     const url = `${SITE}${route}`;
     const head = [
       `<link rel="canonical" href="${esc(url)}" />`,
       `<meta property="og:url" content="${esc(url)}" />`,
       ...(preload ? [preload] : []),
       ...jsonLd.map((block) => `<script type="application/ld+json">${JSON.stringify(block).replace(/</g, '\\u003c')}</script>`),
-      route === '/'
-        ? `<style>html.js [data-prerender] > :not(main),html.js [data-prerender] > main > :not([data-first-view]){display:none}html.js [data-header-space]{height:65px;background:#fff}@media(min-width:1024px){html.js [data-header-space]{height:73px}}</style>`
+      // The first view stays until React draws the same one, so its entry motion must not play again
+      hero
+        ? `<style>html.js .settle,html.js .settle-fade{animation:none}html.js [data-prerender] > :not(main),html.js [data-prerender] > main > :not([data-first-view]){display:none}html.js [data-header-space]{height:65px;background:#fff}@media(min-width:1024px){html.js [data-header-space]{height:73px}}</style>`
         : `<style>html.js #root > [data-prerender]{display:none}</style>`,
     ].join('\n    ');
     let html = template
@@ -121,7 +123,7 @@ try {
       // Function replacers: page content may contain "$'" or "$&" (e.g. shell quoting), which a
       // replacement string would expand into other parts of the document.
       .replace('</head>', () => `    ${head}\n  </head>`)
-      .replace('<div id="root"></div>', () => `<div id="root"><div data-prerender><header>${siteNav}</header><main>${body}</main>${siteFooter}</div></div>`);
+      .replace('<div id="root"></div>', () => `<div id="root"><div data-prerender><header>${siteNav}</header><main>${hero ? `<div data-first-view><div data-header-space></div>${hero}</div>` : ''}${body}</main>${siteFooter}</div></div>`);
     const file = route === '/' ? path.join(outDir, 'index.html') : path.join(outDir, `${route.slice(1)}.html`);
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, html);
@@ -133,7 +135,22 @@ try {
   const home = { name: 'Home', path: '/' };
   // The first view is the real component, shown until React replaces it. The strip on top holds the header's place.
   const still = { canvas: null, ready: false, active: 0, playing: true, show() {}, toggle() {} };
-  const firstView = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(HomeHero, { stage: still }))).replace(/<link rel="preload"[^>]*>/g, '');
+  const staticMarkup = (element) => renderToStaticMarkup(createElement(MemoryRouter, null, element)).replace(/<link rel="preload"[^>]*>/g, '');
+  // The page's own scripts, which the browser would otherwise find one step at a time
+  const manifestFile = path.join(dist, '.vite/manifest.json');
+  const manifest = JSON.parse(fs.readFileSync(manifestFile, 'utf8'));
+  fs.rmSync(path.dirname(manifestFile), { recursive: true });
+  const chunkFiles = (key, seen = new Set()) => {
+    if (seen.has(key)) return seen;
+    seen.add(key);
+    manifest[key].imports?.forEach((next) => chunkFiles(next, seen));
+    return seen;
+  };
+  const entryChunks = chunkFiles('index.html');
+  const pageScripts = (source) =>
+    [...chunkFiles(source)].filter((key) => !entryChunks.has(key)).map((key) => `<link rel="modulepreload" crossorigin href="/${manifest[key].file}" />`).join('');
+  const pageSource = { workflows: 'src/pages/Workflows.tsx', projects: 'src/pages/Projects.tsx', services: 'src/pages/Services.tsx' };
+  const listHero = (page) => ({ hero: staticMarkup(createElement(ListHero, { page })), preload: `<link rel="preload" as="image" type="image/webp" imagesrcset="${artSrcSet(pageHeroes[page].picture)}" imagesizes="${heroPictureSizes}" fetchpriority="high" />${pageScripts(pageSource[page])}` });
 
   // Home
   add({
@@ -143,7 +160,8 @@ try {
     // The hero picture is drawn by React; this lets the browser fetch it before the scripts run
     preload: `<link rel="preload" as="image" type="image/webp" imagesrcset="${heroPicture.srcSet}" imagesizes="${heroPicture.sizes}" fetchpriority="high" />`,
     jsonLd: [schema.personSchema(), schema.websiteSchema(), schema.businessSchema(services), schema.faqSchema(homeFaqs)],
-    body: `<div data-first-view><div data-header-space></div>${firstView}</div><p>${esc(profile.name)}: ${esc(profile.summary)}</p><p>${esc(profile.intro[0])}</p>
+    hero: staticMarkup(createElement(HomeHero, { stage: still })),
+    body: `<p>${esc(profile.name)}: ${esc(profile.summary)}</p><p>${esc(profile.intro[0])}</p>
       <section><h2>Services</h2>${serviceGroups.map((g) => `<h3>${esc(g.title)}</h3><p>${esc(g.text)}</p>${links(services.filter((s) => s.group === g.id).map((s) => ({ href: `/services/${s.slug}`, label: s.name })))}`).join('')}</section>
       <section><h2>AI that does a job, not a demo</h2><p>I add AI where it saves time or answers customers, connect it to the systems you already use, and test what it says before your customers see it.</p>${aiExamples.map((x) => `<h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>${links([{ href: `/case-studies/${x.caseStudy}`, label: `${caseStudyBySlug(x.caseStudy).name} case study` }])}`).join('')}</section>
       <section><h2>Featured case studies</h2>${links(caseStudies.filter((c) => c.featured).map((c) => ({ href: `/case-studies/${c.slug}`, label: c.name, text: c.tagline })))}</section>
@@ -171,7 +189,8 @@ try {
     title: pageMeta.services.title,
     description: pageMeta.services.description,
     jsonLd: [schema.businessSchema(services), schema.itemListSchema('Services', services.map((s) => ({ name: s.name, path: `/services/${s.slug}` }))), schema.breadcrumbSchema([home, { name: 'Services', path: '/services' }])],
-    body: `${crumbs([home, { name: 'Services' }])}<h1>Services: build it, grow it, run it</h1><p>${esc(profile.valueProposition)}</p>${groupedServices('h2')}`,
+    ...listHero('services'),
+    body: `<p>${esc(profile.valueProposition)}</p>${groupedServices('h2')}`,
   });
   for (const s of services) {
     const p = `/services/${s.slug}`;
@@ -232,7 +251,7 @@ try {
       description: pageMeta[key].description,
       image,
       jsonLd: [...jsonLd, schema.breadcrumbSchema([home, { name, path: pageMeta[key].path }])],
-      body: `${crumbs([home, { name }])}<h1>${esc(pageHeroes[key].title)}</h1><p>${esc(pageHeroes[key].lead)}</p>${body}`,
+      ...(pageHeroes[key].picture ? { ...listHero(key), body } : { body: `${crumbs([home, { name }])}<h1>${esc(pageHeroes[key].title)}</h1><p>${esc(pageHeroes[key].lead)}</p>${body}` }),
     });
   listPage('contact', 'Contact', {
     jsonLd: [schema.personSchema()],

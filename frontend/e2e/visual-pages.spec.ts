@@ -9,8 +9,10 @@ import { caseStudies } from '../src/data/caseStudies';
 test('every picture a page can ask for exists and is small', () => {
   const dir = path.resolve(process.cwd(), 'public/images/art');
   const names = [...services.map((s) => `service-${s.slug}`), 'tools-utility', 'tools-conversion', 'tools-ai', 'tools-career', 'community', 'workflows', 'method'];
-  for (const name of names) expect(fs.statSync(path.join(dir, `${name}.webp`)).size, name).toBeLessThan(90_000);
-  expect(fs.readdirSync(dir)).toHaveLength(names.length);
+  for (const [folder, limit] of [[dir, 40_000], [path.join(dir, '720'), 20_000]] as const) {
+    for (const name of names) expect(fs.statSync(path.join(folder, `${name}.webp`)).size, name).toBeLessThan(limit);
+    expect(fs.readdirSync(folder).filter((file) => file.endsWith('.webp'))).toHaveLength(names.length);
+  }
 });
 
 test('service lists fold their long tail but keep it in the page', async ({ page }) => {
@@ -59,4 +61,52 @@ test('community filters open on a phone and topics link to their cases', async (
     await page.getByRole('button', { name: 'Filter and sort' }).click();
   }
   await expect(page.locator('#issue-filters')).toBeVisible();
+});
+
+test('list pages arrive with their title and picture, before any script', () => {
+  for (const [page, title] of [['workflows', 'Automation Workflows'], ['projects', 'My Projects'], ['services', 'Services: build it, grow it, run it']]) {
+    const file = path.resolve(process.cwd(), `dist/prerender/${page}.html`);
+    test.skip(!fs.existsSync(file), 'run `npm run build` first (dist/prerender missing)');
+    const html = fs.readFileSync(file, 'utf8');
+    const first = html.slice(html.indexOf('data-first-view>'), html.indexOf('</header></div>'));
+    expect(first, page).toContain(title);
+    expect(first, page).toContain('/images/art/720/');
+    const attribute = (name: string, text: string) => text.match(new RegExp(`${name}="([^"]*)"`, 'i'))?.[1];
+    const preload = html.match(/<link rel="preload" as="image"[^>]*>/)![0];
+    expect(attribute('imagesrcset', preload), page).toBe(attribute('srcset', first));
+    expect(attribute('imagesizes', preload), page).toBe(attribute('sizes', first));
+    expect(html.match(/<h1/g), page).toHaveLength(1);
+  }
+});
+
+test('the ready-made top stays on screen until the page itself is drawn', async ({ page }) => {
+  const file = path.resolve(process.cwd(), 'dist/prerender/workflows.html');
+  test.skip(!fs.existsSync(file), 'run `npm run build` first (dist/prerender missing)');
+  const [script] = fs.readFileSync(file, 'utf8').match(/\/assets\/js\/Workflows-[^"]+/)!;
+  await page.route((u) => u.pathname === '/workflows', (r) => r.fulfill({ contentType: 'text/html', body: fs.readFileSync(file, 'utf8') }));
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(`**${script}`, async (r) => {
+    await held;
+    await r.continue();
+  });
+  await page.addInitScript(() => {
+    const seen = { shown: false, lost: false };
+    Object.assign(window, { seen });
+    const check = () => {
+      const visible = (document.querySelector('h1')?.getBoundingClientRect().height ?? 0) > 0;
+      if (visible) seen.shown = true;
+      else if (seen.shown) seen.lost = true;
+      requestAnimationFrame(check);
+    };
+    requestAnimationFrame(check);
+  });
+  await page.goto('/workflows', { waitUntil: 'commit' });
+  await expect(page.getByRole('heading', { level: 1, name: 'Automation Workflows' })).toBeVisible();
+  await page.waitForTimeout(500);
+  await expect(page.locator('[data-prerender]')).toBeAttached();
+  release();
+  await expect(page.getByPlaceholder('Search workflows...')).toBeVisible();
+  await expect(page.locator('[data-prerender]')).toHaveCount(0);
+  expect(await page.evaluate(() => (window as unknown as { seen: object }).seen)).toEqual({ shown: true, lost: false });
 });
