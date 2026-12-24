@@ -6,6 +6,7 @@ import { useSEO } from '../../utils/seo';
 import { useConfirm } from '../../hooks/use-confirm';
 import { AdminCard, AdminPageHeader, Badge, EmptyState, ErrorState, IconButton, LoadingState, Modal, SearchInput, StatCard, TableShell, inputClass } from '../../components/admin/ui';
 import { apiErrorMessage, asList } from '../../components/admin/utils';
+import { LeadReply, type Draft, type LeadReplyItem } from '../../components/admin/LeadReply';
 
 interface Lead {
   id: number;
@@ -18,6 +19,8 @@ interface Lead {
   inquiry_type: string;
   source?: string | null;
   is_read: boolean;
+  replies_count?: number;
+  replies?: LeadReplyItem[];
   created_at: string;
 }
 
@@ -87,6 +90,7 @@ export default function Leads() {
   const [inquiryType, setInquiryType] = useState('');
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Lead | null>(null);
+  const [drafts, setDrafts] = useState<Record<number, Draft | undefined>>({});
   const [actionError, setActionError] = useState('');
 
   useEffect(() => setPage(1), [debouncedSearch, status, inquiryType]);
@@ -212,6 +216,7 @@ export default function Leads() {
               <span className="mb-1 block font-medium text-slate-700">Status</span>
               <select className={inputClass} value={status} onChange={(e) => setStatus(e.target.value)}>
                 <option value="">All</option>
+                <option value="unanswered">Not answered</option>
                 <option value="unread">Unread</option>
                 <option value="read">Read</option>
               </select>
@@ -259,7 +264,14 @@ export default function Leads() {
                         </button>
                         <div className="text-xs font-normal text-slate-500">{lead.email}</div>
                       </td>
-                      <td className="max-w-xs truncate">{lead.subject}</td>
+                      <td className="max-w-xs truncate">
+                        {!!lead.replies_count && (
+                          <span className="mr-2">
+                            <Badge tone="success">Replied</Badge>
+                          </span>
+                        )}
+                        {lead.subject}
+                      </td>
                       <td>
                         <Badge tone={lead.inquiry_type === 'consultation' || lead.inquiry_type === 'project' ? 'success' : 'neutral'}>{lead.inquiry_type}</Badge>
                       </td>
@@ -351,13 +363,6 @@ export default function Leads() {
               <button type="button" className={buttonClass} onClick={() => setRead.mutate({ id: selected.id, is_read: false })}>
                 Mark as unread
               </button>
-              <a
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
-                href={`mailto:${selected.email}?subject=${encodeURIComponent(`Re: ${selected.subject}`)}`}
-              >
-                <Mail className="h-4 w-4" aria-hidden="true" />
-                Reply by email
-              </a>
             </>
           )
         }
@@ -386,6 +391,23 @@ export default function Leads() {
               <p className="font-medium text-slate-500">Message</p>
               <p className="mt-1 whitespace-pre-wrap rounded-lg bg-slate-50 p-4 text-slate-900">{selected.message}</p>
             </div>
+            {selected.replies?.map((reply) => (
+              <div key={reply.id} className="ml-6">
+                <p className="font-medium text-slate-500">You replied, {dateTime(reply.created_at)}</p>
+                <p className="mt-1 whitespace-pre-wrap rounded-lg bg-blue-50 p-4 text-slate-900">{reply.body}</p>
+              </div>
+            ))}
+            <LeadReply
+              key={selected.id}
+              lead={selected}
+              draft={drafts[selected.id]}
+              onDraft={(draft) => setDrafts((all) => ({ ...all, [selected.id]: draft }))}
+              onSent={(reply) => {
+                setDrafts((all) => ({ ...all, [selected.id]: undefined }));
+                setSelected((lead) => (lead && reply ? { ...lead, is_read: true, replies: [...(lead.replies ?? []), reply] } : lead));
+                refresh();
+              }}
+            />
           </div>
         )}
       </Modal>

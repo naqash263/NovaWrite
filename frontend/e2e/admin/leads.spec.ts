@@ -63,11 +63,46 @@ test('opens an enquiry, marks it read on open and can mark it unread', async ({ 
 
   const dialog = page.getByRole('dialog', { name: 'Free consultation: AI & Automation' });
   await expect(dialog).toContainText('We want invoice processing automated.');
-  await expect(dialog.getByRole('link', { name: 'Reply by email' })).toHaveAttribute('href', /^mailto:sara@example\.com\?subject=Re%3A/);
+  await expect(dialog.getByRole('link', { name: 'Use my email app' })).toHaveAttribute('href', /^mailto:sara@example\.com\?subject=Re%3A/);
   expect(requests).toContain('GET /api/admin/leads/11');
 
   await dialog.getByRole('button', { name: 'Mark as unread' }).click();
   await expect.poll(() => requests.includes('PATCH /api/admin/leads/11')).toBe(true);
+});
+
+test('answers an enquiry from the page, keeps the text on failure and shows the history', async ({ page }) => {
+  await mockLeads(page);
+  const posted: Record<string, string>[] = [];
+  await page.route('**/api/admin/leads/11/reply', async (route) => {
+    posted.push(route.request().postDataJSON());
+    if (posted.length === 1) return route.abort('timedout');
+    if (posted.length === 2) return route.fulfill({ status: 502, json: { message: 'The email could not be sent. Your text is still here: try again, or use your email app.' } });
+    return route.fulfill({ status: 201, json: { saved: true, reply: { id: 1, subject: posted[2].subject, body: posted[2].message, created_at: '2026-12-24T10:00:00Z' } } });
+  });
+  await page.goto('/admin/leads');
+  await page.getByRole('button', { name: 'Sara Buyer', exact: true }).click();
+  const form = page.getByRole('form', { name: 'Reply to Sara Buyer' });
+  const text = form.getByLabel('Your reply to sara@example.com');
+  const send = form.getByRole('button', { name: 'Send reply' });
+  await expect(send).toBeDisabled();
+  await expect(form.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute('href', 'https://wa.me/971500000000');
+
+  await form.getByRole('button', { name: 'Ask for details' }).click();
+  await expect(text).toHaveValue(/^Hello Sara,\n\nThank you for your message\./);
+  await send.click();
+  await expect(form.getByText(/may or may not have been sent/)).toBeVisible();
+
+  await send.click();
+  await expect(form.getByText(/The email could not be sent/)).toBeVisible();
+  await expect(text).toHaveValue(/^Hello Sara,/);
+
+  await send.click();
+  await expect(form.getByText('Reply sent to sara@example.com. A copy is on its way to your inbox.')).toBeVisible();
+  await expect(text).toHaveValue('');
+  await expect(page.getByRole('dialog')).toContainText('You replied, 24 Dec 2026');
+  // One click, one email: a failed send is never repeated automatically.
+  expect(posted).toHaveLength(3);
+  expect(posted[2].subject).toBe('Re: Free consultation: AI & Automation');
 });
 
 test('subscribers tab lists opt-ins and exports CSV', async ({ page }) => {

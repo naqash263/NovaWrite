@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Contact;
+use App\Models\ContactReply;
 use App\Models\WorkflowDownload;
+use App\Services\DirectMailer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +22,13 @@ class LeadController extends Controller
     {
         $query = Contact::query()->orderByDesc('created_at');
 
-        if ($request->filled('status')) {
+        $hasReplies = ContactReply::ready();
+        if ($hasReplies) {
+            $query->withCount('replies');
+        }
+        if ($request->status === 'unanswered') {
+            $query->when($hasReplies, fn ($q) => $q->doesntHave('replies'));
+        } elseif ($request->filled('status')) {
             $query->where('is_read', $request->status === 'read');
         }
         if ($request->filled('inquiry_type')) {
@@ -68,7 +76,48 @@ class LeadController extends Controller
             $contact->update(['is_read' => true, 'read_at' => now()]);
         }
 
+        if (ContactReply::ready()) {
+            $contact->load('replies');
+        }
+
         return response()->json($contact);
+    }
+
+    /** Emails an answer to the person who wrote. The owner gets a copy, and their answer comes back by email. */
+    public function reply(Request $request, int $id, DirectMailer $mailer): JsonResponse
+    {
+        $data = $request->validate(['subject' => 'required|string|max:200', 'message' => 'required|string|min:2|max:10000']);
+        $contact = Contact::findOrFail($id);
+
+        $quoted = preg_replace('/^/m', '> ', str_replace("\r\n", "\n", $contact->message));
+        $body = str_replace("\r\n", "\n", trim($data['message']))."\n\n\nOn ".$contact->created_at->format('j F Y')." you wrote:\n".$quoted;
+        try {
+            $route = $mailer->send($contact->email, $data['subject'], $body, false, DirectMailer::OWNER, 'Naqash Thaheem');
+        } catch (\Throwable) {
+            return response()->json(['message' => 'The email could not be sent. Your text is still here: try again, or use your email app.'], 502);
+        }
+
+        // A separate email, because the server's mail program drops hidden copies
+        app()->terminating(function () use ($mailer, $contact, $data, $body) {
+            try {
+                $mailer->send(DirectMailer::OWNER, 'Copy: '.$data['subject'], "You sent this to {$contact->name} ({$contact->email}).\n\n".$body);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
+
+        $reply = null;
+        try {
+            // The email has left: a problem here must not make the owner send it twice
+            if (ContactReply::ready()) {
+                $reply = $contact->replies()->create(['subject' => $data['subject'], 'body' => trim($data['message']), 'sent_by' => $route]);
+            }
+            $contact->update(['is_read' => true, 'read_at' => $contact->read_at ?? now()]);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return response()->json(['reply' => $reply, 'saved' => $reply !== null], 201);
     }
 
     public function update(Request $request, int $id): JsonResponse
