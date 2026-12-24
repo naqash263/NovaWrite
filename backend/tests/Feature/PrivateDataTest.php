@@ -94,4 +94,21 @@ class PrivateDataTest extends TestCase
         $this->assertSame(1, DB::table('posts')->count());
         $this->withHeader('Authorization', 'Bearer admin-token')->getJson('/api/admin/posts')->assertOk();
     }
+
+    public function test_case_cards_are_short_and_need_few_queries(): void
+    {
+        foreach (range(3, 14) as $id) {
+            DB::table('issues')->insert(['id' => $id, 'title' => "Case {$id}", 'slug' => "case-{$id}", 'description' => 'Long problem text', 'status' => 'open', 'comments_count' => 5, 'created_at' => now(), 'updated_at' => now()]);
+        }
+        DB::table('issue_upvotes')->insert(['issue_id' => 3, 'guest_ip' => '127.0.0.1']);
+        DB::table('comments')->insert(['commentable_type' => 'Issue', 'commentable_id' => 3, 'content' => 'x']);
+
+        $this->getJson('/api/issues?view=cards')->assertOk(); // corrects the stored comment counts once
+        DB::enableQueryLog();
+        $cards = collect($this->getJson('/api/issues?view=cards')->assertOk()->assertDontSee('Long problem text')->json('data'))->keyBy('id');
+        $this->assertLessThan(12, count(DB::getQueryLog()));
+        $this->assertCount(14, $cards);
+        $this->assertSame([true, 1], [$cards[3]['is_upvoted'], $cards[3]['comments_count']]);
+        $this->assertSame([false, 0], [$cards[4]['is_upvoted'], $cards[4]['comments_count']]);
+    }
 }

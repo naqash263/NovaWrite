@@ -64,7 +64,7 @@ test('community filters open on a phone and topics link to their cases', async (
 });
 
 test('list pages arrive with their title and picture, before any script', () => {
-  for (const [page, title] of [['workflows', 'Automation Workflows'], ['projects', 'My Projects'], ['services', 'Services: build it, grow it, run it']]) {
+  for (const [page, title] of [['workflows', 'Automation Workflows'], ['projects', 'My Projects'], ['services', 'Services: build it, grow it, run it'], ['community/issues', 'IT Community Forum']]) {
     const file = path.resolve(process.cwd(), `dist/prerender/${page}.html`);
     test.skip(!fs.existsSync(file), 'run `npm run build` first (dist/prerender missing)');
     const html = fs.readFileSync(file, 'utf8');
@@ -109,4 +109,34 @@ test('the ready-made top stays on screen until the page itself is drawn', async 
   await expect(page.getByPlaceholder('Search workflows...')).toBeVisible();
   await expect(page.locator('[data-prerender]')).toHaveCount(0);
   expect(await page.evaluate(() => (window as unknown as { seen: object }).seen)).toEqual({ shown: true, lost: false });
+});
+
+test('community topics, search and paging change the list, and the list loads once', async ({ page }) => {
+  const asked: string[] = [];
+  await page.route((u) => u.pathname === '/api/issue-categories', (r) => r.fulfill({ json: { success: true, data: [{ id: 10, name: 'Automation', color: '#000', issues_count: 4 }] } }));
+  await page.route((u) => u.pathname === '/api/issues', (r) => {
+    const query = new URL(r.request().url()).searchParams;
+    asked.push([query.get('category_id'), query.get('search'), query.get('page')].join('|'));
+    const title = query.get('category_id') ? 'Only automation' : query.get('search') ? 'Found it' : `Everything page ${query.get('page')}`;
+    return r.fulfill({ json: { success: true, data: [{ id: 1, title, slug: 'a', status: 'resolved', is_pinned: false, upvotes_count: 0, comments_count: 0, created_at: '2026-12-01T00:00:00Z', category: { id: 10, name: 'Automation' } }], pagination: { current_page: Number(query.get('page')), last_page: 2, per_page: 15, total: 16 } } });
+  });
+  const title = (name: string) => page.getByRole('heading', { level: 3, name });
+  await page.goto('/community/issues');
+  await expect(title('Everything page 1')).toBeVisible();
+  await page.waitForTimeout(600);
+  expect(asked).toEqual(['||1']);
+
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(title('Everything page 2')).toBeVisible();
+  await page.getByRole('navigation', { name: 'Browse by topic' }).getByRole('link', { name: /Automation/ }).click();
+  await expect(title('Only automation')).toBeVisible();
+  expect(asked.at(-1)).toBe('10||1');
+  await page.goBack();
+  await expect(title('Everything page 2')).toBeVisible();
+
+  await page.getByPlaceholder('Search issues...').pressSequentially('webhook', { delay: 30 });
+  await expect(title('Found it')).toBeVisible();
+  expect(asked.at(-1)).toBe('|webhook|1');
+  expect(asked.filter((a) => a.includes('|w'))).toHaveLength(1);
+  await expect(page).toHaveURL(/search=webhook/);
 });

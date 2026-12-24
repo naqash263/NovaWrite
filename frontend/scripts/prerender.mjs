@@ -26,7 +26,7 @@ const vite = await createServer({ root, logLevel: 'error', server: { middlewareM
 const load = (p) => vite.ssrLoadModule(p);
 
 try {
-  const [{ profile, processSteps, faqs: homeFaqs, skillGroups, backgroundPillars, aiExamples }, { services, serviceGroups }, { caseStudies }, tools, { careerTools }, schema, { pageMeta, pageHeroes, contactSteps, artSrcSet, heroPictureSizes }, siteLinks, { heroPicture }, { HomeHero }, { ListHero }] =
+  const [{ profile, processSteps, faqs: homeFaqs, skillGroups, backgroundPillars, aiExamples }, { services, serviceGroups }, { caseStudies }, tools, { careerTools }, schema, { pageMeta, pageHeroes, contactSteps, artSrcSet, heroPictureSizes }, siteLinks, { heroPicture }, { HomeHero }, { ListHero, CommunityHero }] =
     await Promise.all([
       load('/src/data/profile.ts'),
       load('/src/data/services.ts'),
@@ -149,8 +149,8 @@ try {
   const entryChunks = chunkFiles('index.html');
   const pageScripts = (source) =>
     [...chunkFiles(source)].filter((key) => !entryChunks.has(key)).map((key) => `<link rel="modulepreload" crossorigin href="/${manifest[key].file}" />`).join('');
-  const pageSource = { workflows: 'src/pages/Workflows.tsx', projects: 'src/pages/Projects.tsx', services: 'src/pages/Services.tsx' };
-  const listHero = (page) => ({ hero: staticMarkup(createElement(ListHero, { page })), preload: `<link rel="preload" as="image" type="image/webp" imagesrcset="${artSrcSet(pageHeroes[page].picture)}" imagesizes="${heroPictureSizes}" fetchpriority="high" />${pageScripts(pageSource[page])}` });
+  const pageSource = { workflows: 'src/pages/Workflows.tsx', projects: 'src/pages/Projects.tsx', services: 'src/pages/Services.tsx', community: 'src/pages/community/Issues.tsx' };
+  const listHero = (page) => ({ hero: staticMarkup(page === 'community' ? createElement(CommunityHero) : createElement(ListHero, { page })), preload: `<link rel="preload" as="image" type="image/webp" imagesrcset="${artSrcSet(pageHeroes[page].picture)}" imagesizes="${heroPictureSizes}" fetchpriority="high" />${pageScripts(pageSource[page])}` });
 
   // Home
   add({

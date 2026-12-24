@@ -174,38 +174,27 @@ class IssueController extends Controller
             $userId = Auth::id();
             $guestIp = $request->ip();
             
-            $issues->getCollection()->transform(function ($issue) use ($userId, $guestIp) {
-                $issue->is_upvoted = $issue->isUpvotedBy($userId, $guestIp);
-                
-                // Always verify and update comments_count if it seems wrong
-                try {
-                    // Force fresh query to get accurate count
-                    $actualCount = \App\Models\Comment::where('commentable_type', 'Issue')
-                        ->where('commentable_id', $issue->id)
-                        ->count();
-                    
-                    $storedCount = $issue->comments_count ?? 0;
-                    
-                    // If stored count doesn't match actual count, update it
-                    if ($storedCount != $actualCount || $storedCount < 0 || $storedCount === null) {
-                        // Update the model instance immediately for the response
-                        $issue->comments_count = max(0, $actualCount);
-                        // Update in database asynchronously (don't block the response)
-                        $issue->updateQuietly(['comments_count' => $issue->comments_count]);
-                        
-                        Log::debug('Updated comments count for issue ' . $issue->id . ' from ' . $storedCount . ' to ' . $actualCount);
-                    }
-                } catch (\Exception $e) {
-                    // If count check fails, log but don't break the response
-                    Log::warning('Could not verify comments count for issue ' . $issue->id . ': ' . $e->getMessage());
-                    // Ensure count is at least 0
-                    if ($issue->comments_count < 0 || $issue->comments_count === null) {
-                        $issue->comments_count = 0;
-                    }
+            // One query each for all cases on the page, not one per case
+            $ids = $issues->pluck('id');
+            $voter = $userId ? ['user_id', $userId] : ['guest_ip', $guestIp];
+            $upvoted = $voter[1] ? IssueUpvote::whereIn('issue_id', $ids)->where(...$voter)->pluck('issue_id')->flip() : collect();
+            $commentCounts = Comment::where('commentable_type', 'Issue')->whereIn('commentable_id', $ids)
+                ->groupBy('commentable_id')->selectRaw('commentable_id, count(*) as total')->pluck('total', 'commentable_id');
+
+            $issues->getCollection()->each(function (Issue $issue) use ($upvoted, $commentCounts) {
+                $actual = (int) ($commentCounts[$issue->id] ?? 0);
+                if ((int) $issue->comments_count !== $actual) {
+                    $issue->updateQuietly(['comments_count' => $actual]);
                 }
-                
-                return $issue;
+                $issue->is_upvoted = $upvoted->has($issue->id);
             });
+
+            if ($request->input('view') === 'cards') {
+                $issues->setCollection($issues->getCollection()->map(fn (Issue $issue) => [
+                    ...$issue->only(['id', 'title', 'slug', 'status', 'is_pinned', 'is_upvoted', 'upvotes_count', 'comments_count', 'created_at']),
+                    'category' => $issue->category?->only(['id', 'name']),
+                ]));
+            }
 
             return response()->json([
                 'success' => true,
