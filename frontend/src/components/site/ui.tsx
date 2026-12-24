@@ -138,6 +138,17 @@ export function ServiceDirectory({ headingLevel: Heading = 'h3' }: { headingLeve
   );
 }
 
+/** Client work without public screenshots gets a small drawing of what goes in, what happens and what comes out. */
+const drawnCovers: Record<string, [Service['icon'], Service['icon'], Service['icon']]> = {
+  'villas-olimpia-ai-booking-automation': ['agent', 'ai', 'pm'],
+  'recruitment-one-ai-talent-matching': ['crm', 'aisearch', 'qa'],
+  'ai-proposal-factory': ['saas', 'ai', 'pm'],
+  'ai-event-management-operating-system': ['marketing', 'pm', 'crm'],
+  'website-issue-lead-generation-system': ['web', 'seo', 'agent'],
+  'lead-generation-operating-system': ['seo', 'crm', 'marketing'],
+  'smart-tuition': ['app', 'crm', 'qa'],
+};
+
 export function CaseStudyCard({ study }: { study: CaseStudy }) {
   return (
     <Link
@@ -157,8 +168,13 @@ export function CaseStudyCard({ study }: { study: CaseStudy }) {
             className="aspect-video w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
           />
         ) : (
-          <span aria-hidden="true" className="flex aspect-video items-end p-6 font-display text-2xl font-semibold leading-tight text-blue-900/80">
-            {study.industry}
+          <span aria-hidden="true" className="relative flex aspect-video items-center justify-center gap-[7%] bg-blue-800 text-white">
+            <span className="absolute inset-x-[18%] top-1/2 border-t-2 border-dashed border-white/30" />
+            {(drawnCovers[study.slug] ?? (['web', 'ai', 'qa'] as const)).map((icon, i) => (
+              <span key={icon} className={`relative grid aspect-square w-[21%] place-items-center rounded-2xl ${i === 1 ? 'scale-125 bg-signal text-slate-950' : 'bg-blue-900 text-white'}`}>
+                <ServiceIcon icon={icon} className="h-1/2 w-1/2" />
+              </span>
+            ))}
           </span>
         )}
       </span>
@@ -273,22 +289,40 @@ export function PageHero({
   title,
   lead,
   breadcrumbs,
+  picture,
   children,
 }: {
   eyebrow?: string;
   title: string;
   lead?: string;
+  /** Decorative product picture beside the title on wide screens. */
+  picture?: string;
   breadcrumbs?: { name: string; path?: string }[];
   children?: ReactNode;
 }) {
   return (
-    <header className="bg-slate-950 pb-14 pt-10 text-white sm:pb-20 sm:pt-14">
-      <Container>
-        {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
-        {eyebrow && <Eyebrow dark>{eyebrow}</Eyebrow>}
-        <h1 className="title-xl settle max-w-[18ch] sm:max-w-[22ch]">{title}</h1>
-        {lead && <p className="settle mt-6 max-w-[62ch] text-lg leading-relaxed text-slate-300 sm:text-xl">{lead}</p>}
-        {children}
+    <header className="hero-light overflow-hidden pb-14 pt-10 text-white sm:pb-20 sm:pt-14">
+      <Container className={picture ? 'lg:grid lg:grid-cols-[1.25fr_1fr] lg:items-center lg:gap-16' : ''}>
+        <div>
+          {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
+          {eyebrow && <Eyebrow dark>{eyebrow}</Eyebrow>}
+          <h1 className="title-xl settle max-w-[18ch] sm:max-w-[22ch]">{title}</h1>
+          {lead && <p className="settle mt-6 max-w-[62ch] text-lg leading-relaxed text-slate-300 sm:text-xl">{lead}</p>}
+          {children}
+        </div>
+        {picture && (
+          <div className="hidden [perspective:1400px] lg:block" aria-hidden="true">
+            <img
+              src={picture}
+              alt=""
+              width={1200}
+              height={675}
+              loading="lazy"
+              decoding="async"
+              className="settle-fade w-[118%] max-w-none rounded-xl shadow-2xl ring-1 ring-white/15 [transform:rotateY(-18deg)_rotateX(5deg)]"
+            />
+          </div>
+        )}
       </Container>
     </header>
   );

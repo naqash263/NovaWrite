@@ -92,7 +92,7 @@ export default function SiteHeader({ user, onLogout, canInstall, onInstall, onBo
     <header ref={headerRef} className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
       <div className="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-4 px-5 sm:px-6 lg:h-[72px] lg:px-8">
         <Link to="/" className="flex items-center gap-3" aria-label="Naqash Thaheem, home">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-700 font-display text-sm font-bold text-white">NT</span>
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-700 font-display text-sm font-bold text-white" aria-hidden="true">NT</span>
           <span className="flex flex-col leading-tight">
             <span className="whitespace-nowrap font-display text-lg font-semibold text-slate-950">Naqash Thaheem</span>
           </span>

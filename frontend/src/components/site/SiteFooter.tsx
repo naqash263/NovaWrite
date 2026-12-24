@@ -32,7 +32,7 @@ export default function SiteFooter() {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
           <div>
             <Link to="/" className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white font-display text-sm font-bold text-slate-950">NT</span>
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white font-display text-sm font-bold text-slate-950" aria-hidden="true">NT</span>
               <span className="font-display text-xl font-semibold text-white">{profile.name}</span>
             </Link>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">

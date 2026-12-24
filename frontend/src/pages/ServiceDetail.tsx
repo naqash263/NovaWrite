@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { useSEO } from '../utils/seo';
-import { getService, services } from '../data/services';
+import { getService, servicePictures, services } from '../data/services';
 import { caseStudies, getCaseStudy } from '../data/caseStudies';
 import { serviceTools } from '../data/siteLinks';
 import { serviceSchema, breadcrumbSchema, faqSchema } from '../utils/schema';
@@ -55,6 +55,7 @@ function ServicePage({ slug }: { slug: string }) {
       <PageHero
         title={service.h1}
         lead={service.lead}
+        picture={servicePictures[service.slug]}
         breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Services', path: '/services' }, { name: service.name }]}
       >
         <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center">

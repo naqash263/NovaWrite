@@ -71,6 +71,7 @@ function CaseStudyPage({ slug }: { slug: string }) {
       <PageHero
         eyebrow={`Case study · Project ${study.number}`}
         title={study.name}
+        picture={study.cover}
         lead={study.tagline}
         breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Case Studies', path: '/case-studies' }, { name: study.name }]}
       >
