@@ -133,6 +133,20 @@ class Issue extends Model
         return $this->belongsTo(Issue::class, 'merged_into');
     }
 
+    /** The case that replaced this one, through later merges too; null when this case was not merged. */
+    public function mergedTarget(): ?self
+    {
+        $case = $this;
+        for ($seen = [$this->id]; $case->merged_into; $seen[] = $case->id) {
+            $case = self::find($case->merged_into);
+            if (! $case || in_array($case->id, $seen, true)) {
+                return null;
+            }
+        }
+
+        return $case === $this ? null : $case;
+    }
+
     /**
      * Get issues that were merged into this issue
      */

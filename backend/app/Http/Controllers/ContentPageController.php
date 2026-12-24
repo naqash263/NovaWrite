@@ -8,6 +8,7 @@ use App\Models\Project;
 use App\Models\Workflow;
 use App\Support\HtmlCleaner;
 use Carbon\CarbonInterface;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
 use Throwable;
 
@@ -21,7 +22,7 @@ use Throwable;
  */
 class ContentPageController extends Controller
 {
-    public function show(string $type, string $path): Response
+    public function show(string $type, string $path): Response|RedirectResponse
     {
         $shell = @file_get_contents($this->frontendPath().'/index.html');
         abort_if($shell === false, 503);
@@ -33,6 +34,10 @@ class ContentPageController extends Controller
 
             if (! $record) {
                 return $this->html($this->replaceMeta($shell, 'name', 'robots', 'noindex, follow'), 404);
+            }
+            // A merged case gives its place in search results to the case that replaced it
+            if ($record instanceof Issue && ($target = $record->mergedTarget())) {
+                return redirect()->away($this->url('/community/issues/'.($target->slug ?: $target->id)), 301)->header('Cache-Control', 'no-cache');
             }
             // Restricted content stays behind the app
             if (! in_array($record->access_level ?? 'public', ['public', ''], true)) {
