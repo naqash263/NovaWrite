@@ -40,7 +40,8 @@ export interface CaseStudy {
   sections: CaseStudySection[];
   outcome: string[];
   links?: { label: string; href: string }[]; // live product pages
-  cover?: string; // 800x450 card and social preview image
+  /** Card, page header and link preview. art-*.webp are illustrations from scripts/case-study-art, for work without public screenshots. */
+  cover: string;
   images?: CaseStudyImage[]; // real product screens, shown under the overview
   imagesNote?: string;
   services: string[]; // service slugs this case study demonstrates
@@ -505,6 +506,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'villas-olimpia-ai-booking-automation',
+    cover: '/images/case-studies/art-villas-olimpia.webp',
     number: '05',
     name: 'Villas Olimpia',
     tagline: 'AI-powered villa booking system with a bilingual WhatsApp guest assistant',
@@ -589,6 +591,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'recruitment-one-ai-talent-matching',
+    cover: '/images/case-studies/art-recruitment-one.webp',
     number: '06',
     name: 'Recruitment ONE',
     tagline: 'AI talent matching, Zoho CRM architecture & data infrastructure',
@@ -642,6 +645,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'ai-proposal-factory',
+    cover: '/images/case-studies/art-ai-proposal-factory.webp',
     number: '07',
     name: 'AI Proposal Factory',
     tagline: 'Automated proposal generation from CRM opportunities',
@@ -680,6 +684,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'ai-event-management-operating-system',
+    cover: '/images/case-studies/art-ai-event-management.webp',
     number: '08',
     name: 'AI Event Management Operating System',
     tagline: 'One operating system connecting inquiries, proposals, events, and staffing',
@@ -803,6 +808,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'website-issue-lead-generation-system',
+    cover: '/images/case-studies/art-website-issue-leads.webp',
     number: '10',
     name: 'Website Issue Lead Generation System',
     tagline: 'Technical website audits turned into consultative outreach',
@@ -842,6 +848,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'lead-generation-operating-system',
+    cover: '/images/case-studies/art-lead-generation.webp',
     number: '11',
     name: 'Lead Generation Operating System',
     tagline: 'Repeatable B2B outbound: discovery, enrichment, scoring, CRM, outreach',
@@ -876,6 +883,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'socialai-corporate-gifts',
+    cover: '/images/case-studies/art-corporate-gifts.webp',
     number: '12',
     name: 'SocialAI Corporate Gifts',
     tagline: 'Launching a UAE corporate gifts business with project discipline',
@@ -916,6 +924,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'smart-tuition',
+    cover: '/images/case-studies/art-smart-tuition.webp',
     number: '13',
     name: 'Smart Tuition',
     tagline: 'Education micro-business concept: service design to digital acquisition',
@@ -942,6 +951,7 @@ export const caseStudies: CaseStudy[] = [
   },
   {
     slug: 'ai-company-contact-finder-n8n',
+    cover: '/images/case-studies/art-contact-finder.webp',
     number: '14',
     name: 'AI Company Contact Finder',
     tagline: 'An n8n workflow that finds and checks company websites and emails',

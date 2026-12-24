@@ -210,3 +210,15 @@ test.describe('Rendered service pages', () => {
     expect(h1s.map(toText)).toEqual([squash(`${hero.eyebrow} ${hero.title}`)]);
   });
 });
+
+test('every case study has its own picture', async ({ page }) => {
+  const covers = caseStudies.map((c) => c.cover);
+  expect(new Set(covers).size).toBe(covers.length);
+  await page.goto('/case-studies');
+  const images = page.getByTestId('case-study-card').locator('img');
+  await expect(images).toHaveCount(caseStudies.length);
+  for (const img of await images.all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+  }
+});
