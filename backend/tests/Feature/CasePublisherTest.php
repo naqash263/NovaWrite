@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Issue;
 use App\Models\Post;
 use App\Services\CasePublisher;
+use App\Support\HtmlCleaner;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -119,6 +120,32 @@ class CasePublisherTest extends TestCase
             $this->assertStringContainsString($reason, $this->problems($with));
         }
         $this->assertSame(1, Issue::count());
+    }
+
+    public function test_diagrams_are_kept_safe_and_refused_when_they_do_not_help(): void
+    {
+        $figure = fn (string $list, string $caption = '<figcaption>Which case do you have?</figcaption>') => ['solution' => $this->case()['solution'].'<figure class="guide not-prose">'.$caption.$list.'</figure>'];
+        $bar = '<li style="--v:63">Before <b>63%</b></li><li class="key" style="--v:95">After <b>95%</b></li>';
+        $good = $figure('<ul class="bars" role="list">'.$bar.'</ul>', '<figcaption>Orders that arrive once [2]</figcaption>');
+        $this->assertSame('', $this->problems($good));
+        $this->assertSame('', $this->problems($figure('<ol class="ladder"><li><b>Is it slow?</b> <em>Yes: answer first.</em></li><li><b>It is fast</b> <em>Look at the log.</em></li></ol>')));
+        foreach ([
+            'needs class "guide", a figcaption' => $figure('<ol class="flow"><li>a</li><li>b</li></ol>', ''),
+            'one list of the class flow' => $figure('<ol class="fancy"><li>a</li><li>b</li></ol>'),
+            '2 to 5 parts' => $figure('<ol class="flow">'.str_repeat('<li>a</li>', 6).'</ol>'),
+            'numbers need a source' => $figure('<ul class="bars">'.$bar.'</ul>'),
+            'at most three diagrams' => ['solution' => $this->case()['solution'].str_repeat('<figure></figure>', 4)],
+            'put diagrams into the solution' => ['description' => $this->case()['description'].'<figure></figure>'],
+            // Words and sources inside a diagram do not make up for missing text
+            'without the diagrams' => ['solution' => '<h3>a</h3><h3>b</h3>[1][2][3]<figure class="guide">'.str_repeat('word ', 300).'</figure>'],
+        ] as $reason => $with) {
+            $this->assertStringContainsString($reason, $this->problems($with), $reason);
+        }
+
+        $issue = app(CasePublisher::class)->publish($this->case($good));
+        $this->assertStringContainsString('<ul class="bars" role="list"><li style="--v:63">Before <b>63%</b></li><li class="key" style="--v:95">', $issue->resolution_notes);
+        // Only the names and the bar length pass; anything else a visitor could type is dropped
+        $this->assertSame('<ol class="flow" role="list"><li>a</li></ol><p>b</p>', HtmlCleaner::clean('<ol class="flow fixed inset-0" style="color:red" id="x"><li class="hidden" style="--v:10;position:fixed" onclick="x()">a</li></ol><p class="guide" style="--v:5">b</p>'));
     }
 
     public function test_api_sends_cleaned_text_for_what_visitors_type(): void

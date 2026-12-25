@@ -45,10 +45,13 @@ class CasePublisher
         $need(mb_strlen($title) >= 30 && mb_strlen($title) <= 110 && $title === strip_tags($title), 'title: 30 to 110 characters of plain text');
         $need($this->words($summary) >= 25 && $this->words($summary) <= 80 && $summary === strip_tags($summary), 'summary: a direct answer of 25 to 80 words, plain text');
         $need($this->words($description) >= 60, 'description: at least 60 words about the problem');
-        $need($this->words($solution) >= 250, 'solution: at least 250 words');
+        // A diagram repeats the text, so its words do not count
+        $need($this->words($this->withoutDiagrams($solution)) >= 250, 'solution: at least 250 words, without the diagrams');
         $need(preg_match_all('~<h[23]\b~i', $solution) >= 2, 'solution: at least two headings (h2 or h3)');
         $need(count($labels) >= 2 && count($labels) <= 6 && ! array_filter($labels, fn ($l) => ! is_string($l) || ! preg_match('/^[\pL\pN][\pL\pN .+#\/-]{1,39}$/u', $l)), 'labels: 2 to 6 short words');
         $need($this->category($text('category')) !== null, 'category: must be one of '.IssueCategory::where('is_active', true)->orderBy('id')->pluck('name')->implode(', '));
+
+        array_push($problems, ...$this->diagramProblems($description, $solution));
 
         $all = mb_strtolower($title.' '.$summary.' '.strip_tags($description.' '.$solution));
         foreach (self::FORBIDDEN as $phrase) {
@@ -88,6 +91,37 @@ class CasePublisher
         return $issue;
     }
 
+    /** Diagrams help only when they are few, named and true. The shapes are described in docs/content-rules.md. */
+    private function diagramProblems(string $description, string $solution): array
+    {
+        $problems = [];
+        if (stripos($description, '<figure') !== false) {
+            $problems[] = 'description: put diagrams into the solution';
+        }
+        preg_match_all('~<figure\b.*?</figure>~is', $solution, $found);
+        if (count($found[0]) > 3) {
+            $problems[] = 'solution: at most three diagrams';
+        }
+        foreach ($found[0] as $i => $figure) {
+            $n = $i + 1;
+            $clean = HtmlCleaner::clean($figure);
+            if (! preg_match('~^<figure class="guide(?: not-prose)?"><figcaption>.{5,120}</figcaption><(ol|ul) class="(flow|ladder|steps|pyramid|bars)" role="list">~s', $clean, $shape)) {
+                $problems[] = "diagram {$n}: needs class \"guide\", a figcaption and one list of the class flow, ladder, steps, pyramid or bars";
+
+                continue;
+            }
+            $items = substr_count($clean, '<li');
+            if ($items < 2 || $items > ($shape[2] === 'steps' ? 8 : 5)) {
+                $problems[] = "diagram {$n}: 2 to 5 parts, or up to 8 for steps";
+            }
+            if ($shape[2] === 'bars' && ($items !== substr_count($clean, 'style="--v:') || ! preg_match('/\[\d+\]/', $figure))) {
+                $problems[] = "diagram {$n}: every bar needs its length (style=\"--v:40\"), and the numbers need a source such as [2]";
+            }
+        }
+
+        return $problems;
+    }
+
     private function sourceProblems(array $sources, string $solution): array
     {
         if (count($sources) < 3 || count($sources) > 8) {
@@ -117,7 +151,7 @@ class CasePublisher
             $problems[] = 'sources: use at least two different websites';
         }
 
-        preg_match_all('/\[(\d+)\]/', strip_tags($this->withoutCode($solution)), $cited);
+        preg_match_all('/\[(\d+)\]/', strip_tags($this->withoutCode($this->withoutDiagrams($solution))), $cited);
         $cited = array_unique(array_map('intval', $cited[1]));
         foreach (array_diff(range(1, count($sources)), $cited) as $n) {
             $problems[] = "source {$n}: never cited in the solution as [{$n}]";
@@ -201,6 +235,11 @@ class CasePublisher
         }
 
         return null;
+    }
+
+    private function withoutDiagrams(string $html): string
+    {
+        return preg_replace('~<figure\b.*?</figure>~is', '', $html) ?? '';
     }
 
     private function withoutCode(string $html): string
