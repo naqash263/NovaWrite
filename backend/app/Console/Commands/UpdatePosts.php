@@ -7,6 +7,7 @@ use App\Models\Post;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 
 /**
  * Applies a reviewed plan from database/plans to blog posts: new text, titles and descriptions, and posts taken
@@ -34,6 +35,10 @@ class UpdatePosts extends Command
         }
         [$from, $to] = $this->option('undo') ? ['new', 'old'] : ['old', 'new'];
         $write = $this->option('apply') || $this->option('undo');
+
+        if (! $write) {
+            $this->checkSources($plan['posts']);
+        }
 
         [$done, $skipped] = DB::transaction(function () use ($plan, $from, $to, $write) {
             $done = 0;
@@ -73,5 +78,36 @@ class UpdatePosts extends Command
         $this->line("{$word}: {$done} posts, skipped ".count($skipped));
 
         return self::SUCCESS;
+    }
+
+    /** Names every outside link of the new texts that does not open. Some sites refuse programs, so 403 needs a look by hand. */
+    private function checkSources(array $rows): void
+    {
+        $links = [];
+        foreach ($rows as $row) {
+            preg_match_all('~href="(https?://[^"]+)"~', $row['new']['content'] ?? '', $found);
+            foreach (array_diff($found[1], $this->links($row['old']['content'] ?? '')) as $link) {
+                $links[html_entity_decode($link)] = $row['id'];
+            }
+        }
+        foreach (array_chunk($links, 10, true) as $part) {
+            $urls = array_keys($part);
+            $pages = Http::pool(fn ($pool) => array_map(fn ($url, $i) => $pool->as((string) $i)->timeout(20)->withHeaders(['User-Agent' => 'Mozilla/5.0 (compatible; link check)'])->get($url), $urls, array_keys($urls)));
+            foreach ($urls as $i => $url) {
+                $page = $pages[$i] ?? null;
+                $status = $page instanceof \Illuminate\Http\Client\Response ? $page->status() : 'no answer';
+                if ($status !== 200) {
+                    $this->line("LINK {$status}: {$part[$url]} {$url}");
+                }
+            }
+        }
+        $this->line('LINK check: '.count($links).' links opened');
+    }
+
+    private function links(string $html): array
+    {
+        preg_match_all('~href="(https?://[^"]+)"~', $html, $found);
+
+        return $found[1];
     }
 }
