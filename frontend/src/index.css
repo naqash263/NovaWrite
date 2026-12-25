@@ -779,6 +779,32 @@ table.compact-table th {
 .guide .steps li:last-child {
   padding-bottom: 0;
 }
+/* Animated version of a diagram */
+.guide .clip {
+  position: relative;
+}
+.guide .clip video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1rem;
+  background: #10272c;
+}
+.guide .clip-button {
+  position: absolute;
+  /* Clips keep this corner free */
+  right: clamp(1.4rem, 4cqi, 2rem);
+  top: clamp(1.4rem, 4cqi, 2rem);
+  border-radius: 0.6rem;
+  background: #fff;
+  color: #10272c;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 0.35rem 0.8rem;
+}
+.guide .clip-button:hover {
+  background: #ffbe3d;
+}
 /* 3D version of a diagram: the flat one stays for screen readers */
 .guide .scene-toggle {
   border-radius: 0.6rem;
@@ -792,7 +818,8 @@ table.compact-table th {
   background: #146b75;
   color: #fff;
 }
-.guide.in-3d > :is(ol, svg) {
+.guide.in-3d > :is(ol, svg),
+.guide.has-clip > ol {
   position: absolute;
   width: 1px;
   height: 1px;
