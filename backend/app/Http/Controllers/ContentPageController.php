@@ -7,8 +7,10 @@ use App\Models\Post;
 use App\Models\Project;
 use App\Models\Workflow;
 use App\Support\HtmlCleaner;
-use Carbon\CarbonInterface;
+use App\Support\RelatedLinks;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Throwable;
 
@@ -18,12 +20,19 @@ use Throwable;
  * These pages live in the database, so the build-time prerenderer (frontend/scripts/prerender.mjs)
  * cannot write them. The prerendered /blog page is used as the template: it has the app's scripts,
  * header and footer, and hides its static content once JavaScript runs. React then renders the page
- * as before. Titles, descriptions and URLs must match BlogPost, WorkflowDetail, ProjectDetail and IssueDetail.
+ * as before. The lists themselves get their links and page numbers here too, so a crawler can follow them to
+ * every page. Titles, descriptions and URLs must match BlogPost, WorkflowDetail, ProjectDetail and IssueDetail.
  */
 class ContentPageController extends Controller
 {
-    public function show(string $type, string $path): Response|RedirectResponse
+    /** Entries on one page of a list, as the app asks for them; the others show everything at once. */
+    private const PER_PAGE = ['blog' => 9, 'community' => 15];
+
+    public function show(Request $request, string $type, string $path = ''): Response|RedirectResponse
     {
+        if ($path === '' || ($type === 'community' && $path === 'issues')) {
+            return $this->list($request, $type);
+        }
         $shell = @file_get_contents($this->frontendPath().'/index.html');
         abort_if($shell === false, 503);
 
@@ -46,7 +55,7 @@ class ContentPageController extends Controller
 
             $template = @file_get_contents($this->frontendPath().'/prerender/blog.html');
 
-            $html = $template === false ? $shell : $this->fill($template, $this->page($type, $record));
+            $html = $template === false ? $shell : $this->fill($template, $this->page($type, $record), rescue(fn () => RelatedLinks::html(RelatedLinks::for($type, $record)), ''));
             if ($record instanceof Issue && $record->isUnderReview()) {
                 $html = $this->replaceMeta($html, 'name', 'robots', 'noindex, follow');
             }
@@ -58,6 +67,54 @@ class ContentPageController extends Controller
 
             return $this->html($shell);
         }
+    }
+
+    /** Links for the end of a page, for the app. */
+    public function related(string $type, string $slug): JsonResponse
+    {
+        $record = $this->find($type, $slug);
+        abort_if(! $record || ! in_array($record->access_level ?? 'public', ['public', ''], true) || ($record instanceof Issue && $record->merged_into), 404);
+
+        return response()->json(RelatedLinks::for($type, $record));
+    }
+
+    private function list(Request $request, string $type): Response
+    {
+        $route = $type === 'community' ? 'community/issues' : $type;
+        $html = @file_get_contents($this->frontendPath()."/prerender/{$route}.html") ?: @file_get_contents($this->frontendPath().'/index.html');
+        abort_if($html === false, 503);
+
+        try {
+            $query = match ($type) {
+                'blog' => Post::live()->orderByDesc('published_at')->orderByDesc('id'),
+                'workflows' => Workflow::published()->orderByDesc('published_at')->orderByDesc('id'),
+                'projects' => Project::published()->orderByDesc('id'),
+                'community' => Issue::listed()->orderByDesc('created_at')->orderByDesc('id'),
+            };
+            $size = self::PER_PAGE[$type] ?? 1000;
+            $last = max(1, (int) ceil((clone $query)->count() / $size));
+            $page = max(1, (int) $request->query('page', '1'));
+            if ($page > $last) {
+                return $this->html($this->replaceMeta($html, 'name', 'robots', 'noindex, follow'), 404);
+            }
+            $columns = ['id', 'title', 'slug', 'created_at', ...($type === 'community' ? [] : ['published_at'])];
+            $items = $query->forPage($page, $size)->get($type === 'projects' ? ['id', 'title', 'slug', 'created_at'] : $columns);
+            $links = $items->map(fn ($item) => '<li><a href="'.e(RelatedLinks::path($type, $item)).'">'.e($item->title).'</a></li>')->implode('');
+            $pages = $last > 1 ? '<nav aria-label="Pages"><ul>'.implode('', array_map(fn ($n) => '<li><a href="/'.$route.($n > 1 ? '?page='.$n : '').'"'.($n === $page ? ' aria-current="page"' : '').'>Page '.$n.'</a></li>', range(1, $last))).'</ul></nav>' : '';
+            $html = $this->replace('~</main>(?!.*</main>)~s', '<section><h2>'.($page > 1 ? 'Page '.$page : 'Latest').'</h2><ul>'.$links.'</ul>'.$pages.'</section></main>', $html);
+            if ($page > 1) {
+                // Each page of a list is a page of its own for search engines
+                $url = $this->url("/{$route}?page={$page}");
+                $html = $this->replace('~(<link rel="canonical" href=")[^"]*~', '${1}'.e($url), $html);
+                $html = $this->replaceMeta($html, 'property', 'og:url', $url);
+                $html = preg_replace('~</title>~', " - Page {$page}</title>", $html, 1) ?? $html;
+            }
+        } catch (Throwable $e) {
+            // The app loads the list itself
+            report($e);
+        }
+
+        return $this->html($html);
     }
 
     /** Folder with the built frontend; in production the API lives in its api/ subfolder. */
@@ -95,7 +152,7 @@ class ContentPageController extends Controller
                 ...$common,
                 'title' => $record->title.' | Naqash Thaheem',
                 'description' => $this->description($record->meta_description, $record->excerpt, $record->content),
-                'path' => $this->datedPath('blog', $published, $record->slug),
+                'path' => RelatedLinks::path('blog', $record),
                 'image' => $record->featured_image,
                 'author' => $record->user?->name ?: 'Naqash Thaheem',
                 'schema' => 'BlogPosting',
@@ -131,7 +188,7 @@ class ContentPageController extends Controller
             ...$common,
             'title' => $this->seoTitle($record->seo_title) ?: $record->title.($isWorkflow ? ' | AI Automation Workflow by Naqash Thaheem' : ' | Project by Naqash Thaheem'),
             'description' => $this->description($record->meta_description, $record->summary, $record->product_description, $record->description),
-            'path' => $isWorkflow ? $this->datedPath('workflows', $published, $record->slug) : '/projects/'.$record->slug,
+            'path' => RelatedLinks::path($type, $record),
             'image' => $record->image_url ?: ($isWorkflow ? '/images/AI%20Automation.png' : null),
             'schema' => $isWorkflow ? 'TechArticle' : 'CreativeWork',
             'parent' => $isWorkflow ? ['Workflow Templates', '/workflows'] : ['Projects', '/projects'],
@@ -149,7 +206,7 @@ class ContentPageController extends Controller
         return [
             'title' => $issue->title.' - Community Issue | Naqash Thaheem',
             'description' => $this->description($issue->summary, $issue->description),
-            'path' => '/community/issues/'.($issue->slug ?: $issue->id),
+            'path' => RelatedLinks::path('community', $issue),
             'image' => null,
             'author' => $issue->user?->name ?: ($issue->guest_name ?: 'Anonymous'),
             // A researched article cites its sources; the others are questions people posted
@@ -165,7 +222,7 @@ class ContentPageController extends Controller
         ];
     }
 
-    private function fill(string $html, array $page): string
+    private function fill(string $html, array $page, string $related): string
     {
         $url = $this->url($page['path']);
         $image = $page['image'] ? $this->url($page['image']) : null;
@@ -218,7 +275,7 @@ class ContentPageController extends Controller
 
         $date = $page['published'] ? ' · <time datetime="'.$page['published']->toDateString().'">'.$page['published']->format('F j, Y').'</time>' : '';
         $main = '<main><nav aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="'.$parentPath.'">'.e($parentName).'</a></li><li>'.e($page['heading']).'</li></ol></nav>'
-            .'<article><h1>'.e($page['heading']).'</h1><p>By '.e($page['author']).$date.'</p>'.$page['body'].'</article></main>';
+            .'<article><h1>'.e($page['heading']).'</h1><p>By '.e($page['author']).$date.'</p>'.$page['body'].'</article>'.$related.'</main>';
 
         return $this->replace('~<main>.*?</main>~s', $main, $html);
     }
@@ -251,12 +308,6 @@ class ContentPageController extends Controller
     private function seoTitle(?string $title): string
     {
         return rtrim(trim((string) $title), " ,|-");
-    }
-
-    /** Dates in URLs are UTC, as in the sitemap. */
-    private function datedPath(string $type, ?CarbonInterface $date, string $slug): string
-    {
-        return '/'.$type.($date ? '/'.$date->copy()->utc()->format('Y/m/d') : '').'/'.$slug;
     }
 
     private function url(string $path): string

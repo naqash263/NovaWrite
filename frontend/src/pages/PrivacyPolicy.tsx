@@ -1,12 +1,9 @@
 import { useSEO } from '../utils/seo';
+import { legalMeta } from '../data/pageMeta';
 import { PageHero } from '../components/site/ui';
 
 export default function PrivacyPolicy() {
-  useSEO({
-    title: 'Privacy Policy | Naqash Thaheem',
-    description: 'Privacy Policy for Naqash Thaheem - Technical Project Manager & AI Automation Specialist. Learn how we collect, use, and protect your personal information.',
-    url: '/privacy-policy'
-  });
+  useSEO({ title: legalMeta.privacy.title, description: legalMeta.privacy.description, url: legalMeta.privacy.path });
 
   return (
     <div className="min-h-screen bg-white">

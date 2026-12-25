@@ -1,12 +1,9 @@
 import { useSEO } from '../utils/seo';
+import { legalMeta } from '../data/pageMeta';
 import { PageHero } from '../components/site/ui';
 
 export default function TermsOfService() {
-  useSEO({
-    title: 'Terms of Service | Naqash Thaheem',
-    description: 'Terms of Service for Naqash Thaheem - Technical Project Manager & AI Automation Specialist. Read our terms and conditions for using our services.',
-    url: '/terms-of-service'
-  });
+  useSEO({ title: legalMeta.terms.title, description: legalMeta.terms.description, url: legalMeta.terms.path });
 
   return (
     <div className="min-h-screen bg-white">

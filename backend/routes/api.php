@@ -777,5 +777,7 @@ Route::get('sitemap-ntw2024.xml', [\App\Http\Controllers\Api\SitemapController::
 
 
 // Same page as the web route, for servers that pass on the rewritten address
-Route::get('page/{type}/{path}', [\App\Http\Controllers\ContentPageController::class, 'show'])
+Route::get('page/{type}/{path?}', [\App\Http\Controllers\ContentPageController::class, 'show'])
     ->where(['type' => 'blog|workflows|projects|community', 'path' => '.+']);
+Route::get('related/{type}/{slug}', [\App\Http\Controllers\ContentPageController::class, 'related'])
+    ->where('type', 'blog|workflows|projects|community');

@@ -126,7 +126,7 @@ test('community topics, search and paging change the list, and the list loads on
   await page.waitForTimeout(600);
   expect(asked).toEqual(['||1']);
 
-  await page.getByRole('button', { name: 'Next' }).click();
+  await page.getByRole('link', { name: 'Next page' }).click();
   await expect(title('Everything page 2')).toBeVisible();
   await page.getByRole('navigation', { name: 'Browse by topic' }).getByRole('link', { name: /Automation/ }).click();
   await expect(title('Only automation')).toBeVisible();

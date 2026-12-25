@@ -42,15 +42,21 @@ class ContentPageTest extends TestCase
                 $t->integer('workflow_category_id')->nullable(); $t->boolean('is_published')->default(false); $t->timestamp('published_at')->nullable(); $t->timestamps();
             });
         }
+        Schema::create('issue_categories', function (Blueprint $t) { $t->id(); $t->string('name'); $t->timestamps(); });
+        Schema::create('issues', function (Blueprint $t) {
+            $t->id();
+            foreach (['title', 'slug', 'description', 'summary', 'sources', 'resolution_notes', 'guest_name', 'guest_email'] as $c) { $t->text($c)->nullable(); }
+            $t->string('status')->default('resolved'); $t->boolean('is_locked')->default(false);
+            foreach (['user_id', 'category_id', 'merged_into'] as $c) { $t->integer($c)->nullable(); }
+            $t->timestamps();
+        });
         DB::table('users')->insert(['id' => 1, 'name' => 'Naqash', 'email' => 'private@example.com']);
         DB::table('categories')->insert(['id' => 1, 'name' => 'Guides']);
     }
 
     protected function tearDown(): void
     {
-        array_map('unlink', [$this->frontend.'/index.html', ...glob($this->frontend.'/prerender/*')]);
-        rmdir($this->frontend.'/prerender');
-        rmdir($this->frontend);
+        \Illuminate\Support\Facades\File::deleteDirectory($this->frontend);
         parent::tearDown();
     }
 
@@ -142,12 +148,6 @@ class ContentPageTest extends TestCase
 
     public function test_community_cases_reach_crawlers_with_sources_and_without_scripts(): void
     {
-        Schema::create('issue_categories', function (Blueprint $t) { $t->id(); $t->string('name'); $t->timestamps(); });
-        Schema::create('issues', function (Blueprint $t) {
-            $t->id();
-            foreach (['title', 'slug', 'summary', 'description', 'resolution_notes', 'status', 'sources', 'guest_name', 'guest_email'] as $c) { $t->text($c)->nullable(); }
-            $t->integer('category_id')->nullable(); $t->integer('user_id')->nullable(); $t->timestamps();
-        });
         $dates = ['created_at' => now(), 'updated_at' => now()];
         DB::table('issues')->insert(['title' => 'Late webhook', 'slug' => 'late-webhook', 'summary' => 'Answer first.', 'description' => '<p>Slow.</p>', 'resolution_notes' => '<h3>Fix</h3><p>Do it <a href="#source-1">[1]</a></p>', 'status' => 'resolved', 'user_id' => 1,
             'sources' => json_encode([['title' => 'Guide', 'publisher' => 'Docs', 'url' => 'https://docs.example.com/a']])] + $dates);
@@ -173,7 +173,7 @@ class ContentPageTest extends TestCase
     public function test_live_and_repository_rewrite_rules_send_the_same_pages_here(): void
     {
         $rules = fn (string $file) => preg_match_all('~^\s*(RewriteRule .* /api/page/\$1 \[L\])$~m', file_get_contents(base_path($file)), $m) ? $m[1] : [];
-        $this->assertCount(2, $rules('../frontend/public/.htaccess'));
+        $this->assertCount(3, $rules('../frontend/public/.htaccess'));
         $this->assertSame($rules('../frontend/public/.htaccess'), $rules('../scripts/deploy-production.sh'));
     }
 
@@ -194,5 +194,82 @@ class ContentPageTest extends TestCase
         $packed = $this->withHeader('Accept-Encoding', 'gzip, br')->get('/api/workflows?view=cards')->assertOk()->assertHeader('Content-Encoding', 'gzip');
         $this->assertStringContainsString('Accept-Encoding', implode(',', $packed->headers->all('Vary')));
         $this->assertSame($cards->json(), json_decode(gzdecode($packed->getContent()), true));
+    }
+
+    /** A crawler without JavaScript that starts at the lists must find every article, workflow, project and case. */
+    public function test_every_page_can_be_reached_by_links_alone(): void
+    {
+        foreach (['workflows', 'projects', 'community/issues'] as $list) {
+            is_dir(dirname("{$this->frontend}/prerender/{$list}")) || mkdir(dirname("{$this->frontend}/prerender/{$list}"));
+            copy($this->frontend.'/prerender/blog.html', "{$this->frontend}/prerender/{$list}.html");
+        }
+        $expected = [];
+        foreach (range(1, 40) as $n) {
+            $this->blogPost(['title' => "Topic{$n} report", 'slug' => "post-{$n}", 'content' => '<p>Text</p>', 'published_at' => now()->subDays($n)]);
+            $expected[] = '/blog/'.now()->subDays($n)->format('Y/m/d')."/post-{$n}";
+            DB::table('issues')->insert(['title' => "Fault{$n} in Docker", 'slug' => "case-{$n}", 'description' => 'It fails.', 'created_at' => now()->subHours($n)]);
+            $expected[] = "/community/issues/case-{$n}";
+        }
+        DB::table('issues')->insert(['title' => 'Taken back', 'slug' => 'taken-back', 'status' => 'closed', 'is_locked' => true, 'created_at' => now()]);
+        $this->blogPost(['title' => 'Draft', 'slug' => 'draft-post', 'is_published' => false]);
+        foreach (range(1, 3) as $n) {
+            Workflow::forceCreate(['title' => "Flow {$n}", 'slug' => "flow-{$n}", 'is_published' => true, 'published_at' => '2025-11-0'.$n]);
+            Project::forceCreate(['title' => "Work {$n}", 'slug' => "work-{$n}", 'is_published' => true]);
+            array_push($expected, "/workflows/2025/11/0{$n}/flow-{$n}", "/projects/work-{$n}");
+        }
+
+        $links = function (string $url) {
+            preg_match_all('~<a href="(/(?:blog|workflows|projects|community)[^"#]*)"~', $this->get($url)->assertOk()->getContent(), $found);
+
+            return array_map('html_entity_decode', $found[1]);
+        };
+        $from = [];
+        $open = ['/blog', '/workflows', '/projects', '/api/page/community/issues'];
+        for ($i = 0; $i < count($open); $i++) {
+            foreach (array_unique($links($open[$i])) as $to) {
+                $from[$to][] = $open[$i];
+                if (! in_array($to, $open, true)) {
+                    $open[] = $to;
+                }
+            }
+        }
+        $this->assertSame([], array_values(array_diff($expected, $open)));
+        foreach ($expected as $url) {
+            // The list and at least one other page
+            $this->assertGreaterThan(1, count($from[$url]), $url);
+        }
+        $this->assertStringNotContainsString('taken-back', implode(' ', $open));
+        $this->assertStringNotContainsString('draft-post', implode(' ', $open));
+    }
+
+    public function test_pages_of_a_list_have_their_own_address(): void
+    {
+        foreach (range(1, 10) as $n) {
+            $this->blogPost(['title' => "Post {$n}", 'slug' => "post-{$n}", 'published_at' => now()->subDays($n)]);
+        }
+        $this->get('/blog')->assertOk()->assertSee('canonical" href="https://x/blog"', false)->assertSee('<a href="/blog?page=2">Page 2</a>', false)->assertSee('/post-9"', false)->assertDontSee('/post-10"', false);
+        $this->get('/blog?page=2')->assertOk()->assertSee('canonical" href="https://naqashthaheem.com/blog?page=2"', false)->assertSee(' - Page 2</title>', false)->assertSee('/post-10"', false)->assertDontSee('/post-9"', false);
+        $this->get('/blog?page=3')->assertNotFound()->assertSee('noindex', false);
+    }
+
+    public function test_related_links_fit_the_topic(): void
+    {
+        $this->blogPost(['title' => 'Power BI security for teams', 'slug' => 'bi-security']);
+        $this->blogPost(['title' => 'Row level security in Power BI', 'slug' => 'bi-rls', 'published_at' => '2025-10-01']);
+        foreach (range(1, 6) as $n) {
+            $this->blogPost(['title' => "Email newsletter tip {$n}", 'slug' => "mail-{$n}", 'published_at' => "2025-11-0{$n}"]);
+            DB::table('issues')->insert(['title' => "Docker container {$n} stops", 'slug' => "docker-{$n}", 'created_at' => now()]);
+        }
+        $this->blogPost(['title' => 'Members only', 'slug' => 'members', 'access_level' => 'private']);
+        DB::table('issues')->insert(['title' => 'Power BI security role is not applied', 'slug' => 'bi-case', 'created_at' => now()]);
+
+        $links = $this->getJson('/api/related/blog/bi-security')->assertOk()->json();
+        $this->assertSame('/blog/2025/10/01/bi-rls', $links['same'][0]['to']);
+        $this->assertSame(['/community/issues/bi-case'], array_column($links['other'], 'to'));
+        $this->assertSame('/services/crm-business-systems', $links['service']['to']);
+        $this->getJson('/api/related/community/docker-1')->assertJsonPath('service.to', '/services/saas-product-development');
+        $this->getJson('/api/related/blog/members')->assertNotFound();
+        $this->getJson('/api/related/blog/nothing')->assertNotFound();
+        $this->get('/blog/bi-security')->assertSee('<h2>Related articles</h2>', false)->assertSee('/services/crm-business-systems', false)->assertDontSee('/members', false);
     }
 }

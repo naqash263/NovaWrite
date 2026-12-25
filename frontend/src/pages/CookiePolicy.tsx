@@ -1,12 +1,9 @@
 import { useSEO } from '../utils/seo';
+import { legalMeta } from '../data/pageMeta';
 import { PageHero } from '../components/site/ui';
 
 export default function CookiePolicy() {
-  useSEO({
-    title: 'Cookie Policy | Naqash Thaheem',
-    description: 'Cookie Policy for Naqash Thaheem - Technical Project Manager & AI Automation Specialist. Learn about how we use cookies and similar technologies.',
-    url: '/cookie-policy'
-  });
+  useSEO({ title: legalMeta.cookies.title, description: legalMeta.cookies.description, url: legalMeta.cookies.path });
 
   return (
     <div className="min-h-screen bg-white">

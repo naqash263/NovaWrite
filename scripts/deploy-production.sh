@@ -334,6 +334,8 @@ cat > ~/naqashthaheem.com/public_html/.htaccess << 'EOF'
     
     # Blog posts, workflow templates, projects and community cases come from the database, so the backend writes
     # their HTML (ContentPageController) for crawlers that do not run JavaScript.
+    # Their lists too: they carry a link to every page.
+    RewriteRule ^(blog|workflows|projects|community/issues)/?$ /api/page/$1 [L]
     RewriteRule ^((?:blog|workflows|projects)/.+?)/?$ /api/page/$1 [L]
     RewriteRule ^(community/issues/(?!create/?$)[^/]+)/?$ /api/page/$1 [L]
 

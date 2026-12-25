@@ -1,0 +1,346 @@
+{
+ "rules": [
+  {
+   "match": "n8n|zapier|make\\.com|integromat|webhooks?|automat\\w*|workflows?|power automate|cron|schedul\\w*",
+   "service": "ai-automation",
+   "case_study": {
+    "to": "/case-studies/ai-company-contact-finder-n8n",
+    "label": "Case study: AI contact finder with n8n"
+   },
+   "tools": [
+    {
+     "to": "/resources/utility-tools/curl-to-n8n-converter",
+     "label": "cURL to n8n Converter"
+    },
+    {
+     "to": "/resources/utility-tools/cron-expression-generator",
+     "label": "Cron Expression Generator"
+    },
+    {
+     "to": "/resources/utility-tools/json-formatter",
+     "label": "JSON Formatter"
+    }
+   ]
+  },
+  {
+   "match": "ai agents?|agents?|llm ?agents?|ai|llms?|rag|gpt\\S*|openai|langchain|chat ?bots?|hallucinat\\w*|embeddings?|vector|prompts?|claude|gemini|tokens?|sora",
+   "service": "ai-agents-chatbots",
+   "case_study": {
+    "to": "/case-studies/villas-olimpia-ai-booking-automation",
+    "label": "Case study: AI booking for holiday villas"
+   },
+   "tools": [
+    {
+     "to": "/resources/utility-tools/token-counter",
+     "label": "Token Counter"
+    },
+    {
+     "to": "/resources/utility-tools/json-formatter",
+     "label": "JSON Formatter"
+    },
+    {
+     "to": "/resources/ai-tools/text-summarizer",
+     "label": "Text Summarizer"
+    }
+   ]
+  },
+  {
+   "match": "sql|postgres\\w*|mysql|mongo\\w*|redis|databases?|deadlocks?|queries|query|index\\w*",
+   "service": "saas-product-development",
+   "case_study": {
+    "to": "/case-studies/cloudpos4u-restaurant-pos-saas",
+    "label": "Case study: Cloud POS 4U: restaurant POS"
+   },
+   "tools": [
+    {
+     "to": "/resources/utility-tools/sql-formatter",
+     "label": "SQL Formatter"
+    },
+    {
+     "to": "/resources/utility-tools/json-formatter",
+     "label": "JSON Formatter"
+    },
+    {
+     "to": "/resources/utility-tools/uuid-generator",
+     "label": "UUID Generator"
+    }
+   ]
+  },
+  {
+   "match": "docker\\w*|kubernetes|pods?|containers?|nginx|apache|linux|ubuntu|systemd|servers?|ssh|disk|memory|aws|azure|gcp|ec2|s3|lambda|rds|terraform|cloud|airflow|dns|networks?|self-hosted",
+   "service": "saas-product-development",
+   "case_study": {
+    "to": "/case-studies/cloudpos4u-restaurant-pos-saas",
+    "label": "Case study: Cloud POS 4U: restaurant POS"
+   },
+   "tools": [
+    {
+     "to": "/resources/utility-tools/cron-expression-generator",
+     "label": "Cron Expression Generator"
+    },
+    {
+     "to": "/resources/utility-tools/base64-encoder",
+     "label": "Base64 Encoder"
+    },
+    {
+     "to": "/resources/utility-tools/json-formatter",
+     "label": "JSON Formatter"
+    }
+   ]
+  },
+  {
+   "match": "github actions|gitlab|jenkins|ci/?cd|pipelines?|tests?|testing|playwright|selenium|qa",
+   "service": "qa-test-automation",
+   "case_study": {
+    "to": "/case-studies/cloudpos4u-restaurant-pos-saas",
+    "label": "Case study: Cloud POS 4U: restaurant POS"
+   },
+   "tools": [
+    {
+     "to": "/resources/utility-tools/regex-tester",
+     "label": "Regex Tester"
+    },
+    {
+     "to": "/resources/utility-tools/json-formatter",
+     "label": "JSON Formatter"
+    },
+    {
+     "to": "/resources/utility-tools/uuid-generator",
+     "label": "UUID Generator"
+    }
+   ]
+  },
+  {
+   "match": "power bi|dashboards?|analytics|bi|reports?|reporting|dax|crm|hubspot|salesforce|zoho|leads?|sales|data model\\w*|excel|gateway|business intelligence|big data|data (?:governance|visuali[sz]ation|science|scraping|processing)|market analysis|supply chain",
+   "service": "crm-business-systems",
+   "case_study": {
+    "to": "/case-studies/lead-generation-operating-system",
+    "label": "Case study: Lead generation system"
+   },
+   "tools": [
+    {
+     "to": "/resources/utility-tools/excel-csv-converter",
+     "label": "Excel CSV Converter"
+    },
+    {
+     "to": "/resources/conversion-tools/percentage-calculator",
+     "label": "Percentage Calculator"
+    },
+    {
+     "to": "/resources/conversion-tools/date-calculator",
+     "label": "Date Calculator"
+    }
+   ]
+  },
+  {
+   "match": "jwt|oauth\\w*|tokens?|401|403|cors|ssl|tls|certificates?|passwords?|security|auth\\w*|encrypt\\w*",
+   "service": "saas-product-development",
+   "case_study": {
+    "to": "/case-studies/cloudpos4u-restaurant-pos-saas",
+    "label": "Case study: Cloud POS 4U: restaurant POS"
+   },
+   "tools": [
+    {
+     "to": "/resources/utility-tools/jwt-decoder",
+     "label": "JWT Decoder"
+    },
+    {
+     "to": "/resources/utility-tools/hash-generator",
+     "label": "Hash Generator"
+    },
+    {
+     "to": "/resources/utility-tools/base64-encoder",
+     "label": "Base64 Encoder"
+    }
+   ]
+  },
+  {
+   "match": "seo|rank\\w*|google search|keywords?|organic",
+   "service": "seo-organic-growth",
+   "case_study": {
+    "to": "/case-studies/website-issue-lead-generation-system",
+    "label": "Case study: Website checks that find leads"
+   },
+   "tools": [
+    {
+     "to": "/resources/ai-tools/keyword-extractor",
+     "label": "Keyword Extractor"
+    },
+    {
+     "to": "/resources/utility-tools/word-counter",
+     "label": "Word Counter"
+    },
+    {
+     "to": "/resources/utility-tools/webp-converter",
+     "label": "WebP Converter"
+    }
+   ]
+  },
+  {
+   "match": "ai overviews?|ai search|aeo|geo|citations?",
+   "service": "ai-search-optimization",
+   "case_study": {
+    "to": "/case-studies/website-issue-lead-generation-system",
+    "label": "Case study: Website checks that find leads"
+   },
+   "tools": [
+    {
+     "to": "/resources/ai-tools/keyword-extractor",
+     "label": "Keyword Extractor"
+    },
+    {
+     "to": "/resources/utility-tools/word-counter",
+     "label": "Word Counter"
+    },
+    {
+     "to": "/resources/utility-tools/html-formatter",
+     "label": "HTML Formatter"
+    }
+   ]
+  },
+  {
+   "match": "marketing|e-?commerce|personali[sz]ation|campaigns?|ads|social media|customers?|shopping|selling|shopify|amazon",
+   "service": "digital-marketing",
+   "case_study": {
+    "to": "/case-studies/website-issue-lead-generation-system",
+    "label": "Case study: Website checks that find leads"
+   },
+   "tools": [
+    {
+     "to": "/resources/ai-tools/keyword-extractor",
+     "label": "Keyword Extractor"
+    },
+    {
+     "to": "/resources/utility-tools/qr-code-generator",
+     "label": "QR Code Generator"
+    },
+    {
+     "to": "/resources/conversion-tools/percentage-calculator",
+     "label": "Percentage Calculator"
+    }
+   ]
+  },
+  {
+   "match": "react|javascript|typescript|node(\\.js|js)?|php|laravel|python|java|api|css|html|frontend|website|web",
+   "service": "web-development",
+   "case_study": {
+    "to": "/case-studies/timetotime-online-tools",
+    "label": "Case study: TimeToTime online tools"
+   },
+   "tools": [
+    {
+     "to": "/resources/utility-tools/json-formatter",
+     "label": "JSON Formatter"
+    },
+    {
+     "to": "/resources/utility-tools/html-formatter",
+     "label": "HTML Formatter"
+    },
+    {
+     "to": "/resources/utility-tools/regex-tester",
+     "label": "Regex Tester"
+    }
+   ]
+  },
+  {
+   "match": "android|ios|iphone|flutter|react native|mobile apps?",
+   "service": "app-development",
+   "case_study": {
+    "to": "/case-studies/zakifi-muslim-family-budget-app",
+    "label": "Case study: Zakifi family budget app"
+   },
+   "tools": [
+    {
+     "to": "/resources/utility-tools/json-formatter",
+     "label": "JSON Formatter"
+    },
+    {
+     "to": "/resources/utility-tools/qr-code-generator",
+     "label": "QR Code Generator"
+    },
+    {
+     "to": "/resources/utility-tools/image-resizer",
+     "label": "Image Resizer"
+    }
+   ]
+  }
+ ],
+ "default": {
+  "service": "technical-project-management",
+  "case_study": {
+   "to": "/case-studies/free-online-tools-platform",
+   "label": "Case study: Free online tools platform"
+  },
+  "tools": [
+   {
+    "to": "/resources/conversion-tools/date-calculator",
+    "label": "Date Calculator"
+   },
+   {
+    "to": "/resources/conversion-tools/time-zone-converter",
+    "label": "Time Zone Converter"
+   },
+   {
+    "to": "/resources/utility-tools/json-formatter",
+    "label": "JSON Formatter"
+   }
+  ]
+ },
+ "services": {
+  "web-development": {
+   "to": "/services/web-development",
+   "label": "Web Development",
+   "text": "Websites and web apps, planned, built and tested."
+  },
+  "app-development": {
+   "to": "/services/app-development",
+   "label": "App Development",
+   "text": "Android and iPhone apps, from the plan to the store."
+  },
+  "saas-product-development": {
+   "to": "/services/saas-product-development",
+   "label": "SaaS & Product Development",
+   "text": "Servers, databases and web products that keep running."
+  },
+  "ai-agents-chatbots": {
+   "to": "/services/ai-agents-chatbots",
+   "label": "AI Agents & Chatbots",
+   "text": "Assistants that answer from your own data and hand over to people."
+  },
+  "ai-automation": {
+   "to": "/services/ai-automation",
+   "label": "AI & Automation",
+   "text": "Workflows with n8n and APIs that run without hand work."
+  },
+  "seo-organic-growth": {
+   "to": "/services/seo-organic-growth",
+   "label": "SEO & Organic Growth",
+   "text": "Technical SEO and content that bring visitors from search."
+  },
+  "ai-search-optimization": {
+   "to": "/services/ai-search-optimization",
+   "label": "AI Search Optimization",
+   "text": "Get your pages cited in AI answers and overviews."
+  },
+  "digital-marketing": {
+   "to": "/services/digital-marketing",
+   "label": "Digital Marketing",
+   "text": "Campaigns, landing pages and tracking that bring enquiries."
+  },
+  "crm-business-systems": {
+   "to": "/services/crm-business-systems",
+   "label": "CRM & Business Systems",
+   "text": "CRM, dashboards and reports connected to your daily work."
+  },
+  "qa-test-automation": {
+   "to": "/services/qa-test-automation",
+   "label": "QA & Test Automation",
+   "text": "Automatic tests that find errors before your customers do."
+  },
+  "technical-project-management": {
+   "to": "/services/technical-project-management",
+   "label": "Technical Project Management",
+   "text": "One person who plans, tracks and delivers your project."
+  }
+ }
+}

@@ -58,24 +58,35 @@ export default function Blog() {
   const [dateFrom, setDateFrom] = useState(searchParams.get('dateFrom') || '');
   const [dateTo, setDateTo] = useState(searchParams.get('dateTo') || '');
   const [showFilters, setShowFilters] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
+  const currentPage = Math.max(1, Number(searchParams.get('page')) || 1);
   const [viewMode, setViewMode] = useState<'grid' | 'grouped'>('grid');
   const [showSidebar, setShowSidebar] = useState(false);
 
+  const pageHref = (page: number) => {
+    const params = new URLSearchParams(searchParams);
+    if (page > 1) params.set('page', String(page));
+    else params.delete('page');
+    return `/blog${params.size ? `?${params}` : ''}`;
+  };
+
   useSEO({
-    title: pageMeta.blog.title,
+    title: pageMeta.blog.title + (currentPage > 1 ? ` - Page ${currentPage}` : ''),
     description: pageMeta.blog.description,
     keywords: pageMeta.blog.keywords,
-    url: pageMeta.blog.path,
+    url: pageMeta.blog.path + (currentPage > 1 ? `?page=${currentPage}` : ''),
     jsonLd: [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Blog', path: pageMeta.blog.path }])],
   });
 
   // Debounce search input
   useEffect(() => {
     const timeoutId = setTimeout(() => {
+      if (search === debouncedSearch) return;
       setDebouncedSearch(search);
+      // Another search starts at its first page
+      setSearchParams((prev) => { prev.delete('page'); return prev; }, { replace: true });
     }, 500);
     return () => clearTimeout(timeoutId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
 
   // Fetch categories using TanStack Query
@@ -175,7 +186,7 @@ export default function Blog() {
 
   const handleCategorySelect = (categoryId: number | null) => {
     setSelectedCategory(categoryId);
-    setCurrentPage(1);
+    searchParams.delete('page');
     if (categoryId) {
       searchParams.set('category', String(categoryId));
     } else {
@@ -186,7 +197,7 @@ export default function Blog() {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setCurrentPage(1);
+    searchParams.delete('page');
     if (search) {
       searchParams.set('search', search);
     } else {
@@ -196,7 +207,7 @@ export default function Blog() {
   };
 
   const handleFiltersChange = (newFilters: any) => {
-    setCurrentPage(1);
+    searchParams.delete('page');
     
     // Update category
     if (newFilters.category !== undefined) {
@@ -245,8 +256,8 @@ export default function Blog() {
   // Handle tag changes from EnhancedTagFilter
   const handleTagsChange = (tagIds: number[]) => {
     setSelectedTags(tagIds);
-    setCurrentPage(1);
     const newParams = new URLSearchParams(searchParams);
+    newParams.delete('page');
     if (tagIds.length > 0) {
       newParams.set('tags', tagIds.join(','));
     } else {
@@ -261,7 +272,6 @@ export default function Blog() {
     setDateFrom('');
     setDateTo('');
     setSearch('');
-    setCurrentPage(1);
     setSearchParams(new URLSearchParams());
   };
 
@@ -474,7 +484,7 @@ export default function Blog() {
                     lastPage={pagination.lastPage}
                     total={pagination.total}
                     perPage={pagination.perPage}
-                    onPageChange={setCurrentPage}
+                    hrefFor={pageHref}
                     loading={loading}
                   />
                 )}
