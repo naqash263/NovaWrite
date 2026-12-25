@@ -59,3 +59,4 @@ A diagram uses only facts and numbers that are in the text. It is made of a plai
 
 - Bars start at zero, and all bars of one diagram use the same scale. Put the source of the numbers next to the diagram.
 - 3D only where movement explains the idea and the reader can change something. The two existing scenes are in `frontend/src/components/site/stage/scene-guide.ts`; the flat diagram stays as the fallback. Never in a daily case.
+- An animated clip only for something that really travels: data, orders, messages. 10 to 20 seconds, no sound, one short sentence per step, a wide and a tall version, under 300 KB each. The flat diagram says the same and stays in the text. How to make one: `frontend/scripts/clips/README.md`. Never in a daily case.

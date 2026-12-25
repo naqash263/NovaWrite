@@ -11,6 +11,7 @@ import NotFound from './NotFound';
 import { Breadcrumbs, Container, CtaBand, LinkCards, Section, SectionHeading, Tags } from '../components/site/ui';
 import { postPicture, topicPicture } from '../components/site/visualData';
 import { articleHeadings, readingMinutes } from '../utils/articleHeadings';
+import { addClips } from '../components/site/stage/clip';
 import { addGuideScenes } from '../components/site/stage/guide3d';
 import { useSEO } from '../utils/seo';
 import { services } from '../data/services';
@@ -145,9 +146,11 @@ export default function BlogPost() {
     if (post && window.location.hash) document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView();
   }, [post]);
 
-  // Some diagrams have a 3D version; it is added to the finished text, which React does not write again
+  // Some diagrams have a 3D or animated version; it is added to the finished text, which React does not write again
   useEffect(() => {
-    if (!loading && article.current) return addGuideScenes(article.current);
+    if (loading || !article.current) return;
+    const undo = [addGuideScenes(article.current), addClips(article.current)];
+    return () => undo.forEach((step) => step());
   }, [body, loading]);
 
   if (loading) {
