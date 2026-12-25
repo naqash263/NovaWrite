@@ -11,6 +11,7 @@ import NotFound from './NotFound';
 import { Breadcrumbs, Container, CtaBand, LinkCards, Section, SectionHeading, Tags } from '../components/site/ui';
 import { postPicture, topicPicture } from '../components/site/visualData';
 import { articleHeadings, readingMinutes } from '../utils/articleHeadings';
+import { addGuideScenes } from '../components/site/stage/guide3d';
 import { useSEO } from '../utils/seo';
 import { services } from '../data/services';
 import { popularTools } from '../data/siteLinks';
@@ -56,6 +57,7 @@ export default function BlogPost() {
   const [error, setError] = useState<'' | 'missing' | 'failed'>('');
   const [related, setRelated] = useState<Post[]>([]);
   const pictureDialog = useRef<HTMLDialogElement>(null);
+  const article = useRef<HTMLDivElement>(null);
   const { headings, body } = useMemo(() => {
     const { html, headings } = articleHeadings(post?.content ?? '');
     // One object for the life of the article: React writes the text again whenever this object is a new one
@@ -142,6 +144,11 @@ export default function BlogPost() {
   useEffect(() => {
     if (post && window.location.hash) document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView();
   }, [post]);
+
+  // Some diagrams have a 3D version; it is added to the finished text, which React does not write again
+  useEffect(() => {
+    if (!loading && article.current) return addGuideScenes(article.current);
+  }, [body, loading]);
 
   if (loading) {
     return (
@@ -242,7 +249,7 @@ export default function BlogPost() {
 
           <AdPlacement position="content-top" className="mb-8" />
 
-          <div className="article-body prose prose-lg max-w-none" dangerouslySetInnerHTML={body} />
+          <div ref={article} className="article-body prose prose-lg max-w-none" dangerouslySetInnerHTML={body} />
 
           {post.content.length > 2000 && <AdPlacement position="content-middle" className="my-10" />}
 

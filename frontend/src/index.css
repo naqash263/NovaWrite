@@ -779,6 +779,91 @@ table.compact-table th {
 .guide .steps li:last-child {
   padding-bottom: 0;
 }
+/* 3D version of a diagram: the flat one stays for screen readers */
+.guide .scene-toggle {
+  border-radius: 0.6rem;
+  border: 2px solid #146b75;
+  color: #13464e;
+  font-weight: 600;
+  margin-bottom: 1.1rem;
+  padding: 0.45rem 0.9rem;
+}
+.guide .scene-toggle:hover:not(:disabled) {
+  background: #146b75;
+  color: #fff;
+}
+.guide.in-3d > :is(ol, svg) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.guide .scene {
+  border-radius: 1rem;
+  background: radial-gradient(120% 90% at 50% 20%, #1d4a52, #10272c);
+  color: #fff;
+  overflow: hidden;
+  padding-bottom: 1.2rem;
+}
+.guide .scene canvas {
+  display: block;
+  width: 100%;
+  height: clamp(300px, 62cqi, 460px);
+  cursor: grab;
+  touch-action: pan-y;
+}
+.guide .scene canvas:active {
+  cursor: grabbing;
+}
+.guide .scene[data-name='stock'] canvas {
+  height: clamp(220px, 50cqi, 380px);
+}
+.guide .scene-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.4rem 1rem 0;
+}
+.guide .scene-buttons button {
+  border-radius: 0.6rem;
+  background: rgb(255 255 255 / 0.12);
+  font-weight: 600;
+  padding: 0.5rem 0.9rem;
+}
+.guide .scene-buttons button:hover {
+  background: rgb(255 255 255 / 0.24);
+}
+.guide .scene-buttons button[aria-pressed='true'] {
+  background: #ffbe3d;
+  color: #10272c;
+}
+.guide .scene-days {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 600;
+  margin: 0 auto;
+  max-width: 34rem;
+  padding: 0.4rem 1.2rem 0;
+}
+.guide .scene-days input {
+  accent-color: #ffbe3d;
+  height: 1.75rem;
+  width: 100%;
+}
+.article-body.prose .guide .scene .legend {
+  justify-content: center;
+  margin-top: 0.4rem;
+}
+.guide .scene-says {
+  margin: 0.8rem auto 0;
+  max-width: 36rem;
+  min-height: 3em;
+  padding: 0 1.2rem;
+  text-align: center;
+  text-wrap: balance;
+}
 /* Bars: --v is the length in percent, the number itself stands in the text */
 .guide .bars {
   display: grid;
