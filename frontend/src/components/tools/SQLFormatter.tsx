@@ -132,7 +132,7 @@ export default function SQLFormatter() {
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <label htmlFor="sql-dialect" className="mb-1.5 block text-sm font-medium text-slate-700">
@@ -208,7 +208,7 @@ export default function SQLFormatter() {
               {minify ? 'Minified SQL' : 'Formatted SQL'}
             </label>
             <div className="flex gap-2">
-              <button type="button" onClick={() => copy(result.output)} disabled={!result.output} className={`${btn} bg-blue-600 px-3 py-1 text-xs text-white hover:bg-blue-700`}>
+              <button type="button" onClick={() => copy(result.output)} disabled={!result.output} className={`${btn} bg-blue-700 px-3 py-1 text-xs text-white hover:bg-blue-800`}>
                 Copy
               </button>
               <button type="button" onClick={() => downloadText(result.output + '\n', 'query.sql')} disabled={!result.output} className={`${btn} bg-slate-100 px-3 py-1 text-xs text-slate-800 hover:bg-slate-200`}>

@@ -234,7 +234,7 @@ export default function CSSFormatter() {
   const outBytes = new Blob([result.output]).size;
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div role="group" aria-label="Output style" className="inline-flex rounded-lg border border-slate-300 p-0.5">
           {[false, true].map((m) => (
@@ -243,7 +243,7 @@ export default function CSSFormatter() {
               type="button"
               aria-pressed={minify === m}
               onClick={() => setMinify(m)}
-              className={`${btn} py-1.5 ${minify === m ? 'bg-blue-600 text-white' : 'text-slate-700 hover:bg-slate-100'}`}
+              className={`${btn} py-1.5 ${minify === m ? 'bg-blue-700 text-white' : 'text-slate-700 hover:bg-slate-100'}`}
             >
               {m ? 'Minify' : 'Beautify'}
             </button>
@@ -297,7 +297,7 @@ export default function CSSFormatter() {
               {minify ? 'Minified CSS' : 'Formatted CSS'}
             </label>
             <div className="flex gap-2">
-              <button type="button" onClick={() => copy(result.output)} disabled={!result.output} className={`${btn} bg-blue-600 px-3 py-1 text-xs text-white hover:bg-blue-700`}>
+              <button type="button" onClick={() => copy(result.output)} disabled={!result.output} className={`${btn} bg-blue-700 px-3 py-1 text-xs text-white hover:bg-blue-800`}>
                 Copy
               </button>
               <button type="button" onClick={() => downloadText(result.output + '\n', minify ? 'styles.min.css' : 'styles.css')} disabled={!result.output} className={`${btn} bg-slate-100 px-3 py-1 text-xs text-slate-800 hover:bg-slate-200`}>

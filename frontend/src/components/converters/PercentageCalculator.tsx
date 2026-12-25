@@ -98,7 +98,7 @@ const modes: Record<Mode, ModeDef> = {
 };
 
 const inputClass =
-  'w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-3 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500';
+  'w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-3 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500';
 
 export default function PercentageCalculator() {
   const id = useId();
@@ -123,7 +123,7 @@ export default function PercentageCalculator() {
   return (
     <div className="space-y-4 sm:space-y-6">
       <div>
-        <label htmlFor={`${id}-mode`} className="mb-1.5 block text-sm font-medium text-gray-700">
+        <label htmlFor={`${id}-mode`} className="mb-1.5 block text-sm font-medium text-slate-700">
           Calculation
         </label>
         <select id={`${id}-mode`} value={mode} onChange={(e) => setMode(e.target.value as Mode)} className={inputClass}>
@@ -138,7 +138,7 @@ export default function PercentageCalculator() {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {[def.a, def.b].map((label, i) => (
           <div key={label} className="min-w-0">
-            <label htmlFor={`${id}-v${i}`} className="mb-1.5 block text-sm font-medium text-gray-700">
+            <label htmlFor={`${id}-v${i}`} className="mb-1.5 block text-sm font-medium text-slate-700">
               {label}
             </label>
             <input
@@ -155,7 +155,7 @@ export default function PercentageCalculator() {
       </div>
 
       <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 sm:p-5" aria-live="polite">
-        {message && <p className="text-sm text-gray-700">{message}</p>}
+        {message && <p className="text-sm text-slate-700">{message}</p>}
         {result && 'error' in result && (
           <p className="text-sm font-medium text-red-700" data-testid="percent-error">
             {result.error}

@@ -1,12 +1,15 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import apiClient from '../api/axios';
 import { FileList } from '../components/FileList';
 import AdPlacement from '../components/AdPlacement';
 import CommentSection from '../components/comments/CommentSection';
 import TableOfContents from '../components/TableOfContents';
-// KeyTakeaways component available for future use when key_takeaways field is added to Post model
-// import KeyTakeaways from '../components/KeyTakeaways';
+import { PostCard } from '../components/PostCard';
+import NotFound from './NotFound';
+import { Breadcrumbs, Container, CtaBand, LinkCards, Section, SectionHeading, Tags } from '../components/site/ui';
+import { postPicture, topicPicture } from '../components/site/visualData';
+import { articleHeadings, readingMinutes } from '../utils/articleHeadings';
 import { useSEO } from '../utils/seo';
 import { services } from '../data/services';
 import { popularTools } from '../data/siteLinks';
@@ -37,8 +40,10 @@ interface Post {
     name: string;
     color: string;
   }[];
-  files?: any[];
+  files?: { id: number; name: string; original_name: string; mime_type: string; size: number }[];
 }
+
+const longDate = (value: string) => new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 export default function BlogPost() {
   const { slug, year, month, day } = useParams<{ slug?: string; year?: string; month?: string; day?: string }>();
@@ -46,8 +51,14 @@ export default function BlogPost() {
   const actualSlug = slug || (year && month && day ? extractSlugFromUrl(window.location.pathname) : '');
   const [post, setPost] = useState<Post | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
-  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+  const [error, setError] = useState<'' | 'missing' | 'failed'>('');
+  const [related, setRelated] = useState<Post[]>([]);
+  const pictureDialog = useRef<HTMLDialogElement>(null);
+  const { headings, body } = useMemo(() => {
+    const { html, headings } = articleHeadings(post?.content ?? '');
+    // One object for the life of the article: React writes the text again whenever this object is a new one
+    return { headings, body: { __html: html } };
+  }, [post]);
 
   // Calculate SEO values safely
   const description = post ? metaDescription(post.meta_description, post.excerpt, post.content) : '';
@@ -84,293 +95,218 @@ export default function BlogPost() {
     ] : undefined,
   });
 
-  const fetchPost = async () => {
-    try {
-      const response = await apiClient.get(`/posts/${actualSlug}`);
-      setPost(response.data);
-    } catch (err: any) {
-      console.error('Error fetching post:', err);
-      setError(true);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    if (actualSlug) {
-      fetchPost();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!actualSlug) return;
+    let current = true;
+    setLoading(true);
+    setError('');
+    apiClient
+      .get(`/posts/${actualSlug}`)
+      .then((response) => current && setPost(response.data))
+      .catch((err) => {
+        console.error('Error fetching post:', err);
+        if (current) setError(err.response?.status === 404 ? 'missing' : 'failed');
+      })
+      .finally(() => current && setLoading(false));
+    return () => {
+      current = false;
+    };
   }, [actualSlug]);
 
-  // Handle ESC key to close modal
+  // Three more articles, from the same topic first
   useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isImageModalOpen) {
-        setIsImageModalOpen(false);
-      }
-    };
-
-    if (isImageModalOpen) {
-      document.addEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'hidden'; // Prevent background scrolling
-    }
-
+    if (!post) return;
+    let current = true;
+    const list = (params: string) => apiClient.get(`/posts?per_page=4${params}`).then((r) => (Array.isArray(r.data?.data) ? (r.data.data as Post[]) : []));
+    Promise.all([post.category ? list(`&category_id=${post.category.id}`) : [], list('')])
+      .then(([same, latest]) => {
+        if (!current) return;
+        const found = new Map([...same, ...latest].filter((p) => p.id !== post.id).map((p) => [p.id, p]));
+        setRelated([...found.values()].slice(0, 3));
+      })
+      .catch(() => {});
     return () => {
-      document.removeEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'unset';
+      current = false;
     };
-  }, [isImageModalOpen]);
+  }, [post]);
+
+  // An address such as #setup points to a heading that exists only now
+  useEffect(() => {
+    if (post && window.location.hash) document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView();
+  }, [post]);
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-600 border-t-transparent"></div>
+      <div className="hero-light flex min-h-[70vh] items-center justify-center" role="status">
+        <span className="h-10 w-10 animate-spin rounded-full border-4 border-signal border-t-transparent" aria-hidden="true" />
+        <span className="sr-only">Loading the article…</span>
       </div>
     );
   }
 
+  if (error === 'missing') return <NotFound />;
+  // The article exists, so this must not carry the 404 page's "noindex"
   if (error || !post) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">Post Not Found</h1>
-          <p className="text-gray-600">Sorry, the post you're looking for doesn't exist.</p>
-        </div>
+      <div className="hero-light flex min-h-[70vh] flex-col items-center justify-center px-5 text-center text-white">
+        <h1 className="title-lg">This article did not load</h1>
+        <p className="mt-4 text-lg text-slate-300">Please check your connection and try again.</p>
+        <button type="button" onClick={() => window.location.reload()} className="mt-8 rounded-lg bg-signal px-6 py-3.5 font-semibold text-slate-950 transition-colors hover:bg-white">
+          Try again
+        </button>
       </div>
     );
   }
 
+  const showContents = headings.length > 2;
+  // "facing a ..." is a cut-off text from the import
+  const lead = post.excerpt && !/(\.\.\.|…)\s*$/.test(post.excerpt) ? post.excerpt : '';
+  const minutes = readingMinutes(post.content);
+  const changed = longDate(post.updated_at) !== longDate(post.published_at);
+  const picture = 'w-full rounded-xl object-cover shadow-2xl ring-1 ring-white/15 aspect-video';
+
   return (
-    <main className="bg-gray-50 py-16" role="main">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          {/* Sidebar - Hidden on mobile, shown at bottom */}
-          <aside className="lg:col-span-1 order-2 lg:order-1">
-            <div className="lg:sticky lg:top-4">
-              <AdPlacement position="sidebar" />
-            </div>
-          </aside>
+    <article className="bg-white text-slate-900">
+      <div className="reading-progress" aria-hidden="true" />
 
-          {/* Main Content */}
-          <div className="lg:col-span-3 order-1 lg:order-2">
-        <article className="bg-white rounded-lg shadow-md overflow-hidden" itemScope itemType="https://schema.org/BlogPosting">
-          
-          {/* Featured Image */}
-          {post.featured_image && (
-            <>
-              <div 
-                className="article-featured-image cursor-pointer hover:opacity-90 transition-opacity duration-300 group" 
-                itemProp="image"
-                onClick={() => setIsImageModalOpen(true)}
-              >
-                <img
-                  src={post.featured_image}
-                  alt={post.title}
-                  loading="lazy"
-                  className="group-hover:scale-105 transition-transform duration-300"
-                  onError={(e) => {
-                    const target = e.target as HTMLImageElement;
-                    target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1200" height="400"%3E%3Crect width="1200" height="400" fill="%23f3f4f6"/%3E%3Ctext x="50%25" y="50%25" font-family="Arial" font-size="18" fill="%239CA3AF" text-anchor="middle" dy=".3em"%3ELoading...%3C/text%3E%3C/svg%3E';
-                  }}
-                />
-                <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-10 transition-all duration-300 flex items-center justify-center">
-                  <svg className="w-12 h-12 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7" />
-                  </svg>
-                </div>
+      <header className="hero-light overflow-hidden pb-14 pt-8 text-white sm:pb-20 sm:pt-12">
+        <Container className="grid items-center gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-14">
+          <div className="min-w-0">
+            <Breadcrumbs items={[{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blog' }, ...(post.category ? [{ name: post.category.name, path: `/blog?category=${post.category.id}` }] : [])]} />
+            <h1 className="settle font-display text-3xl font-semibold leading-tight tracking-tight [overflow-wrap:anywhere] sm:text-4xl lg:text-5xl lg:leading-[1.08]">{post.title}</h1>
+            {lead && <p className="settle mt-5 max-w-[62ch] text-lg leading-relaxed text-slate-300">{lead}</p>}
+            <p className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-slate-300">
+              <span>
+                By{' '}
+                <Link to="/about" className="font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white">
+                  {post.user?.name || 'Naqash Thaheem'}
+                </Link>
+              </span>
+              <time dateTime={post.published_at}>{longDate(post.published_at)}</time>
+              {changed && (
+                <span>
+                  Updated <time dateTime={post.updated_at}>{longDate(post.updated_at)}</time>
+                </span>
+              )}
+              <span>{minutes} min read</span>
+            </p>
+          </div>
+          {post.featured_image ? (
+            <button
+              type="button"
+              onClick={() => pictureDialog.current?.showModal()}
+              className="settle-fade block cursor-zoom-in rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+              aria-label="Show the picture in full size"
+            >
+              <img src={postPicture(post)} alt={post.title} width={1200} height={675} fetchPriority="high" decoding="async" className={picture} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = topicPicture(post); }} />
+            </button>
+          ) : (
+            <img src={topicPicture(post)} alt="" width={1200} height={675} fetchPriority="high" decoding="async" className={`settle-fade ${picture}`} />
+          )}
+        </Container>
+      </header>
+
+      {post.featured_image && (
+        <dialog
+          ref={pictureDialog}
+          aria-label={post.title}
+          className="m-auto max-h-[92dvh] max-w-[min(94vw,1400px)] bg-transparent p-0 backdrop:bg-slate-950/85"
+          // Browsers without closedby: every click outside the button closes it, the backdrop included
+          onClick={() => pictureDialog.current?.close()}
+        >
+          <img src={postPicture(post)} alt={post.title} loading="lazy" className="max-h-[92dvh] w-full rounded-xl object-contain" />
+          <button type="button" className="absolute right-3 top-3 rounded-lg bg-white px-4 py-2 font-semibold text-slate-950 shadow-lg">
+            Close
+          </button>
+        </dialog>
+      )}
+
+      <Container className="grid gap-12 py-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-16">
+        <div className="min-w-0 lg:max-w-[46rem]">
+          {showContents && (
+            <details className="group mb-8 rounded-2xl bg-blue-50 p-5 lg:hidden">
+              <summary className="cursor-pointer font-display text-lg font-semibold">In this article</summary>
+              <div className="pt-4">
+                <TableOfContents headings={headings} label="In this article, short list" />
               </div>
+            </details>
+          )}
 
-              {/* Image Lightbox Modal */}
-              {isImageModalOpen && (
-                <div 
-                  className="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50 p-4"
-                  onClick={() => setIsImageModalOpen(false)}
-                >
-                  <div className="relative max-w-7xl max-h-[90vh] w-full h-full flex items-center justify-center">
-                    <img
-                      src={post.featured_image}
-                      alt={post.title}
-                      className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
-                      onClick={(e) => e.stopPropagation()}
-                    />
-                    <button
-                      onClick={() => setIsImageModalOpen(false)}
-                      className="absolute top-4 right-4 text-white hover:text-gray-300 transition-colors"
-                      aria-label="Close image viewer"
-                    >
-                      <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                      </svg>
-                    </button>
-                    <div className="absolute bottom-4 left-4 right-4 text-center text-white bg-black bg-opacity-50 rounded-lg px-4 py-2">
-                      <p className="text-sm">{post.title}</p>
-                      <p className="text-xs text-gray-300 mt-1">Click outside to close</p>
-                    </div>
+          <AdPlacement position="content-top" className="mb-8" />
+
+          <div className="article-body prose prose-lg max-w-none" dangerouslySetInnerHTML={body} />
+
+          {post.content.length > 2000 && <AdPlacement position="content-middle" className="my-10" />}
+
+          {post.files && post.files.length > 0 && (
+            <aside className="mt-10" aria-label="Article attachments">
+              <FileList files={post.files} apiBaseUrl={API_CONFIG.BASE_URL} />
+            </aside>
+          )}
+
+          {post.tags && post.tags.length > 0 && (
+            <div className="mt-10 border-t border-slate-200 pt-6">
+              <Tags items={post.tags.map((tag) => tag.name)} label="Post tags" />
+            </div>
+          )}
+
+          <AdPlacement position="content-bottom" className="mt-10" />
+
+          <div className="mt-12">
+            <CommentSection commentableType="Post" commentableId={post.id} title="Comments" showTitle={true} />
+          </div>
+        </div>
+
+        <aside className="flex flex-col gap-10">
+          <div className="flex-1">
+            <div className="space-y-8 lg:sticky lg:top-28">
+              {showContents && (
+                <div className="hidden lg:block">
+                  <h2 className="mb-4 text-lg font-semibold">In this article</h2>
+                  <div className="max-h-[50vh] overflow-y-auto">
+                    <TableOfContents headings={headings} />
                   </div>
                 </div>
               )}
-            </>
-          )}
-          
-          {/* Article Content */}
-          <div className="p-8">
-            
-            {/* Category Badge - Schema.org compatible */}
-            <div className="flex items-center gap-4 mb-6">
-              <span 
-                className="inline-block bg-blue-100 text-blue-800 text-sm px-4 py-1 rounded-full font-semibold"
-                itemProp="articleSection"
-              >
-                {post.category.name}
-              </span>
-              
-              {/* Publication Date - Semantic time element */}
-              <time 
-                className="text-gray-500" 
-                dateTime={post.published_at}
-                itemProp="datePublished"
-              >
-                {new Date(post.published_at).toLocaleDateString('en-US', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
-              </time>
-            </div>
-
-            {/* Tags - if available */}
-            {post.tags && post.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-6" aria-label="Post tags">
-                {post.tags.map(tag => (
-                  <span
-                    key={tag.id}
-                    className="inline-block text-xs px-3 py-1 rounded-full text-white font-medium"
-                    style={{ backgroundColor: tag.color }}
-                    role="listitem"
-                  >
-                    {tag.name}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            {/* Article Title - H1 with Schema.org */}
-            <h1 className="text-4xl font-bold text-gray-900 mb-4" itemProp="headline">
-              {post.title}
-            </h1>
-            
-            {/* Author Information */}
-            <div className="flex items-center gap-2 mb-8 text-gray-600" itemProp="author" itemScope itemType="https://schema.org/Person">
-              <span className="sr-only" itemProp="name">{post.user.name}</span>
-              <meta itemProp="url" content="https://naqashthaheem.com/about" />
-              <span aria-hidden="true">By</span>
-              <span className="font-semibold" aria-label="Article author">{post.user.name}</span>
-            </div>
-
-            {/* Publication Date and Modified Date Meta */}
-            <meta itemProp="datePublished" content={post.published_at} />
-            <meta itemProp="dateModified" content={post.updated_at} />
-
-            {/* Article Description */}
-            {post.excerpt && (
-              <p className="text-lg text-gray-700 mb-6" itemProp="description">
-                {post.excerpt}
-              </p>
-            )}
-
-            {/* Table of Contents - Show for long articles */}
-            <TableOfContents content={post.content} minLength={2000} />
-
-            {/* Key Takeaways - Can be added manually via meta field or extracted */}
-            {/* Example: Add key_takeaways field to Post model and display here */}
-            {/* Uncomment when key_takeaways field is added to Post model:
-            {post.key_takeaways && (
-              <KeyTakeaways takeaways={post.key_takeaways} />
-            )}
-            */}
-
-            {/* Ad: Content Top */}
-            <AdPlacement position="content-top" className="my-6" />
-
-            {/* Main Article Content */}
-            <div
-              className="prose prose-lg max-w-none"
-              dangerouslySetInnerHTML={{ __html: post.content }}
-              itemProp="articleBody"
-            />
-
-            {/* Ad: Content Middle - Insert after first paragraph if content is long */}
-            {post.content && post.content.length > 2000 && (
-              <AdPlacement position="content-middle" className="my-8" />
-            )}
-
-            {/* Ad: Content Bottom */}
-            <AdPlacement position="content-bottom" className="my-6" />
-
-            {/* Associated Files */}
-            {post.files && post.files.length > 0 && (
-              <aside className="mt-8" aria-label="Article attachments">
-                <FileList
-                  files={post.files}
-                  apiBaseUrl={API_CONFIG.BASE_URL}
-                />
-              </aside>
-            )}
-
-            {/* Publisher Information - Hidden for Schema.org */}
-            <div itemProp="publisher" itemScope itemType="https://schema.org/Organization" className="hidden">
-              <meta itemProp="name" content="Naqash Thaheem" />
-              <div itemProp="logo" itemScope itemType="https://schema.org/ImageObject">
-                <meta itemProp="url" content="https://naqashthaheem.com/images/professional_busines_b4d6588a.jpg" />
+              <div className="hero-light rounded-2xl p-6 text-white">
+                <h2 className="text-xl font-semibold">Want this done for you?</h2>
+                <p className="mt-2 text-slate-300">Tell me about your process, website or app. I will reply with questions and a first step.</p>
+                <Link to={`/contact?source=${encodeURIComponent(`blog:${post.slug}`)}`} className="mt-5 inline-flex rounded-lg bg-signal px-5 py-3 font-semibold text-slate-950 transition-colors hover:bg-white">
+                  Discuss your idea
+                </Link>
               </div>
             </div>
-
           </div>
-        </article>
+          <AdPlacement position="sidebar" />
+        </aside>
+      </Container>
 
-        {/* Internal links: free tools and services */}
-        <nav aria-label="Explore more" className="mt-8 grid gap-6 rounded-lg bg-white p-6 shadow-md sm:grid-cols-2">
-          <div>
-            <h2 className="mb-3 text-lg font-semibold text-gray-900">Free tools</h2>
-            <ul className="space-y-2">
-              {[...popularTools, { to: '/resources', label: 'All free tools' }].map((l) => (
-                <li key={l.to}>
-                  <Link to={l.to} className="text-blue-700 hover:underline">
-                    {l.label}
-                  </Link>
-                </li>
+      <Section tone="muted" labelledBy={related.length ? 'more-heading' : 'explore-heading'}>
+        {related.length > 0 && (
+          <>
+            <SectionHeading id="more-heading" title="More articles" />
+            <div className="mb-14 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((other) => (
+                <PostCard key={other.id} post={other} />
               ))}
-            </ul>
+            </div>
+          </>
+        )}
+        <nav aria-label="Explore more" className="space-y-10">
+          <div>
+            <h2 id="explore-heading" className="mb-4 text-2xl font-semibold">
+              Free tools
+            </h2>
+            <LinkCards links={[...popularTools, { to: '/resources', label: 'All free tools' }]} />
           </div>
           <div>
-            <h2 className="mb-3 text-lg font-semibold text-gray-900">Work with me</h2>
-            <ul className="space-y-2">
-              {[...services.map((s) => ({ to: `/services/${s.slug}`, label: s.name })), { to: '/case-studies', label: 'Case studies' }].map((l) => (
-                <li key={l.to}>
-                  <Link to={l.to} className="text-blue-700 hover:underline">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <h2 className="mb-4 text-2xl font-semibold">Work with me</h2>
+            <LinkCards links={[...services.map((s) => ({ to: `/services/${s.slug}`, label: s.name })), { to: '/case-studies', label: 'Case studies' }]} />
           </div>
         </nav>
+      </Section>
 
-        {/* Comments Section */}
-        {post && (
-          <div className="mt-8">
-            <CommentSection
-              commentableType="Post"
-              commentableId={post.id}
-              title="Comments"
-              showTitle={true}
-            />
-          </div>
-        )}
-          </div>
-        </div>
-      </div>
-    </main>
+      <CtaBand />
+    </article>
   );
 }

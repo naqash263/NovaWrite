@@ -55,7 +55,7 @@ function strengthFor(bits: number) {
   if (bits < 40) return { label: 'Very weak', bar: 'bg-red-500', text: 'text-red-700' };
   if (bits < 60) return { label: 'Weak', bar: 'bg-orange-500', text: 'text-orange-700' };
   if (bits < 80) return { label: 'Fair', bar: 'bg-yellow-500', text: 'text-yellow-700' };
-  if (bits < 100) return { label: 'Strong', bar: 'bg-blue-600', text: 'text-blue-700' };
+  if (bits < 100) return { label: 'Strong', bar: 'bg-blue-700', text: 'text-blue-700' };
   return { label: 'Very strong', bar: 'bg-green-600', text: 'text-green-700' };
 }
 
@@ -110,11 +110,11 @@ export default function PasswordGenerator() {
   };
 
   return (
-    <div className="rounded-lg bg-white p-4 shadow-lg sm:p-6">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div className="space-y-6">
         {/* Output */}
         <div>
-          <label htmlFor="pw-output" className="mb-2 block text-sm font-medium text-gray-700">
+          <label htmlFor="pw-output" className="mb-2 block text-sm font-medium text-slate-700">
             Generated password
           </label>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -125,7 +125,7 @@ export default function PasswordGenerator() {
               value={passwords[0] ?? ''}
               readOnly
               spellCheck={false}
-              className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-gray-50 p-3 font-mono text-lg focus:border-transparent focus:ring-2 focus:ring-blue-500"
+              className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-slate-50 p-3 font-mono text-lg focus:border-transparent focus:ring-2 focus:ring-blue-500"
               placeholder="Select at least one character type"
             />
             <div className="flex gap-2">
@@ -133,7 +133,7 @@ export default function PasswordGenerator() {
                 type="button"
                 onClick={() => passwords[0] && copy(passwords[0], 'Password')}
                 disabled={!passwords.length}
-                className="flex-1 whitespace-nowrap rounded-lg bg-blue-600 px-5 py-3 font-medium text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-400 sm:flex-none"
+                className="flex-1 whitespace-nowrap rounded-lg bg-blue-700 px-5 py-3 font-medium text-white transition-colors hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-400 sm:flex-none"
               >
                 Copy
               </button>
@@ -141,7 +141,7 @@ export default function PasswordGenerator() {
                 type="button"
                 onClick={generate}
                 disabled={!pools.length}
-                className="flex-1 whitespace-nowrap rounded-lg bg-green-600 px-5 py-3 font-medium text-white transition-colors hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-400 sm:flex-none"
+                className="flex-1 whitespace-nowrap rounded-lg bg-green-600 px-5 py-3 font-medium text-white transition-colors hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-slate-400 sm:flex-none"
               >
                 Generate
               </button>
@@ -156,12 +156,12 @@ export default function PasswordGenerator() {
         {pools.length > 0 ? (
           <div>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-sm">
-              <span className="font-medium text-gray-700">Strength</span>
+              <span className="font-medium text-slate-700">Strength</span>
               <span className={`font-semibold ${strength.text}`} data-testid="password-strength">
                 {strength.label} · ~{bits} bits of entropy
               </span>
             </div>
-            <div className="h-3 w-full rounded-full bg-gray-200" aria-hidden="true">
+            <div className="h-3 w-full rounded-full bg-slate-200" aria-hidden="true">
               <div className={`h-3 rounded-full transition-all ${strength.bar}`} style={{ width: `${Math.min(100, (bits / 128) * 100)}%` }} />
             </div>
           </div>
@@ -174,7 +174,7 @@ export default function PasswordGenerator() {
         {/* Length */}
         <div>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <label htmlFor="pw-length" className="text-sm font-medium text-gray-700">
+            <label htmlFor="pw-length" className="text-sm font-medium text-slate-700">
               Password length
             </label>
             <input
@@ -184,7 +184,7 @@ export default function PasswordGenerator() {
               max={MAX_LENGTH}
               value={length}
               onChange={(e) => setLengthSafe(e.target.valueAsNumber)}
-              className="w-20 rounded-lg border border-gray-300 px-2 py-1 text-right font-mono"
+              className="w-20 rounded-lg border border-slate-300 px-2 py-1 text-right font-mono"
             />
           </div>
           <input
@@ -196,14 +196,14 @@ export default function PasswordGenerator() {
             onChange={(e) => setLengthSafe(e.target.valueAsNumber)}
             className="w-full"
           />
-          <p className="mt-1 text-xs text-gray-500">
+          <p className="mt-1 text-xs text-slate-500">
             {MIN_LENGTH}–{MAX_LENGTH} characters. 16 or more is recommended for online accounts.
           </p>
         </div>
 
         {/* Character options */}
         <fieldset>
-          <legend className="mb-3 text-sm font-medium text-gray-700">Characters to include</legend>
+          <legend className="mb-3 text-sm font-medium text-slate-700">Characters to include</legend>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {(Object.keys(SETS) as SetKey[]).map((key) => (
               <label key={key} className="flex cursor-pointer items-center gap-3">
@@ -213,7 +213,7 @@ export default function PasswordGenerator() {
                   onChange={(e) => setEnabled((prev) => ({ ...prev, [key]: e.target.checked }))}
                   className="h-5 w-5 rounded text-blue-600 focus:ring-blue-500"
                 />
-                <span className="text-gray-700">{OPTION_LABELS[key]}</span>
+                <span className="text-slate-700">{OPTION_LABELS[key]}</span>
               </label>
             ))}
             <label className="flex cursor-pointer items-center gap-3">
@@ -223,7 +223,7 @@ export default function PasswordGenerator() {
                 onChange={(e) => setExcludeSimilar(e.target.checked)}
                 className="h-5 w-5 rounded text-blue-600 focus:ring-blue-500"
               />
-              <span className="text-gray-700">Exclude look-alikes (i, l, 1, L, I, o, 0, O, |)</span>
+              <span className="text-slate-700">Exclude look-alikes (i, l, 1, L, I, o, 0, O, |)</span>
             </label>
             <label className="flex cursor-pointer items-center gap-3">
               <input
@@ -232,7 +232,7 @@ export default function PasswordGenerator() {
                 onChange={(e) => setExcludeAmbiguous(e.target.checked)}
                 className="h-5 w-5 rounded text-blue-600 focus:ring-blue-500"
               />
-              <span className="text-gray-700">Exclude hard-to-type symbols ({'{ } [ ] ( ) / \\ \' " ` ~ , ; : . < >'})</span>
+              <span className="text-slate-700">Exclude hard-to-type symbols ({'{ } [ ] ( ) / \\ \' " ` ~ , ; : . < >'})</span>
             </label>
           </div>
         </fieldset>
@@ -240,14 +240,14 @@ export default function PasswordGenerator() {
         {/* Bulk */}
         <div className="flex flex-wrap items-end gap-3">
           <div>
-            <label htmlFor="pw-quantity" className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="pw-quantity" className="mb-2 block text-sm font-medium text-slate-700">
               How many passwords
             </label>
             <select
               id="pw-quantity"
               value={quantity}
               onChange={(e) => setQuantity(Number(e.target.value))}
-              className="rounded-lg border border-gray-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
+              className="rounded-lg border border-slate-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
             >
               {[1, 5, 10, 25, 50].map((n) => (
                 <option key={n} value={n}>
@@ -260,7 +260,7 @@ export default function PasswordGenerator() {
             <button
               type="button"
               onClick={() => copy(passwords.join('\n'), `${passwords.length} passwords`)}
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               Copy all
             </button>
@@ -268,7 +268,7 @@ export default function PasswordGenerator() {
         </div>
 
         {passwords.length > 1 && (
-          <ol className="max-h-72 space-y-1 overflow-auto rounded-lg border border-gray-200 bg-gray-50 p-3 font-mono text-sm" data-testid="password-list">
+          <ol className="max-h-72 space-y-1 overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-3 font-mono text-sm" data-testid="password-list">
             {passwords.map((pw, i) => (
               <li key={i} className="break-all">
                 {pw}
@@ -277,7 +277,7 @@ export default function PasswordGenerator() {
           </ol>
         )}
 
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-slate-500">
           Passwords are generated on your device with the Web Crypto API (<code>crypto.getRandomValues</code>). They are never sent to
           a server or stored.
         </p>

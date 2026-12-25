@@ -159,21 +159,21 @@ export default function PDFRotate() {
   ];
 
   return (
-    <div className="max-w-4xl mx-auto p-4 sm:p-6">
-      <div className="bg-white rounded-lg shadow-lg p-4 sm:p-8">
+    <div className="min-w-0">
+      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
         {/* Stats */}
         {pdfFile && (
           <div className="grid grid-cols-3 gap-3 mb-6">
             <div className="bg-blue-50 p-3 rounded-lg min-w-0">
-              <div className="text-sm text-gray-600">File</div>
+              <div className="text-sm text-slate-600">File</div>
               <div className="text-sm font-bold text-blue-600 truncate">{pdfFile.name}</div>
             </div>
             <div className="bg-green-50 p-3 rounded-lg">
-              <div className="text-sm text-gray-600">Pages</div>
+              <div className="text-sm text-slate-600">Pages</div>
               <div className="text-2xl font-bold text-green-600">{pageCount}</div>
             </div>
             <div className="bg-purple-50 p-3 rounded-lg">
-              <div className="text-sm text-gray-600">Size</div>
+              <div className="text-sm text-slate-600">Size</div>
               <div className="text-sm font-bold text-purple-600">{formatSize(pdfFile.size)}</div>
             </div>
           </div>
@@ -181,7 +181,7 @@ export default function PDFRotate() {
 
         {/* File Upload */}
         <div
-          className={`mb-6 rounded-lg border-2 border-dashed p-4 transition-colors ${isDragOver ? 'border-blue-500 bg-blue-50' : 'border-gray-300'}`}
+          className={`mb-6 rounded-lg border-2 border-dashed p-4 transition-colors ${isDragOver ? 'border-blue-500 bg-blue-50' : 'border-slate-300'}`}
           onDragOver={(e) => {
             e.preventDefault();
             setIsDragOver(true);
@@ -193,7 +193,7 @@ export default function PDFRotate() {
             void loadFile(e.dataTransfer.files?.[0]);
           }}
         >
-          <label htmlFor="pdf-rotate-input" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="pdf-rotate-input" className="block text-sm font-medium text-slate-700 mb-2">
             Select a PDF file (or drop it here)
           </label>
           <input
@@ -202,9 +202,9 @@ export default function PDFRotate() {
             type="file"
             accept=".pdf,application/pdf"
             onChange={(e) => void loadFile(e.target.files?.[0])}
-            className="w-full min-w-0 p-3 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full min-w-0 p-3 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           />
-          <p className="text-sm text-gray-500 mt-2">Password-protected PDFs are not supported.</p>
+          <p className="text-sm text-slate-500 mt-2">Password-protected PDFs are not supported.</p>
         </div>
 
         {/* Error Message */}
@@ -218,7 +218,7 @@ export default function PDFRotate() {
         {pdfFile && (
           <div className="space-y-6 mb-6">
             <fieldset>
-              <legend className="block text-sm font-medium text-gray-700 mb-3">Rotation</legend>
+              <legend className="block text-sm font-medium text-slate-700 mb-3">Rotation</legend>
               <div className="grid grid-cols-3 gap-2 sm:gap-3">
                 {angleOptions.map((opt) => (
                   <button
@@ -230,24 +230,24 @@ export default function PDFRotate() {
                     }}
                     aria-pressed={rotationAngle === opt.value}
                     className={`p-3 sm:p-4 rounded-lg border-2 transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                      rotationAngle === opt.value ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'
+                      rotationAngle === opt.value ? 'border-blue-500 bg-blue-50' : 'border-slate-200 hover:border-slate-300'
                     }`}
                   >
-                    <span className="block text-lg sm:text-2xl font-bold text-gray-900 mb-1">{opt.label}</span>
-                    <span className="block text-xs text-gray-600">{opt.text}</span>
+                    <span className="block text-lg sm:text-2xl font-bold text-slate-900 mb-1">{opt.label}</span>
+                    <span className="block text-xs text-slate-600">{opt.text}</span>
                   </button>
                 ))}
               </div>
             </fieldset>
 
             <fieldset>
-              <legend className="block text-sm font-medium text-gray-700 mb-3">Pages to rotate</legend>
+              <legend className="block text-sm font-medium text-slate-700 mb-3">Pages to rotate</legend>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {modes.map((mode) => (
                   <label
                     key={mode.value}
-                    className={`flex items-center p-3 border-2 rounded-lg cursor-pointer hover:bg-gray-50 ${
-                      rotateMode === mode.value ? 'border-blue-500 bg-blue-50' : 'border-gray-200'
+                    className={`flex items-center p-3 border-2 rounded-lg cursor-pointer hover:bg-slate-50 ${
+                      rotateMode === mode.value ? 'border-blue-500 bg-blue-50' : 'border-slate-200'
                     }`}
                   >
                     <input
@@ -261,14 +261,14 @@ export default function PDFRotate() {
                       }}
                       className="mr-3"
                     />
-                    <span className="font-medium text-gray-900">{mode.title}</span>
+                    <span className="font-medium text-slate-900">{mode.title}</span>
                   </label>
                 ))}
               </div>
 
               {rotateMode === 'selected' && (
                 <div className="mt-4">
-                  <label htmlFor="pdf-rotate-pages" className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="pdf-rotate-pages" className="block text-sm font-medium text-slate-700 mb-2">
                     Page numbers
                   </label>
                   <input
@@ -285,9 +285,9 @@ export default function PDFRotate() {
                     }}
                     placeholder="e.g. 1, 3-5, 8-"
                     aria-describedby="pdf-rotate-pages-hint"
-                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
-                  <p id="pdf-rotate-pages-hint" className="text-xs text-gray-500 mt-1">
+                  <p id="pdf-rotate-pages-hint" className="text-xs text-slate-500 mt-1">
                     Pages 1–{pageCount}. Separate with commas; use a dash for ranges. “8-” means page 8 to the end.
                   </p>
                 </div>
@@ -302,7 +302,7 @@ export default function PDFRotate() {
             type="button"
             onClick={handleRotate}
             disabled={!pdfFile || isProcessing}
-            className="flex-1 sm:flex-none px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed font-medium transition-colors"
+            className="flex-1 sm:flex-none px-6 py-3 bg-blue-700 text-white rounded-lg hover:bg-blue-800 disabled:bg-slate-400 disabled:cursor-not-allowed font-medium transition-colors"
           >
             {isProcessing ? 'Rotating…' : 'Rotate PDF'}
           </button>
@@ -318,7 +318,7 @@ export default function PDFRotate() {
           <button
             type="button"
             onClick={handleClear}
-            className="flex-1 sm:flex-none px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 font-medium transition-colors"
+            className="flex-1 sm:flex-none px-6 py-3 bg-slate-600 text-white rounded-lg hover:bg-slate-700 font-medium transition-colors"
           >
             Clear
           </button>

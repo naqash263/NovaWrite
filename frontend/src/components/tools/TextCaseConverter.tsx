@@ -121,10 +121,10 @@ export default function TextCaseConverter() {
   };
 
   return (
-    <div className="rounded-lg bg-white p-4 shadow-lg sm:p-6">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div className="space-y-6">
         <div>
-          <label htmlFor="case-input" className="mb-2 block text-sm font-medium text-gray-700">
+          <label htmlFor="case-input" className="mb-2 block text-sm font-medium text-slate-700">
             Text to convert
           </label>
           <textarea
@@ -132,9 +132,9 @@ export default function TextCaseConverter() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Type or paste your text…"
-            className="h-32 w-full resize-y rounded-lg border border-gray-300 p-3 focus:border-transparent focus:ring-2 focus:ring-blue-500"
+            className="h-32 w-full resize-y rounded-lg border border-slate-300 p-3 focus:border-transparent focus:ring-2 focus:ring-blue-500"
           />
-          <div className="mt-1 flex justify-between text-xs text-gray-500">
+          <div className="mt-1 flex justify-between text-xs text-slate-500">
             <span>
               {input.length.toLocaleString()} characters · {input ? input.split('\n').length : 0} lines
             </span>
@@ -145,7 +145,7 @@ export default function TextCaseConverter() {
         </div>
 
         <fieldset>
-          <legend className="mb-3 text-sm font-medium text-gray-700">Convert to</legend>
+          <legend className="mb-3 text-sm font-medium text-slate-700">Convert to</legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
             {OPTIONS.map((o) => (
               <button
@@ -154,11 +154,11 @@ export default function TextCaseConverter() {
                 aria-pressed={type === o.value}
                 onClick={() => setType(o.value)}
                 className={`min-w-0 rounded-lg border-2 p-2 text-left transition-colors ${
-                  type === o.value ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'
+                  type === o.value ? 'border-blue-500 bg-blue-50' : 'border-slate-200 hover:border-slate-300'
                 }`}
               >
-                <span className="block truncate font-semibold text-gray-900">{o.label}</span>
-                <span className="block truncate text-xs text-gray-500">{o.example}</span>
+                <span className="block truncate font-semibold text-slate-900">{o.label}</span>
+                <span className="block truncate text-xs text-slate-500">{o.example}</span>
               </button>
             ))}
           </div>
@@ -166,7 +166,7 @@ export default function TextCaseConverter() {
 
         <div>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <label htmlFor="case-output" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="case-output" className="block text-sm font-medium text-slate-700">
               Result ({label})
             </label>
             <div className="flex gap-2">
@@ -174,7 +174,7 @@ export default function TextCaseConverter() {
                 type="button"
                 onClick={copy}
                 disabled={!output}
-                className="rounded bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+                className="rounded bg-blue-700 px-3 py-1.5 text-sm text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300"
               >
                 Copy
               </button>
@@ -182,7 +182,7 @@ export default function TextCaseConverter() {
                 type="button"
                 onClick={download}
                 disabled={!output}
-                className="rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Download .txt
               </button>
@@ -194,7 +194,7 @@ export default function TextCaseConverter() {
             value={output}
             readOnly
             placeholder="The converted text appears here as you type."
-            className="h-32 w-full resize-y rounded-lg border border-gray-300 bg-gray-50 p-3 font-mono text-sm"
+            className="h-32 w-full resize-y rounded-lg border border-slate-300 bg-slate-50 p-3 font-mono text-sm"
           />
           <p aria-live="polite" className="mt-1 min-h-[1.25rem] text-sm text-green-700">
             {status}

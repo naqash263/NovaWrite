@@ -83,7 +83,7 @@ function draftsFrom(rgb: Rgb, hsl = rgbToHsl(rgb)): Drafts {
 const limits: Record<Exclude<Field, 'hex'>, number> = { r: 255, g: 255, b: 255, h: 360, s: 100, l: 100 };
 
 const inputClass =
-  'w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500';
+  'w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500';
 
 export default function ColorConverter() {
   const id = useId();
@@ -145,7 +145,7 @@ export default function ColorConverter() {
 
   const channel = (field: Exclude<Field, 'hex'>, label: string) => (
     <div className="min-w-0">
-      <label htmlFor={`${id}-${field}`} className="mb-1 block text-xs text-gray-600">
+      <label htmlFor={`${id}-${field}`} className="mb-1 block text-xs text-slate-600">
         {label} (0–{limits[field]})
       </label>
       <input
@@ -166,14 +166,14 @@ export default function ColorConverter() {
     <div className="space-y-4 sm:space-y-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center">
         <div
-          className="h-28 w-full rounded-xl border border-gray-200 shadow-inner sm:w-40"
+          className="h-28 w-full rounded-xl border border-slate-200 shadow-inner sm:w-40"
           style={{ backgroundColor: hex }}
           role="img"
           aria-label={`Color preview ${hex}`}
           data-testid="color-preview"
         />
         <div className="min-w-0 space-y-2">
-          <label htmlFor={`${id}-hex`} className="block text-sm font-medium text-gray-700">
+          <label htmlFor={`${id}-hex`} className="block text-sm font-medium text-slate-700">
             HEX color
           </label>
           <div className="flex gap-2">
@@ -185,7 +185,7 @@ export default function ColorConverter() {
                 setInvalid(null);
                 apply(parseHex(e.target.value)!, null);
               }}
-              className="h-12 w-14 flex-none cursor-pointer rounded-lg border border-gray-300 bg-white p-1"
+              className="h-12 w-14 flex-none cursor-pointer rounded-lg border border-slate-300 bg-white p-1"
             />
             <input
               id={`${id}-hex`}
@@ -200,14 +200,14 @@ export default function ColorConverter() {
               placeholder="#2563EB"
             />
           </div>
-          <p id={`${id}-hex-help`} className={`text-xs ${invalid === 'hex' ? 'font-medium text-red-700' : 'text-gray-500'}`} data-testid="hex-help">
+          <p id={`${id}-hex-help`} className={`text-xs ${invalid === 'hex' ? 'font-medium text-red-700' : 'text-slate-500'}`} data-testid="hex-help">
             {invalid === 'hex' ? 'Enter a 3- or 6-digit hex code such as #F00 or #FF0000.' : 'Accepts #RGB or #RRGGBB, with or without #.'}
           </p>
         </div>
       </div>
 
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-gray-700">RGB</legend>
+        <legend className="mb-2 text-sm font-medium text-slate-700">RGB</legend>
         <div className="grid grid-cols-3 gap-3">
           {channel('r', 'Red')}
           {channel('g', 'Green')}
@@ -216,7 +216,7 @@ export default function ColorConverter() {
       </fieldset>
 
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-gray-700">HSL</legend>
+        <legend className="mb-2 text-sm font-medium text-slate-700">HSL</legend>
         <div className="grid grid-cols-3 gap-3">
           {channel('h', 'Hue °')}
           {channel('s', 'Sat %')}
@@ -229,15 +229,15 @@ export default function ColorConverter() {
         </p>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <table className="w-full text-left text-sm" data-testid="color-outputs">
           <tbody>
             {outputs.map((o) => (
-              <tr key={o.label} className="border-t border-gray-100 first:border-t-0">
-                <th scope="row" className="whitespace-nowrap px-4 py-2 font-medium text-gray-600">
+              <tr key={o.label} className="border-t border-slate-100 first:border-t-0">
+                <th scope="row" className="whitespace-nowrap px-4 py-2 font-medium text-slate-600">
                   {o.label}
                 </th>
-                <td className="break-all px-2 py-2 font-mono text-gray-900" data-format={o.label}>
+                <td className="break-all px-2 py-2 font-mono text-slate-900" data-format={o.label}>
                   {o.value}
                 </td>
                 <td className="px-3 py-2 text-right">
@@ -249,7 +249,7 @@ export default function ColorConverter() {
         </table>
       </div>
 
-      <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-600" data-testid="color-contrast">
+      <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600" data-testid="color-contrast">
         Contrast ratio: {onWhite.toFixed(2)}:1 on white ({onWhite >= 4.5 ? 'passes' : 'fails'} WCAG AA for body text), {onBlack.toFixed(2)}:1 on black (
         {onBlack >= 4.5 ? 'passes' : 'fails'}). CMYK values are a simple device-independent conversion; print colors depend on the printer profile.
       </p>

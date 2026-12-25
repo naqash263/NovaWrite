@@ -133,18 +133,18 @@ const CVUploadStep = ({ onExtractionComplete, onManual }: { onExtractionComplete
   return (
     <div className="max-w-4xl mx-auto p-4 sm:p-6">
       <div className="text-center mb-6 sm:mb-8">
-        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 sm:mb-4">Upload Your CV</h2>
-        <p className="text-base sm:text-lg text-gray-600">Upload your existing CV and we'll extract the information automatically using AI</p>
+        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2 sm:mb-4">Upload Your CV</h2>
+        <p className="text-base sm:text-lg text-slate-600">Upload your existing CV and we'll extract the information automatically using AI</p>
       </div>
 
-      <div className="bg-white rounded-lg shadow-lg p-6 sm:p-8">
+      <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
         <div className="text-center">
           <div className="mb-6">
             <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <span className="text-2xl" aria-hidden="true">📄</span>
             </div>
-            <h3 className="text-xl font-semibold text-gray-900 mb-2">Upload Your CV File</h3>
-            <p className="text-gray-600 mb-6">Supports PDF, DOC, DOCX, and TXT files up to 10MB</p>
+            <h3 className="text-xl font-semibold text-slate-900 mb-2">Upload Your CV File</h3>
+            <p className="text-slate-600 mb-6">Supports PDF, DOC, DOCX, and TXT files up to 10MB</p>
           </div>
 
           <FileInput onFileSelect={handleFileUpload} isProcessing={isProcessing} buttonText="Choose CV File" accept=".pdf,.doc,.docx,.txt" />
@@ -153,9 +153,9 @@ const CVUploadStep = ({ onExtractionComplete, onManual }: { onExtractionComplete
             <div className="mt-6" role="status">
               <div className="flex items-center justify-center space-x-2">
                 <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
-                <span className="text-gray-600">AI is analyzing your CV...</span>
+                <span className="text-slate-600">AI is analyzing your CV...</span>
               </div>
-              <p className="text-sm text-gray-500 mt-2">This may take a few moments</p>
+              <p className="text-sm text-slate-500 mt-2">This may take a few moments</p>
             </div>
           )}
           {error && <AiError message={error} />}
@@ -193,18 +193,18 @@ const JobTailoringStep = ({ cvData, onTailoringComplete, onManual }: { cvData: C
   return (
     <div className="max-w-4xl mx-auto p-4 sm:p-6">
       <div className="text-center mb-6 sm:mb-8">
-        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 sm:mb-4">Tailor Your CV to Job</h2>
-        <p className="text-base sm:text-lg text-gray-600">Paste the job description and we'll optimize your CV for that specific role</p>
+        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2 sm:mb-4">Tailor Your CV to Job</h2>
+        <p className="text-base sm:text-lg text-slate-600">Paste the job description and we'll optimize your CV for that specific role</p>
       </div>
 
-      <div className="bg-white rounded-lg shadow-lg p-6 sm:p-8">
+      <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8">
         <p className="mb-4 rounded-lg bg-blue-50 p-3 text-sm text-blue-900">
           {hasCv
             ? 'The AI rewrites the CV you have already entered for this job. Review every change before you send it.'
             : 'You have not entered a CV yet, so the AI drafts one from the job description. Replace the draft with your real experience.'}
         </p>
         <div className="mb-6">
-          <label htmlFor="cv-tailor-job-description" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="cv-tailor-job-description" className="block text-sm font-medium text-slate-700 mb-2">
             Job Description *
           </label>
           <textarea
@@ -213,10 +213,10 @@ const JobTailoringStep = ({ cvData, onTailoringComplete, onManual }: { cvData: C
             value={jobDescription}
             onChange={(e) => setJobDescription(e.target.value)}
             placeholder="Paste the complete job description here..."
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+            className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
             rows={8}
           />
-          <p id="cv-tailor-job-description-hint" className={`text-sm mt-2 ${tooShort && length > 0 ? 'text-amber-700' : 'text-gray-500'}`}>
+          <p id="cv-tailor-job-description-hint" className={`text-sm mt-2 ${tooShort && length > 0 ? 'text-amber-700' : 'text-slate-500'}`}>
             {tooShort
               ? `Paste at least 50 characters (${length}/50) including the requirements and responsibilities.`
               : 'Include the full job description with requirements, responsibilities, and qualifications.'}
@@ -245,7 +245,7 @@ const JobTailoringStep = ({ cvData, onTailoringComplete, onManual }: { cvData: C
         </div>
 
         {isProcessing && (
-          <p className="mt-6 text-center text-sm text-gray-500" role="status">
+          <p className="mt-6 text-center text-sm text-slate-500" role="status">
             Analyzing job requirements and optimizing your CV...
           </p>
         )}
@@ -267,8 +267,8 @@ const AIFeaturesSelection = ({ onSelectMode }: { onSelectMode: (mode: 'ai-upload
   return (
     <div className="max-w-4xl mx-auto p-1 sm:p-6">
       <div className="text-center mb-3 sm:mb-8">
-        <h2 className="text-xl sm:text-3xl font-bold text-gray-900 sm:mb-4">How would you like to create your CV?</h2>
-        <p className="hidden text-lg text-gray-600 sm:block">Choose the option that works best for you</p>
+        <h2 className="text-xl sm:text-3xl font-bold text-slate-900 sm:mb-4">How would you like to create your CV?</h2>
+        <p className="hidden text-lg text-slate-600 sm:block">Choose the option that works best for you</p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
@@ -277,14 +277,14 @@ const AIFeaturesSelection = ({ onSelectMode }: { onSelectMode: (mode: 'ai-upload
             key={option.mode}
             type="button"
             onClick={() => onSelectMode(option.mode)}
-            className="group flex items-center gap-3 rounded-xl border border-gray-200 bg-white p-3 text-left shadow-sm transition-shadow duration-200 hover:border-blue-300 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 md:block md:p-8 md:text-center"
+            className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 text-left shadow-sm transition-shadow duration-200 hover:border-blue-300 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 md:block md:p-8 md:text-center"
           >
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xl md:mx-auto md:mb-4 md:h-16 md:w-16 md:text-2xl" aria-hidden="true">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xl md:mx-auto md:mb-4 md:h-16 md:w-16 md:text-2xl" aria-hidden="true">
               {option.icon}
             </span>
             <span className="min-w-0">
-              <span className="block text-base font-semibold text-gray-900 md:mb-2 md:text-xl">{option.title}</span>
-              <span className="block text-sm text-gray-600 md:mb-4 md:text-base">{option.text}</span>
+              <span className="block text-base font-semibold text-slate-900 md:mb-2 md:text-xl">{option.title}</span>
+              <span className="block text-sm text-slate-600 md:mb-4 md:text-base">{option.text}</span>
               <span className={`hidden rounded-lg px-3 py-1 text-sm font-medium md:inline-block ${option.tone}`}>{option.badge}</span>
             </span>
           </button>
@@ -360,20 +360,20 @@ const StepNavigation = ({
     <div
       ref={navRef}
       data-pinned={pinned || undefined}
-      className={`bg-white border-t border-gray-200 px-3 sm:px-4 py-3 sm:py-4 md:py-6 shadow-lg ${pinned ? 'fixed inset-x-0 bottom-0 z-40' : 'relative z-10'}`}
+      className={`bg-white border-t border-slate-200 px-3 sm:px-4 py-3 sm:py-4 md:py-6 shadow-lg ${pinned ? 'fixed inset-x-0 bottom-0 z-40' : 'relative z-10'}`}
     >
       <div className="max-w-6xl mx-auto">
         {/* Mobile Progress Bar */}
         <div className="mb-3 sm:mb-2 sm:hidden">
           <div className="flex items-center justify-between mb-1">
-            <div className="text-xs text-gray-600">
+            <div className="text-xs text-slate-600">
               <span className="font-medium">Step {currentStep}/{totalSteps}</span>
             </div>
             <div className="text-xs text-blue-600 font-medium">
               {Math.round((currentStep / totalSteps) * 100)}%
             </div>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-1.5">
+          <div className="w-full bg-slate-200 rounded-full h-1.5">
             <div 
               className="bg-gradient-to-r from-blue-500 to-blue-600 h-1.5 rounded-full transition-all duration-300"
               style={{ width: `${(currentStep / totalSteps) * 100}%` }}
@@ -384,16 +384,16 @@ const StepNavigation = ({
         {/* Minimal Progress Summary - DESKTOP ONLY */}
         <div className="mb-2 hidden sm:block">
           <div className="flex items-center justify-between mb-1">
-            <div className="text-xs text-gray-600">
+            <div className="text-xs text-slate-600">
               <span className="font-medium">Step {currentStep}/{totalSteps}</span>
               <span className="mx-1 text-blue-600">•</span>
               <span className="text-blue-600 font-medium">{Math.round((currentStep / totalSteps) * 100)}%</span>
             </div>
-            <div className="text-xs text-gray-500">
+            <div className="text-xs text-slate-500">
               {isLastStep ? 'Ready!' : `${totalSteps - currentStep} remaining`}
             </div>
           </div>
-          <div className="w-full bg-gray-200 rounded-full h-1">
+          <div className="w-full bg-slate-200 rounded-full h-1">
             <div 
               className="bg-gradient-to-r from-blue-500 to-blue-600 h-1 rounded-full transition-all duration-300"
               style={{ width: `${(currentStep / totalSteps) * 100}%` }}
@@ -410,8 +410,8 @@ const StepNavigation = ({
               disabled={isFirstStep}
               className={`w-11 h-11 flex items-center justify-center rounded-full transition-all duration-200 ${
                 isFirstStep
-              ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                : 'bg-gray-200 text-gray-700 active:bg-gray-300'
+              ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                : 'bg-slate-200 text-slate-700 active:bg-slate-300'
           }`}
               aria-label="Previous step"
         >
@@ -434,7 +434,7 @@ const StepNavigation = ({
                 disabled={isNextDisabled}
                 className={`flex-1 h-11 flex items-center justify-center rounded-lg transition-all duration-200 ${
                   isNextDisabled
-                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                    ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
                     : 'bg-gradient-to-r from-blue-600 to-blue-700 text-white active:from-blue-700 active:to-blue-800 shadow-md font-medium'
                 }`}
               >
@@ -451,8 +451,8 @@ const StepNavigation = ({
               disabled={isFirstStep}
               className={`flex items-center space-x-2 px-6 py-3 rounded-lg font-medium transition-all duration-200 ${
                 isFirstStep
-                ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                : 'bg-gray-200 text-gray-700 hover:bg-gray-300 hover:shadow-md'
+                ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                : 'bg-slate-200 text-slate-700 hover:bg-slate-300 hover:shadow-md'
               }`}
             >
               <span className="text-lg">←</span>
@@ -461,7 +461,7 @@ const StepNavigation = ({
           </div>
 
           <div className="flex items-center space-x-3 hidden sm:flex">
-            {CV_STEPS[currentStep - 1]?.optional && <p className="text-sm text-gray-600">Optional. Leave it empty to skip.</p>}
+            {CV_STEPS[currentStep - 1]?.optional && <p className="text-sm text-slate-600">Optional. Leave it empty to skip.</p>}
           </div>
           
           {/* Desktop View: Show text and icon for Download/Next */}
@@ -470,7 +470,7 @@ const StepNavigation = ({
             <button
               onClick={onFinish}
                 aria-label="Download CV"
-                className="flex items-center space-x-2 px-8 py-3 bg-gradient-to-r from-green-600 to-green-700 text-white rounded-lg font-medium hover:from-green-700 hover:to-green-800 transition-all duration-200 shadow-lg hover:shadow-xl"
+                className="flex items-center space-x-2 px-8 py-3 rounded-lg bg-emerald-700 font-semibold text-white transition-colors hover:bg-emerald-800"
             >
                 <span className="text-lg" aria-hidden="true">📄</span>
               <span>Download CV</span>
@@ -481,8 +481,8 @@ const StepNavigation = ({
               disabled={isNextDisabled}
                 className={`flex items-center space-x-2 px-6 py-3 rounded-lg font-medium transition-all duration-200 ${
                 isNextDisabled
-                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                    : 'bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 shadow-lg hover:shadow-xl'
+                  ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                    : 'bg-blue-700 font-semibold text-white hover:bg-blue-800'
               }`}
             >
               <span>Next: {nextName}</span>
@@ -517,64 +517,64 @@ const PersonalInfoStep = ({ data, onDataChange, onProfilePictureUpload }: { data
   return (
     <div className="max-w-4xl mx-auto p-1 sm:p-6">
       <div className="text-center mb-8">
-        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4">Let's start with your basic information</h2>
-        <p className="text-base sm:text-lg text-gray-600">This information will appear at the top of your CV</p>
+        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Let's start with your basic information</h2>
+        <p className="text-base sm:text-lg text-slate-600">This information will appear at the top of your CV</p>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-8">
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">Full Name *</label>
+            <label className="block text-sm font-semibold text-slate-700">Full Name *</label>
             <input aria-label="Full Name"
               type="text"
               value={data.fullName}
               onChange={(e) => onDataChange({ ...data, fullName: e.target.value })}
               placeholder="Enter your full name"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+              className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
             />
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">Job Title</label>
+            <label className="block text-sm font-semibold text-slate-700">Job Title</label>
             <input aria-label="Job Title"
               type="text"
               value={data.jobTitle}
               onChange={(e) => onDataChange({ ...data, jobTitle: e.target.value })}
               placeholder="e.g., Software Engineer"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+              className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
             />
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">Email *</label>
+            <label className="block text-sm font-semibold text-slate-700">Email *</label>
             <input aria-label="Email"
               type="email"
               value={data.email}
               onChange={(e) => onDataChange({ ...data, email: e.target.value })}
               placeholder="your.email@example.com"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+              className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
             />
           </div>
 
           <div className="space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">Phone Number</label>
+            <label className="block text-sm font-semibold text-slate-700">Phone Number</label>
             <input aria-label="Phone Number"
               type="tel"
               value={data.phoneNumber}
               onChange={(e) => onDataChange({ ...data, phoneNumber: e.target.value })}
               placeholder="+971 50 123 4567"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+              className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
             />
           </div>
 
           <div className="md:col-span-2 space-y-2">
-            <label className="block text-sm font-semibold text-gray-700">Address</label>
+            <label className="block text-sm font-semibold text-slate-700">Address</label>
             <input aria-label="Address"
               type="text"
               value={data.address}
               onChange={(e) => onDataChange({ ...data, address: e.target.value })}
               placeholder="Dubai, UAE (city and country are enough)"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+              className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
             />
           </div>
 
@@ -583,7 +583,7 @@ const PersonalInfoStep = ({ data, onDataChange, onProfilePictureUpload }: { data
             { key: 'website', label: 'Website or portfolio', placeholder: 'your-site.com' },
           ] as const).map((field) => (
             <div key={field.key} className="space-y-2">
-              <label htmlFor={`cv-${field.key}`} className="block text-sm font-semibold text-gray-700">
+              <label htmlFor={`cv-${field.key}`} className="block text-sm font-semibold text-slate-700">
                 {field.label} (optional)
               </label>
               <input
@@ -594,18 +594,18 @@ const PersonalInfoStep = ({ data, onDataChange, onProfilePictureUpload }: { data
                 value={data[field.key] || ''}
                 onChange={(e) => onDataChange({ ...data, [field.key]: e.target.value })}
                 placeholder={field.placeholder}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+                className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
               />
             </div>
           ))}
 
-          <details className="md:col-span-2 rounded-lg border border-gray-200 bg-gray-50 p-3 sm:p-4" open={gulfOpenInitially}>
-            <summary className="cursor-pointer text-sm font-semibold text-gray-800">Additional details for UAE / Gulf CVs (optional)</summary>
-            <p className="mt-2 text-xs text-gray-600">Recruiters in the UAE and wider Gulf often look for these. Each one appears on your CV only if you fill it in.</p>
+          <details className="md:col-span-2 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:p-4" open={gulfOpenInitially}>
+            <summary className="cursor-pointer text-sm font-semibold text-slate-800">Additional details for UAE / Gulf CVs (optional)</summary>
+            <p className="mt-2 text-xs text-slate-600">Recruiters in the UAE and wider Gulf often look for these. Each one appears on your CV only if you fill it in.</p>
             <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
               {GULF_FIELDS.map((field) => (
                 <div key={field.key} className="space-y-1">
-                  <label htmlFor={`cv-${field.key}`} className="block text-sm font-medium text-gray-700">
+                  <label htmlFor={`cv-${field.key}`} className="block text-sm font-medium text-slate-700">
                     {field.label}
                   </label>
                   <input
@@ -615,7 +615,7 @@ const PersonalInfoStep = ({ data, onDataChange, onProfilePictureUpload }: { data
                     value={data[field.key] || ''}
                     onChange={(e) => onDataChange({ ...data, [field.key]: e.target.value })}
                     placeholder={field.placeholder}
-                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-blue-500 focus:ring-2 focus:ring-blue-500"
                   />
                   {field.options && (
                     <datalist id={`cv-${field.key}-options`}>
@@ -630,23 +630,23 @@ const PersonalInfoStep = ({ data, onDataChange, onProfilePictureUpload }: { data
           </details>
 
           <div className="md:col-span-2 space-y-4">
-            <label className="block text-sm font-semibold text-gray-700">Profile Picture</label>
+            <label className="block text-sm font-semibold text-slate-700">Profile Picture</label>
             
             {/* URL Input */}
             <div className="space-y-2">
-              <label className="block text-sm text-gray-600">Or enter image URL:</label>
+              <label className="block text-sm text-slate-600">Or enter image URL:</label>
             <input aria-label="Or enter image URL"
               type="url"
               value={data.profilePictureUrl}
               onChange={(e) => onDataChange({ ...data, profilePictureUrl: e.target.value })}
               placeholder="https://example.com/your-photo.jpg"
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+              className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
             />
             </div>
 
             {/* File Upload */}
             <div className="space-y-2">
-              <label className="block text-sm text-gray-600">Or upload image file:</label>
+              <label className="block text-sm text-slate-600">Or upload image file:</label>
               <div className="relative">
                 <input
                   type="file"
@@ -657,16 +657,16 @@ const PersonalInfoStep = ({ data, onDataChange, onProfilePictureUpload }: { data
                 />
                 <label
                   htmlFor="profile-picture-upload"
-                  className="flex items-center justify-center w-full px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-all duration-200"
+                  className="flex items-center justify-center w-full px-4 py-3 border-2 border-dashed border-slate-300 rounded-lg cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-all duration-200"
                 >
                   <div className="text-center">
-                    <svg className="mx-auto h-8 w-8 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                    <svg className="mx-auto h-8 w-8 text-slate-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
                       <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
-                    <p className="mt-2 text-sm text-gray-600">
+                    <p className="mt-2 text-sm text-slate-600">
                       <span className="font-medium text-blue-600 hover:text-blue-500">Click to upload</span> or drag and drop
                     </p>
-                    <p className="text-xs text-gray-500">JPG, PNG, GIF, WebP or AVIF, up to 2 MB</p>
+                    <p className="text-xs text-slate-500">JPG, PNG, GIF, WebP or AVIF, up to 2 MB</p>
                   </div>
                 </label>
               </div>
@@ -675,8 +675,8 @@ const PersonalInfoStep = ({ data, onDataChange, onProfilePictureUpload }: { data
             {/* Preview */}
             {data.profilePictureUrl && (
               <div className="mt-4">
-                <label className="block text-sm text-gray-600 mb-2">Preview:</label>
-                <div className="relative w-24 h-24 rounded-lg overflow-hidden border border-gray-300">
+                <label className="block text-sm text-slate-600 mb-2">Preview:</label>
+                <div className="relative w-24 h-24 rounded-lg overflow-hidden border border-slate-300">
                   <img
                     src={data.profilePictureUrl}
                     alt="Profile preview"
@@ -689,7 +689,7 @@ const PersonalInfoStep = ({ data, onDataChange, onProfilePictureUpload }: { data
               </div>
             )}
 
-            <p className="text-sm text-gray-500">Optional: Add a professional headshot</p>
+            <p className="text-sm text-slate-500">Optional: Add a professional headshot</p>
           </div>
         </div>
       </div>
@@ -701,21 +701,21 @@ const SummaryStep = ({ data, onDataChange }: { data: CVData, onDataChange: (data
   return (
     <div className="max-w-4xl mx-auto p-1 sm:p-6">
       <div className="text-center mb-8">
-        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4">Tell us about yourself</h2>
-        <p className="text-base sm:text-lg text-gray-600">Write a compelling professional summary that highlights your key strengths</p>
+        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Tell us about yourself</h2>
+        <p className="text-base sm:text-lg text-slate-600">Write a compelling professional summary that highlights your key strengths</p>
       </div>
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-8">
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-8">
         <div className="space-y-4">
-          <label className="block text-sm font-semibold text-gray-700">Professional Summary</label>
+          <label className="block text-sm font-semibold text-slate-700">Professional Summary</label>
           <textarea aria-label="Professional Summary"
             value={data.professionalSummary}
             onChange={(e) => onDataChange({ ...data, professionalSummary: e.target.value })}
             placeholder="Write a brief summary of your professional background and career objectives..."
             rows={6}
-            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 resize-none"
+            className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 resize-none"
           />
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-slate-500">
             {(data.professionalSummary || '').length} characters (recommended: 150-300 characters)
           </p>
         </div>
@@ -733,7 +733,7 @@ const MoveButtons = ({ label, index, count, onMove }: { label: string; index: nu
         onClick={() => onMove(direction)}
         disabled={direction === -1 ? index === 0 : index === count - 1}
         aria-label={`Move ${label} ${index + 1} ${direction === -1 ? 'up' : 'down'}`}
-        className="rounded border border-gray-300 px-2 py-1 text-xs text-gray-700 hover:bg-gray-100 disabled:opacity-40"
+        className="rounded border border-slate-300 px-2 py-1 text-xs text-slate-700 hover:bg-slate-100 disabled:opacity-40"
       >
         {direction === -1 ? '↑' : '↓'}
       </button>
@@ -770,13 +770,13 @@ const ExperienceStep = ({ data, onDataChange }: { data: CVData, onDataChange: (d
   return (
     <div className="max-w-4xl mx-auto p-1 sm:p-6">
       <div className="text-center mb-8">
-        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4">Your work experience</h2>
-        <p className="text-base sm:text-lg text-gray-600">List your most relevant work experience, starting with the most recent</p>
+        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Your work experience</h2>
+        <p className="text-base sm:text-lg text-slate-600">List your most relevant work experience, starting with the most recent</p>
         {data.workExperience.length > 1 && (
           <button
             type="button"
             onClick={() => onDataChange({ ...data, workExperience: sortNewestFirst(data.workExperience) })}
-            className="mt-3 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+            className="mt-3 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
             Sort newest first
           </button>
@@ -785,9 +785,9 @@ const ExperienceStep = ({ data, onDataChange }: { data: CVData, onDataChange: (d
 
       <div className="space-y-6">
         {data.workExperience.map((exp, index) => (
-          <div key={index} className="bg-white rounded-xl shadow-sm border border-gray-200 p-3 sm:p-6">
+          <div key={index} className="bg-white rounded-xl shadow-sm border border-slate-200 p-3 sm:p-6">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-semibold text-gray-900">Experience {index + 1}</h3>
+              <h3 className="text-lg font-semibold text-slate-900">Experience {index + 1}</h3>
               {data.workExperience.length > 1 && (
                 <span className="flex items-center gap-2">
                   <MoveButtons label="experience" index={index} count={data.workExperience.length} onMove={(direction) => onDataChange({ ...data, workExperience: moveItem(data.workExperience, index, direction) })} />
@@ -805,59 +805,59 @@ const ExperienceStep = ({ data, onDataChange }: { data: CVData, onDataChange: (d
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="block text-sm font-semibold text-gray-700">Job Title *</label>
+                <label className="block text-sm font-semibold text-slate-700">Job Title *</label>
                 <input aria-label="Job Title"
                   type="text"
                   value={exp.jobTitle}
                   onChange={(e) => updateExperience(index, 'jobTitle', e.target.value)}
                   placeholder="e.g., Software Engineer"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="block text-sm font-semibold text-gray-700">Company *</label>
+                <label className="block text-sm font-semibold text-slate-700">Company *</label>
                 <input aria-label="Company"
                   type="text"
                   value={exp.company}
                   onChange={(e) => updateExperience(index, 'company', e.target.value)}
                   placeholder="e.g., Tech Corp"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="block text-sm font-semibold text-gray-700">Start Date *</label>
+                <label className="block text-sm font-semibold text-slate-700">Start Date *</label>
                 <input aria-label="Start Date"
                   type="month"
                   value={exp.startDate}
                   onChange={(e) => updateExperience(index, 'startDate', e.target.value)}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="block text-sm font-semibold text-gray-700">End Date</label>
+                <label className="block text-sm font-semibold text-slate-700">End Date</label>
                 <input aria-label="End Date"
                   type="month"
                   value={exp.endDate}
                   onChange={(e) => updateExperience(index, 'endDate', e.target.value)}
                   aria-describedby={`experience-end-hint-${index}`}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
                 />
-                <p id={`experience-end-hint-${index}`} className="text-xs text-gray-500">Leave empty if you still work here; the CV shows &quot;Present&quot;.</p>
+                <p id={`experience-end-hint-${index}`} className="text-xs text-slate-500">Leave empty if you still work here; the CV shows &quot;Present&quot;.</p>
               </div>
 
               <div className="md:col-span-2 space-y-2">
-                <label className="block text-sm font-semibold text-gray-700">Description</label>
+                <label className="block text-sm font-semibold text-slate-700">Description</label>
                 <textarea aria-label="Description"
                   value={exp.description}
                   onChange={(e) => updateExperience(index, 'description', e.target.value)}
                   placeholder={'- Led a team of 5 to launch …\n- Reduced reporting time by 40% by …'}
                   rows={4}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 resize-y"
+                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 resize-y"
                 />
-                <p className="text-xs text-gray-500">Start each line with "- " to make it a bullet point.</p>
+                <p className="text-xs text-slate-500">Start each line with "- " to make it a bullet point.</p>
                 <BulletHelper index={index} description={exp.description} onChange={(value) => updateExperience(index, 'description', value)} />
               </div>
             </div>
@@ -866,7 +866,7 @@ const ExperienceStep = ({ data, onDataChange }: { data: CVData, onDataChange: (d
 
         <button
           onClick={addExperience}
-          className="w-full py-4 border-2 border-dashed border-gray-300 rounded-xl text-gray-600 hover:border-blue-500 hover:text-blue-600 transition-all duration-200 flex items-center justify-center space-x-2"
+          className="w-full py-4 border-2 border-dashed border-slate-300 rounded-xl text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-all duration-200 flex items-center justify-center space-x-2"
         >
           <span>+</span>
           <span>Add Another Experience</span>
@@ -903,15 +903,15 @@ const EducationStep = ({ data, onDataChange }: { data: CVData, onDataChange: (da
   return (
     <div className="max-w-4xl mx-auto p-1 sm:p-6">
       <div className="text-center mb-8">
-        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4">Your education</h2>
-        <p className="text-base sm:text-lg text-gray-600">Include your academic qualifications and certifications</p>
+        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Your education</h2>
+        <p className="text-base sm:text-lg text-slate-600">Include your academic qualifications and certifications</p>
       </div>
 
       <div className="space-y-6">
         {data.education.map((edu, index) => (
-          <div key={index} className="bg-white rounded-xl shadow-sm border border-gray-200 p-3 sm:p-6">
+          <div key={index} className="bg-white rounded-xl shadow-sm border border-slate-200 p-3 sm:p-6">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-semibold text-gray-900">Education {index + 1}</h3>
+              <h3 className="text-lg font-semibold text-slate-900">Education {index + 1}</h3>
               {data.education.length > 1 && (
                 <span className="flex items-center gap-2">
                   <MoveButtons label="education" index={index} count={data.education.length} onMove={(direction) => onDataChange({ ...data, education: moveItem(data.education, index, direction) })} />
@@ -929,29 +929,29 @@ const EducationStep = ({ data, onDataChange }: { data: CVData, onDataChange: (da
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="block text-sm font-semibold text-gray-700">Degree *</label>
+                <label className="block text-sm font-semibold text-slate-700">Degree *</label>
                 <input aria-label="Degree"
                   type="text"
                   value={edu.degree}
                   onChange={(e) => updateEducation(index, 'degree', e.target.value)}
                   placeholder="e.g., Bachelor of Science"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="block text-sm font-semibold text-gray-700">Institution *</label>
+                <label className="block text-sm font-semibold text-slate-700">Institution *</label>
                 <input aria-label="Institution"
                   type="text"
                   value={edu.institution}
                   onChange={(e) => updateEducation(index, 'institution', e.target.value)}
                   placeholder="e.g., University Name"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
                 />
               </div>
 
               <div className="space-y-2">
-                <label className="block text-sm font-semibold text-gray-700">Graduation Year *</label>
+                <label className="block text-sm font-semibold text-slate-700">Graduation Year *</label>
                 <input aria-label="Graduation Year"
                   type="number"
                   value={edu.graduationYear}
@@ -959,7 +959,7 @@ const EducationStep = ({ data, onDataChange }: { data: CVData, onDataChange: (da
                   placeholder="2020"
                   min="1950"
                   max="2030"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
+                  className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
                 />
               </div>
             </div>
@@ -968,7 +968,7 @@ const EducationStep = ({ data, onDataChange }: { data: CVData, onDataChange: (da
 
         <button
           onClick={addEducation}
-          className="w-full py-4 border-2 border-dashed border-gray-300 rounded-xl text-gray-600 hover:border-blue-500 hover:text-blue-600 transition-all duration-200 flex items-center justify-center space-x-2"
+          className="w-full py-4 border-2 border-dashed border-slate-300 rounded-xl text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-all duration-200 flex items-center justify-center space-x-2"
         >
           <span>+</span>
           <span>Add Another Education</span>
@@ -1015,16 +1015,16 @@ const SkillsAndProjectsStep = ({ data, onDataChange }: { data: CVData, onDataCha
   return (
     <div className="max-w-4xl mx-auto p-1 sm:p-6">
       <div className="text-center mb-8">
-        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Skills & Projects</h2>
-        <p className="text-gray-600">Showcase your technical skills and portfolio projects</p>
+        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Skills & Projects</h2>
+        <p className="text-slate-600">Showcase your technical skills and portfolio projects</p>
       </div>
 
       <div className="space-y-8">
         {/* Skills Section */}
-        <div className="bg-white border border-gray-200 rounded-lg p-6">
-          <h3 className="text-xl font-semibold text-gray-900 mb-4">🛠️ Technical Skills</h3>
+        <div className="bg-white border border-slate-200 rounded-lg p-6">
+          <h3 className="text-xl font-semibold text-slate-900 mb-4">🛠️ Technical Skills</h3>
           <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-slate-700 mb-2">
               Skills
             </label>
           <textarea aria-label="Skills"
@@ -1032,22 +1032,22 @@ const SkillsAndProjectsStep = ({ data, onDataChange }: { data: CVData, onDataCha
             onChange={(e) => onDataChange({ ...data, skills: e.target.value })}
               placeholder="e.g., JavaScript, React, Node.js, Python, SQL, Git, Docker, AWS"
             rows={4}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
         </div>
         </div>
 
         {/* Projects Section */}
-        <div className="bg-white border border-gray-200 rounded-lg p-6">
+        <div className="bg-white border border-slate-200 rounded-lg p-6">
           <div className="flex justify-between items-center mb-4">
-            <h3 className="text-xl font-semibold text-gray-900">🚀 Portfolio Projects</h3>
+            <h3 className="text-xl font-semibold text-slate-900">🚀 Portfolio Projects</h3>
           </div>
 
           <div className="space-y-6">
             {data.projects.map((project, index) => (
-              <div key={index} className="border border-gray-200 rounded-lg p-4">
+              <div key={index} className="border border-slate-200 rounded-lg p-4">
                 <div className="flex justify-between items-center mb-4">
-                  <h4 className="text-lg font-medium text-gray-900">Project {index + 1}</h4>
+                  <h4 className="text-lg font-medium text-slate-900">Project {index + 1}</h4>
                   {data.projects.length > 1 && (
                     <button
                       type="button"
@@ -1062,7 +1062,7 @@ const SkillsAndProjectsStep = ({ data, onDataChange }: { data: CVData, onDataCha
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Project Name *
                     </label>
                     <input aria-label="Project Name"
@@ -1070,12 +1070,12 @@ const SkillsAndProjectsStep = ({ data, onDataChange }: { data: CVData, onDataCha
                       value={project.name}
                       onChange={(e) => updateProject(index, "name", e.target.value)}
                       placeholder="e.g., E-commerce Platform"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Technologies Used
                     </label>
                     <input aria-label="Technologies Used"
@@ -1083,12 +1083,12 @@ const SkillsAndProjectsStep = ({ data, onDataChange }: { data: CVData, onDataCha
                       value={project.technologies}
                       onChange={(e) => updateProject(index, "technologies", e.target.value)}
                       placeholder="e.g., React, Node.js, MongoDB"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Start Date
                     </label>
                     <input aria-label="Start Date"
@@ -1096,12 +1096,12 @@ const SkillsAndProjectsStep = ({ data, onDataChange }: { data: CVData, onDataCha
                       value={project.startDate}
                       onChange={(e) => updateProject(index, "startDate", e.target.value)}
                       placeholder="e.g., Jan 2023"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       End Date
                     </label>
                     <input aria-label="End Date"
@@ -1109,12 +1109,12 @@ const SkillsAndProjectsStep = ({ data, onDataChange }: { data: CVData, onDataCha
                       value={project.endDate}
                       onChange={(e) => updateProject(index, "endDate", e.target.value)}
                       placeholder="e.g., Mar 2023 or Present"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Project URL
                     </label>
                     <input aria-label="Project URL"
@@ -1122,12 +1122,12 @@ const SkillsAndProjectsStep = ({ data, onDataChange }: { data: CVData, onDataCha
                       value={project.url}
                       onChange={(e) => updateProject(index, "url", e.target.value)}
                       placeholder="e.g., https://github.com/username/project"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Description *
                     </label>
                     <textarea aria-label="Description"
@@ -1135,7 +1135,7 @@ const SkillsAndProjectsStep = ({ data, onDataChange }: { data: CVData, onDataCha
                       onChange={(e) => updateProject(index, "description", e.target.value)}
                       placeholder="Describe what the project does, your role, and key achievements"
                       rows={3}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                 </div>
@@ -1145,7 +1145,7 @@ const SkillsAndProjectsStep = ({ data, onDataChange }: { data: CVData, onDataCha
             <button
               type="button"
               onClick={addProject}
-              className="w-full py-3 px-4 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-blue-500 hover:text-blue-600 transition-colors"
+              className="w-full py-3 px-4 border-2 border-dashed border-slate-300 rounded-lg text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-colors"
             >
               + Add Another Project
             </button>
@@ -1234,19 +1234,19 @@ const LanguagesAndInterestsStep = ({ data, onDataChange }: { data: CVData, onDat
   return (
     <div className="max-w-4xl mx-auto p-1 sm:p-6">
       <div className="text-center mb-8">
-        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Languages & Interests</h2>
-        <p className="text-gray-600">Add your language skills and personal interests</p>
+        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Languages & Interests</h2>
+        <p className="text-slate-600">Add your language skills and personal interests</p>
       </div>
 
       <div className="space-y-8">
         {/* Languages Section */}
-        <div className="bg-white border border-gray-200 rounded-lg p-6">
-          <h3 className="text-xl font-semibold text-gray-900 mb-4">🌍 Languages</h3>
+        <div className="bg-white border border-slate-200 rounded-lg p-6">
+          <h3 className="text-xl font-semibold text-slate-900 mb-4">🌍 Languages</h3>
           <div className="space-y-6">
             {languages.map((language, index) => (
-              <div key={index} className="border border-gray-200 rounded-lg p-4">
+              <div key={index} className="border border-slate-200 rounded-lg p-4">
                 <div className="flex justify-between items-center mb-4">
-                  <h4 className="text-lg font-medium text-gray-900">Language {index + 1}</h4>
+                  <h4 className="text-lg font-medium text-slate-900">Language {index + 1}</h4>
                   {languages.length > 1 && (
                     <button
                       type="button"
@@ -1261,7 +1261,7 @@ const LanguagesAndInterestsStep = ({ data, onDataChange }: { data: CVData, onDat
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Language *
                     </label>
                     <input aria-label="Language"
@@ -1269,18 +1269,18 @@ const LanguagesAndInterestsStep = ({ data, onDataChange }: { data: CVData, onDat
                       value={language.language}
                       onChange={(e) => updateLanguage(index, "language", e.target.value)}
                       placeholder="e.g., English, Spanish, French"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Proficiency Level *
                     </label>
                     <select aria-label="Proficiency Level"
                       value={language.proficiency}
                       onChange={(e) => updateLanguage(index, "proficiency", e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                       <option value="Beginner">Beginner</option>
                       <option value="Intermediate">Intermediate</option>
@@ -1296,7 +1296,7 @@ const LanguagesAndInterestsStep = ({ data, onDataChange }: { data: CVData, onDat
             <button
               type="button"
               onClick={addLanguage}
-              className="w-full py-3 px-4 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-blue-500 hover:text-blue-600 transition-colors"
+              className="w-full py-3 px-4 border-2 border-dashed border-slate-300 rounded-lg text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-colors"
             >
               + Add Another Language
             </button>
@@ -1304,13 +1304,13 @@ const LanguagesAndInterestsStep = ({ data, onDataChange }: { data: CVData, onDat
         </div>
 
         {/* Interests Section */}
-        <div className="bg-white border border-gray-200 rounded-lg p-6">
-          <h3 className="text-xl font-semibold text-gray-900 mb-4">🎨 Interests & Hobbies</h3>
+        <div className="bg-white border border-slate-200 rounded-lg p-6">
+          <h3 className="text-xl font-semibold text-slate-900 mb-4">🎨 Interests & Hobbies</h3>
           <div className="space-y-6">
             {interests.map((interest, index) => (
-              <div key={index} className="border border-gray-200 rounded-lg p-4">
+              <div key={index} className="border border-slate-200 rounded-lg p-4">
                 <div className="flex justify-between items-center mb-4">
-                  <h4 className="text-lg font-medium text-gray-900">Interest Category {index + 1}</h4>
+                  <h4 className="text-lg font-medium text-slate-900">Interest Category {index + 1}</h4>
                   {interests.length > 1 && (
                     <button
                       type="button"
@@ -1325,7 +1325,7 @@ const LanguagesAndInterestsStep = ({ data, onDataChange }: { data: CVData, onDat
 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Category *
                     </label>
                     <input aria-label="Category"
@@ -1333,12 +1333,12 @@ const LanguagesAndInterestsStep = ({ data, onDataChange }: { data: CVData, onDat
                       value={interest.category}
                       onChange={(e) => updateInterest(index, "category", e.target.value)}
                       placeholder="e.g., Sports, Music, Technology, Travel"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Items *
                     </label>
                     <textarea aria-label="Items"
@@ -1346,7 +1346,7 @@ const LanguagesAndInterestsStep = ({ data, onDataChange }: { data: CVData, onDat
                       onChange={(e) => updateInterest(index, "items", e.target.value)}
                       placeholder="e.g., Football, Basketball, Guitar, Piano, Photography, Hiking"
                       rows={2}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                 </div>
@@ -1356,7 +1356,7 @@ const LanguagesAndInterestsStep = ({ data, onDataChange }: { data: CVData, onDat
             <button
               type="button"
               onClick={addInterest}
-              className="w-full py-3 px-4 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-blue-500 hover:text-blue-600 transition-colors"
+              className="w-full py-3 px-4 border-2 border-dashed border-slate-300 rounded-lg text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-colors"
             >
               + Add Another Interest Category
             </button>
@@ -1416,15 +1416,15 @@ const ReferencesStep = ({ data, onDataChange }: { data: CVData, onDataChange: (d
   return (
     <div className="max-w-4xl mx-auto p-1 sm:p-6">
       <div className="text-center mb-8">
-        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">References</h2>
-        <p className="text-gray-600">Add professional references who can vouch for your work</p>
+        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">References</h2>
+        <p className="text-slate-600">Add professional references who can vouch for your work</p>
       </div>
 
       <div className="space-y-6">
         {data.references.map((reference, index) => (
-          <div key={index} className="bg-white border border-gray-200 rounded-lg p-6">
+          <div key={index} className="bg-white border border-slate-200 rounded-lg p-6">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-semibold text-gray-900">Reference {index + 1}</h3>
+              <h3 className="text-lg font-semibold text-slate-900">Reference {index + 1}</h3>
               {data.references.length > 1 && (
                 <button
                   type="button"
@@ -1439,7 +1439,7 @@ const ReferencesStep = ({ data, onDataChange }: { data: CVData, onDataChange: (d
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-slate-700 mb-2">
                   Full Name *
                 </label>
                 <input aria-label="Full Name"
@@ -1447,12 +1447,12 @@ const ReferencesStep = ({ data, onDataChange }: { data: CVData, onDataChange: (d
                   value={reference.name}
                   onChange={(e) => updateReference(index, "name", e.target.value)}
                   placeholder="e.g., John Smith"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-slate-700 mb-2">
                   Position *
                 </label>
                 <input aria-label="Position"
@@ -1460,12 +1460,12 @@ const ReferencesStep = ({ data, onDataChange }: { data: CVData, onDataChange: (d
                   value={reference.position}
                   onChange={(e) => updateReference(index, "position", e.target.value)}
                   placeholder="e.g., Senior Manager"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-slate-700 mb-2">
                   Company *
                 </label>
                 <input aria-label="Company"
@@ -1473,12 +1473,12 @@ const ReferencesStep = ({ data, onDataChange }: { data: CVData, onDataChange: (d
                   value={reference.company}
                   onChange={(e) => updateReference(index, "company", e.target.value)}
                   placeholder="e.g., Tech Corp"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-slate-700 mb-2">
                   Email *
                 </label>
                 <input aria-label="Email"
@@ -1486,12 +1486,12 @@ const ReferencesStep = ({ data, onDataChange }: { data: CVData, onDataChange: (d
                   value={reference.email}
                   onChange={(e) => updateReference(index, "email", e.target.value)}
                   placeholder="e.g., john@techcorp.com"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-slate-700 mb-2">
                   Phone (Optional)
                 </label>
                 <input aria-label="Phone (Optional)"
@@ -1499,7 +1499,7 @@ const ReferencesStep = ({ data, onDataChange }: { data: CVData, onDataChange: (d
                   value={reference.phone}
                   onChange={(e) => updateReference(index, "phone", e.target.value)}
                   placeholder="e.g., +1-555-0123"
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
             </div>
@@ -1509,7 +1509,7 @@ const ReferencesStep = ({ data, onDataChange }: { data: CVData, onDataChange: (d
         <button
           type="button"
           onClick={addReference}
-          className="w-full py-3 px-4 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-blue-500 hover:text-blue-600 transition-colors"
+          className="w-full py-3 px-4 border-2 border-dashed border-slate-300 rounded-lg text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-colors"
         >
           + Add Another Reference
         </button>
@@ -1534,19 +1534,19 @@ const CustomSectionsEditor = ({ data, onDataChange }: { data: CVData; onDataChan
   const sections = data.customSections ?? [];
   const save = (customSections: NonNullable<CVData['customSections']>) => onDataChange({ ...data, customSections });
   const update = (index: number, change: Partial<{ title: string; content: string }>) => save(sections.map((s, i) => (i === index ? { ...s, ...change } : s)));
-  const field = 'w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500';
+  const field = 'w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500';
 
   return (
-    <section aria-labelledby="cv-custom-heading" className="mt-8 rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-6">
-      <h3 id="cv-custom-heading" className="text-lg font-semibold text-gray-900">
+    <section aria-labelledby="cv-custom-heading" className="mt-8 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-6">
+      <h3 id="cv-custom-heading" className="text-lg font-semibold text-slate-900">
         Additional sections (optional)
       </h3>
-      <p className="mt-1 text-sm text-gray-600">Add anything the other steps do not cover. A section appears once it has a title and text.</p>
+      <p className="mt-1 text-sm text-slate-600">Add anything the other steps do not cover. A section appears once it has a title and text.</p>
       <div className="mt-4 space-y-4">
         {sections.map((section, index) => (
-          <div key={index} className="space-y-3 rounded-lg border border-gray-200 p-3 sm:p-4">
+          <div key={index} className="space-y-3 rounded-lg border border-slate-200 p-3 sm:p-4">
             <div className="flex items-center justify-between gap-2">
-              <h4 className="font-medium text-gray-900">Section {index + 1}</h4>
+              <h4 className="font-medium text-slate-900">Section {index + 1}</h4>
               <span className="flex items-center gap-2">
                 <MoveButtons label="section" index={index} count={sections.length} onMove={(direction) => save(moveItem(sections, index, direction))} />
                 <button type="button" onClick={() => save(sections.filter((_, i) => i !== index))} aria-label={`Remove section ${index + 1}`} className="text-sm font-medium text-red-600 hover:text-red-700">
@@ -1561,7 +1561,7 @@ const CustomSectionsEditor = ({ data, onDataChange }: { data: CVData; onDataChan
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         {CUSTOM_SECTION_IDEAS.filter((idea) => !sections.some((s) => s.title.toLowerCase() === idea.toLowerCase())).map((idea) => (
-          <button key={idea} type="button" onClick={() => save([...sections, { title: idea, content: '' }])} className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50">
+          <button key={idea} type="button" onClick={() => save([...sections, { title: idea, content: '' }])} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50">
             + {idea}
           </button>
         ))}
@@ -1630,19 +1630,19 @@ const CertificationsAndAchievementsStep = ({ data, onDataChange }: { data: CVDat
   return (
     <div className="max-w-4xl mx-auto p-1 sm:p-6">
       <div className="text-center mb-8">
-        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2">Certifications & Achievements</h2>
-        <p className="text-gray-600">Showcase your professional certifications and accomplishments</p>
+        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Certifications & Achievements</h2>
+        <p className="text-slate-600">Showcase your professional certifications and accomplishments</p>
       </div>
 
       <div className="space-y-8">
         {/* Certifications Section */}
-        <div className="bg-white border border-gray-200 rounded-lg p-6">
-          <h3 className="text-xl font-semibold text-gray-900 mb-4">🏆 Professional Certifications</h3>
+        <div className="bg-white border border-slate-200 rounded-lg p-6">
+          <h3 className="text-xl font-semibold text-slate-900 mb-4">🏆 Professional Certifications</h3>
           <div className="space-y-6">
             {(data.certificates || []).map((certificate, index) => (
-              <div key={index} className="border border-gray-200 rounded-lg p-4">
+              <div key={index} className="border border-slate-200 rounded-lg p-4">
                 <div className="flex justify-between items-center mb-4">
-                  <h4 className="text-lg font-medium text-gray-900">Certificate {index + 1}</h4>
+                  <h4 className="text-lg font-medium text-slate-900">Certificate {index + 1}</h4>
                   {(data.certificates || []).length > 1 && (
                     <button
                       type="button"
@@ -1657,7 +1657,7 @@ const CertificationsAndAchievementsStep = ({ data, onDataChange }: { data: CVDat
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Certificate Name *
                     </label>
                     <input aria-label="Certificate Name"
@@ -1665,12 +1665,12 @@ const CertificationsAndAchievementsStep = ({ data, onDataChange }: { data: CVDat
                       value={certificate.name}
                       onChange={(e) => updateCertificate(index, "name", e.target.value)}
                       placeholder="e.g., AWS Certified Developer"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Issuing Organization *
                     </label>
                     <input aria-label="Issuing Organization"
@@ -1678,12 +1678,12 @@ const CertificationsAndAchievementsStep = ({ data, onDataChange }: { data: CVDat
                       value={certificate.issuer}
                       onChange={(e) => updateCertificate(index, "issuer", e.target.value)}
                       placeholder="e.g., Amazon Web Services"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Date Obtained *
                     </label>
                     <input aria-label="Date Obtained"
@@ -1691,12 +1691,12 @@ const CertificationsAndAchievementsStep = ({ data, onDataChange }: { data: CVDat
                       value={certificate.date}
                       onChange={(e) => updateCertificate(index, "date", e.target.value)}
                       placeholder="e.g., March 2023"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Credential ID
                     </label>
                     <input aria-label="Credential ID"
@@ -1704,12 +1704,12 @@ const CertificationsAndAchievementsStep = ({ data, onDataChange }: { data: CVDat
                       value={certificate.credentialId}
                       onChange={(e) => updateCertificate(index, "credentialId", e.target.value)}
                       placeholder="e.g., AWS-123456789"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
                   <div className="md:col-span-2">
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Verification URL
                     </label>
                     <input aria-label="Verification URL"
@@ -1717,7 +1717,7 @@ const CertificationsAndAchievementsStep = ({ data, onDataChange }: { data: CVDat
                       value={certificate.url}
                       onChange={(e) => updateCertificate(index, "url", e.target.value)}
                       placeholder="e.g., https://aws.amazon.com/verification"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                 </div>
@@ -1727,7 +1727,7 @@ const CertificationsAndAchievementsStep = ({ data, onDataChange }: { data: CVDat
             <button
               type="button"
               onClick={addCertificate}
-              className="w-full py-3 px-4 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-blue-500 hover:text-blue-600 transition-colors"
+              className="w-full py-3 px-4 border-2 border-dashed border-slate-300 rounded-lg text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-colors"
             >
               + Add Another Certificate
             </button>
@@ -1735,13 +1735,13 @@ const CertificationsAndAchievementsStep = ({ data, onDataChange }: { data: CVDat
         </div>
 
         {/* Achievements Section */}
-        <div className="bg-white border border-gray-200 rounded-lg p-6">
-          <h3 className="text-xl font-semibold text-gray-900 mb-4">🎯 Professional Achievements</h3>
+        <div className="bg-white border border-slate-200 rounded-lg p-6">
+          <h3 className="text-xl font-semibold text-slate-900 mb-4">🎯 Professional Achievements</h3>
           <div className="space-y-6">
             {(data.achievements || []).map((achievement, index) => (
-              <div key={index} className="border border-gray-200 rounded-lg p-4">
+              <div key={index} className="border border-slate-200 rounded-lg p-4">
                 <div className="flex justify-between items-center mb-4">
-                  <h4 className="text-lg font-medium text-gray-900">Achievement {index + 1}</h4>
+                  <h4 className="text-lg font-medium text-slate-900">Achievement {index + 1}</h4>
                   {(data.achievements || []).length > 1 && (
                     <button
                       type="button"
@@ -1756,7 +1756,7 @@ const CertificationsAndAchievementsStep = ({ data, onDataChange }: { data: CVDat
 
                 <div className="space-y-4">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Achievement Title *
                     </label>
                     <input aria-label="Achievement Title"
@@ -1764,12 +1764,12 @@ const CertificationsAndAchievementsStep = ({ data, onDataChange }: { data: CVDat
                       value={achievement.title}
                       onChange={(e) => updateAchievement(index, "title", e.target.value)}
                       placeholder="e.g., Employee of the Year, Best Innovation Award"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Description *
                     </label>
                     <textarea aria-label="Description"
@@ -1777,12 +1777,12 @@ const CertificationsAndAchievementsStep = ({ data, onDataChange }: { data: CVDat
                       onChange={(e) => updateAchievement(index, "description", e.target.value)}
                       placeholder="Describe what you achieved and why it's significant"
                       rows={3}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                    <label className="block text-sm font-medium text-slate-700 mb-2">
                       Date (Optional)
                     </label>
                     <input aria-label="Date (Optional)"
@@ -1790,7 +1790,7 @@ const CertificationsAndAchievementsStep = ({ data, onDataChange }: { data: CVDat
                       value={achievement.date}
                       onChange={(e) => updateAchievement(index, "date", e.target.value)}
                       placeholder="e.g., 2023, Q2 2023, March 2023"
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                 </div>
@@ -1800,7 +1800,7 @@ const CertificationsAndAchievementsStep = ({ data, onDataChange }: { data: CVDat
             <button
               type="button"
               onClick={addAchievement}
-              className="w-full py-3 px-4 border-2 border-dashed border-gray-300 rounded-lg text-gray-600 hover:border-blue-500 hover:text-blue-600 transition-colors"
+              className="w-full py-3 px-4 border-2 border-dashed border-slate-300 rounded-lg text-slate-600 hover:border-blue-500 hover:text-blue-600 transition-colors"
             >
               + Add Another Achievement
             </button>
@@ -1854,20 +1854,20 @@ const TemplateStep = ({ style, onStyleChange, data, templates, templatesLoading,
 
   if (templatesLoading) {
     return (
-      <div className="max-w-7xl mx-auto p-6">
+      <div className="min-w-0 p-6">
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading templates...</p>
+          <p className="mt-4 text-slate-600">Loading templates...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto p-1 sm:p-6">
+    <div className="min-w-0 p-1 sm:p-6">
       <div className="text-center mb-8">
-        <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-4">Choose Your ATS-Friendly Template</h2>
-        <p className="text-base sm:text-lg text-gray-600">Select a proven template that passes Applicant Tracking Systems</p>
+        <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 mb-4">Choose Your ATS-Friendly Template</h2>
+        <p className="text-base sm:text-lg text-slate-600">Select a proven template that passes Applicant Tracking Systems</p>
         
         <div className="flex flex-wrap justify-center gap-3 mt-6">
           <button
@@ -1875,7 +1875,7 @@ const TemplateStep = ({ style, onStyleChange, data, templates, templatesLoading,
             className={`px-6 py-2 rounded-lg font-medium transition-colors ${
               previewMode === 'grid' 
                 ? 'bg-blue-600 text-white' 
-                : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                : 'bg-slate-200 text-slate-700 hover:bg-slate-300'
             }`}
           >
             📋 Template Gallery
@@ -1885,7 +1885,7 @@ const TemplateStep = ({ style, onStyleChange, data, templates, templatesLoading,
             className={`px-6 py-2 rounded-lg font-medium transition-colors ${
               previewMode === 'preview' 
                 ? 'bg-blue-600 text-white' 
-                : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                : 'bg-slate-200 text-slate-700 hover:bg-slate-300'
             }`}
           >
             👁️ Live Preview
@@ -1910,18 +1910,18 @@ const TemplateStep = ({ style, onStyleChange, data, templates, templatesLoading,
       {previewMode === 'grid' ? (
         <div className="space-y-8">
           {/* ATS-Friendly Template Grid */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-8">
-            <h3 className="text-xl font-semibold text-gray-900 mb-6">Template gallery</h3>
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sm:p-8">
+            <h3 className="text-xl font-semibold text-slate-900 mb-6">Template gallery</h3>
             
             {templates.length === 0 ? (
               <div className="text-center py-16">
                 <div className="mb-6">
-                  <svg className="mx-auto h-24 w-24 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="mx-auto h-24 w-24 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
         </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-2">CV Templates Coming Soon!</h3>
-                <p className="text-lg text-gray-600 mb-4">We're working on bringing you amazing professional CV templates.</p>
+                <h3 className="text-2xl font-bold text-slate-900 mb-2">CV Templates Coming Soon!</h3>
+                <p className="text-lg text-slate-600 mb-4">We're working on bringing you amazing professional CV templates.</p>
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 max-w-md mx-auto">
                   <h4 className="font-semibold text-blue-900 mb-2">🚀 What to expect:</h4>
                   <ul className="text-sm text-blue-800 text-left space-y-2">
@@ -1932,7 +1932,7 @@ const TemplateStep = ({ style, onStyleChange, data, templates, templatesLoading,
                     <li>✓ Mobile-friendly design</li>
                   </ul>
       </div>
-                <p className="mt-6 text-sm text-gray-500">
+                <p className="mt-6 text-sm text-slate-500">
                   Contact the admin to add CV templates to get started!
                 </p>
               </div>
@@ -1944,12 +1944,12 @@ const TemplateStep = ({ style, onStyleChange, data, templates, templatesLoading,
                   className={`relative rounded-lg border-2 overflow-hidden cursor-pointer transition-all hover:shadow-xl ${
                     selectedTemplate?.id === template.id 
                       ? 'border-blue-600 ring-2 ring-blue-300' 
-                      : 'border-gray-200 hover:border-blue-400'
+                      : 'border-slate-200 hover:border-blue-400'
                   }`}
                   onClick={() => handleTemplateSelect(template.id.toString())}
                 >
                   {/* Template Preview */}
-                  <div className="aspect-[3/4] bg-gray-50 overflow-hidden relative">
+                  <div className="aspect-[3/4] bg-slate-50 overflow-hidden relative">
                     {template.thumbnail ? (
                       <img
                         src={template.thumbnail.startsWith('http') ? template.thumbnail : API_CONFIG.getStorageUrl(template.thumbnail)}
@@ -1976,7 +1976,7 @@ const TemplateStep = ({ style, onStyleChange, data, templates, templatesLoading,
                   
                   <div className="bg-white p-2.5 sm:p-4">
                     <div className="mb-3">
-                      <h4 className="font-semibold text-gray-900">{template.name}</h4>
+                      <h4 className="font-semibold text-slate-900">{template.name}</h4>
                       {template.is_default && (
                         <span className="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">
                           Default
@@ -1984,7 +1984,7 @@ const TemplateStep = ({ style, onStyleChange, data, templates, templatesLoading,
                       )}
                     </div>
                     
-                    <p className="mb-3 hidden text-sm text-gray-600 sm:block">{template.description || 'Professional CV template'}</p>
+                    <p className="mb-3 hidden text-sm text-slate-600 sm:block">{template.description || 'Professional CV template'}</p>
                     
                     <button
                       type="button"
@@ -2009,24 +2009,24 @@ const TemplateStep = ({ style, onStyleChange, data, templates, templatesLoading,
       ) : (
         <div className="grid grid-cols-1 gap-8">
           <div>
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-3 sm:p-6">
+            <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-3 sm:p-6">
               <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
-                <h3 className="text-lg font-semibold text-gray-900">Live Preview</h3>
+                <h3 className="text-lg font-semibold text-slate-900">Live Preview</h3>
                 <div className="flex flex-wrap items-center gap-3">
-                  <div className="text-sm text-gray-500">
+                  <div className="text-sm text-slate-500">
                     Template: <span className="font-medium">{selectedTemplate ? style.templateName : 'Select a template'}</span>
                   </div>
                   {selectedTemplate && (
                     <button
                       onClick={() => setPreviewMode('grid')}
-                      className="px-3 py-1 text-sm bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition-colors"
+                      className="px-3 py-1 text-sm bg-slate-100 text-slate-700 rounded hover:bg-slate-200 transition-colors"
                     >
                       Change Template
                     </button>
                   )}
                 </div>
               </div>
-              <div className="border border-gray-200 rounded-lg overflow-hidden bg-white">
+              <div className="border border-slate-200 rounded-lg overflow-hidden bg-white">
                 <div className="max-h-[800px] overflow-y-auto">
                   <CvPreview data={data} style={style} template={selectedTemplate} layout={layout} />
                 </div>
@@ -2783,16 +2783,13 @@ export default function CVBuilder() {
   return (
     <CareerToolLayout slug="cv-builder">
       <div>
-        {/* Ad Placement - Top */}
-        <AdPlacement position="content-top" className="mb-6" />
-
-        <div className="bg-white rounded-lg shadow-lg overflow-hidden">
+        <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
           {/* Backup / restore and clear - top right */}
           <div className="flex flex-wrap justify-end items-center gap-2 p-3 sm:p-4 md:p-6 pb-0">
             {(currentStep > 0 || !showExample) && <button
               type="button"
               onClick={saveBackup}
-              className="px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 rounded-lg border border-gray-300"
+              className="px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 rounded-lg border border-slate-300"
             >
               Save backup (.json)
             </button>}
@@ -2804,7 +2801,7 @@ export default function CVBuilder() {
                   backupInputRef.current.click();
                 }
               }}
-              className="px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 rounded-lg border border-gray-300"
+              className="px-2 sm:px-3 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 rounded-lg border border-slate-300"
             >
               Restore backup
             </button>
@@ -2854,9 +2851,9 @@ export default function CVBuilder() {
               <div className="min-w-0">{renderStepContent()}</div>
               {showLivePreview && (
                 <aside aria-labelledby="cv-live-preview-heading" className="min-w-0 xl:sticky xl:top-4 xl:self-start">
-                  <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 sm:p-4">
+                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                      <h2 id="cv-live-preview-heading" className="text-lg font-semibold text-gray-900">
+                      <h2 id="cv-live-preview-heading" className="text-lg font-semibold text-slate-900">
                         Live preview
                       </h2>
                       <button
@@ -2864,13 +2861,13 @@ export default function CVBuilder() {
                         onClick={() => setLivePreviewOpen((open) => !open)}
                         aria-expanded={livePreviewOpen}
                         aria-controls="cv-live-preview"
-                        className="rounded-md border border-gray-300 bg-white px-3 py-1 text-sm text-gray-700 hover:bg-gray-100"
+                        className="rounded-md border border-slate-300 bg-white px-3 py-1 text-sm text-slate-700 hover:bg-slate-100"
                       >
                         {livePreviewOpen ? 'Hide preview' : 'Show preview'}
                       </button>
                     </div>
                     {livePreviewOpen && (
-                      <div id="cv-live-preview" data-testid="cv-live-preview" className="max-h-[75vh] overflow-auto rounded-lg border border-gray-200 bg-white shadow-sm">
+                      <div id="cv-live-preview" data-testid="cv-live-preview" className="max-h-[75vh] overflow-auto rounded-lg border border-slate-200 bg-white shadow-sm">
                         {showExample && <p className="border-b border-blue-100 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-900">Example only. It disappears when you start typing.</p>}
                         <div className={showExample ? 'opacity-60' : undefined}>
                           <CvPreview data={showExample ? exampleCv : cvData} style={cvStyle} template={selectedTemplate} layout={showExample ? undefined : cvLayout} />
@@ -2878,7 +2875,7 @@ export default function CVBuilder() {
                       </div>
                     )}
                     {livePreviewOpen && (
-                      <p className="mt-2 text-xs text-gray-500">
+                      <p className="mt-2 text-xs text-slate-500">
                         Template: {selectedTemplate?.name || 'Classic ATS'}. Change it under Design. Empty sections are hidden automatically.
                       </p>
                     )}
@@ -2886,9 +2883,6 @@ export default function CVBuilder() {
                 </aside>
               )}
             </div>
-
-        {/* Ad Placement - Middle (between content and navigation) */}
-        <AdPlacement position="content-middle" className="mb-6" />
 
         {currentStep > 0 && <StepNavigation
           currentStep={currentStep}
@@ -2916,12 +2910,12 @@ export default function CVBuilder() {
                 </div>
 
                 {/* Title */}
-                <h3 className="text-base sm:text-lg font-semibold text-gray-900 text-center mb-2">
+                <h3 className="text-base sm:text-lg font-semibold text-slate-900 text-center mb-2">
                   Start from Beginning?
                 </h3>
 
                 {/* Description */}
-                <p className="text-xs sm:text-sm text-gray-600 text-center mb-4 sm:mb-6 px-2">
+                <p className="text-xs sm:text-sm text-slate-600 text-center mb-4 sm:mb-6 px-2">
                   This will reset your CV builder and take you back to the start. Your current progress will be cleared.
                 </p>
 
@@ -2929,7 +2923,7 @@ export default function CVBuilder() {
                 <div className="flex gap-2 sm:gap-3">
                   <button
                     onClick={() => setShowClearConfirm(false)}
-                    className="flex-1 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 active:bg-gray-300 rounded-lg transition-colors"
+                    className="flex-1 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 active:bg-slate-300 rounded-lg transition-colors"
                   >
                     Cancel
                   </button>

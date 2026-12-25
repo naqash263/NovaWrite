@@ -44,7 +44,7 @@ export default function ApiKeyBanner() {
       ];
 
   return (
-    <div className="rounded-lg border border-blue-200 bg-blue-50/60 p-4" data-testid="api-key-banner">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200" data-testid="api-key-banner">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-start gap-3">
           <span className="flex-shrink-0 text-xl" aria-hidden="true">

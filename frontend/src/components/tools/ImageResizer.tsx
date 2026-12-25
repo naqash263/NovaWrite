@@ -162,7 +162,7 @@ export default function ImageResizer() {
   const showQuality = format === 'jpeg' || format === 'webp' || (format === 'same' && file && file.type !== 'image/png');
 
   return (
-    <div className="rounded-lg bg-white p-4 shadow-lg sm:p-6">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div className="space-y-6">
         <div
           onDragOver={(e) => {
@@ -175,7 +175,7 @@ export default function ImageResizer() {
             setDragging(false);
             loadFile(e.dataTransfer.files?.[0]);
           }}
-          className={`rounded-lg border-2 border-dashed p-6 text-center transition-colors ${dragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300'}`}
+          className={`rounded-lg border-2 border-dashed p-6 text-center transition-colors ${dragging ? 'border-blue-500 bg-blue-50' : 'border-slate-300'}`}
         >
           <input
             ref={inputRef}
@@ -190,12 +190,12 @@ export default function ImageResizer() {
               e.target.value = '';
             }}
           />
-          <button type="button" onClick={() => inputRef.current?.click()} className="rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white hover:bg-blue-700">
+          <button type="button" onClick={() => inputRef.current?.click()} className="rounded-lg bg-blue-700 px-5 py-2.5 font-medium text-white hover:bg-blue-800">
             {file ? 'Choose another image' : 'Choose image'}
           </button>
-          <p className="mt-2 text-sm text-gray-500">or drag and drop a JPG, PNG, WebP, GIF or BMP. Nothing is uploaded.</p>
+          <p className="mt-2 text-sm text-slate-500">or drag and drop a JPG, PNG, WebP, GIF or BMP. Nothing is uploaded.</p>
           {file && img && (
-            <p className="mt-2 break-all text-sm text-gray-700">
+            <p className="mt-2 break-all text-sm text-slate-700">
               {file.name} · {img.naturalWidth}×{img.naturalHeight}px · {formatBytes(file.size)}
             </p>
           )}
@@ -211,10 +211,10 @@ export default function ImageResizer() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <div className="space-y-5">
               <div>
-                <span className="mb-2 block text-sm font-medium text-gray-700">Scale by percentage</span>
+                <span className="mb-2 block text-sm font-medium text-slate-700">Scale by percentage</span>
                 <div className="flex flex-wrap gap-2">
                   {[25, 50, 75, 100, 150, 200].map((p) => (
-                    <button key={p} type="button" onClick={() => scaleTo(p)} className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm hover:border-blue-500 hover:bg-blue-50">
+                    <button key={p} type="button" onClick={() => scaleTo(p)} className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm hover:border-blue-500 hover:bg-blue-50">
                       {p}%
                     </button>
                   ))}
@@ -223,7 +223,7 @@ export default function ImageResizer() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="rs-width" className="mb-1 block text-sm font-medium text-gray-700">
+                  <label htmlFor="rs-width" className="mb-1 block text-sm font-medium text-slate-700">
                     Width (px)
                   </label>
                   <input
@@ -233,11 +233,11 @@ export default function ImageResizer() {
                     max={MAX_SIDE}
                     value={width}
                     onChange={(e) => changeWidth(e.target.valueAsNumber)}
-                    className="w-full rounded-lg border border-gray-300 p-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-lg border border-slate-300 p-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
                 <div>
-                  <label htmlFor="rs-height" className="mb-1 block text-sm font-medium text-gray-700">
+                  <label htmlFor="rs-height" className="mb-1 block text-sm font-medium text-slate-700">
                     Height (px)
                   </label>
                   <input
@@ -247,11 +247,11 @@ export default function ImageResizer() {
                     max={MAX_SIDE}
                     value={height}
                     onChange={(e) => changeHeight(e.target.valueAsNumber)}
-                    className="w-full rounded-lg border border-gray-300 p-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-lg border border-slate-300 p-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
-              <label className="flex items-center gap-2 text-sm text-gray-700">
+              <label className="flex items-center gap-2 text-sm text-slate-700">
                 <input
                   type="checkbox"
                   checked={lock}
@@ -265,14 +265,14 @@ export default function ImageResizer() {
               </label>
 
               <div>
-                <label htmlFor="rs-preset" className="mb-1 block text-sm font-medium text-gray-700">
+                <label htmlFor="rs-preset" className="mb-1 block text-sm font-medium text-slate-700">
                   Social media size
                 </label>
                 <select
                   id="rs-preset"
                   value={preset}
                   onChange={(e) => applyPreset(e.target.value)}
-                  className="w-full rounded-lg border border-gray-300 p-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
+                  className="w-full rounded-lg border border-slate-300 p-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="">Custom size</option>
                   {PRESETS.map((p) => (
@@ -285,8 +285,8 @@ export default function ImageResizer() {
 
               {aspectDiffers && (
                 <fieldset>
-                  <legend className="mb-1 text-sm font-medium text-gray-700">When the shape changes</legend>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-700">
+                  <legend className="mb-1 text-sm font-medium text-slate-700">When the shape changes</legend>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-700">
                     {(
                       [
                         ['cover', 'Crop to fill'],
@@ -301,9 +301,9 @@ export default function ImageResizer() {
                     ))}
                   </div>
                   {fit === 'contain' && (
-                    <label className="mt-2 flex items-center gap-2 text-sm text-gray-700">
+                    <label className="mt-2 flex items-center gap-2 text-sm text-slate-700">
                       Background
-                      <input type="color" value={background} onChange={(e) => setBackground(e.target.value)} className="h-8 w-12 rounded border border-gray-300" />
+                      <input type="color" value={background} onChange={(e) => setBackground(e.target.value)} className="h-8 w-12 rounded border border-slate-300" />
                     </label>
                   )}
                 </fieldset>
@@ -311,14 +311,14 @@ export default function ImageResizer() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="rs-format" className="mb-1 block text-sm font-medium text-gray-700">
+                  <label htmlFor="rs-format" className="mb-1 block text-sm font-medium text-slate-700">
                     Format
                   </label>
                   <select
                     id="rs-format"
                     value={format}
                     onChange={(e) => setFormat(e.target.value as OutputFormat)}
-                    className="w-full rounded-lg border border-gray-300 p-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
+                    className="w-full rounded-lg border border-slate-300 p-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="same">Same as original</option>
                     <option value="jpeg">JPEG</option>
@@ -328,7 +328,7 @@ export default function ImageResizer() {
                 </div>
                 {showQuality && (
                   <div>
-                    <label htmlFor="rs-quality" className="mb-1 block text-sm font-medium text-gray-700">
+                    <label htmlFor="rs-quality" className="mb-1 block text-sm font-medium text-slate-700">
                       Quality: {quality}%
                     </label>
                     <input id="rs-quality" type="range" min={10} max={100} step={5} value={quality} onChange={(e) => setQuality(e.target.valueAsNumber)} className="w-full" />
@@ -339,13 +339,13 @@ export default function ImageResizer() {
             </div>
 
             <div>
-              <h2 className="mb-2 text-sm font-medium text-gray-700">Result</h2>
-              <div className="flex min-h-[200px] items-center justify-center rounded-lg border border-gray-200 bg-[repeating-conic-gradient(#f3f4f6_0_25%,#fff_0_50%)] bg-[length:20px_20px] p-3">
+              <h2 className="mb-2 text-sm font-medium text-slate-700">Result</h2>
+              <div className="flex min-h-[200px] items-center justify-center rounded-lg border border-slate-200 bg-[repeating-conic-gradient(#f3f4f6_0_25%,#fff_0_50%)] bg-[length:20px_20px] p-3">
                 {result && <img src={result.url} alt="Resized preview" className="max-h-[420px] max-w-full object-contain" />}
               </div>
               {result && (
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm text-gray-700" data-testid="resize-result">
+                  <p className="text-sm text-slate-700" data-testid="resize-result">
                     {result.width}×{result.height}px · {(EXT[result.blob.type] ?? 'png').toUpperCase()} · {formatBytes(result.blob.size)}
                   </p>
                   <button type="button" onClick={download} className="rounded-lg bg-green-600 px-5 py-2 font-medium text-white hover:bg-green-700">

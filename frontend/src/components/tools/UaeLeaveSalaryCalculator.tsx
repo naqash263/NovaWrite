@@ -26,17 +26,17 @@ type Source = 'dates' | 'balance';
 type Basis = 'full' | 'basic';
 
 const inputClass = (error?: string) =>
-  `w-full min-w-0 rounded-lg border px-2 py-2 sm:px-3.5 focus:border-transparent focus:ring-2 focus:ring-blue-500 ${error ? 'border-red-400' : 'border-gray-300'}`;
+  `w-full min-w-0 rounded-lg border px-2 py-2 sm:px-3.5 focus:border-transparent focus:ring-2 focus:ring-blue-500 ${error ? 'border-red-400' : 'border-slate-300'}`;
 
 function Field({ id, label, error, hint, children }: { id: string; label: string; error?: string; hint?: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-gray-700">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700">
         {label}
       </label>
       {children}
       {hint && !error && (
-        <p id={`${id}-hint`} className="mt-1 text-xs text-gray-500">
+        <p id={`${id}-hint`} className="mt-1 text-xs text-slate-500">
           {hint}
         </p>
       )}
@@ -210,7 +210,7 @@ export default function UaeLeaveSalaryCalculator() {
       type="button"
       aria-pressed={current === value}
       onClick={() => set(value)}
-      className={`grow px-3 py-1.5 text-sm font-medium sm:grow-0 ${current === value ? 'bg-blue-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-100'}`}
+      className={`grow px-3 py-1.5 text-sm font-medium sm:grow-0 ${current === value ? 'bg-blue-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-100'}`}
     >
       {label}
     </button>
@@ -218,8 +218,8 @@ export default function UaeLeaveSalaryCalculator() {
 
   return (
     <div className="min-w-0">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-        <div className="mb-5 flex flex-wrap overflow-hidden rounded-lg border border-gray-300 sm:inline-flex" role="group" aria-label="What to calculate">
+      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
+        <div className="mb-5 flex flex-wrap overflow-hidden rounded-lg border border-slate-300 sm:inline-flex" role="group" aria-label="What to calculate">
           {toggle<Mode>('leave', mode, setMode, 'Leave salary for planned leave')}
           {toggle<Mode>('exit', mode, setMode, 'Unused leave at exit')}
         </div>
@@ -259,8 +259,8 @@ export default function UaeLeaveSalaryCalculator() {
             </div>
 
             <fieldset className="min-w-0">
-              <legend className="mb-1.5 block text-sm font-medium text-gray-700">Leave balance</legend>
-              <div className="mb-3 flex flex-wrap overflow-hidden rounded-lg border border-gray-300 sm:inline-flex" role="group" aria-label="How to work out the leave balance">
+              <legend className="mb-1.5 block text-sm font-medium text-slate-700">Leave balance</legend>
+              <div className="mb-3 flex flex-wrap overflow-hidden rounded-lg border border-slate-300 sm:inline-flex" role="group" aria-label="How to work out the leave balance">
                 {toggle<Source>('dates', source, setSource, 'From my service dates')}
                 {toggle<Source>('balance', source, setSource, 'I know my balance')}
               </div>
@@ -356,8 +356,8 @@ export default function UaeLeaveSalaryCalculator() {
               </Field>
             )}
 
-            <details className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-              <summary className="cursor-pointer text-sm font-medium text-gray-800">Advanced options</summary>
+            <details className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <summary className="cursor-pointer text-sm font-medium text-slate-800">Advanced options</summary>
               <div className="mt-3 space-y-4">
                 <Field
                   id="leave-basis"
@@ -394,19 +394,19 @@ export default function UaeLeaveSalaryCalculator() {
           {/* Results */}
           <div className="min-w-0" aria-live="polite">
             {!result || paidDays === null ? (
-              <p className="rounded-lg bg-gray-50 p-4 text-gray-600" data-testid="leave-empty">
+              <p className="rounded-lg bg-slate-50 p-4 text-slate-600" data-testid="leave-empty">
                 Enter a valid salary and leave details to see the result.
               </p>
             ) : (
               <div className="space-y-4" data-testid="leave-result">
                 <div className="rounded-xl bg-blue-50 p-4">
-                  <div className="text-sm text-gray-600">
+                  <div className="text-sm text-slate-600">
                     {headline} for {days(paidDays)} days
                   </div>
                   <div className="break-words text-3xl font-bold text-blue-800 tabular-nums" data-testid="leave-total">
                     {total}
                   </div>
-                  <div className="mt-1 text-xs text-gray-600" data-testid="leave-wage-basis">
+                  <div className="mt-1 text-xs text-slate-600" data-testid="leave-wage-basis">
                     Based on {basisLabel[basis]}: {monthlyWage} a month
                   </div>
                 </div>
@@ -427,14 +427,14 @@ export default function UaeLeaveSalaryCalculator() {
                   </p>
                 )}
 
-                <div className="overflow-x-auto rounded-lg border border-gray-200">
+                <div className="overflow-x-auto rounded-lg border border-slate-200">
                   <table className="w-full whitespace-normal text-xs sm:text-sm" data-testid="leave-breakdown">
                     <caption className="sr-only">Leave calculation breakdown</caption>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-slate-100">
                       {entitlement && serviceUnits !== null && (
                         <>
                           <tr>
-                            <th scope="row" className="px-2 py-2 text-left font-normal text-gray-600 sm:px-3">
+                            <th scope="row" className="px-2 py-2 text-left font-normal text-slate-600 sm:px-3">
                               Service{unpaidDays ? ` (after ${unpaidDays} unpaid day${unpaidDays === 1 ? '' : 's'})` : ''}
                             </th>
                             <td className="px-2 py-2 text-right sm:px-3" data-testid="leave-service">
@@ -442,15 +442,15 @@ export default function UaeLeaveSalaryCalculator() {
                             </td>
                           </tr>
                           <tr>
-                            <th scope="row" className="px-2 py-2 text-left font-normal text-gray-600 sm:px-3">
-                              Leave earned <span className="block text-xs text-gray-500" data-testid="leave-rule">{ruleText}</span>
+                            <th scope="row" className="px-2 py-2 text-left font-normal text-slate-600 sm:px-3">
+                              Leave earned <span className="block text-xs text-slate-500" data-testid="leave-rule">{ruleText}</span>
                             </th>
                             <td className="px-2 py-2 text-right tabular-nums sm:px-3" data-testid="leave-earned">
                               {days(entitlement.days)} days
                             </td>
                           </tr>
                           <tr>
-                            <th scope="row" className="px-2 py-2 text-left font-normal text-gray-600 sm:px-3">
+                            <th scope="row" className="px-2 py-2 text-left font-normal text-slate-600 sm:px-3">
                               Leave taken
                             </th>
                             <td className="px-2 py-2 text-right tabular-nums sm:px-3" data-testid="leave-taken-days">
@@ -461,7 +461,7 @@ export default function UaeLeaveSalaryCalculator() {
                       )}
                       {availableDays !== null && (
                         <tr>
-                          <th scope="row" className="px-2 py-2 text-left font-normal text-gray-600 sm:px-3">
+                          <th scope="row" className="px-2 py-2 text-left font-normal text-slate-600 sm:px-3">
                             Leave balance
                           </th>
                           <td className="px-2 py-2 text-right font-semibold tabular-nums sm:px-3" data-testid="leave-balance-days">
@@ -470,15 +470,15 @@ export default function UaeLeaveSalaryCalculator() {
                         </tr>
                       )}
                       <tr>
-                        <th scope="row" className="px-2 py-2 text-left font-normal text-gray-600 sm:px-3">
-                          Daily wage <span className="block text-xs text-gray-500">{dailyWageMethods[method].formula.replace('basic monthly salary', 'monthly wage')}</span>
+                        <th scope="row" className="px-2 py-2 text-left font-normal text-slate-600 sm:px-3">
+                          Daily wage <span className="block text-xs text-slate-500">{dailyWageMethods[method].formula.replace('basic monthly salary', 'monthly wage')}</span>
                         </th>
                         <td className="px-2 py-2 text-right tabular-nums sm:px-3" data-testid="leave-daily-wage">
                           {dailyWage}
                         </td>
                       </tr>
                       <tr>
-                        <th scope="row" className="px-2 py-2 text-left font-normal text-gray-600 sm:px-3">
+                        <th scope="row" className="px-2 py-2 text-left font-normal text-slate-600 sm:px-3">
                           Days paid
                         </th>
                         <td className="px-2 py-2 text-right tabular-nums sm:px-3" data-testid="leave-days-paid">
@@ -490,13 +490,13 @@ export default function UaeLeaveSalaryCalculator() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <button type="button" onClick={copy} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+                  <button type="button" onClick={copy} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">
                     Copy result
                   </button>
-                  <button type="button" onClick={() => window.print()} className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-100">
+                  <button type="button" onClick={() => window.print()} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100">
                     Print
                   </button>
-                  <span aria-live="polite" className="text-sm text-gray-600" data-testid="leave-notice">
+                  <span aria-live="polite" className="text-sm text-slate-600" data-testid="leave-notice">
                     {notice}
                   </span>
                 </div>
@@ -513,10 +513,10 @@ export default function UaeLeaveSalaryCalculator() {
       </div>
 
       <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="leave-formula-heading">
-        <h2 id="leave-formula-heading" className="text-xl font-semibold text-gray-900">
+        <h2 id="leave-formula-heading" className="text-xl font-semibold text-slate-900">
           How UAE leave salary is calculated
         </h2>
-        <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-gray-700">
+        <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-slate-700">
           <li>
             Leave earned (Article 29): 30 calendar days for each year of service once you complete one year, with the last part year pro-rata
             (30 × days ÷ 365). Between 6 months and 1 year: 2 days per completed month. Under 6 months: no statutory paid leave.
@@ -528,14 +528,14 @@ export default function UaeLeaveSalaryCalculator() {
           </li>
           <li>Leave salary = daily wage × leave days. Unused leave payout = daily basic wage × unused days.</li>
         </ol>
-        <h3 className="mt-5 text-lg font-semibold text-gray-900">Worked example</h3>
-        <p className="mt-2 text-gray-700">
+        <h3 className="mt-5 text-lg font-semibold text-slate-900">Worked example</h3>
+        <p className="mt-2 text-slate-700">
           Basic salary AED 10,000 and allowances AED 5,000. A 30-day leave is paid on the full wage: 15,000 ÷ 30 × 30 = <strong>AED 15,000</strong>.
           Someone who joined on 1 January 2023, leaves on 31 December 2025 and took 75 days has earned 90 days, so 15 are unused: 10,000 ÷ 30 × 15 ={' '}
           <strong>AED 5,000</strong> on basic salary. Leaving on 30 June 2026 instead adds 30 × 181 ÷ 365 = 14.88 days, for about AED 9,958.90.
         </p>
-        <h3 className="mt-5 text-lg font-semibold text-gray-900">Carrying leave forward</h3>
-        <p className="mt-2 text-gray-700">
+        <h3 className="mt-5 text-lg font-semibold text-slate-900">Carrying leave forward</h3>
+        <p className="mt-2 text-slate-700">
           You can carry forward up to half of a year&rsquo;s leave, or agree with your employer to take a cash allowance for it at the wage
           you earned when the leave fell due (Executive Regulations). Your employer cannot stop you from using accrued leave for more than two
           years. Whatever is still unused when employment ends is paid out with your final settlement, within 14 days, together with your{' '}
@@ -548,7 +548,7 @@ export default function UaeLeaveSalaryCalculator() {
           </Link>
           .
         </p>
-        <h3 className="mt-5 text-lg font-semibold text-gray-900">Sources</h3>
+        <h3 className="mt-5 text-lg font-semibold text-slate-900">Sources</h3>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
           {sources.map((s) => (
             <li key={s.href}>

@@ -117,7 +117,7 @@ export default function WebPConverter() {
   const after = done.reduce((s, i) => s + (i.blob?.size ?? 0), 0);
 
   return (
-    <div className="rounded-lg bg-white p-4 shadow-lg sm:p-6">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div className="space-y-6">
         <div
           onDragOver={(e) => {
@@ -130,7 +130,7 @@ export default function WebPConverter() {
             setDragging(false);
             addFiles(e.dataTransfer.files);
           }}
-          className={`rounded-lg border-2 border-dashed p-6 text-center transition-colors ${dragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300'}`}
+          className={`rounded-lg border-2 border-dashed p-6 text-center transition-colors ${dragging ? 'border-blue-500 bg-blue-50' : 'border-slate-300'}`}
         >
           <input
             ref={inputRef}
@@ -146,10 +146,10 @@ export default function WebPConverter() {
               e.target.value = '';
             }}
           />
-          <button type="button" onClick={() => inputRef.current?.click()} className="rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white hover:bg-blue-700">
+          <button type="button" onClick={() => inputRef.current?.click()} className="rounded-lg bg-blue-700 px-5 py-2.5 font-medium text-white hover:bg-blue-800">
             Choose images
           </button>
-          <p className="mt-2 text-sm text-gray-500">or drag and drop JPG, PNG, GIF, BMP or SVG files (up to {MAX_FILES}). Conversion happens in your browser.</p>
+          <p className="mt-2 text-sm text-slate-500">or drag and drop JPG, PNG, GIF, BMP or SVG files (up to {MAX_FILES}). Conversion happens in your browser.</p>
         </div>
 
         {notice && (
@@ -160,7 +160,7 @@ export default function WebPConverter() {
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <fieldset>
-            <legend className="mb-2 text-sm font-medium text-gray-700">Convert to</legend>
+            <legend className="mb-2 text-sm font-medium text-slate-700">Convert to</legend>
             <div className="flex flex-wrap gap-2">
               {(['webp', 'avif'] as Target[]).map((x) => (
                 <button
@@ -170,7 +170,7 @@ export default function WebPConverter() {
                   disabled={!support[x]}
                   onClick={() => setTarget(x)}
                   className={`rounded-lg border-2 px-4 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                    target === x ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 hover:border-gray-300'
+                    target === x ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-slate-200 hover:border-slate-300'
                   }`}
                 >
                   {x === 'webp' ? 'WebP' : 'AVIF'}
@@ -178,7 +178,7 @@ export default function WebPConverter() {
               ))}
             </div>
             {!support.avif && (
-              <p className="mt-2 text-xs text-gray-500" data-testid="avif-unsupported">
+              <p className="mt-2 text-xs text-slate-500" data-testid="avif-unsupported">
                 AVIF is disabled because this browser cannot encode AVIF images.
               </p>
             )}
@@ -189,18 +189,18 @@ export default function WebPConverter() {
             )}
           </fieldset>
           <div>
-            <label htmlFor="webp-quality" className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="webp-quality" className="mb-2 block text-sm font-medium text-slate-700">
               Quality: {quality}%
             </label>
             <input id="webp-quality" type="range" min={10} max={100} step={5} value={quality} onChange={(e) => setQuality(e.target.valueAsNumber)} className="w-full" />
-            <p className="mt-1 text-xs text-gray-500">75–85% is a good balance for photos on websites.</p>
+            <p className="mt-1 text-xs text-slate-500">75–85% is a good balance for photos on websites.</p>
           </div>
         </div>
 
         {items.length > 0 && (
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm text-gray-700" aria-live="polite" data-testid="webp-summary">
+              <p className="text-sm text-slate-700" aria-live="polite" data-testid="webp-summary">
                 {done.length} of {items.length} converted
                 {done.length > 0 && ` · ${formatBytes(before)} → ${formatBytes(after)} (${after <= before ? `${Math.round((1 - after / before) * 100)}% smaller` : `${Math.round((after / before - 1) * 100)}% larger`})`}
               </p>
@@ -220,13 +220,13 @@ export default function WebPConverter() {
                     items.forEach((i) => i.url && URL.revokeObjectURL(i.url));
                     setItems([]);
                   }}
-                  className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
                 >
                   Clear all
                 </button>
               </div>
             </div>
-            <ul className="divide-y divide-gray-200 rounded-lg border border-gray-200">
+            <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200">
               {items.map((item) => {
                 const pct = item.blob ? Math.round((1 - item.blob.size / item.file.size) * 100) : 0;
                 return (
@@ -234,14 +234,14 @@ export default function WebPConverter() {
                     {item.url ? (
                       <img src={item.url} alt="" className="h-14 w-14 flex-none rounded object-cover" />
                     ) : (
-                      <div className="h-14 w-14 flex-none rounded bg-gray-100" aria-hidden="true" />
+                      <div className="h-14 w-14 flex-none rounded bg-slate-100" aria-hidden="true" />
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-gray-900">{item.file.name}</p>
-                      {item.status === 'pending' && <p className="text-xs text-gray-500">Converting…</p>}
+                      <p className="truncate text-sm font-medium text-slate-900">{item.file.name}</p>
+                      {item.status === 'pending' && <p className="text-xs text-slate-500">Converting…</p>}
                       {item.status === 'error' && <p className="text-xs text-red-700">{item.error}</p>}
                       {item.status === 'done' && item.blob && (
-                        <p className="text-xs text-gray-600" data-testid="webp-result">
+                        <p className="text-xs text-slate-600" data-testid="webp-result">
                           {formatBytes(item.file.size)} → {formatBytes(item.blob.size)}{' '}
                           <span className={pct > 0 ? 'font-semibold text-green-700' : 'text-amber-700'}>
                             ({pct > 0 ? `${pct}% smaller` : `${-pct}% larger – keep the original`})
@@ -254,7 +254,7 @@ export default function WebPConverter() {
                       onClick={() => download(item)}
                       disabled={item.status !== 'done'}
                       aria-label={`Download ${outName(item)}`}
-                      className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+                      className="rounded-lg bg-blue-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300"
                     >
                       Download
                     </button>

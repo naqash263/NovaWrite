@@ -196,7 +196,7 @@ export default function TimeZoneConverter() {
       : '';
 
   const inputClass =
-    'w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-3 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500';
+    'w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-3 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500';
   const zoneOptions = (
     <>
       <optgroup label="Popular">
@@ -220,13 +220,13 @@ export default function TimeZoneConverter() {
     <div className="space-y-4 sm:space-y-6">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="min-w-0">
-          <label htmlFor={`${id}-date`} className="mb-1.5 block text-sm font-medium text-gray-700">
+          <label htmlFor={`${id}-date`} className="mb-1.5 block text-sm font-medium text-slate-700">
             Date
           </label>
           <input id={`${id}-date`} type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} />
         </div>
         <div className="min-w-0">
-          <label htmlFor={`${id}-time`} className="mb-1.5 block text-sm font-medium text-gray-700">
+          <label htmlFor={`${id}-time`} className="mb-1.5 block text-sm font-medium text-slate-700">
             Time
           </label>
           <div className="flex gap-2">
@@ -234,7 +234,7 @@ export default function TimeZoneConverter() {
             <button
               type="button"
               onClick={setNow}
-              className="rounded-lg border border-gray-300 bg-white px-4 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               Now
             </button>
@@ -244,7 +244,7 @@ export default function TimeZoneConverter() {
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-end">
         <div className="min-w-0">
-          <label htmlFor={`${id}-from`} className="mb-1.5 block text-sm font-medium text-gray-700">
+          <label htmlFor={`${id}-from`} className="mb-1.5 block text-sm font-medium text-slate-700">
             From time zone
           </label>
           <select id={`${id}-from`} value={fromZone} onChange={(e) => setFromZone(e.target.value)} className={inputClass}>
@@ -259,12 +259,12 @@ export default function TimeZoneConverter() {
           }}
           aria-label="Swap time zones"
           title="Swap time zones"
-          className="h-12 rounded-lg border border-gray-300 bg-white px-4 text-lg text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-12 rounded-lg border border-slate-300 bg-white px-4 text-lg text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <span aria-hidden="true">⇄</span>
         </button>
         <div className="min-w-0">
-          <label htmlFor={`${id}-to`} className="mb-1.5 block text-sm font-medium text-gray-700">
+          <label htmlFor={`${id}-to`} className="mb-1.5 block text-sm font-medium text-slate-700">
             To time zone
           </label>
           <select id={`${id}-to`} value={toZone} onChange={(e) => setToZone(e.target.value)} className={inputClass}>
@@ -275,7 +275,7 @@ export default function TimeZoneConverter() {
 
       <div aria-live="polite" className="rounded-xl border border-blue-100 bg-blue-50 p-4 sm:p-5">
         {error || !out || !src || !resolved ? (
-          <p className="text-sm text-gray-700">{error}</p>
+          <p className="text-sm text-slate-700">{error}</p>
         ) : (
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
@@ -315,22 +315,22 @@ export default function TimeZoneConverter() {
       </div>
 
       {resolved && !error && (
-        <details className="rounded-xl border border-gray-200 bg-white">
-          <summary className="cursor-pointer select-none px-4 py-3 text-sm font-semibold text-gray-900">Same moment in other major cities</summary>
+        <details className="rounded-xl border border-slate-200 bg-white">
+          <summary className="cursor-pointer select-none px-4 py-3 text-sm font-semibold text-slate-900">Same moment in other major cities</summary>
           <div className="overflow-x-auto px-4 pb-4">
             <table className="w-full text-left text-sm">
               <tbody>
                 {summaryZones.map((z) => {
                   const w = wallTime(resolved.utc, z);
                   return (
-                    <tr key={z} className="border-t border-gray-100">
-                      <th scope="row" className="py-2 pr-3 font-normal text-gray-600">
+                    <tr key={z} className="border-t border-slate-100">
+                      <th scope="row" className="py-2 pr-3 font-normal text-slate-600">
                         {label(z)}
                       </th>
-                      <td className="py-2 pr-3 font-mono text-gray-900">
+                      <td className="py-2 pr-3 font-mono text-slate-900">
                         {pad(w.hour)}:{pad(w.minute)}
                       </td>
-                      <td className="py-2 text-right text-gray-600">{longDate(w)}</td>
+                      <td className="py-2 text-right text-slate-600">{longDate(w)}</td>
                     </tr>
                   );
                 })}
@@ -340,7 +340,7 @@ export default function TimeZoneConverter() {
         </details>
       )}
 
-      <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-600">
+      <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
         Daylight saving time is applied automatically for the date you pick, using your browser’s up-to-date IANA time zone database. Pick cities rather
         than abbreviations such as “CST”, which can mean US Central, China or Cuba Standard Time.
       </p>

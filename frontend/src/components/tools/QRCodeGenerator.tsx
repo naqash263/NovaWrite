@@ -25,12 +25,12 @@ function luminance(hex: string) {
   return 0.2126 * ch(1) + 0.7152 * ch(3) + 0.0722 * ch(5);
 }
 
-const inputCls = 'w-full rounded-lg border border-gray-300 p-2.5 focus:border-transparent focus:ring-2 focus:ring-blue-500';
+const inputCls = 'w-full rounded-lg border border-slate-300 p-2.5 focus:border-transparent focus:ring-2 focus:ring-blue-500';
 
 function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium text-gray-700">
+      <label htmlFor={id} className="mb-1 block text-sm font-medium text-slate-700">
         {label}
       </label>
       {children}
@@ -163,11 +163,11 @@ export default function QRCodeGenerator() {
   };
 
   return (
-    <div className="rounded-lg bg-white p-4 shadow-lg sm:p-6">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="space-y-5">
           <fieldset>
-            <legend className="mb-2 text-sm font-medium text-gray-700">QR code type</legend>
+            <legend className="mb-2 text-sm font-medium text-slate-700">QR code type</legend>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {KINDS.map((k) => (
                 <button
@@ -176,7 +176,7 @@ export default function QRCodeGenerator() {
                   aria-pressed={kind === k.value}
                   onClick={() => setKind(k.value)}
                   className={`rounded-lg border-2 px-3 py-2 text-sm font-medium transition-colors ${
-                    kind === k.value ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 hover:border-gray-300'
+                    kind === k.value ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-slate-200 hover:border-slate-300'
                   }`}
                 >
                   {k.label}
@@ -207,7 +207,7 @@ export default function QRCodeGenerator() {
                   <input id="qr-wifi-pass" value={wifi.password} onChange={(e) => setWifi({ ...wifi, password: e.target.value })} className={inputCls} />
                 </Field>
               )}
-              <label className="flex items-center gap-2 text-sm text-gray-700">
+              <label className="flex items-center gap-2 text-sm text-slate-700">
                 <input type="checkbox" checked={wifi.hidden} onChange={(e) => setWifi({ ...wifi, hidden: e.target.checked })} className="h-4 w-4 rounded" />
                 Hidden network
               </label>
@@ -261,19 +261,19 @@ export default function QRCodeGenerator() {
             </div>
           )}
 
-          <details className="rounded-lg border border-gray-200 p-3" open>
-            <summary className="cursor-pointer text-sm font-medium text-gray-700">Design and size</summary>
+          <details className="rounded-lg border border-slate-200 p-3" open>
+            <summary className="cursor-pointer text-sm font-medium text-slate-700">Design and size</summary>
             <div className="mt-3 space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <Field id="qr-dark" label="Foreground">
                   <div className="flex gap-2">
-                    <input type="color" aria-label="Foreground colour picker" value={HEX.test(dark) ? dark : '#000000'} onChange={(e) => setDark(e.target.value)} className="h-10 w-12 flex-none rounded border border-gray-300" />
+                    <input type="color" aria-label="Foreground colour picker" value={HEX.test(dark) ? dark : '#000000'} onChange={(e) => setDark(e.target.value)} className="h-10 w-12 flex-none rounded border border-slate-300" />
                     <input id="qr-dark" value={dark} onChange={(e) => setDark(e.target.value)} className={`${inputCls} min-w-0 font-mono text-sm`} />
                   </div>
                 </Field>
                 <Field id="qr-light" label="Background">
                   <div className="flex gap-2">
-                    <input type="color" aria-label="Background colour picker" value={HEX.test(light) ? light : '#ffffff'} onChange={(e) => setLight(e.target.value)} className="h-10 w-12 flex-none rounded border border-gray-300" />
+                    <input type="color" aria-label="Background colour picker" value={HEX.test(light) ? light : '#ffffff'} onChange={(e) => setLight(e.target.value)} className="h-10 w-12 flex-none rounded border border-slate-300" />
                     <input id="qr-light" value={light} onChange={(e) => setLight(e.target.value)} className={`${inputCls} min-w-0 font-mono text-sm`} />
                   </div>
                 </Field>
@@ -304,12 +304,12 @@ export default function QRCodeGenerator() {
         </div>
 
         <div>
-          <h2 className="mb-2 text-sm font-medium text-gray-700">Preview</h2>
-          <div className="flex min-h-[280px] items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-gray-50 p-4">
+          <h2 className="mb-2 text-sm font-medium text-slate-700">Preview</h2>
+          <div className="flex min-h-[280px] items-center justify-center rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 p-4">
             {dataUrl ? (
               <img src={dataUrl} alt="Generated QR code" data-testid="qr-image" className="h-auto w-full max-w-[320px]" />
             ) : (
-              <p className="text-center text-gray-500">{error ? 'No QR code' : 'Fill in the fields to create a QR code.'}</p>
+              <p className="text-center text-slate-500">{error ? 'No QR code' : 'Fill in the fields to create a QR code.'}</p>
             )}
           </div>
           {error && (
@@ -322,7 +322,7 @@ export default function QRCodeGenerator() {
               type="button"
               disabled={!dataUrl}
               onClick={() => trigger(dataUrl, 'qr-code.png')}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+              className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300"
             >
               Download PNG
             </button>
@@ -330,7 +330,7 @@ export default function QRCodeGenerator() {
               type="button"
               disabled={!dataUrl}
               onClick={downloadSvg}
-              className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+              className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:bg-slate-300"
             >
               Download SVG
             </button>
@@ -338,7 +338,7 @@ export default function QRCodeGenerator() {
               type="button"
               disabled={!dataUrl}
               onClick={copyImage}
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Copy image
             </button>
@@ -348,13 +348,13 @@ export default function QRCodeGenerator() {
           </p>
           {payload && (
             <div className="mt-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Encoded content</h3>
-              <pre data-testid="qr-payload" className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-all rounded bg-gray-50 p-2 font-mono text-xs text-gray-800">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Encoded content</h3>
+              <pre data-testid="qr-payload" className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-all rounded bg-slate-50 p-2 font-mono text-xs text-slate-800">
                 {payload}
               </pre>
             </div>
           )}
-          <p className="mt-3 text-xs text-gray-500">Static QR codes: the content is stored in the code itself, so it never expires and nothing is tracked.</p>
+          <p className="mt-3 text-xs text-slate-500">Static QR codes: the content is stored in the code itself, so it never expires and nothing is tracked.</p>
         </div>
       </div>
     </div>

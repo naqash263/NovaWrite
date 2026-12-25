@@ -18,17 +18,17 @@ import {
 type EntryMode = 'dates' | 'parts';
 
 const inputClass = (error?: string) =>
-  `w-full min-w-0 rounded-lg border px-2 py-2 sm:px-3.5 focus:border-transparent focus:ring-2 focus:ring-blue-500 ${error ? 'border-red-400' : 'border-gray-300'}`;
+  `w-full min-w-0 rounded-lg border px-2 py-2 sm:px-3.5 focus:border-transparent focus:ring-2 focus:ring-blue-500 ${error ? 'border-red-400' : 'border-slate-300'}`;
 
 function Field({ id, label, error, hint, children }: { id: string; label: string; error?: string; hint?: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-gray-700">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700">
         {label}
       </label>
       {children}
       {hint && !error && (
-        <p id={`${id}-hint`} className="mt-1 text-xs text-gray-500">
+        <p id={`${id}-hint`} className="mt-1 text-xs text-slate-500">
           {hint}
         </p>
       )}
@@ -168,7 +168,7 @@ export default function UaeGratuityCalculator() {
 
   return (
     <div className="min-w-0">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Inputs */}
           <form className="min-w-0 space-y-5" onSubmit={(e) => e.preventDefault()} noValidate>
@@ -188,8 +188,8 @@ export default function UaeGratuityCalculator() {
             </Field>
 
             <fieldset className="min-w-0">
-              <legend className="mb-1.5 block text-sm font-medium text-gray-700">Length of service</legend>
-              <div className="mb-3 inline-flex overflow-hidden rounded-lg border border-gray-300" role="group" aria-label="How to enter service">
+              <legend className="mb-1.5 block text-sm font-medium text-slate-700">Length of service</legend>
+              <div className="mb-3 inline-flex overflow-hidden rounded-lg border border-slate-300" role="group" aria-label="How to enter service">
                 {(
                   [
                     ['dates', 'Start and end dates'],
@@ -201,7 +201,7 @@ export default function UaeGratuityCalculator() {
                     type="button"
                     aria-pressed={mode === m}
                     onClick={() => setMode(m)}
-                    className={`px-3 py-1.5 text-sm font-medium ${mode === m ? 'bg-blue-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-100'}`}
+                    className={`px-3 py-1.5 text-sm font-medium ${mode === m ? 'bg-blue-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-100'}`}
                   >
                     {label}
                   </button>
@@ -280,8 +280,8 @@ export default function UaeGratuityCalculator() {
               />
             </Field>
 
-            <details className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-              <summary className="cursor-pointer text-sm font-medium text-gray-800">Advanced options</summary>
+            <details className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <summary className="cursor-pointer text-sm font-medium text-slate-800">Advanced options</summary>
               <div className="mt-3 space-y-4">
                 <Field id="gratuity-method" label="Daily wage method" hint="Basic ÷ 30 is the common UAE practice. Some employers annualise; ADGM uses ÷ 365.">
                   <select
@@ -325,18 +325,18 @@ export default function UaeGratuityCalculator() {
           {/* Results */}
           <div className="min-w-0" aria-live="polite">
             {!result ? (
-              <p className="rounded-lg bg-gray-50 p-4 text-gray-600" data-testid="gratuity-empty">
+              <p className="rounded-lg bg-slate-50 p-4 text-slate-600" data-testid="gratuity-empty">
                 Enter a valid basic salary and service period to see your gratuity.
               </p>
             ) : (
               <div className="space-y-4" data-testid="gratuity-result">
                 <div className="rounded-xl bg-blue-50 p-4">
-                  <div className="text-sm text-gray-600">Estimated gratuity</div>
+                  <div className="text-sm text-slate-600">Estimated gratuity</div>
                   <div className="break-words text-3xl font-bold text-blue-800 tabular-nums" data-testid="gratuity-total">
                     {total}
                   </div>
                   {result.eligible ? (
-                    <div className="mt-1 text-xs text-gray-600">
+                    <div className="mt-1 text-xs text-slate-600">
                       {daysOfWage(result.dayUnits)} days of basic wage{result.capApplied ? ', limited by the two-year cap' : ''}
                       {partTimeApplied ? `, × ${formatDecimal(result.partTimeBasisPoints, 100n, 2)}% part-time` : ''}
                     </div>
@@ -348,39 +348,39 @@ export default function UaeGratuityCalculator() {
                 </div>
 
                 <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-                  <div className="rounded-lg bg-gray-50 p-3">
-                    <dt className="text-gray-600">Eligible service</dt>
-                    <dd className="font-semibold text-gray-900" data-testid="gratuity-service">
+                  <div className="rounded-lg bg-slate-50 p-3">
+                    <dt className="text-slate-600">Eligible service</dt>
+                    <dd className="font-semibold text-slate-900" data-testid="gratuity-service">
                       {describeService(result.serviceUnits)}
                     </dd>
-                    <dd className="text-xs text-gray-500" data-testid="gratuity-service-years">
+                    <dd className="text-xs text-slate-500" data-testid="gratuity-service-years">
                       {yearsLabel(result.serviceUnits)} years
                       {unpaidDays ? ` after ${unpaidDays} unpaid day${unpaidDays === 1 ? '' : 's'}` : ''}
                     </dd>
                   </div>
-                  <div className="rounded-lg bg-gray-50 p-3">
-                    <dt className="text-gray-600">Daily basic wage</dt>
-                    <dd className="font-semibold text-gray-900 tabular-nums" data-testid="gratuity-daily-wage">
+                  <div className="rounded-lg bg-slate-50 p-3">
+                    <dt className="text-slate-600">Daily basic wage</dt>
+                    <dd className="font-semibold text-slate-900 tabular-nums" data-testid="gratuity-daily-wage">
                       {dailyWage}
                     </dd>
-                    <dd className="text-xs text-gray-500">{dailyWageMethods[method].formula}</dd>
+                    <dd className="text-xs text-slate-500">{dailyWageMethods[method].formula}</dd>
                   </div>
                 </dl>
 
-                <div className="overflow-x-auto rounded-lg border border-gray-200">
+                <div className="overflow-x-auto rounded-lg border border-slate-200">
                   <table className="w-full whitespace-normal text-xs sm:text-sm" data-testid="gratuity-bands">
                     <caption className="sr-only">Gratuity by band</caption>
-                    <thead className="bg-gray-50 text-left text-gray-600">
+                    <thead className="bg-slate-50 text-left text-slate-600">
                       <tr>
                         <th scope="col" className="px-2 py-2 sm:px-3 font-medium">Band</th>
                         <th scope="col" className="px-2 py-2 sm:px-3 text-right font-medium">Days</th>
                         <th scope="col" className="px-2 py-2 sm:px-3 text-right font-medium">Amount (AED)</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-slate-100">
                       <tr>
                         <th scope="row" className="px-2 py-2 sm:px-3 text-left font-normal">
-                          Years 1–5 <span className="block text-xs text-gray-500">(21 days/yr × {yearsLabel(result.band1.units)})</span>
+                          Years 1–5 <span className="block text-xs text-slate-500">(21 days/yr × {yearsLabel(result.band1.units)})</span>
                         </th>
                         <td className="px-2 py-2 sm:px-3 text-right tabular-nums" data-testid="gratuity-band1-days">
                           {daysOfWage(result.band1.dayUnits)}
@@ -391,7 +391,7 @@ export default function UaeGratuityCalculator() {
                       </tr>
                       <tr>
                         <th scope="row" className="px-2 py-2 sm:px-3 text-left font-normal">
-                          After year 5 <span className="block text-xs text-gray-500">(30 days/yr × {yearsLabel(result.band2.units)})</span>
+                          After year 5 <span className="block text-xs text-slate-500">(30 days/yr × {yearsLabel(result.band2.units)})</span>
                         </th>
                         <td className="px-2 py-2 sm:px-3 text-right tabular-nums" data-testid="gratuity-band2-days">
                           {daysOfWage(result.band2.dayUnits)}
@@ -402,9 +402,9 @@ export default function UaeGratuityCalculator() {
                       </tr>
                       <tr>
                         <th scope="row" className="px-2 py-2 sm:px-3 text-left font-normal">
-                          Two-year cap <span className="block text-xs text-gray-500">(24 × basic salary)</span>
+                          Two-year cap <span className="block text-xs text-slate-500">(24 × basic salary)</span>
                         </th>
-                        <td className="px-2 py-2 sm:px-3 text-right text-gray-600" data-testid="gratuity-cap-status">
+                        <td className="px-2 py-2 sm:px-3 text-right text-slate-600" data-testid="gratuity-cap-status">
                           {result.capApplied ? 'Applied' : 'Not reached'}
                         </td>
                         <td className="px-2 py-2 sm:px-3 text-right tabular-nums" data-testid="gratuity-cap">
@@ -416,13 +416,13 @@ export default function UaeGratuityCalculator() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <button type="button" onClick={copy} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+                  <button type="button" onClick={copy} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">
                     Copy result
                   </button>
-                  <button type="button" onClick={() => window.print()} className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-100">
+                  <button type="button" onClick={() => window.print()} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100">
                     Print
                   </button>
-                  <span aria-live="polite" className="text-sm text-gray-600" data-testid="gratuity-notice">
+                  <span aria-live="polite" className="text-sm text-slate-600" data-testid="gratuity-notice">
                     {notice}
                   </span>
                 </div>
@@ -433,12 +433,12 @@ export default function UaeGratuityCalculator() {
 
         {result && result.schedule.length > 0 && (
           <section className="mt-6" aria-labelledby="gratuity-schedule-heading">
-            <h2 id="gratuity-schedule-heading" className="mb-2 text-lg font-semibold text-gray-900">
+            <h2 id="gratuity-schedule-heading" className="mb-2 text-lg font-semibold text-slate-900">
               Year-by-year schedule
             </h2>
-            <div className="max-h-96 overflow-auto rounded-lg border border-gray-200">
+            <div className="max-h-96 overflow-auto rounded-lg border border-slate-200">
               <table className="w-full text-xs sm:text-sm" data-testid="gratuity-schedule">
-                <thead className="sticky top-0 bg-gray-50 text-gray-600">
+                <thead className="sticky top-0 bg-slate-50 text-slate-600">
                   <tr>
                     <th scope="col" className="px-2 py-2 text-left font-medium">Year</th>
                     <th scope="col" className="hidden px-2 py-2 text-right font-medium sm:table-cell">Service</th>
@@ -448,7 +448,7 @@ export default function UaeGratuityCalculator() {
                     <th scope="col" className="px-2 py-2 text-right font-medium">Total (AED)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-slate-100">
                   {result.schedule.map((row) => (
                     <tr key={row.year} className={row.capped ? 'bg-amber-50' : undefined}>
                       <td className="px-2 py-1.5">{row.year}</td>
@@ -465,7 +465,7 @@ export default function UaeGratuityCalculator() {
                 </tbody>
               </table>
             </div>
-            <p className="mt-2 text-xs text-gray-500">
+            <p className="mt-2 text-xs text-slate-500">
               Amounts are exact and rounded to the fils only for display, so a column may differ from the total by AED 0.01.
               {partTimeApplied ? ' The schedule shows full-time amounts before the part-time percentage.' : ''}
             </p>
@@ -480,23 +480,23 @@ export default function UaeGratuityCalculator() {
       </div>
 
       <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="gratuity-formula-heading">
-        <h2 id="gratuity-formula-heading" className="text-xl font-semibold text-gray-900">
+        <h2 id="gratuity-formula-heading" className="text-xl font-semibold text-slate-900">
           How UAE gratuity is calculated
         </h2>
-        <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-gray-700">
+        <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-slate-700">
           <li>Eligible service = days from the first to the last working day (both included) minus unpaid absence days. Under one year: no gratuity.</li>
           <li>Daily wage = basic monthly salary ÷ 30 (or × 12 ÷ 365 if your employer annualises). Allowances are excluded.</li>
           <li>Days of wage = 21 × years of service up to 5, plus 30 × years after the fifth. Part years count pro-rata (days ÷ 365).</li>
           <li>Gratuity = daily wage × days of wage, capped at two years&rsquo; wage (24 × basic monthly salary).</li>
         </ol>
-        <h3 className="mt-5 text-lg font-semibold text-gray-900">Worked example</h3>
-        <p className="mt-2 text-gray-700">
+        <h3 className="mt-5 text-lg font-semibold text-slate-900">Worked example</h3>
+        <p className="mt-2 text-slate-700">
           Basic salary AED 10,000, 7 years of service, no unpaid leave. Daily wage = 10,000 ÷ 30 = AED 333.33. Years 1–5: 5 × 21 = 105 days = AED
           35,000. Years 6–7: 2 × 30 = 60 days = AED 20,000. Total: 165 days = <strong>AED 55,000</strong>, below the cap of AED 240,000. With 90
           days of unpaid leave, service falls to 6 years 275 days and the gratuity to about AED 52,534.25.
         </p>
-        <h3 className="mt-5 text-lg font-semibold text-gray-900">The rest of your final settlement</h3>
-        <p className="mt-2 text-gray-700" data-testid="gratuity-settlement">
+        <h3 className="mt-5 text-lg font-semibold text-slate-900">The rest of your final settlement</h3>
+        <p className="mt-2 text-slate-700" data-testid="gratuity-settlement">
           Gratuity is only one part of the final settlement. Add pay for unused annual leave (on basic salary) with the{' '}
           <Link to="/resources/utility-tools/uae-leave-salary-calculator" className="text-blue-700 underline hover:text-blue-800">
             UAE leave salary calculator
@@ -508,7 +508,7 @@ export default function UaeGratuityCalculator() {
           , plus unpaid salary, notice pay if notice was not worked and contract benefits such as a return ticket. All end-of-service dues are due
           within 14 days of the contract ending.
         </p>
-        <h3 className="mt-5 text-lg font-semibold text-gray-900">Sources</h3>
+        <h3 className="mt-5 text-lg font-semibold text-slate-900">Sources</h3>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
           {sources.map((s) => (
             <li key={s.href}>

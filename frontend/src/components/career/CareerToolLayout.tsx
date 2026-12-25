@@ -4,7 +4,8 @@ import { useSEO } from '../../utils/seo';
 import { breadcrumbSchema, faqSchema, PERSON_ID } from '../../utils/schema';
 import { SITE_URL, profile } from '../../data/profile';
 import { careerTools, getCareerTool } from '../../data/careerTools';
-import { Breadcrumbs, FaqList } from '../site/ui';
+import { FaqList } from '../site/ui';
+import { HowToSteps, RelatedTools, ToolHeading, ToolHero, ToolNote } from '../site/ToolParts';
 import ApiKeyManager from '../ApiKeyManager';
 import AdPlacement from '../AdPlacement';
 
@@ -75,35 +76,17 @@ export default function CareerToolLayout({ slug, children }: { slug: string; chi
   });
 
   return (
-    <div className="bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto w-full max-w-[1280px] px-4 pb-6 pt-6 sm:px-6 lg:px-8">
-          <Breadcrumbs
-            tone="light"
-            items={[
-              { name: 'Home', path: '/' },
-              { name: 'Resources', path: '/resources' },
-              { name: tool.name },
-            ]}
-          />
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-3xl" aria-hidden="true">
-              {tool.icon}
-            </span>
-            <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">{tool.h1}</h1>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800 ring-1 ring-emerald-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-              Free · No signup · {tool.processing === 'ai' ? 'AI-powered' : 'Autosaves in your browser'}
-            </span>
-          </div>
-          <p className="mt-3 max-w-3xl text-lg leading-relaxed text-slate-600" data-testid="tool-answer">
-            {tool.answer}
-          </p>
-        </div>
-      </header>
+    <div className="bg-blue-50/60 text-slate-900">
+      <ToolHero
+        icon={tool.icon}
+        title={tool.h1}
+        answer={tool.answer}
+        badges={['Free', 'No signup', tool.processing === 'ai' ? 'AI-powered' : 'Autosaves in your browser']}
+        breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Resources', path: '/resources' }, { name: tool.name }]}
+      />
 
-      <div className="mx-auto w-full max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
-        <div className="mb-4 rounded-xl border border-slate-200 bg-white px-4 py-3">
+      <div className="mx-auto -mt-14 w-full max-w-[1280px] px-3 pb-16 sm:px-6 sm:pb-24 lg:px-8">
+        <div className="mb-4 rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200">
           <ApiKeyManager />
         </div>
 
@@ -111,75 +94,34 @@ export default function CareerToolLayout({ slug, children }: { slug: string; chi
           {children}
         </section>
 
-        {/* The CV builder places its own ad units; the other career tools share these two. */}
+        {/* No ad between the tool and its buttons. The CV builder places this one itself. */}
         {slug !== 'cv-builder' && <AdPlacement position="content-bottom" className="mt-10" />}
 
-        <div className="mt-10 space-y-6">
-          <section aria-labelledby="how-to-heading" className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-            <h2 id="how-to-heading" className="text-2xl font-semibold tracking-tight">
-              How to use the {tool.h1}
-            </h2>
-            <ol className="mt-5 space-y-3">
-              {tool.howTo.map((step, i) => (
-                <li key={step} id={`how-to-step-${i + 1}`} className="flex gap-4">
-                  <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-blue-50 font-mono text-xs font-semibold text-blue-800 ring-1 ring-blue-100">
-                    {i + 1}
-                  </span>
-                  <span className="pt-0.5 leading-relaxed text-slate-700">{step}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
+        <div className="mt-14 space-y-14 px-2 sm:px-0">
+          <HowToSteps name={tool.h1} steps={tool.howTo} />
 
-          {slug !== 'cv-builder' && <AdPlacement position="content-middle" />}
+          <AdPlacement position="content-middle" />
 
           <section aria-labelledby="faq-heading">
-            <h2 id="faq-heading" className="mb-4 text-2xl font-semibold tracking-tight">
-              {tool.name} FAQ
-            </h2>
+            <ToolHeading id="faq-heading">{tool.name} FAQ</ToolHeading>
             <FaqList faqs={tool.faqs} />
           </section>
 
-          <section aria-labelledby="related-heading">
-            <h2 id="related-heading" className="mb-4 text-2xl font-semibold tracking-tight">
-              Related career tools
-            </h2>
-            <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" data-testid="related-tools">
-              {related.map((r) => (
-                <li key={r.slug}>
-                  <Link
-                    to={`/resources/${r.slug}`}
-                    className="flex h-full gap-3 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-blue-300 hover:shadow-sm"
-                  >
-                    <span className="text-xl" aria-hidden="true">
-                      {r.icon}
-                    </span>
-                    <span>
-                      <span className="block font-semibold text-slate-900">{r.name}</span>
-                      <span className="mt-0.5 block text-sm text-slate-600">{r.summary}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <RelatedTools title="Related career tools" tools={related.map((r) => ({ to: `/resources/${r.slug}`, icon: r.icon, name: r.name, summary: r.summary }))} />
 
-          <footer className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600" data-testid="tool-meta">
-            <p>
-              <strong className="text-slate-900">Privacy:</strong> {privacyCopy[tool.processing]}
-            </p>
-            <p className="mt-2">
-              Reviewed by{' '}
-              <Link to="/about" className="font-medium text-blue-700 hover:text-blue-800">
-                {profile.name}
-              </Link>
-              , {profile.title}. Last reviewed{' '}
-              <time dateTime={tool.reviewed}>
-                {reviewed.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
-              </time>
-              .
-            </p>
-          </footer>
+          {slug === 'cv-builder' && <AdPlacement position="content-top" />}
+
+          <ToolNote privacy={privacyCopy[tool.processing]}>
+            Reviewed by{' '}
+            <Link to="/about" className="font-medium text-blue-700 hover:text-blue-800">
+              {profile.name}
+            </Link>
+            , {profile.title}. Last reviewed{' '}
+            <time dateTime={tool.reviewed}>
+              {reviewed.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
+            </time>
+            .
+          </ToolNote>
         </div>
       </div>
     </div>

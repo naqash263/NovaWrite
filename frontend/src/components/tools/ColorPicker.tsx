@@ -87,8 +87,8 @@ function Swatch({ color, onPick, label }: { color: RGB; onPick: (c: RGB) => void
       aria-label={`Use ${label ? `${label} ` : ''}${hex}`}
       className="group min-w-0 text-center focus:outline-none"
     >
-      <span className="block h-10 w-full rounded-md border border-gray-300 group-focus-visible:ring-2 group-focus-visible:ring-blue-500" style={{ backgroundColor: hex }} />
-      <span className="mt-1 block truncate font-mono text-[11px] text-gray-600">{hex}</span>
+      <span className="block h-10 w-full rounded-md border border-slate-300 group-focus-visible:ring-2 group-focus-visible:ring-blue-500" style={{ backgroundColor: hex }} />
+      <span className="mt-1 block truncate font-mono text-[11px] text-slate-600">{hex}</span>
     </button>
   );
 }
@@ -195,18 +195,18 @@ export default function ColorPicker() {
   };
 
   return (
-    <div className="rounded-lg bg-white p-4 shadow-lg sm:p-6">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div className="space-y-6">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <div className="space-y-4">
             <div className="flex items-stretch gap-4">
               <div>
-                <label htmlFor="cp-native" className="mb-2 block text-sm font-medium text-gray-700">
+                <label htmlFor="cp-native" className="mb-2 block text-sm font-medium text-slate-700">
                   Pick a colour
                 </label>
-                <input id="cp-native" type="color" value={hex} onChange={(e) => setColor(parseHex(e.target.value)!)} className="h-24 w-24 cursor-pointer rounded-lg border-2 border-gray-300" />
+                <input id="cp-native" type="color" value={hex} onChange={(e) => setColor(parseHex(e.target.value)!)} className="h-24 w-24 cursor-pointer rounded-lg border-2 border-slate-300" />
               </div>
-              <div className="min-w-0 flex-1 rounded-lg border-2 border-gray-300" style={{ backgroundColor: hex }} data-testid="color-preview" aria-hidden="true" />
+              <div className="min-w-0 flex-1 rounded-lg border-2 border-slate-300" style={{ backgroundColor: hex }} data-testid="color-preview" aria-hidden="true" />
             </div>
             {eyeDropper && (
               <button
@@ -220,14 +220,14 @@ export default function ColorPicker() {
                     /* cancelled */
                   }
                 }}
-                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
                 Pick from screen (eyedropper)
               </button>
             )}
 
             <div>
-              <label htmlFor="cp-hex" className="mb-1 block text-sm font-medium text-gray-700">
+              <label htmlFor="cp-hex" className="mb-1 block text-sm font-medium text-slate-700">
                 HEX
               </label>
               <input
@@ -241,16 +241,16 @@ export default function ColorPicker() {
                 }}
                 aria-invalid={!parseHex(hexDraft)}
                 spellCheck={false}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 font-mono focus:border-transparent focus:ring-2 focus:ring-blue-500"
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono focus:border-transparent focus:ring-2 focus:ring-blue-500"
               />
               {!parseHex(hexDraft) && <p className="mt-1 text-xs text-red-700">Enter 3 or 6 hex digits, e.g. #1e90ff or #09f.</p>}
             </div>
 
             <fieldset>
-              <legend className="mb-1 text-sm font-medium text-gray-700">RGB</legend>
+              <legend className="mb-1 text-sm font-medium text-slate-700">RGB</legend>
               <div className="grid grid-cols-3 gap-2">
                 {(['r', 'g', 'b'] as const).map((k) => (
-                  <label key={k} className="text-xs text-gray-600">
+                  <label key={k} className="text-xs text-slate-600">
                     {k.toUpperCase()}
                     <input
                       type="number"
@@ -258,7 +258,7 @@ export default function ColorPicker() {
                       max={255}
                       value={rgb[k]}
                       onChange={(e) => !Number.isNaN(e.target.valueAsNumber) && setColor({ ...rgb, [k]: Math.round(e.target.valueAsNumber) })}
-                      className="mt-1 w-full rounded-lg border border-gray-300 px-2 py-2 text-sm"
+                      className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-sm"
                     />
                   </label>
                 ))}
@@ -266,7 +266,7 @@ export default function ColorPicker() {
             </fieldset>
 
             <fieldset>
-              <legend className="mb-1 text-sm font-medium text-gray-700">HSL</legend>
+              <legend className="mb-1 text-sm font-medium text-slate-700">HSL</legend>
               <div className="grid grid-cols-3 gap-2">
                 {(
                   [
@@ -275,7 +275,7 @@ export default function ColorPicker() {
                     ['l', 'L (%)', 100],
                   ] as const
                 ).map(([k, label, max]) => (
-                  <label key={k} className="text-xs text-gray-600">
+                  <label key={k} className="text-xs text-slate-600">
                     {label}
                     <input
                       type="number"
@@ -288,7 +288,7 @@ export default function ColorPicker() {
                         const next = { ...hsl, [k]: clamp(Math.round(v), 0, max) };
                         setColor(hslToRgb(next.h % 360, next.s, next.l));
                       }}
-                      className="mt-1 w-full rounded-lg border border-gray-300 px-2 py-2 text-sm"
+                      className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-sm"
                     />
                   </label>
                 ))}
@@ -298,15 +298,15 @@ export default function ColorPicker() {
 
           <div className="space-y-4">
             <div>
-              <h2 className="mb-2 text-sm font-semibold text-gray-900">Colour codes</h2>
+              <h2 className="mb-2 text-sm font-semibold text-slate-900">Colour codes</h2>
               <ul className="space-y-2">
                 {formats.map((f) => (
                   <li key={f.label} className="flex items-center gap-2">
-                    <span className="w-12 flex-none text-xs font-semibold text-gray-600">{f.label}</span>
-                    <code className="min-w-0 flex-1 truncate rounded bg-gray-50 px-2 py-1.5 font-mono text-sm" data-testid={`color-${f.label.toLowerCase()}`}>
+                    <span className="w-12 flex-none text-xs font-semibold text-slate-600">{f.label}</span>
+                    <code className="min-w-0 flex-1 truncate rounded bg-slate-50 px-2 py-1.5 font-mono text-sm" data-testid={`color-${f.label.toLowerCase()}`}>
                       {f.value}
                     </code>
-                    <button type="button" onClick={() => copy(f.value)} aria-label={`Copy ${f.label}`} className="rounded bg-blue-600 px-3 py-1.5 text-sm text-white hover:bg-blue-700">
+                    <button type="button" onClick={() => copy(f.value)} aria-label={`Copy ${f.label}`} className="rounded bg-blue-700 px-3 py-1.5 text-sm text-white hover:bg-blue-800">
                       Copy
                     </button>
                   </li>
@@ -318,7 +318,7 @@ export default function ColorPicker() {
             </div>
 
             <div>
-              <h2 className="mb-2 text-sm font-semibold text-gray-900">Contrast (WCAG 2)</h2>
+              <h2 className="mb-2 text-sm font-semibold text-slate-900">Contrast (WCAG 2)</h2>
               <ul className="space-y-2 text-sm">
                 {[
                   { name: 'white', bg: WHITE },
@@ -345,7 +345,7 @@ export default function ColorPicker() {
         </div>
 
         <div>
-          <h2 className="mb-2 text-sm font-semibold text-gray-900">Tints and shades</h2>
+          <h2 className="mb-2 text-sm font-semibold text-slate-900">Tints and shades</h2>
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-9">
             {tints.map((c, i) => (
               <Swatch key={`t${i}`} color={c} onPick={setColor} label="tint" />
@@ -360,7 +360,7 @@ export default function ColorPicker() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {harmonies.map((h) => (
             <div key={h.label}>
-              <h2 className="mb-2 text-sm font-semibold text-gray-900">{h.label}</h2>
+              <h2 className="mb-2 text-sm font-semibold text-slate-900">{h.label}</h2>
               <div className="grid grid-cols-3 gap-2">
                 <Swatch color={rgb} onPick={setColor} label="current colour" />
                 {h.colors.map((deg) => (
@@ -371,8 +371,8 @@ export default function ColorPicker() {
           ))}
         </div>
 
-        <div className="rounded-lg border border-gray-200 p-4">
-          <h2 className="mb-2 text-sm font-semibold text-gray-900">Pick a colour from an image</h2>
+        <div className="rounded-lg border border-slate-200 p-4">
+          <h2 className="mb-2 text-sm font-semibold text-slate-900">Pick a colour from an image</h2>
           <input
             ref={fileRef}
             type="file"
@@ -394,20 +394,20 @@ export default function ColorPicker() {
             }}
             className="flex flex-wrap items-center gap-3"
           >
-            <button type="button" onClick={() => fileRef.current?.click()} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+            <button type="button" onClick={() => fileRef.current?.click()} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">
               Choose image
             </button>
-            <span className="text-sm text-gray-500">or drop one here. The image stays on your device.</span>
+            <span className="text-sm text-slate-500">or drop one here. The image stays on your device.</span>
           </div>
           <canvas
             ref={canvasRef}
             onClick={pickFromCanvas}
-            className={hasImage ? 'mt-3 max-h-96 max-w-full cursor-crosshair rounded border border-gray-200' : 'hidden'}
+            className={hasImage ? 'mt-3 max-h-96 max-w-full cursor-crosshair rounded border border-slate-200' : 'hidden'}
             data-testid="color-image-canvas"
           />
           {imageColors.length > 0 && (
             <div className="mt-3">
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-600">Dominant colours</h3>
+              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-600">Dominant colours</h3>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-6" data-testid="image-palette">
                 {imageColors.map((c, i) => (
                   <Swatch key={i} color={c} onPick={setColor} label="image colour" />

@@ -149,8 +149,8 @@ const CoverLetterGenerator: React.FC = () => {
         return (
           <div className="space-y-6">
             <div className="text-center">
-              <h2 className="mb-2 text-2xl font-bold text-gray-900">Job Information</h2>
-              <p className="text-gray-600">Tell us about the job you're applying for to create a targeted cover letter.</p>
+              <h2 className="mb-2 text-2xl font-bold text-slate-900">Job Information</h2>
+              <p className="text-slate-600">Tell us about the job you're applying for to create a targeted cover letter.</p>
             </div>
 
             <div className="space-y-4">
@@ -208,7 +208,7 @@ const CoverLetterGenerator: React.FC = () => {
                   aria-invalid={Boolean(errors.jobDescription)}
                   aria-describedby="jobDescription-hint"
                 />
-                <p id="jobDescription-hint" className="mt-1 flex flex-wrap justify-between gap-2 text-sm text-gray-500">
+                <p id="jobDescription-hint" className="mt-1 flex flex-wrap justify-between gap-2 text-sm text-slate-500">
                   <span>Paste the responsibilities and requirements; they contain the keywords that matter.</span>
                   <span>
                     {formData.jobDescription.length}/{LIMITS.jobDescription}
@@ -224,8 +224,8 @@ const CoverLetterGenerator: React.FC = () => {
         return (
           <div className="space-y-6">
             <div className="text-center">
-              <h2 className="mb-2 text-2xl font-bold text-gray-900">Your Background</h2>
-              <p className="text-gray-600">Share your relevant experience and skills. We only ask for job-relevant information.</p>
+              <h2 className="mb-2 text-2xl font-bold text-slate-900">Your Background</h2>
+              <p className="text-slate-600">Share your relevant experience and skills. We only ask for job-relevant information.</p>
             </div>
 
             <div className="space-y-4">
@@ -302,7 +302,7 @@ const CoverLetterGenerator: React.FC = () => {
                   placeholder="e.g., React, Node.js, Stakeholder Management, Agile"
                   aria-invalid={Boolean(errors.keySkills)}
                 />
-                <p className="mt-1 text-sm text-gray-500">List the skills from the job description that you genuinely have.</p>
+                <p className="mt-1 text-sm text-slate-500">List the skills from the job description that you genuinely have.</p>
                 {fieldError('keySkills')}
               </div>
 
@@ -321,7 +321,7 @@ const CoverLetterGenerator: React.FC = () => {
                   placeholder="e.g., Led the migration of our billing system to AWS, cutting release time from two weeks to two days."
                   aria-invalid={Boolean(errors.relevantExperience)}
                 />
-                <p className="mt-1 text-right text-sm text-gray-500">
+                <p className="mt-1 text-right text-sm text-slate-500">
                   {formData.relevantExperience.length}/{LIMITS.relevantExperience}
                 </p>
                 {fieldError('relevantExperience')}
@@ -363,7 +363,7 @@ const CoverLetterGenerator: React.FC = () => {
                   type="button"
                   onClick={generateCoverLetter}
                   disabled={isGenerating}
-                  className="rounded-md bg-blue-600 px-8 py-3 text-lg font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-md bg-blue-700 px-8 py-3 text-lg font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {isGenerating ? 'Generating…' : 'Generate Cover Letter'}
                 </button>
@@ -376,20 +376,20 @@ const CoverLetterGenerator: React.FC = () => {
         return (
           <div className="space-y-6">
             <div className="text-center">
-              <h2 className="mb-2 text-2xl font-bold text-gray-900">Your Cover Letter</h2>
-              <p className="text-gray-600">Review the draft, add a specific detail from your own work, then copy or download it.</p>
+              <h2 className="mb-2 text-2xl font-bold text-slate-900">Your Cover Letter</h2>
+              <p className="text-slate-600">Review the draft, add a specific detail from your own work, then copy or download it.</p>
             </div>
 
             {generatedLetter && (
               <>
-                <div className="rounded-lg border border-gray-200 bg-white p-4 sm:p-6">
+                <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
                   {generatedLetter.score !== null && (
                     <div className="mb-4">
                       <div className="mb-2 flex items-center justify-between">
-                        <h3 className="text-lg font-semibold text-gray-900">Keyword match score</h3>
+                        <h3 className="text-lg font-semibold text-slate-900">Keyword match score</h3>
                         <span className="text-2xl font-bold text-green-600">{Math.round(generatedLetter.score)}%</span>
                       </div>
-                      <div className="h-2 w-full rounded-full bg-gray-200">
+                      <div className="h-2 w-full rounded-full bg-slate-200">
                         <div className="h-2 rounded-full bg-green-600" style={{ width: `${Math.min(100, Math.max(0, generatedLetter.score))}%` }} />
                       </div>
                     </div>
@@ -404,17 +404,17 @@ const CoverLetterGenerator: React.FC = () => {
                     value={letterText}
                     onChange={(e) => setLetterText(e.target.value)}
                     rows={16}
-                    className={`${inputClass} leading-relaxed text-gray-800`}
+                    className={`${inputClass} leading-relaxed text-slate-800`}
                   />
-                  <p className="mt-1 text-sm text-gray-500">{wordCount} words</p>
+                  <p className="mt-1 text-sm text-slate-500">{wordCount} words</p>
                 </div>
 
                 {(generatedLetter.suggestions.length > 0 || generatedLetter.keywords.length > 0) && (
                   <div className="grid gap-6 md:grid-cols-2">
                     {generatedLetter.suggestions.length > 0 && (
                       <div>
-                        <h3 className="mb-3 text-lg font-semibold text-gray-900">Suggestions for improvement</h3>
-                        <ul className="list-disc space-y-2 pl-5 text-sm text-gray-700">
+                        <h3 className="mb-3 text-lg font-semibold text-slate-900">Suggestions for improvement</h3>
+                        <ul className="list-disc space-y-2 pl-5 text-sm text-slate-700">
                           {generatedLetter.suggestions.map((s) => (
                             <li key={s}>{s}</li>
                           ))}
@@ -423,7 +423,7 @@ const CoverLetterGenerator: React.FC = () => {
                     )}
                     {generatedLetter.keywords.length > 0 && (
                       <div>
-                        <h3 className="mb-3 text-lg font-semibold text-gray-900">Keywords covered</h3>
+                        <h3 className="mb-3 text-lg font-semibold text-slate-900">Keywords covered</h3>
                         <ul className="flex flex-wrap gap-2">
                           {generatedLetter.keywords.map((k) => (
                             <li key={k} className="rounded bg-blue-100 px-2 py-1 text-sm text-blue-800">
@@ -465,14 +465,14 @@ const CoverLetterGenerator: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => downloadTextFile(fileName, letterText)}
-                    className="flex-1 rounded-md border border-gray-300 bg-white px-6 py-3 font-medium text-gray-800 hover:bg-gray-50"
+                    className="flex-1 rounded-md border border-slate-300 bg-white px-6 py-3 font-medium text-slate-800 hover:bg-slate-50"
                   >
                     Download .txt
                   </button>
                   <button
                     type="button"
                     onClick={() => setCurrentStep(1)}
-                    className="flex-1 rounded-md bg-blue-600 px-6 py-3 font-medium text-white hover:bg-blue-700"
+                    className="flex-1 rounded-md bg-blue-700 px-6 py-3 font-medium text-white hover:bg-blue-800"
                   >
                     Edit Details &amp; Regenerate
                   </button>
@@ -489,10 +489,10 @@ const CoverLetterGenerator: React.FC = () => {
 
   return (
     <CareerToolLayout slug="cover-letter-generator">
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-5xl">
         <StepIndicator steps={STEPS} current={currentStep} />
 
-        <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm sm:p-8">{renderStepContent()}</div>
+        <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">{renderStepContent()}</div>
 
         {currentStep < 2 && (
           <div className="mt-6 flex flex-col justify-between gap-4 sm:flex-row">
@@ -500,12 +500,12 @@ const CoverLetterGenerator: React.FC = () => {
               type="button"
               onClick={() => setCurrentStep(Math.max(0, currentStep - 1))}
               disabled={currentStep === 0}
-              className="rounded-md border border-gray-300 bg-white px-6 py-3 text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-md border border-slate-300 bg-white px-6 py-3 text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Previous
             </button>
             {currentStep === 0 && (
-              <button type="button" onClick={goNext} className="rounded-md bg-blue-600 px-6 py-3 text-white hover:bg-blue-700">
+              <button type="button" onClick={goNext} className="rounded-md bg-blue-700 px-6 py-3 text-white hover:bg-blue-800">
                 Next
               </button>
             )}

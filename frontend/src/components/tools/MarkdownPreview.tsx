@@ -162,7 +162,7 @@ export default function MarkdownPreview() {
   const standalone = `<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Document</title>\n</head>\n<body>\n${exportHtml}\n</body>\n</html>\n`;
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <fieldset className="flex items-center gap-3 text-sm text-slate-700">
           <legend className="sr-only">Preview theme</legend>
@@ -224,14 +224,14 @@ export default function MarkdownPreview() {
                   type="button"
                   aria-pressed={view === v}
                   onClick={() => setView(v)}
-                  className={`${btn} px-2.5 py-1 text-xs ${view === v ? 'bg-blue-600 text-white' : 'text-slate-700 hover:bg-slate-100'}`}
+                  className={`${btn} px-2.5 py-1 text-xs ${view === v ? 'bg-blue-700 text-white' : 'text-slate-700 hover:bg-slate-100'}`}
                 >
                   {v === 'preview' ? 'Preview' : 'HTML code'}
                 </button>
               ))}
             </div>
             <div className="flex gap-2">
-              <button type="button" onClick={() => copy(exportHtml, 'HTML')} disabled={!exportHtml} className={`${btn} bg-blue-600 px-2.5 py-1 text-xs text-white hover:bg-blue-700`}>
+              <button type="button" onClick={() => copy(exportHtml, 'HTML')} disabled={!exportHtml} className={`${btn} bg-blue-700 px-2.5 py-1 text-xs text-white hover:bg-blue-800`}>
                 Copy HTML
               </button>
               <button type="button" onClick={() => downloadText(standalone, 'document.html', 'text/html')} disabled={!exportHtml} className={`${btn} bg-slate-100 px-2.5 py-1 text-xs text-slate-800 hover:bg-slate-200`}>

@@ -5,17 +5,17 @@ type Basis = 'basic' | 'full';
 type Period = 'month' | 'week' | 'threeWeeks';
 
 const inputClass = (error?: string) =>
-  `w-full min-w-0 rounded-lg border px-2 py-2 sm:px-3.5 focus:border-transparent focus:ring-2 focus:ring-blue-500 ${error ? 'border-red-400' : 'border-gray-300'}`;
+  `w-full min-w-0 rounded-lg border px-2 py-2 sm:px-3.5 focus:border-transparent focus:ring-2 focus:ring-blue-500 ${error ? 'border-red-400' : 'border-slate-300'}`;
 
 function Field({ id, label, error, hint, children }: { id: string; label: string; error?: string; hint?: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-gray-700">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700">
         {label}
       </label>
       {children}
       {hint && !error && (
-        <p id={`${id}-hint`} className="mt-1 text-xs text-gray-500">
+        <p id={`${id}-hint`} className="mt-1 text-xs text-slate-500">
           {hint}
         </p>
       )}
@@ -179,7 +179,7 @@ export default function UaeOvertimeCalculator() {
 
   return (
     <div className="min-w-0">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           {/* Inputs */}
           <form className="min-w-0 space-y-5" onSubmit={(e) => e.preventDefault()} noValidate>
@@ -246,7 +246,7 @@ export default function UaeOvertimeCalculator() {
             </div>
 
             <fieldset className="min-w-0 space-y-4">
-              <legend className="mb-1.5 block text-sm font-medium text-gray-700">Overtime worked</legend>
+              <legend className="mb-1.5 block text-sm font-medium text-slate-700">Overtime worked</legend>
               {kinds.map(({ kind, id, label, hint }) => (
                 <Field key={kind} id={id} label={label} error={hourValues[kind].error} hint={hint}>
                   <input
@@ -274,8 +274,8 @@ export default function UaeOvertimeCalculator() {
               </Field>
             </fieldset>
 
-            <details className="rounded-lg border border-gray-200 bg-gray-50 p-3">
-              <summary className="cursor-pointer text-sm font-medium text-gray-800">Advanced options</summary>
+            <details className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <summary className="cursor-pointer text-sm font-medium text-slate-800">Advanced options</summary>
               <div className="mt-3 space-y-4">
                 <Field id="overtime-method" label="Hourly wage method" hint="÷ 30 ÷ daily hours is the common UAE payroll practice. The law does not fix a divisor.">
                   <select id="overtime-method" value={method} onChange={(e) => setMethod(e.target.value as HourlyMethod)} aria-describedby="overtime-method-hint" className={inputClass()}>
@@ -292,7 +292,7 @@ export default function UaeOvertimeCalculator() {
                     <option value="full">Basic salary + allowances (contract)</option>
                   </select>
                 </Field>
-                <label className="flex items-start gap-2 text-sm text-gray-700">
+                <label className="flex items-start gap-2 text-sm text-slate-700">
                   <input type="checkbox" className="mt-0.5" checked={shiftWorker} onChange={(e) => setShiftWorker(e.target.checked)} />
                   <span>I work in shifts (the 50% night rate does not apply to shift workers, so night hours are paid at +25%)</span>
                 </label>
@@ -303,30 +303,30 @@ export default function UaeOvertimeCalculator() {
           {/* Results */}
           <div className="min-w-0" aria-live="polite">
             {!result ? (
-              <p className="rounded-lg bg-gray-50 p-4 text-gray-600" data-testid="overtime-empty">
+              <p className="rounded-lg bg-slate-50 p-4 text-slate-600" data-testid="overtime-empty">
                 Enter a valid salary, normal hours and overtime hours to see your overtime pay.
               </p>
             ) : (
               <div className="space-y-4" data-testid="overtime-result">
                 <div className="rounded-xl bg-blue-50 p-4">
-                  <div className="text-sm text-gray-600">Total overtime pay</div>
+                  <div className="text-sm text-slate-600">Total overtime pay</div>
                   <div className="break-words text-3xl font-bold text-blue-800 tabular-nums" data-testid="overtime-total">
                     {total}
                   </div>
-                  <div className="mt-1 text-xs text-gray-600">
+                  <div className="mt-1 text-xs text-slate-600">
                     {hoursText(result.totalHours)} hours at an hourly {basis === 'basic' ? 'basic ' : ''}wage of <span data-testid="overtime-hourly">{hourly}</span>
                   </div>
                   {result.totalHours === 0n && (
-                    <p className="mt-1 text-sm text-gray-700" data-testid="overtime-no-hours">
+                    <p className="mt-1 text-sm text-slate-700" data-testid="overtime-no-hours">
                       Enter the overtime hours you worked to see the pay.
                     </p>
                   )}
                 </div>
 
-                <div className="overflow-x-auto rounded-lg border border-gray-200">
+                <div className="overflow-x-auto rounded-lg border border-slate-200">
                   <table className="w-full whitespace-normal text-xs sm:text-sm" data-testid="overtime-breakdown">
                     <caption className="sr-only">Overtime pay by type</caption>
-                    <thead className="bg-gray-50 text-left text-gray-600">
+                    <thead className="bg-slate-50 text-left text-slate-600">
                       <tr>
                         <th scope="col" className="px-2 py-2 font-medium sm:px-3">Type</th>
                         <th scope="col" className="px-2 py-2 text-right font-medium sm:px-3">Hours</th>
@@ -334,11 +334,11 @@ export default function UaeOvertimeCalculator() {
                         <th scope="col" className="px-2 py-2 text-right font-medium sm:px-3">Pay (AED)</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-slate-100">
                       {result.lines.map((l) => (
                         <tr key={l.kind}>
                           <th scope="row" className="px-2 py-2 text-left font-normal sm:px-3">
-                            {kindLabel[l.kind]} <span className="block text-xs text-gray-500" data-testid={`overtime-premium-${l.kind}`}>{premiumText(l.kind, l.premium)}</span>
+                            {kindLabel[l.kind]} <span className="block text-xs text-slate-500" data-testid={`overtime-premium-${l.kind}`}>{premiumText(l.kind, l.premium)}</span>
                           </th>
                           <td className="px-2 py-2 text-right tabular-nums sm:px-3">{hoursText(l.hours)}</td>
                           <td className="px-2 py-2 text-right tabular-nums sm:px-3" data-testid={`overtime-rate-${l.kind}`}>
@@ -352,7 +352,7 @@ export default function UaeOvertimeCalculator() {
                     </tbody>
                   </table>
                 </div>
-                <p className="text-xs text-gray-500">Hourly wage = {hourlyMethods[method].formula}. Amounts are exact and rounded to the fils only for display.</p>
+                <p className="text-xs text-slate-500">Hourly wage = {hourlyMethods[method].formula}. Amounts are exact and rounded to the fils only for display.</p>
 
                 {warnings.length > 0 && (
                   <ul className="space-y-2" data-testid="overtime-warnings">
@@ -365,13 +365,13 @@ export default function UaeOvertimeCalculator() {
                 )}
 
                 <div className="flex flex-wrap items-center gap-2">
-                  <button type="button" onClick={copy} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+                  <button type="button" onClick={copy} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800">
                     Copy result
                   </button>
-                  <button type="button" onClick={() => window.print()} className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-800 hover:bg-gray-100">
+                  <button type="button" onClick={() => window.print()} className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100">
                     Print
                   </button>
-                  <span aria-live="polite" className="text-sm text-gray-600" data-testid="overtime-notice">
+                  <span aria-live="polite" className="text-sm text-slate-600" data-testid="overtime-notice">
                     {notice}
                   </span>
                 </div>
@@ -388,10 +388,10 @@ export default function UaeOvertimeCalculator() {
       </div>
 
       <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="overtime-formula-heading">
-        <h2 id="overtime-formula-heading" className="text-xl font-semibold text-gray-900">
+        <h2 id="overtime-formula-heading" className="text-xl font-semibold text-slate-900">
           How UAE overtime is calculated
         </h2>
-        <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-gray-700">
+        <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-slate-700">
           <li>Normal working hours are at most 8 a day or 48 a week (Article 17), reduced by 2 hours a day in Ramadan.</li>
           <li>Hourly wage = basic monthly salary ÷ 30 ÷ normal daily hours. Allowances are not included in regular or night overtime.</li>
           <li>Regular overtime = hourly wage × 125% (at least 25% extra) for each overtime hour.</li>
@@ -399,16 +399,16 @@ export default function UaeOvertimeCalculator() {
           <li>Work on a rest day or public holiday earns a substitute day off, or the normal wage for that time, including allowances, plus at least 50% of the basic wage. With no allowances that is 150% of the basic hourly wage.</li>
           <li>Overtime may not exceed 2 hours a day, and total working hours may not exceed 144 in any 3 weeks (Article 19).</li>
         </ol>
-        <h3 className="mt-5 text-lg font-semibold text-gray-900">Worked example</h3>
-        <p className="mt-2 text-gray-700">
+        <h3 className="mt-5 text-lg font-semibold text-slate-900">Worked example</h3>
+        <p className="mt-2 text-slate-700">
           Basic salary AED 6,000 and 8 normal hours a day. Hourly wage = 6,000 ÷ 30 ÷ 8 = AED 25. Ten regular overtime hours pay 10 × 25 × 1.25 = AED
           312.50, four night hours pay 4 × 25 × 1.5 = AED 150, and eight hours on a rest day with no substitute day pay 8 × 25 × 1.5 = AED 300. Total:{' '}
           <strong>AED 762.50</strong>.
         </p>
-        <p className="mt-2 text-gray-700">
+        <p className="mt-2 text-slate-700">
           With AED 3,000 in monthly allowances, the rest-day hours pay 8 × (9,000 ÷ 30 ÷ 8 + 25 × 50%) = 8 × (37.50 + 12.50) = AED 400 instead of AED 300.
         </p>
-        <h3 className="mt-5 text-lg font-semibold text-gray-900">Sources</h3>
+        <h3 className="mt-5 text-lg font-semibold text-slate-900">Sources</h3>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
           {sources.map((s) => (
             <li key={s.href}>

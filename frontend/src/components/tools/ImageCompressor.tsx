@@ -144,7 +144,7 @@ export default function ImageCompressor() {
   const hasPng = items.some((i) => i.file.type === 'image/png');
 
   return (
-    <div className="rounded-lg bg-white p-4 shadow-lg sm:p-6">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div className="space-y-6">
         <div
           onDragOver={(e) => {
@@ -157,7 +157,7 @@ export default function ImageCompressor() {
             setDragging(false);
             addFiles(e.dataTransfer.files);
           }}
-          className={`rounded-lg border-2 border-dashed p-6 text-center transition-colors ${dragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300'}`}
+          className={`rounded-lg border-2 border-dashed p-6 text-center transition-colors ${dragging ? 'border-blue-500 bg-blue-50' : 'border-slate-300'}`}
         >
           <input
             ref={inputRef}
@@ -176,11 +176,11 @@ export default function ImageCompressor() {
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white hover:bg-blue-700"
+            className="rounded-lg bg-blue-700 px-5 py-2.5 font-medium text-white hover:bg-blue-800"
           >
             Choose images
           </button>
-          <p className="mt-2 text-sm text-gray-500">or drag and drop up to {MAX_FILES} JPG, PNG, WebP, GIF or BMP files. Nothing is uploaded.</p>
+          <p className="mt-2 text-sm text-slate-500">or drag and drop up to {MAX_FILES} JPG, PNG, WebP, GIF or BMP files. Nothing is uploaded.</p>
         </div>
 
         {notice && (
@@ -191,21 +191,21 @@ export default function ImageCompressor() {
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div>
-            <label htmlFor="ic-quality" className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="ic-quality" className="mb-2 block text-sm font-medium text-slate-700">
               Quality: {quality}%
             </label>
             <input id="ic-quality" type="range" min={10} max={100} step={5} value={quality} onChange={(e) => setQuality(e.target.valueAsNumber)} className="w-full" />
-            <p className="mt-1 text-xs text-gray-500">60–80% usually looks the same with a much smaller file.</p>
+            <p className="mt-1 text-xs text-slate-500">60–80% usually looks the same with a much smaller file.</p>
           </div>
           <div>
-            <label htmlFor="ic-format" className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="ic-format" className="mb-2 block text-sm font-medium text-slate-700">
               Output format
             </label>
             <select
               id="ic-format"
               value={format}
               onChange={(e) => setFormat(e.target.value as OutputFormat)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
             >
               <option value="same">Same as original</option>
               <option value="jpeg">JPEG</option>
@@ -214,14 +214,14 @@ export default function ImageCompressor() {
             </select>
           </div>
           <div>
-            <label htmlFor="ic-maxwidth" className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="ic-maxwidth" className="mb-2 block text-sm font-medium text-slate-700">
               Max width
             </label>
             <select
               id="ic-maxwidth"
               value={maxWidth}
               onChange={(e) => setMaxWidth(Number(e.target.value))}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
             >
               <option value={0}>Keep original size</option>
               {[3840, 2560, 1920, 1280, 1024, 800].map((w) => (
@@ -233,13 +233,13 @@ export default function ImageCompressor() {
           </div>
         </div>
         {hasPng && format === 'same' && (
-          <p className="text-sm text-gray-600">Tip: PNG is lossless, so the quality slider has no effect on it. Choose WebP or JPEG for big savings.</p>
+          <p className="text-sm text-slate-600">Tip: PNG is lossless, so the quality slider has no effect on it. Choose WebP or JPEG for big savings.</p>
         )}
 
         {items.length > 0 && (
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm text-gray-700" data-testid="compress-summary" aria-live="polite">
+              <p className="text-sm text-slate-700" data-testid="compress-summary" aria-live="polite">
                 {done.length} of {items.length} compressed
                 {done.length > 0 && ` · ${formatBytes(totalBefore)} → ${formatBytes(totalAfter)} (${Math.round((1 - totalAfter / totalBefore) * 100)}% smaller)`}
               </p>
@@ -260,13 +260,13 @@ export default function ImageCompressor() {
                     setItems([]);
                     setNotice('');
                   }}
-                  className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
                 >
                   Clear all
                 </button>
               </div>
             </div>
-            <ul className="divide-y divide-gray-200 rounded-lg border border-gray-200">
+            <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200">
               {items.map((item) => {
                 const saved = item.blob ? Math.round((1 - item.blob.size / item.file.size) * 100) : 0;
                 return (
@@ -274,14 +274,14 @@ export default function ImageCompressor() {
                     {item.url ? (
                       <img src={item.url} alt="" className="h-14 w-14 flex-none rounded object-cover" />
                     ) : (
-                      <div className="h-14 w-14 flex-none rounded bg-gray-100" aria-hidden="true" />
+                      <div className="h-14 w-14 flex-none rounded bg-slate-100" aria-hidden="true" />
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-gray-900">{item.file.name}</p>
-                      {item.status === 'pending' && <p className="text-xs text-gray-500">Compressing…</p>}
+                      <p className="truncate text-sm font-medium text-slate-900">{item.file.name}</p>
+                      {item.status === 'pending' && <p className="text-xs text-slate-500">Compressing…</p>}
                       {item.status === 'error' && <p className="text-xs text-red-700">{item.error}</p>}
                       {item.status === 'done' && item.blob && (
-                        <p className="text-xs text-gray-600" data-testid="compress-result">
+                        <p className="text-xs text-slate-600" data-testid="compress-result">
                           {formatBytes(item.file.size)} → {formatBytes(item.blob.size)}{' '}
                           {item.keptOriginal ? (
                             <span className="text-amber-700">(already optimised, original kept)</span>
@@ -299,7 +299,7 @@ export default function ImageCompressor() {
                       onClick={() => download(item)}
                       disabled={item.status !== 'done'}
                       aria-label={`Download ${fileName(item)}`}
-                      className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+                      className="rounded-lg bg-blue-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300"
                     >
                       Download
                     </button>

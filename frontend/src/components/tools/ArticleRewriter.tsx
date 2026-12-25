@@ -95,7 +95,7 @@ export default function ArticleRewriter() {
     <ToolCard>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div>
-          <label htmlFor="rewrite-style" className="mb-2 block text-sm font-medium text-gray-700">
+          <label htmlFor="rewrite-style" className="mb-2 block text-sm font-medium text-slate-700">
             Writing style
           </label>
           <select id="rewrite-style" value={style} onChange={(e) => setStyle(e.target.value as Style)} className={inputClass}>
@@ -107,7 +107,7 @@ export default function ArticleRewriter() {
           </select>
         </div>
         <div>
-          <label htmlFor="rewrite-tone" className="mb-2 block text-sm font-medium text-gray-700">
+          <label htmlFor="rewrite-tone" className="mb-2 block text-sm font-medium text-slate-700">
             Tone
           </label>
           <select id="rewrite-tone" value={tone} onChange={(e) => setTone(e.target.value as Tone)} className={inputClass}>
@@ -118,21 +118,21 @@ export default function ArticleRewriter() {
           </select>
         </div>
         <div className="flex items-end">
-          <label className="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-gray-300 p-3 hover:bg-gray-50">
+          <label className="flex w-full cursor-pointer items-center gap-3 rounded-lg border border-slate-300 p-3 hover:bg-slate-50">
             <input
               type="checkbox"
               checked={preserveMeaning}
               onChange={(e) => setPreserveMeaning(e.target.checked)}
               className="h-5 w-5 rounded text-blue-600 focus:ring-blue-500"
             />
-            <span className="text-sm text-gray-700">Keep the exact meaning</span>
+            <span className="text-sm text-slate-700">Keep the exact meaning</span>
           </label>
         </div>
       </div>
 
       <div>
         <div className="mb-2 flex items-center justify-between gap-2">
-          <label htmlFor="rewriter-input" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="rewriter-input" className="block text-sm font-medium text-slate-700">
             Text to rewrite
           </label>
           <button type="button" onClick={handleClear} disabled={!text && !rewrittenText && !error} className={secondaryButtonClass}>
@@ -158,7 +158,7 @@ export default function ArticleRewriter() {
           className={`${inputClass} h-64 resize-y sm:h-80`}
         />
         <TextCounter id="rewriter-counter" text={text} min={MIN_CHARS} max={MAX_CHARS} truncated={truncated} />
-        <p className="mt-1 text-xs text-gray-500">Longer articles? Rewrite them one section at a time so the full text comes back.</p>
+        <p className="mt-1 text-xs text-slate-500">Longer articles? Rewrite them one section at a time so the full text comes back.</p>
       </div>
 
       <div className="space-y-3">
@@ -174,7 +174,7 @@ export default function ArticleRewriter() {
       {rewrittenText && (
         <section aria-labelledby="rewrite-heading" data-testid="ai-result">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h2 id="rewrite-heading" className="text-lg font-semibold text-gray-900">
+            <h2 id="rewrite-heading" className="text-lg font-semibold text-slate-900">
               Rewritten text
             </h2>
             <div className="flex flex-wrap items-center gap-2">
@@ -190,12 +190,12 @@ export default function ArticleRewriter() {
               </button>
             </div>
           </div>
-          <div className="rounded-lg border border-gray-300 bg-gray-50 p-4">
-            <p className="whitespace-pre-wrap break-words leading-relaxed text-gray-800" data-testid="ai-result-text">
+          <div className="rounded-lg border border-slate-300 bg-slate-50 p-4">
+            <p className="whitespace-pre-wrap break-words leading-relaxed text-slate-800" data-testid="ai-result-text">
               {rewrittenText}
             </p>
           </div>
-          <p className="mt-2 text-sm text-gray-600" data-testid="rewrite-stats">
+          <p className="mt-2 text-sm text-slate-600" data-testid="rewrite-stats">
             {countWords(sourceText).toLocaleString()} words in → {countWords(rewrittenText).toLocaleString()} words out. Check facts, names
             and numbers, and cite original sources where needed.
           </p>

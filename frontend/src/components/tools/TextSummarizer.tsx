@@ -95,7 +95,7 @@ export default function TextSummarizer() {
     <ToolCard>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="summary-length" className="mb-2 block text-sm font-medium text-gray-700">
+          <label htmlFor="summary-length" className="mb-2 block text-sm font-medium text-slate-700">
             Summary length
           </label>
           <select id="summary-length" value={length} onChange={(e) => setLength(e.target.value as Length)} className={inputClass}>
@@ -105,7 +105,7 @@ export default function TextSummarizer() {
           </select>
         </div>
         <div>
-          <label htmlFor="summary-focus" className="mb-2 block text-sm font-medium text-gray-700">
+          <label htmlFor="summary-focus" className="mb-2 block text-sm font-medium text-slate-700">
             Focus
           </label>
           <select id="summary-focus" value={focus} onChange={(e) => setFocus(e.target.value as Focus)} className={inputClass}>
@@ -118,7 +118,7 @@ export default function TextSummarizer() {
 
       <div>
         <div className="mb-2 flex items-center justify-between gap-2">
-          <label htmlFor="summarizer-input" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="summarizer-input" className="block text-sm font-medium text-slate-700">
             Text to summarize
           </label>
           <button type="button" onClick={handleClear} disabled={!text && !summary && !error} className={secondaryButtonClass}>
@@ -159,7 +159,7 @@ export default function TextSummarizer() {
       {summary && (
         <section aria-labelledby="summary-heading" data-testid="ai-result">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h2 id="summary-heading" className="text-lg font-semibold text-gray-900">
+            <h2 id="summary-heading" className="text-lg font-semibold text-slate-900">
               Summary
             </h2>
             <div className="flex flex-wrap items-center gap-2">
@@ -172,22 +172,22 @@ export default function TextSummarizer() {
               </button>
             </div>
           </div>
-          <div className="rounded-lg border border-gray-300 bg-gray-50 p-4">
-            <p className="whitespace-pre-wrap break-words leading-relaxed text-gray-800" data-testid="ai-result-text">
+          <div className="rounded-lg border border-slate-300 bg-slate-50 p-4">
+            <p className="whitespace-pre-wrap break-words leading-relaxed text-slate-800" data-testid="ai-result-text">
               {summary}
             </p>
           </div>
           <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="rounded-lg bg-blue-50 p-3">
-              <dt className="text-sm text-gray-600">Original</dt>
+              <dt className="text-sm text-slate-600">Original</dt>
               <dd className="text-xl font-bold text-blue-700">{originalWords.toLocaleString()} words</dd>
             </div>
             <div className="rounded-lg bg-green-50 p-3">
-              <dt className="text-sm text-gray-600">Summary</dt>
+              <dt className="text-sm text-slate-600">Summary</dt>
               <dd className="text-xl font-bold text-green-700">{summaryWords.toLocaleString()} words</dd>
             </div>
             <div className="rounded-lg bg-purple-50 p-3">
-              <dt className="text-sm text-gray-600">Shorter by</dt>
+              <dt className="text-sm text-slate-600">Shorter by</dt>
               <dd className="text-xl font-bold text-purple-700">{reduction === null ? '–' : `${reduction}%`}</dd>
             </div>
           </dl>

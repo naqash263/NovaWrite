@@ -65,23 +65,23 @@ export default function ToolServiceCta({ category, toolSlug, toolName }: { categ
     <aside
       aria-label="Work with Naqash"
       data-testid="tool-service-cta"
-      className="mt-8 rounded-2xl border border-blue-100 bg-blue-50 p-6 sm:p-8"
+      className="hero-light rounded-2xl p-6 text-white sm:p-10"
     >
-      <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">Beyond the free {toolName.toLowerCase()}</p>
-      <h2 className="mt-2 text-xl font-semibold tracking-tight text-slate-950 sm:text-2xl">{pitch.heading}</h2>
-      <p className="mt-2 max-w-2xl leading-relaxed text-slate-700">{pitch.text}</p>
+      <p className="font-medium text-sky-300">Beyond the free {toolName.toLowerCase()}</p>
+      <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">{pitch.heading}</h2>
+      <p className="mt-3 max-w-2xl leading-relaxed text-slate-300">{pitch.text}</p>
       <div className="mt-5 flex flex-wrap gap-3">
         <Link
           to={contactHref}
           onClick={() => track('tool_service_contact')}
-          className="inline-flex items-center rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          className="inline-flex items-center rounded-lg bg-signal px-5 py-3 font-semibold text-slate-950 transition-colors hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
           Get a free 20-minute consultation
         </Link>
         <Link
           to={`/services/${pitch.service}`}
           onClick={() => track('tool_service_learn')}
-          className="inline-flex items-center rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 hover:border-blue-300 hover:text-blue-800"
+          className="inline-flex items-center rounded-lg px-3 py-3 font-semibold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white"
         >
           See {pitch.serviceName} services
         </Link>

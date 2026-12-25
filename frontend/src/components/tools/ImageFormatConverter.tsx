@@ -171,7 +171,7 @@ export default function ImageFormatConverter() {
   const done = items.filter((i) => i.status === 'done');
 
   return (
-    <div className="rounded-lg bg-white p-4 shadow-lg sm:p-6">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div className="space-y-6">
         <div
           onDragOver={(e) => {
@@ -184,7 +184,7 @@ export default function ImageFormatConverter() {
             setDragging(false);
             addFiles(e.dataTransfer.files);
           }}
-          className={`rounded-lg border-2 border-dashed p-6 text-center transition-colors ${dragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300'}`}
+          className={`rounded-lg border-2 border-dashed p-6 text-center transition-colors ${dragging ? 'border-blue-500 bg-blue-50' : 'border-slate-300'}`}
         >
           <input
             ref={inputRef}
@@ -200,10 +200,10 @@ export default function ImageFormatConverter() {
               e.target.value = '';
             }}
           />
-          <button type="button" onClick={() => inputRef.current?.click()} className="rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white hover:bg-blue-700">
+          <button type="button" onClick={() => inputRef.current?.click()} className="rounded-lg bg-blue-700 px-5 py-2.5 font-medium text-white hover:bg-blue-800">
             Choose images
           </button>
-          <p className="mt-2 text-sm text-gray-500">or drag and drop JPG, PNG, WebP, GIF, BMP, SVG or AVIF files (up to {MAX_FILES}). Nothing is uploaded.</p>
+          <p className="mt-2 text-sm text-slate-500">or drag and drop JPG, PNG, WebP, GIF, BMP, SVG or AVIF files (up to {MAX_FILES}). Nothing is uploaded.</p>
         </div>
 
         {notice && (
@@ -214,7 +214,7 @@ export default function ImageFormatConverter() {
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <fieldset>
-            <legend className="mb-2 text-sm font-medium text-gray-700">Convert to</legend>
+            <legend className="mb-2 text-sm font-medium text-slate-700">Convert to</legend>
             <div className="flex flex-wrap gap-2">
               {TARGETS.map((x) => (
                 <button
@@ -225,31 +225,31 @@ export default function ImageFormatConverter() {
                   title={support[x.value] ? undefined : `Your browser cannot create ${x.label} files`}
                   onClick={() => setTarget(x.value)}
                   className={`rounded-lg border-2 px-3 py-1.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
-                    target === x.value ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 hover:border-gray-300'
+                    target === x.value ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-slate-200 hover:border-slate-300'
                   }`}
                 >
                   {x.label}
                 </button>
               ))}
             </div>
-            {!support.avif && <p className="mt-2 text-xs text-gray-500">AVIF output needs a browser that can encode AVIF; yours cannot, so it is disabled.</p>}
+            {!support.avif && <p className="mt-2 text-xs text-slate-500">AVIF output needs a browser that can encode AVIF; yours cannot, so it is disabled.</p>}
           </fieldset>
           {t.lossy && (
             <div>
-              <label htmlFor="fc-quality" className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="fc-quality" className="mb-2 block text-sm font-medium text-slate-700">
                 Quality: {quality}%
               </label>
               <input id="fc-quality" type="range" min={10} max={100} step={5} value={quality} onChange={(e) => setQuality(e.target.valueAsNumber)} className="w-full" />
             </div>
           )}
         </div>
-        {target === 'jpeg' && <p className="text-sm text-gray-600">JPEG has no transparency, so transparent areas become white.</p>}
-        <p className="text-xs text-gray-500">Animated GIFs are converted using their first frame.</p>
+        {target === 'jpeg' && <p className="text-sm text-slate-600">JPEG has no transparency, so transparent areas become white.</p>}
+        <p className="text-xs text-slate-500">Animated GIFs are converted using their first frame.</p>
 
         {items.length > 0 && (
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm text-gray-700" aria-live="polite">
+              <p className="text-sm text-slate-700" aria-live="polite">
                 {done.length} of {items.length} converted to {t.label}
               </p>
               <div className="flex gap-2">
@@ -268,28 +268,28 @@ export default function ImageFormatConverter() {
                     items.forEach((i) => i.url && URL.revokeObjectURL(i.url));
                     setItems([]);
                   }}
-                  className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50"
+                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
                 >
                   Clear all
                 </button>
               </div>
             </div>
-            <ul className="divide-y divide-gray-200 rounded-lg border border-gray-200">
+            <ul className="divide-y divide-slate-200 rounded-lg border border-slate-200">
               {items.map((item) => (
                 <li key={item.id} className="flex flex-wrap items-center gap-3 p-3" data-testid="convert-item">
                   {item.url && target !== 'bmp' ? (
                     <img src={item.url} alt="" className="h-14 w-14 flex-none rounded object-cover" />
                   ) : (
-                    <div className="flex h-14 w-14 flex-none items-center justify-center rounded bg-gray-100 text-xs text-gray-500" aria-hidden="true">
+                    <div className="flex h-14 w-14 flex-none items-center justify-center rounded bg-slate-100 text-xs text-slate-500" aria-hidden="true">
                       {t.ext.toUpperCase()}
                     </div>
                   )}
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-gray-900">{item.file.name}</p>
-                    {item.status === 'pending' && <p className="text-xs text-gray-500">Converting…</p>}
+                    <p className="truncate text-sm font-medium text-slate-900">{item.file.name}</p>
+                    {item.status === 'pending' && <p className="text-xs text-slate-500">Converting…</p>}
                     {item.status === 'error' && <p className="text-xs text-red-700">{item.error}</p>}
                     {item.status === 'done' && item.blob && (
-                      <p className="text-xs text-gray-600" data-testid="convert-result">
+                      <p className="text-xs text-slate-600" data-testid="convert-result">
                         {formatBytes(item.file.size)} → {outName(item)} · {formatBytes(item.blob.size)}
                       </p>
                     )}
@@ -299,7 +299,7 @@ export default function ImageFormatConverter() {
                     onClick={() => download(item)}
                     disabled={item.status !== 'done'}
                     aria-label={`Download ${outName(item)}`}
-                    className="rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+                    className="rounded-lg bg-blue-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300"
                   >
                     Download
                   </button>

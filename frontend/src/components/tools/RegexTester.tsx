@@ -191,7 +191,7 @@ export default function RegexTester() {
   const names = useMemo(() => groupNames(pattern), [pattern]);
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="min-w-0 space-y-4 lg:col-span-2">
           <div>
@@ -315,7 +315,7 @@ export default function RegexTester() {
                 <div>
                   <div className="mb-1.5 flex items-center justify-between">
                     <h2 className="text-sm font-semibold text-slate-700">Replacement result</h2>
-                    <button type="button" onClick={() => copy(outcome.replaced ?? '')} className={`${btn} bg-blue-600 px-3 py-1 text-xs text-white hover:bg-blue-700`}>
+                    <button type="button" onClick={() => copy(outcome.replaced ?? '')} className={`${btn} bg-blue-700 px-3 py-1 text-xs text-white hover:bg-blue-800`}>
                       Copy
                     </button>
                   </div>

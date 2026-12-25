@@ -75,11 +75,11 @@ export default function TemperatureConverter() {
       ]}
       note={
         <div>
-          <h2 className="mb-2 text-sm font-semibold text-gray-900">Temperature reference points</h2>
+          <h2 className="mb-2 text-sm font-semibold text-slate-900">Temperature reference points</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="text-gray-500">
+                <tr className="text-slate-500">
                   <th scope="col" className="py-1 pr-3 font-medium">Point</th>
                   <th scope="col" className="py-1 pr-3 font-medium">°C</th>
                   <th scope="col" className="py-1 pr-3 font-medium">°F</th>
@@ -88,7 +88,7 @@ export default function TemperatureConverter() {
               </thead>
               <tbody>
                 {referencePoints.map((p) => (
-                  <tr key={p.label} className="border-t border-gray-200">
+                  <tr key={p.label} className="border-t border-slate-200">
                     <th scope="row" className="py-1 pr-3 font-normal">{p.label}</th>
                     <td className="py-1 pr-3 font-mono">{fmt(p.c)}</td>
                     <td className="py-1 pr-3 font-mono">{fmt(fromCelsius.f(p.c))}</td>

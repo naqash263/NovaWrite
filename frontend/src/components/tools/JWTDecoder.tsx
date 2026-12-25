@@ -138,7 +138,7 @@ export default function JWTDecoder() {
   const alg = decoded ? String(decoded.header.alg ?? '') : '';
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div role="note" data-testid="jwt-warning" className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
         <strong>Decode only – the signature is not verified.</strong> Anyone can create a token with any claims, so never trust
         decoded values until your server has verified the signature with the correct key. Tokens are decoded in your browser and are not sent anywhere.

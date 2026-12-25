@@ -20,7 +20,7 @@ const categories = [
 const categoryFor = (bmi: number) => categories.find((c) => Math.round(bmi * 10) / 10 < c.max)!;
 
 const inputClass =
-  'w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-3 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500';
+  'w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-3 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500';
 
 export default function BMICalculator() {
   const id = useId();
@@ -70,7 +70,7 @@ export default function BMICalculator() {
 
   const numberInput = (key: string, label: string, value: string, set: (v: string) => void, placeholder: string) => (
     <div className="min-w-0">
-      <label htmlFor={`${id}-${key}`} className="mb-1.5 block text-sm font-medium text-gray-700">
+      <label htmlFor={`${id}-${key}`} className="mb-1.5 block text-sm font-medium text-slate-700">
         {label}
       </label>
       <input
@@ -92,7 +92,7 @@ export default function BMICalculator() {
       aria-pressed={system === value}
       onClick={() => setSystem(value)}
       className={`flex-1 rounded-lg px-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 sm:flex-none ${
-        system === value ? 'bg-blue-600 text-white' : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+        system === value ? 'bg-blue-700 text-white' : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
       }`}
     >
       {label}
@@ -126,7 +126,7 @@ export default function BMICalculator() {
             {error}
           </p>
         )}
-        {!error && bmi === null && <p className="text-sm text-gray-700">Enter your weight and height to see your BMI.</p>}
+        {!error && bmi === null && <p className="text-sm text-slate-700">Enter your weight and height to see your BMI.</p>}
         {bmi !== null && category && healthy && (
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -161,7 +161,7 @@ export default function BMICalculator() {
               <button
                 type="button"
                 onClick={clear}
-                className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 Clear
               </button>
@@ -170,12 +170,12 @@ export default function BMICalculator() {
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+      <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
         <table className="w-full text-left text-sm">
-          <caption className="px-4 pt-3 text-left text-sm font-semibold text-gray-900">Adult BMI categories (WHO)</caption>
+          <caption className="px-4 pt-3 text-left text-sm font-semibold text-slate-900">Adult BMI categories (WHO)</caption>
           <tbody>
             {categories.map((c) => (
-              <tr key={c.label} className={`border-t border-gray-100 ${category?.label === c.label ? 'bg-blue-50 font-semibold' : ''}`}>
+              <tr key={c.label} className={`border-t border-slate-100 ${category?.label === c.label ? 'bg-blue-50 font-semibold' : ''}`}>
                 <th scope="row" className="px-4 py-2 font-normal">
                   {c.label}
                 </th>

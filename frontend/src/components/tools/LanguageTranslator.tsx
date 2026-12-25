@@ -134,7 +134,7 @@ export default function LanguageTranslator() {
     <ToolCard>
       <div className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_auto_1fr]">
         <div>
-          <label htmlFor="source-language" className="mb-2 block text-sm font-medium text-gray-700">
+          <label htmlFor="source-language" className="mb-2 block text-sm font-medium text-slate-700">
             Translate from
           </label>
           <select id="source-language" value={sourceLanguage} onChange={(e) => setSourceLanguage(e.target.value)} className={inputClass}>
@@ -157,7 +157,7 @@ export default function LanguageTranslator() {
           <span aria-hidden="true">⇄</span>
         </button>
         <div>
-          <label htmlFor="target-language" className="mb-2 block text-sm font-medium text-gray-700">
+          <label htmlFor="target-language" className="mb-2 block text-sm font-medium text-slate-700">
             Translate to
           </label>
           <select id="target-language" value={targetLanguage} onChange={(e) => setTargetLanguage(e.target.value)} className={inputClass}>
@@ -170,20 +170,20 @@ export default function LanguageTranslator() {
         </div>
       </div>
 
-      <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-300 p-3 hover:bg-gray-50">
+      <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-300 p-3 hover:bg-slate-50">
         <input
           type="checkbox"
           checked={preserveFormatting}
           onChange={(e) => setPreserveFormatting(e.target.checked)}
           className="h-5 w-5 rounded text-blue-600 focus:ring-blue-500"
         />
-        <span className="text-sm text-gray-700">Keep formatting (line breaks and paragraphs)</span>
+        <span className="text-sm text-slate-700">Keep formatting (line breaks and paragraphs)</span>
       </label>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="min-w-0">
           <div className="mb-2 flex items-center justify-between gap-2">
-            <label htmlFor="translator-input" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="translator-input" className="block text-sm font-medium text-slate-700">
               Text to translate
             </label>
             <button type="button" onClick={handleClear} disabled={!text && !translatedText && !error} className={secondaryButtonClass}>
@@ -214,7 +214,7 @@ export default function LanguageTranslator() {
 
         <div className="min-w-0" data-testid={translatedText ? 'ai-result' : undefined}>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-medium text-gray-700">Translation{translatedText ? ` (${translatedTo})` : ''}</h2>
+            <h2 className="text-sm font-medium text-slate-700">Translation{translatedText ? ` (${translatedTo})` : ''}</h2>
             {translatedText && (
               <div className="flex flex-wrap items-center gap-2">
                 <CopyFeedback copied={copied === 'translation'} copyError={copyError} />
@@ -231,17 +231,17 @@ export default function LanguageTranslator() {
               </div>
             )}
           </div>
-          <div className="h-64 w-full overflow-y-auto rounded-lg border border-gray-300 bg-gray-50 p-4 sm:h-80" aria-live="polite">
+          <div className="h-64 w-full overflow-y-auto rounded-lg border border-slate-300 bg-slate-50 p-4 sm:h-80" aria-live="polite">
             {translatedText ? (
               <p
-                className="whitespace-pre-wrap break-words leading-relaxed text-gray-800"
+                className="whitespace-pre-wrap break-words leading-relaxed text-slate-800"
                 dir={RTL.has(translatedTo) ? 'rtl' : 'auto'}
                 data-testid="ai-result-text"
               >
                 {translatedText}
               </p>
             ) : (
-              <p className="italic text-gray-500">{loading ? 'Translating…' : 'The translation will appear here.'}</p>
+              <p className="italic text-slate-500">{loading ? 'Translating…' : 'The translation will appear here.'}</p>
             )}
           </div>
         </div>

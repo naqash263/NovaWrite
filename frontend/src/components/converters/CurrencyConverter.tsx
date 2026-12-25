@@ -150,7 +150,7 @@ export default function CurrencyConverter() {
   const missing = status === 'ready' && rate === null ? [from, to].filter((c) => !table?.rates[c]) : [];
 
   const inputClass =
-    'w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-3 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500';
+    'w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-3 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500';
 
   const currencyOptions = regions.map((region) => (
     <optgroup key={region} label={region}>
@@ -170,7 +170,7 @@ export default function CurrencyConverter() {
     <div className="space-y-4 sm:space-y-6">
       <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)_auto_minmax(0,1.3fr)] md:items-end">
         <div className="min-w-0">
-          <label htmlFor={`${id}-amount`} className="mb-1.5 block text-sm font-medium text-gray-700">
+          <label htmlFor={`${id}-amount`} className="mb-1.5 block text-sm font-medium text-slate-700">
             Amount
           </label>
           <input
@@ -185,7 +185,7 @@ export default function CurrencyConverter() {
           />
         </div>
         <div className="min-w-0">
-          <label htmlFor={`${id}-from`} className="mb-1.5 block text-sm font-medium text-gray-700">
+          <label htmlFor={`${id}-from`} className="mb-1.5 block text-sm font-medium text-slate-700">
             From
           </label>
           <select id={`${id}-from`} value={from} onChange={(e) => setFrom(e.target.value)} className={inputClass}>
@@ -200,12 +200,12 @@ export default function CurrencyConverter() {
           }}
           aria-label="Swap currencies"
           title="Swap currencies"
-          className="h-12 rounded-lg border border-gray-300 bg-white px-4 text-lg text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-12 rounded-lg border border-slate-300 bg-white px-4 text-lg text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <span aria-hidden="true">⇄</span>
         </button>
         <div className="min-w-0">
-          <label htmlFor={`${id}-to`} className="mb-1.5 block text-sm font-medium text-gray-700">
+          <label htmlFor={`${id}-to`} className="mb-1.5 block text-sm font-medium text-slate-700">
             To
           </label>
           <select id={`${id}-to`} value={to} onChange={(e) => setTo(e.target.value)} className={inputClass}>
@@ -230,7 +230,7 @@ export default function CurrencyConverter() {
             The provider has no rate for {missing.join(' and ')} today. Please choose another currency.
           </p>
         )}
-        {status === 'ready' && missing.length === 0 && amountError && <p className="text-sm text-gray-700">{amountError}</p>}
+        {status === 'ready' && missing.length === 0 && amountError && <p className="text-sm text-slate-700">{amountError}</p>}
         {status === 'ready' && result !== null && rate !== null && (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
@@ -260,15 +260,15 @@ export default function CurrencyConverter() {
           type="button"
           onClick={() => void load()}
           disabled={status === 'loading'}
-          className="rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-gray-400"
+          className="rounded-lg bg-blue-700 px-5 py-2.5 font-medium text-white hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-400"
         >
           {status === 'error' ? 'Try again' : 'Refresh rates'}
         </button>
       </div>
 
       {status === 'ready' && amount !== null && !amountError && (
-        <details className="rounded-xl border border-gray-200 bg-white" open>
-          <summary className="cursor-pointer select-none px-4 py-3 text-sm font-semibold text-gray-900">
+        <details className="rounded-xl border border-slate-200 bg-white" open>
+          <summary className="cursor-pointer select-none px-4 py-3 text-sm font-semibold text-slate-900">
             {formatMoney(amount, from)} in popular currencies
           </summary>
           <div className="overflow-x-auto px-4 pb-4">
@@ -277,11 +277,11 @@ export default function CurrencyConverter() {
                 {QUICK_TARGETS.filter((c) => c !== from).map((code) => {
                   const r = rateFor(from, code);
                   return (
-                    <tr key={code} className="border-t border-gray-100">
-                      <th scope="row" className="py-2 pr-3 font-normal text-gray-600">
+                    <tr key={code} className="border-t border-slate-100">
+                      <th scope="row" className="py-2 pr-3 font-normal text-slate-600">
                         {code} – {currencies.find((c) => c.code === code)?.name}
                       </th>
-                      <td className="py-2 text-right font-mono text-gray-900">{r === null ? 'n/a' : formatMoney(amount * r, code)}</td>
+                      <td className="py-2 text-right font-mono text-slate-900">{r === null ? 'n/a' : formatMoney(amount * r, code)}</td>
                     </tr>
                   );
                 })}
@@ -291,7 +291,7 @@ export default function CurrencyConverter() {
         </details>
       )}
 
-      <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-600">
+      <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
         Rates are mid-market reference rates for information only. Banks, card issuers and transfer services add a margin or fee, so the rate you get
         will usually be lower. Your amount is calculated in your browser; only the daily rate table is downloaded.
       </p>
