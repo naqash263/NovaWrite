@@ -32,6 +32,19 @@ export function articleHeadings(html: string): { html: string; headings: Article
     el.setAttribute('tabindex', '-1');
     if (el.tagName === 'H2') headings.push({ id: el.id, text });
   });
+  // The short answer stands out as a box of its own
+  const short = Array.from(doc.querySelectorAll('h2')).find((el) => /^the short answer$/i.test((el.textContent || '').trim()));
+  if (short) {
+    const box = doc.createElement('div');
+    box.className = 'answer';
+    short.before(box);
+    let next: Element | null = short;
+    while (next && (next === short || next.matches('p, ul, ol'))) {
+      const after: Element | null = next.nextElementSibling;
+      box.append(next);
+      next = after;
+    }
+  }
   // Wide tables scroll inside their own box on phones
   doc.querySelectorAll('table').forEach((table) => {
     const box = doc.createElement('div');
