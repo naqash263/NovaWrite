@@ -45,3 +45,6 @@ Route::get('/sitemap-ntw2024.xml', [App\Http\Controllers\Api\SitemapController::
 Route::get('/{type}/{path}', [App\Http\Controllers\ContentPageController::class, 'show'])
     ->where(['type' => 'blog|workflows|projects|community', 'path' => '.+'])
     ->withoutMiddleware('web');
+Route::get('/{type}', [App\Http\Controllers\ContentPageController::class, 'show'])
+    ->where('type', 'blog|workflows|projects')
+    ->withoutMiddleware('web');

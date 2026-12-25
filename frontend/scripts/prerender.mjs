@@ -26,7 +26,7 @@ const vite = await createServer({ root, logLevel: 'error', server: { middlewareM
 const load = (p) => vite.ssrLoadModule(p);
 
 try {
-  const [{ profile, processSteps, faqs: homeFaqs, skillGroups, backgroundPillars, aiExamples }, { services, serviceGroups }, { caseStudies }, tools, { careerTools }, schema, { pageMeta, pageHeroes, contactSteps, artSrcSet, heroPictureSizes }, siteLinks, { heroPicture }, { HomeHero }, { ListHero, CommunityHero }] =
+  const [{ profile, processSteps, faqs: homeFaqs, skillGroups, backgroundPillars, aiExamples }, { services, serviceGroups }, { caseStudies }, tools, { careerTools }, schema, { pageMeta, pageHeroes, contactSteps, artSrcSet, heroPictureSizes, legalMeta }, siteLinks, { heroPicture }, { HomeHero }, { ListHero, CommunityHero }] =
     await Promise.all([
       load('/src/data/profile.ts'),
       load('/src/data/services.ts'),
@@ -91,7 +91,7 @@ try {
       <section><h2>Services</h2>${links(services.map((s) => ({ href: `/services/${s.slug}`, label: s.name })))}</section>
       <section><h2>Case studies</h2>${links(caseStudies.filter((c) => c.featured).map((c) => ({ href: `/case-studies/${c.slug}`, label: c.name })))}</section>
       <section><h2>Free tools</h2>${links(toLinks([...siteLinks.popularTools, ...siteLinks.toolHubLinks]))}</section>
-      <section><h2>Explore</h2>${links([{ href: '/projects', label: 'All Projects' }, { href: '/workflows', label: 'Workflow Templates' }, { href: '/community/issues', label: 'Community' }, { href: '/privacy-policy', label: 'Privacy Policy' }, { href: '/terms-of-service', label: 'Terms of Service' }])}</section>
+      <section><h2>Explore</h2>${links([{ href: '/projects', label: 'All Projects' }, { href: '/workflows', label: 'Workflow Templates' }, { href: '/community/issues', label: 'Community' }, { href: '/privacy-policy', label: 'Privacy Policy' }, { href: '/terms-of-service', label: 'Terms of Service' }, { href: '/cookie-policy', label: 'Cookie Policy' }])}</section>
     </footer>`;
 
   function render({ route, title, description, image, preload, hero, jsonLd, body, robots = 'index, follow, max-image-preview:large, max-snippet:-1' }) {
@@ -326,6 +326,13 @@ try {
         ${c.features?.length ? `<section><h2>Features</h2>${list(c.features)}</section>` : ''}${faqHtml(c.faqs)}
         ${related.length ? `<section><h2>Related career tools</h2>${links(related.map((r) => ({ href: `/resources/${r.slug}`, label: r.name, text: r.summary })))}</section>` : ''}`,
     });
+  }
+
+  // Privacy, terms and cookies: the real pages, which are text only
+  for (const [key, file] of [['privacy', 'PrivacyPolicy'], ['terms', 'TermsOfService'], ['cookies', 'CookiePolicy']]) {
+    const { path: route, title, description } = legalMeta[key];
+    const { default: Page } = await vite.ssrLoadModule(`/src/pages/${file}.tsx`);
+    add({ route, title, description, jsonLd: [schema.breadcrumbSchema([home, { name: title.split(' | ')[0], path: route }])], body: staticMarkup(createElement(Page)) });
   }
 
   // llms.txt / llm.txt: the hand-written site summary from public/ plus an always-current

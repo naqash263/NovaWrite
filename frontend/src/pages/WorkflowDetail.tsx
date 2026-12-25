@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import apiClient from '../api/axios';
 import { extractSlugFromUrl, generateDateBasedUrl } from '../utils/urlHelpers';
 import AdPlacement from '../components/AdPlacement';
 import CommentSection from '../components/comments/CommentSection';
+import RelatedLinks from '../components/site/RelatedLinks';
 import { useSEO } from '../utils/seo';
 import { breadcrumbSchema, cleanSeoTitle, contentSchema, metaDescription } from '../utils/schema';
 import { PageLoader } from '../components/LoadingComponents';
@@ -221,9 +222,9 @@ export default function WorkflowDetail() {
         <nav className="mb-8">
           <ol className="flex items-center space-x-2 text-sm text-gray-500">
             <li>
-              <button onClick={() => navigate('/workflows')} className="hover:text-gray-900">
+              <Link to="/workflows" className="hover:text-gray-900">
                 Workflows
-              </button>
+              </Link>
             </li>
             <li>/</li>
             <li className="text-gray-900">{workflow.title}</li>
@@ -452,18 +453,17 @@ export default function WorkflowDetail() {
             
             {/* Back Button */}
             <div className="mt-8 pt-8 border-t border-gray-200">
-              <button
-                onClick={() => navigate('/workflows')}
-                className="flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium"
-              >
+              <Link to="/workflows" className="flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
                 Back to All Workflows
-              </button>
+              </Link>
             </div>
           </div>
         </article>
+
+        <RelatedLinks type="workflows" slug={workflow.slug} />
 
         {/* Comments Section */}
         {workflow && (

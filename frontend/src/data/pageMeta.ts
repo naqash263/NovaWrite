@@ -97,3 +97,22 @@ export const pageHeroes = {
   workflows: { title: 'Automation Workflows', lead: 'Ready-made n8n and automation examples you can read, download and adapt.', name: 'Workflow Templates', picture: '/images/art/workflows.webp' },
   community: { title: 'IT Community Forum', lead: 'Real technical problems and how they were solved. Search, or ask your own question.', name: 'Community', picture: '/images/art/community.webp' },
 };
+
+/** Privacy, terms and cookies: the pages and scripts/prerender.mjs use the same titles. */
+export const legalMeta = {
+  privacy: {
+    path: '/privacy-policy',
+    title: 'Privacy Policy | Naqash Thaheem',
+    description: 'How naqashthaheem.com collects, uses and protects your personal data, which services it works with, and how to ask for your data or have it deleted.',
+  },
+  terms: {
+    path: '/terms-of-service',
+    title: 'Terms of Service | Naqash Thaheem',
+    description: 'The terms for using naqashthaheem.com: the free tools, workflow downloads, accounts and community, what is allowed, and the limits of liability.',
+  },
+  cookies: {
+    path: '/cookie-policy',
+    title: 'Cookie Policy | Naqash Thaheem',
+    description: 'Which cookies naqashthaheem.com uses, what they are for, how long they stay, and how to change or remove them in your browser at any time.',
+  },
+};

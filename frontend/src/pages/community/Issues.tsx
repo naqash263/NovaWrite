@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, ThumbsUp } from 'lucide-react';
 import { CommunityHero } from '../../components/site/ListHero';
 import { IconTile } from '../../components/site/visual';
+import Pagination from '../../components/Pagination';
 import { topicIcon } from '../../components/site/visualData';
 import apiClient from '../../api/axios';
 import Button from '../../components/ui/Button';
@@ -130,10 +131,10 @@ export default function Issues() {
   const [showFilters, setShowFilters] = useState(false);
 
   useSEO({
-    title: pageMeta.community.title,
+    title: pageMeta.community.title + (currentPage > 1 ? ` - Page ${currentPage}` : ''),
     description: pageMeta.community.description,
     keywords: pageMeta.community.keywords,
-    url: pageMeta.community.path,
+    url: pageMeta.community.path + (currentPage > 1 ? `?page=${currentPage}` : ''),
     jsonLd: [breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Community', path: pageMeta.community.path }])],
   });
 
@@ -406,25 +407,18 @@ export default function Issues() {
 
             {/* Pagination */}
             {pagination.last_page > 1 && (
-              <div className="mt-6 flex justify-center items-center gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() => change({ page: String(Math.max(1, currentPage - 1)) })}
-                  disabled={currentPage === 1}
-                >
-                  Previous
-                </Button>
-                <span className="flex items-center px-4 text-sm text-gray-600">
-                  Page {pagination.current_page} of {pagination.last_page} ({pagination.total} total)
-                </span>
-                <Button
-                  variant="outline"
-                  onClick={() => change({ page: String(Math.min(pagination.last_page, currentPage + 1)) })}
-                  disabled={currentPage === pagination.last_page}
-                >
-                  Next
-                </Button>
-              </div>
+              <Pagination
+                currentPage={pagination.current_page}
+                lastPage={pagination.last_page}
+                total={pagination.total}
+                perPage={pagination.per_page}
+                hrefFor={(page) => {
+                  const params = new URLSearchParams(searchParams);
+                  if (page > 1) params.set('page', String(page));
+                  else params.delete('page');
+                  return `/community/issues${params.size ? `?${params}` : ''}`;
+                }}
+              />
             )}
           </div>
         </div>

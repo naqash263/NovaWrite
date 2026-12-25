@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import apiClient from '../api/axios';
+import RelatedLinks from '../components/site/RelatedLinks';
 import { FileList } from '../components/FileList';
 import AdPlacement from '../components/AdPlacement';
 import CommentSection from '../components/comments/CommentSection';
@@ -251,6 +252,8 @@ export default function BlogPost() {
           )}
 
           <AdPlacement position="content-bottom" className="mt-10" />
+
+          <RelatedLinks type="blog" slug={post.slug} />
 
           <div className="mt-12">
             <CommentSection commentableType="Post" commentableId={post.id} title="Comments" showTitle={true} />

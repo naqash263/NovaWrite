@@ -246,10 +246,11 @@ export function useSEO({
       canonicalUrl = canonicalUrl.replace('http://', 'https://');
     }
     
-    // Drop query/hash; keep "/" for the homepage, strip trailing slashes elsewhere
+    // Drop query/hash, except the page of a list, which is a page of its own; keep "/" for the homepage, strip trailing slashes elsewhere
     const parsedCanonical = new URL(canonicalUrl);
     const canonicalPath = parsedCanonical.pathname === '/' ? '/' : parsedCanonical.pathname.replace(/\/+$/, '');
-    const finalUrl = `${parsedCanonical.origin}${canonicalPath}`;
+    const listPage = Number(parsedCanonical.searchParams.get('page')) || 1;
+    const finalUrl = `${parsedCanonical.origin}${canonicalPath}${url && listPage > 1 ? `?page=${listPage}` : ''}`;
     
     canonical.href = finalUrl;
     document.head.appendChild(canonical);
