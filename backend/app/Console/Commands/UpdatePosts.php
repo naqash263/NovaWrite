@@ -2,12 +2,12 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Concerns\OpensLinks;
 use App\Http\Controllers\Api\SitemapController;
 use App\Models\Post;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
 
 /**
  * Applies a reviewed plan from database/plans to blog posts: new text, titles and descriptions, and posts taken
@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Http;
  */
 class UpdatePosts extends Command
 {
+    use OpensLinks;
+
     private const FIELDS = ['title', 'slug', 'excerpt', 'content', 'meta_description', 'meta_keywords', 'featured_image', 'is_published'];
 
     protected $signature = 'posts:update {plan : File name in database/plans, without .json} {--apply : Write the changes} {--undo : Reverse them}';
@@ -90,18 +92,7 @@ class UpdatePosts extends Command
                 $links[html_entity_decode($link)] = $row['id'];
             }
         }
-        foreach (array_chunk($links, 10, true) as $part) {
-            $urls = array_keys($part);
-            $pages = Http::pool(fn ($pool) => array_map(fn ($url, $i) => $pool->as((string) $i)->timeout(20)->withHeaders(['User-Agent' => 'Mozilla/5.0 (compatible; link check)'])->get($url), $urls, array_keys($urls)));
-            foreach ($urls as $i => $url) {
-                $page = $pages[$i] ?? null;
-                $status = $page instanceof \Illuminate\Http\Client\Response ? $page->status() : 'no answer';
-                if ($status !== 200) {
-                    $this->line("LINK {$status}: {$part[$url]} {$url}");
-                }
-            }
-        }
-        $this->line('LINK check: '.count($links).' links opened');
+        $this->openLinks($links);
     }
 
     private function links(string $html): array
