@@ -1,0 +1,61 @@
+# Content rules
+
+For everything written for this site: blog articles, community cases, scheduled content. They come from the articles rewritten in December 2026, where checkers found real mistakes. The daily case has more rules in `daily-case.md`.
+
+## Honest
+
+- Never invent a client, a company, a person, a test or a result. "Imagine a shop that..." with a result is an invented story too.
+- Every number, rule, result and named example has a source, linked in the same sentence. Say so when a seller reports about its own product.
+- Example calculations are allowed. Write "invented numbers" or "assumed numbers" next to them, and check the sums.
+- Say what is not known. "We found no independent study" is a good sentence.
+- Our own work: only facts from `frontend/src/data/caseStudies.ts`.
+- Not legal, medical or financial advice. Name the official source and send readers to a specialist.
+
+## Mistakes to look for
+
+These really happened:
+
+- A study on rabbits read as if it were on people. Say who or what was tested, and how many.
+- A result tied to the wrong cause, because the source reported two changes.
+- One side of a story. What did the company answer? What did the control group do?
+- An old figure although the same source has a newer one.
+- A rule without the newer rule beside it. Laws, prices and product names change: search for "2026" and "amendment", and write "in December 2026".
+- A tool that was closed or renamed this month. Check the vendor's list of retired features.
+- A sentence that says more than its source. "Accuracy rose 10%" is not "10 percentage points".
+- A guessed address. A link that looks right can still be dead.
+
+## Process
+
+1. Read the existing page and look for close pages on the site. Keep the address; if it must change, add a redirect in `backend/resources/post-redirects.json`.
+2. Write. Then someone else checks every number, rule and link without seeing the writer's notes.
+3. The live server opens every source link (`update-posts-check`; the case publisher does it itself). 404 means dead: find another source, or remove the number. 403 and 429 usually mean that the site refuses programs.
+4. Look at the page on a phone (390 px) and on a computer.
+5. Blog articles are shown to the owner before they go live. The daily case publishes by itself.
+
+## Language and form
+
+- Simple English: short sentences, common words, no idioms, no hype, no exclamation marks.
+- Title up to 60 characters, description 120 to 155 characters, no year in an address.
+- A blog article starts with what the reader gets, then "The short answer" (shown as a box), and ends with "Start with this today": one small step.
+- 700 to 1,000 words, one table, two or three questions people ask.
+
+## Pictures that explain
+
+Use a diagram when it is faster to understand than the text: a choice, an order of steps, a way through systems, or a few numbers to compare. Two or three in an article, one or two in a case. None is better than one that only decorates.
+
+A diagram uses only facts and numbers that are in the text. It is made of a plain list, so it works on phones, for screen readers and in search:
+
+```html
+<figure class="guide not-prose"><figcaption>What the diagram shows</figcaption>LIST</figure>
+```
+
+| Need | LIST | Item |
+| --- | --- | --- |
+| A choice | `<ol class="ladder" role="list">` | `<li><b>Question?</b> <em><b>Yes:</b> do this. <b>No:</b> go on.</em></li>`, the last item is the answer that remains |
+| A way or a sequence | `<ol class="flow" role="list">` | `<li><b>1. Name</b> few words</li>`, 3 to 5 items |
+| Work to do | `<ol class="steps" role="list">` | `<li><b>Step</b> what to do</li>`, the numbers come by themselves |
+| Few and many | `<ol class="pyramid" role="list">` | `<li><b>Name</b> few words</li>`, three items, the smallest first |
+| Numbers to compare | `<ul class="bars" role="list">` | `<li style="--v:63">Label <b>63%</b></li>`, `--v` is the length from 0 to 100; `class="key"` marks the important bar |
+
+- Bars start at zero, and all bars of one diagram use the same scale. Put the source of the numbers next to the diagram.
+- 3D only where movement explains the idea and the reader can change something. The two existing scenes are in `frontend/src/components/site/stage/scene-guide.ts`; the flat diagram stays as the fallback. Never in a daily case.

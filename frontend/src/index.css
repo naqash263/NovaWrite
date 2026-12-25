@@ -634,12 +634,12 @@ table.compact-table th {
   color: #475569;
   font-size: 0.95rem;
 }
-.article-body.prose .guide :is(ol, ul) {
+.prose .guide :is(ol, ul) {
   list-style: none;
   margin: 0;
   padding: 0;
 }
-.article-body.prose .guide li {
+.prose .guide li {
   margin: 0;
 }
 .guide li > b {
@@ -852,7 +852,7 @@ table.compact-table th {
   height: 1.75rem;
   width: 100%;
 }
-.article-body.prose .guide .scene .legend {
+.prose .guide .scene .legend {
   justify-content: center;
   margin-top: 0.4rem;
 }
@@ -896,7 +896,7 @@ table.compact-table th {
   display: grid;
   gap: 1.5rem;
 }
-.article-body.prose .guide .stack ul {
+.prose .guide .stack ul {
   display: flex;
   gap: 3px;
   margin-top: 0.5rem;
@@ -914,7 +914,7 @@ table.compact-table th {
 .guide .stack ul li:last-child {
   border-radius: 0 0.4rem 0.4rem 0;
 }
-.article-body.prose .guide .legend {
+.prose .guide .legend {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem 1.4rem;

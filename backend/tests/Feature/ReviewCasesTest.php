@@ -147,6 +147,22 @@ class ReviewCasesTest extends TestCase
         $this->assertSame($before, $this->rows());
     }
 
+    public function test_added_diagrams_leave_every_word_of_the_answer_alone(): void
+    {
+        foreach (glob(database_path('plans/case-visuals-*.json')) as $file) {
+            $rows = json_decode(file_get_contents($file), true)['correct'];
+            foreach ($rows as $row) {
+                $this->assertSame($row['old'], preg_replace('~<figure class="guide.*?</figure>~s', '', $row['answer']), $row['slug']);
+                DB::table('issues')->insert(['id' => $row['id'], 'slug' => $row['slug'], 'title' => $row['slug'], 'description' => 'x', 'status' => 'resolved', 'resolution_notes' => $row['old'], 'user_id' => 1, 'category_id' => 10, 'created_at' => now(), 'updated_at' => now()]);
+            }
+            $this->artisan('cases:review', ['plan' => basename($file, '.json'), '--apply' => true])->expectsOutputToContain('skipped 0')->assertSuccessful();
+            foreach ($rows as $row) {
+                // The server's cleaner must not have dropped anything, and no "corrected" note is added
+                $this->assertSame($row['answer'], Issue::find($row['id'])->resolution_notes);
+            }
+        }
+    }
+
     public function test_only_comments_from_the_import_are_hidden_and_changed_cases_are_left_alone(): void
     {
         $comment = fn ($user, $date) => ['commentable_type' => 'Issue', 'commentable_id' => 999999, 'user_id' => $user, 'created_at' => $date, 'updated_at' => $date];

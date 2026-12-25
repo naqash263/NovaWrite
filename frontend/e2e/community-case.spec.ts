@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from './fixtures';
 
 const base = {
@@ -29,4 +30,19 @@ test('text typed by a visitor never runs as code', async ({ page }) => {
   await page.goto('/community/issues/webhook-answers-late');
   await expect(page.getByText('Help <img src=x', { exact: false }).first()).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { hacked?: number }).hacked)).toBeUndefined();
+});
+
+test('diagrams of a case fit the page and keep one number per step @mobile', async ({ page }) => {
+  const plan = JSON.parse(readFileSync(new URL('../../backend/database/plans/case-visuals-1.json', import.meta.url), 'utf8')).correct[0] as { answer: string };
+  const steps = '<figure class="guide not-prose"><figcaption>Steps</figcaption><ol class="steps" role="list"><li><b>One</b> first</li><li><b>Two</b> second</li></ol></figure>';
+  const issue = { ...base, summary: 'Short.', description: 'x', description_html: '<p>x</p>', resolution_notes: 'raw', resolution_html: plan.answer + steps, sources: [{ title: 'Guide', publisher: 'Docs', url: 'https://docs.example.com/' }] };
+  await page.route('**/api/issues/webhook-answers-late', (r) => r.fulfill({ json: { success: true, data: issue, related_issues: null } }));
+  await page.goto('/community/issues/webhook-answers-late');
+  await expect(page.locator('.guide')).toHaveCount(3);
+  for (const list of await page.locator('.guide ol').all()) {
+    await expect(list).toHaveCSS('list-style-type', 'none');
+    await expect(list).toHaveCSS('padding-left', '0px');
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect(await page.evaluate(() => [...document.querySelectorAll('.guide li')].filter((el) => el.scrollWidth > el.clientWidth + 1).length)).toBe(0);
 });

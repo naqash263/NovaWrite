@@ -18,6 +18,9 @@ class HtmlCleaner
 
     private const ATTRIBUTES = ['a' => ['href'], 'img' => ['src', 'alt', 'width', 'height'], 'td' => ['colspan', 'rowspan'], 'th' => ['colspan', 'rowspan']];
 
+    /** Diagrams are plain lists with one of these names (docs/content-rules.md); every other class is dropped. */
+    private const DIAGRAMS = ['figure' => ['guide', 'not-prose'], 'ol' => ['flow', 'ladder', 'steps', 'pyramid', 'star'], 'ul' => ['bars'], 'li' => ['key']];
+
     public static function clean(?string $html): string
     {
         if (trim((string) $html) === '') {
@@ -91,7 +94,20 @@ class HtmlCleaner
             $attributes .= ' '.$name.'="'.e($value).'"';
         }
 
+        $attributes .= self::diagram($element, $tag);
+
         return in_array($tag, ['br', 'hr', 'img'], true) ? "<{$tag}{$attributes}>" : "<{$tag}{$attributes}>{$inner}</{$tag}>";
+    }
+
+    private static function diagram(DOMElement $element, string $tag): string
+    {
+        $classes = array_intersect(preg_split('/\s+/', $element->getAttribute('class')) ?: [], self::DIAGRAMS[$tag] ?? []);
+        $out = $classes ? ' class="'.implode(' ', $classes).'"' : '';
+        // Safari does not announce a list whose bullets are hidden
+        $out .= $classes && in_array($tag, ['ol', 'ul'], true) ? ' role="list"' : '';
+
+        // The length of a bar in percent is the only style that may pass
+        return $out.($tag === 'li' && preg_match('/^--v:(?:100|\d{1,2}(?:\.\d{1,2})?)$/', $element->getAttribute('style')) ? ' style="'.$element->getAttribute('style').'"' : '');
     }
 
     public static function safeUrl(string $url): bool

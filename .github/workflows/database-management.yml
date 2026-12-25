@@ -32,9 +32,10 @@ on:
       plan:
         description: 'Plan for the review-cases and update-posts actions'
         required: false
-        default: 'articles-2027-3d'
+        default: 'case-visuals-1'
         type: choice
         options:
+        - case-visuals-1
         - articles-2027-3d
         - articles-2027-visuals
         - articles-2027-sources

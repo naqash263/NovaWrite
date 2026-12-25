@@ -99,6 +99,10 @@ class ReviewCases extends Command
 
     private function answer(array $row): string
     {
+        // Diagrams added to an answer that was right already: nothing was corrected
+        if ($row['same_text'] ?? false) {
+            return HtmlCleaner::clean($row['answer']);
+        }
         $link = $row['link'] ?? null;
 
         return HtmlCleaner::clean($row['answer']
