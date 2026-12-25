@@ -179,17 +179,17 @@ export default function GrammarChecker() {
   return (
     <ToolCard>
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-gray-700">Check for</legend>
+        <legend className="mb-2 text-sm font-medium text-slate-700">Check for</legend>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4">
           {options.map((o) => (
-            <label key={o.label} className="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-300 p-3 hover:bg-gray-50">
+            <label key={o.label} className="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-300 p-3 hover:bg-slate-50">
               <input
                 type="checkbox"
                 checked={o.checked}
                 onChange={(e) => o.set(e.target.checked)}
                 className="h-5 w-5 rounded text-blue-600 focus:ring-blue-500"
               />
-              <span className="text-sm text-gray-700">{o.label}</span>
+              <span className="text-sm text-slate-700">{o.label}</span>
             </label>
           ))}
         </div>
@@ -197,7 +197,7 @@ export default function GrammarChecker() {
 
       <div>
         <div className="mb-2 flex items-center justify-between gap-2">
-          <label htmlFor="grammar-input" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="grammar-input" className="block text-sm font-medium text-slate-700">
             Text to check
           </label>
           <button type="button" onClick={handleClear} disabled={!text && !result && !error} className={secondaryButtonClass}>
@@ -239,7 +239,7 @@ export default function GrammarChecker() {
       {result && (
         <section aria-labelledby="grammar-result-heading" data-testid="ai-result" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="grammar-result-heading" className="text-lg font-semibold text-gray-900">
+            <h2 id="grammar-result-heading" className="text-lg font-semibold text-slate-900">
               Corrected text
             </h2>
             <div className="flex flex-wrap items-center gap-2">
@@ -256,15 +256,15 @@ export default function GrammarChecker() {
             </div>
           </div>
 
-          <p className="text-sm text-gray-700" data-testid="grammar-summary">
+          <p className="text-sm text-slate-700" data-testid="grammar-summary">
             {unchanged
               ? 'No changes suggested. The AI did not find errors to correct.'
               : `${result.errorsFound > 0 ? `${result.errorsFound} issue${result.errorsFound === 1 ? '' : 's'} reported by the AI. ` : ''}Changes are highlighted below: removed words are struck through in red, added words are underlined in green.`}
           </p>
 
           {!unchanged && diff && (
-            <div className="rounded-lg border border-gray-300 bg-white p-4" data-testid="grammar-diff">
-              <p className="whitespace-pre-wrap break-words leading-relaxed text-gray-800">
+            <div className="rounded-lg border border-slate-300 bg-white p-4" data-testid="grammar-diff">
+              <p className="whitespace-pre-wrap break-words leading-relaxed text-slate-800">
                 {diff.map((part, i) =>
                   part.type === 'same' ? (
                     <span key={i}>{part.text}</span>
@@ -284,16 +284,16 @@ export default function GrammarChecker() {
             </div>
           )}
 
-          <div className="rounded-lg border border-gray-300 bg-gray-50 p-4">
-            <p className="whitespace-pre-wrap break-words leading-relaxed text-gray-800" data-testid="ai-result-text">
+          <div className="rounded-lg border border-slate-300 bg-slate-50 p-4">
+            <p className="whitespace-pre-wrap break-words leading-relaxed text-slate-800" data-testid="ai-result-text">
               {result.corrected}
             </p>
           </div>
 
           {result.suggestions.length > 0 && (
             <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4">
-              <h3 className="mb-2 font-semibold text-gray-900">Suggestions</h3>
-              <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+              <h3 className="mb-2 font-semibold text-slate-900">Suggestions</h3>
+              <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
                 {result.suggestions.map((s, i) => (
                   <li key={i}>{s}</li>
                 ))}
@@ -303,8 +303,8 @@ export default function GrammarChecker() {
 
           {result.improvements.length > 0 && (
             <div className="rounded-lg border border-green-200 bg-green-50 p-4">
-              <h3 className="mb-2 font-semibold text-gray-900">Improvements</h3>
-              <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+              <h3 className="mb-2 font-semibold text-slate-900">Improvements</h3>
+              <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
                 {result.improvements.map((s, i) => (
                   <li key={i}>{s}</li>
                 ))}

@@ -245,7 +245,7 @@ const SkillsAssessment: React.FC = () => {
   const navButtons = (back: number | null, onNext: () => void, nextLabel: string, disabled = false, backLabel = 'Back') => (
     <div className="flex flex-col gap-3 sm:flex-row">
       {back !== null && (
-        <button type="button" onClick={() => goTo(back)} className="flex-1 rounded-md bg-gray-600 px-6 py-3 font-medium text-white hover:bg-gray-700">
+        <button type="button" onClick={() => goTo(back)} className="flex-1 rounded-md bg-slate-600 px-6 py-3 font-medium text-white hover:bg-slate-700">
           {backLabel}
         </button>
       )}
@@ -253,7 +253,7 @@ const SkillsAssessment: React.FC = () => {
         type="button"
         onClick={onNext}
         disabled={disabled}
-        className="flex-1 rounded-md bg-blue-600 px-6 py-3 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex-1 rounded-md bg-blue-700 px-6 py-3 font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {nextLabel}
       </button>
@@ -262,8 +262,8 @@ const SkillsAssessment: React.FC = () => {
 
   const heading = (title: string, text: string) => (
     <div className="text-center">
-      <h2 className="mb-2 text-2xl font-bold text-gray-900">{title}</h2>
-      <p className="text-gray-600">{text}</p>
+      <h2 className="mb-2 text-2xl font-bold text-slate-900">{title}</h2>
+      <p className="text-slate-600">{text}</p>
     </div>
   );
 
@@ -369,19 +369,19 @@ const SkillsAssessment: React.FC = () => {
                     className={inputClass}
                     placeholder="e.g., Power BI"
                   />
-                  <button type="button" onClick={addCustomSkill} className="rounded-md bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">
+                  <button type="button" onClick={addCustomSkill} className="rounded-md bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800">
                     Add
                   </button>
                 </div>
               </div>
             </div>
-            <p className="text-sm text-gray-700" aria-live="polite" data-testid="selected-count">
+            <p className="text-sm text-slate-700" aria-live="polite" data-testid="selected-count">
               {data.skills.length} skill{data.skills.length === 1 ? '' : 's'} selected
             </p>
             <div className="space-y-4">
               {visibleCategories.map((category) => (
                 <div key={category.name} className="rounded-lg border bg-white p-4 sm:p-6">
-                  <h3 className="mb-3 text-lg font-semibold text-gray-900">{category.name}</h3>
+                  <h3 className="mb-3 text-lg font-semibold text-slate-900">{category.name}</h3>
                   <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
                     {category.skills.map((skill) => {
                       const selected = data.skills.some((s) => s.name === skill);
@@ -392,7 +392,7 @@ const SkillsAssessment: React.FC = () => {
                           aria-pressed={selected}
                           onClick={() => toggleSkill(skill, category.name)}
                           className={`rounded-md border p-2 text-sm transition-colors ${
-                            selected ? 'border-blue-300 bg-blue-100 text-blue-800' : 'border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100'
+                            selected ? 'border-blue-300 bg-blue-100 text-blue-800' : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                           }`}
                         >
                           {selected ? '✓ ' : ''}
@@ -403,7 +403,7 @@ const SkillsAssessment: React.FC = () => {
                   </div>
                 </div>
               ))}
-              {visibleCategories.length === 0 && <p className="text-gray-600">No listed skill matches “{filter}”. Add it as your own skill above.</p>}
+              {visibleCategories.length === 0 && <p className="text-slate-600">No listed skill matches “{filter}”. Add it as your own skill above.</p>}
             </div>
             {errorBox}
             {navButtons(0, () => (data.skills.length ? goTo(2) : setError('Select at least one skill.')), 'Next: Rate Skills')}
@@ -419,8 +419,8 @@ const SkillsAssessment: React.FC = () => {
                 <li key={skill.name} className="rounded-lg border bg-white p-4 sm:p-6">
                   <div className="mb-4 flex items-center justify-between gap-2">
                     <div>
-                      <h3 className="text-lg font-semibold text-gray-900">{skill.name}</h3>
-                      <p className="text-sm text-gray-600">{skill.category}</p>
+                      <h3 className="text-lg font-semibold text-slate-900">{skill.name}</h3>
+                      <p className="text-sm text-slate-600">{skill.category}</p>
                     </div>
                     <button type="button" onClick={() => toggleSkill(skill.name, skill.category)} className="text-red-600 hover:text-red-800" aria-label={`Remove ${skill.name}`}>
                       Remove
@@ -474,16 +474,16 @@ const SkillsAssessment: React.FC = () => {
             <div className="grid gap-6 md:grid-cols-2">
               {results.categoryScores.length > 0 && (
                 <div className="rounded-lg border bg-white p-4 sm:p-6">
-                  <h3 className="mb-4 text-lg font-semibold text-gray-900">Category scores</h3>
+                  <h3 className="mb-4 text-lg font-semibold text-slate-900">Category scores</h3>
                   <ul className="space-y-3">
                     {results.categoryScores.map((c) => (
                       <li key={c.name} className="flex items-center justify-between gap-3">
-                        <span className="text-gray-700">{c.name}</span>
+                        <span className="text-slate-700">{c.name}</span>
                         <span className="flex items-center gap-2">
-                          <span className="h-2 w-20 rounded-full bg-gray-200 sm:w-24" aria-hidden="true">
-                            <span className="block h-2 rounded-full bg-blue-600" style={{ width: `${Math.min(100, Math.max(0, c.score))}%` }} />
+                          <span className="h-2 w-20 rounded-full bg-slate-200 sm:w-24" aria-hidden="true">
+                            <span className="block h-2 rounded-full bg-blue-700" style={{ width: `${Math.min(100, Math.max(0, c.score))}%` }} />
                           </span>
-                          <span className="text-sm font-medium text-gray-900">{pct(c.score)}</span>
+                          <span className="text-sm font-medium text-slate-900">{pct(c.score)}</span>
                         </span>
                       </li>
                     ))}
@@ -491,33 +491,33 @@ const SkillsAssessment: React.FC = () => {
                 </div>
               )}
               <div className="rounded-lg border bg-white p-4 sm:p-6">
-                <h3 className="mb-4 text-lg font-semibold text-gray-900">Top strengths</h3>
+                <h3 className="mb-4 text-lg font-semibold text-slate-900">Top strengths</h3>
                 {results.strengths.length ? (
                   <ul className="space-y-3">
                     {results.strengths.slice(0, 4).map((s) => (
                       <li key={s.skill}>
-                        <span className="font-medium text-gray-900">{s.skill}</span>
-                        {s.level && <span className="ml-2 text-sm text-gray-600">({s.level})</span>}
+                        <span className="font-medium text-slate-900">{s.skill}</span>
+                        {s.level && <span className="ml-2 text-sm text-slate-600">({s.level})</span>}
                         {s.score !== null && <span className="ml-2 font-semibold text-green-600">{pct(s.score)}</span>}
-                        {s.note && <p className="text-sm text-gray-600">{s.note}</p>}
+                        {s.note && <p className="text-sm text-slate-600">{s.note}</p>}
                       </li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="italic text-gray-500">No strengths returned.</p>
+                  <p className="italic text-slate-500">No strengths returned.</p>
                 )}
               </div>
             </div>
 
             {results.gaps.length > 0 && (
               <div className="rounded-lg border border-orange-200 bg-orange-50 p-4 sm:p-6">
-                <h3 className="mb-4 text-lg font-semibold text-gray-900">Skill gaps</h3>
+                <h3 className="mb-4 text-lg font-semibold text-slate-900">Skill gaps</h3>
                 <ul className="space-y-3">
                   {results.gaps.map((g) => (
                     <li key={g.skill}>
-                      <span className="font-medium text-gray-900">{g.skill}</span>
-                      {g.level && <span className="ml-2 text-sm text-gray-600">({g.level})</span>}
-                      {g.note && <p className="text-sm text-gray-700">{g.note}</p>}
+                      <span className="font-medium text-slate-900">{g.skill}</span>
+                      {g.level && <span className="ml-2 text-sm text-slate-600">({g.level})</span>}
+                      {g.note && <p className="text-sm text-slate-700">{g.note}</p>}
                     </li>
                   ))}
                 </ul>
@@ -526,28 +526,28 @@ const SkillsAssessment: React.FC = () => {
 
             {(results.roles.length > 0 || results.overallMatch !== null) && (
               <div className="rounded-lg border bg-white p-4 sm:p-6">
-                <h3 className="mb-4 text-lg font-semibold text-gray-900">Career alignment</h3>
+                <h3 className="mb-4 text-lg font-semibold text-slate-900">Career alignment</h3>
                 {results.overallMatch !== null && (
-                  <p className="mb-4 text-gray-700">
+                  <p className="mb-4 text-slate-700">
                     Overall match with your goal: <strong className="text-blue-700">{pct(results.overallMatch)}</strong>
                   </p>
                 )}
                 <ul className="space-y-4">
                   {results.roles.map((role) => (
-                    <li key={role.title} className="rounded-lg bg-gray-50 p-4">
+                    <li key={role.title} className="rounded-lg bg-slate-50 p-4">
                       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                        <h4 className="font-medium text-gray-900">{role.title}</h4>
+                        <h4 className="font-medium text-slate-900">{role.title}</h4>
                         {role.match !== null && <span className="font-semibold text-green-700">{pct(role.match)} match</span>}
                       </div>
-                      {role.salaryRange && <p className="mb-2 text-sm text-gray-600">Salary (estimate): {role.salaryRange}</p>}
+                      {role.salaryRange && <p className="mb-2 text-sm text-slate-600">Salary (estimate): {role.salaryRange}</p>}
                       {role.missingSkills.length > 0 && (
                         <div className="mb-2">
-                          <p className="mb-1 text-sm font-medium text-gray-700">Skills to add</p>
+                          <p className="mb-1 text-sm font-medium text-slate-700">Skills to add</p>
                           <Chips items={role.missingSkills} className="bg-red-100 text-red-800" />
                         </div>
                       )}
                       {role.nextSteps.length > 0 && (
-                        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-600">
+                        <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
                           {role.nextSteps.map((s) => (
                             <li key={s}>{s}</li>
                           ))}
@@ -561,18 +561,18 @@ const SkillsAssessment: React.FC = () => {
 
             {(results.trendingSkills.length > 0 || results.emergingRoles.length > 0) && (
               <div className="rounded-lg bg-purple-50 p-4 sm:p-6">
-                <h3 className="mb-4 text-lg font-semibold text-gray-900">Industry insights</h3>
+                <h3 className="mb-4 text-lg font-semibold text-slate-900">Industry insights</h3>
                 <div className="grid gap-4 md:grid-cols-2">
                   {results.trendingSkills.length > 0 && (
                     <div>
-                      <h4 className="mb-2 font-medium text-gray-900">Trending skills</h4>
+                      <h4 className="mb-2 font-medium text-slate-900">Trending skills</h4>
                       <Chips items={results.trendingSkills} className="bg-purple-100 text-purple-800" />
                     </div>
                   )}
                   {results.emergingRoles.length > 0 && (
                     <div>
-                      <h4 className="mb-2 font-medium text-gray-900">Emerging roles</h4>
-                      <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+                      <h4 className="mb-2 font-medium text-slate-900">Emerging roles</h4>
+                      <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
                         {results.emergingRoles.map((r) => (
                           <li key={r}>{r}</li>
                         ))}
@@ -594,33 +594,33 @@ const SkillsAssessment: React.FC = () => {
             {results.recommendations.length ? (
               results.recommendations.map((rec) => (
                 <div key={rec.category} className="rounded-lg border bg-white p-4 sm:p-6">
-                  <h3 className="mb-4 text-lg font-semibold text-gray-900">{rec.category}</h3>
+                  <h3 className="mb-4 text-lg font-semibold text-slate-900">{rec.category}</h3>
                   <ul className="space-y-4">
                     {rec.skills.map((sk) => (
-                      <li key={sk.name} className="rounded-lg bg-gray-50 p-4">
+                      <li key={sk.name} className="rounded-lg bg-slate-50 p-4">
                         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                          <h4 className="font-medium text-gray-900">{sk.name}</h4>
+                          <h4 className="font-medium text-slate-900">{sk.name}</h4>
                           <span className={`rounded-full px-2 py-1 text-xs font-medium ${priorityClass(sk.priority)}`}>{sk.priority} priority</span>
                         </div>
-                        {sk.levels && <p className="mb-1 text-sm text-gray-600">{sk.levels}</p>}
+                        {sk.levels && <p className="mb-1 text-sm text-slate-600">{sk.levels}</p>}
                         {sk.action && (
-                          <p className="mb-1 text-sm text-gray-700">
+                          <p className="mb-1 text-sm text-slate-700">
                             <strong>Action:</strong> {sk.action}
                           </p>
                         )}
                         {sk.timeline && (
-                          <p className="mb-1 text-sm text-gray-600">
+                          <p className="mb-1 text-sm text-slate-600">
                             <strong>Timeline:</strong> {sk.timeline}
                           </p>
                         )}
-                        {sk.resources.length > 0 && <p className="text-sm text-gray-600">Resources: {sk.resources.join(', ')}</p>}
+                        {sk.resources.length > 0 && <p className="text-sm text-slate-600">Resources: {sk.resources.join(', ')}</p>}
                       </li>
                     ))}
                   </ul>
                 </div>
               ))
             ) : (
-              <p className="italic text-gray-500">No recommendations were returned.</p>
+              <p className="italic text-slate-500">No recommendations were returned.</p>
             )}
             {navButtons(3, () => goTo(5), 'Learning Path', false, 'Back to Results')}
           </div>
@@ -635,35 +635,35 @@ const SkillsAssessment: React.FC = () => {
                 {results.learningPath.map((phase, index) => (
                   <li key={index} className="rounded-lg border bg-white p-4 sm:p-6">
                     <div className="mb-3 flex items-center gap-3">
-                      <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">{index + 1}</span>
+                      <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-blue-700 text-sm font-bold text-white">{index + 1}</span>
                       <div>
-                        <h3 className="text-lg font-semibold text-gray-900">{phase.title}</h3>
-                        {phase.timeline && <p className="text-sm text-gray-500">{phase.timeline}</p>}
+                        <h3 className="text-lg font-semibold text-slate-900">{phase.title}</h3>
+                        {phase.timeline && <p className="text-sm text-slate-500">{phase.timeline}</p>}
                       </div>
                     </div>
-                    {phase.focus && <p className="mb-3 text-gray-600">{phase.focus}</p>}
+                    {phase.focus && <p className="mb-3 text-slate-600">{phase.focus}</p>}
                     {phase.skills.length > 0 && (
                       <div className="mb-3">
-                        <h4 className="mb-2 font-medium text-gray-900">Skills to develop</h4>
+                        <h4 className="mb-2 font-medium text-slate-900">Skills to develop</h4>
                         <Chips items={phase.skills} className="bg-blue-100 text-blue-800" />
                       </div>
                     )}
                     {phase.activities.length > 0 && (
                       <div className="mb-3">
-                        <h4 className="mb-2 font-medium text-gray-900">Activities</h4>
-                        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-600">
+                        <h4 className="mb-2 font-medium text-slate-900">Activities</h4>
+                        <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
                           {phase.activities.map((a) => (
                             <li key={a}>{a}</li>
                           ))}
                         </ul>
                       </div>
                     )}
-                    {phase.resources.length > 0 && <p className="text-sm text-gray-600">Resources: {phase.resources.join(', ')}</p>}
+                    {phase.resources.length > 0 && <p className="text-sm text-slate-600">Resources: {phase.resources.join(', ')}</p>}
                   </li>
                 ))}
               </ol>
             ) : (
-              <p className="italic text-gray-500">No learning path was returned.</p>
+              <p className="italic text-slate-500">No learning path was returned.</p>
             )}
             {navButtons(
               4,
@@ -689,9 +689,9 @@ const SkillsAssessment: React.FC = () => {
 
   return (
     <CareerToolLayout slug="skills-assessment">
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-5xl">
         <StepIndicator steps={STEPS} current={currentStep} />
-        <div className="rounded-lg bg-white p-4 shadow-lg sm:p-6 lg:p-8">{renderStepContent()}</div>
+        <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">{renderStepContent()}</div>
       </div>
     </CareerToolLayout>
   );

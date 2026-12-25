@@ -3,11 +3,11 @@ import type { ReactNode } from 'react';
 import { countWords } from './aiToolClient';
 
 export const inputClass =
-  'w-full rounded-lg border border-gray-300 p-3 text-base text-gray-900 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500 aria-[invalid=true]:border-red-400';
+  'w-full rounded-lg border border-slate-300 p-3 text-base text-slate-900 focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500 aria-[invalid=true]:border-red-400';
 export const primaryButtonClass =
-  'inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-8 py-3 text-lg font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-gray-400 sm:w-auto';
+  'inline-flex w-full items-center justify-center gap-2 rounded-lg bg-blue-700 px-8 py-3 text-lg font-medium text-white transition-colors hover:bg-blue-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-slate-400 sm:w-auto';
 export const secondaryButtonClass =
-  'inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50';
 
 export function ToolCard({ children }: { children: ReactNode }) {
   return <div className="space-y-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">{children}</div>;
@@ -18,7 +18,7 @@ export function TextCounter({ id, text, min, max, truncated }: { id: string; tex
   const chars = text.length;
   const near = chars >= max * 0.9;
   return (
-    <div id={id} className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-gray-500">
+    <div id={id} className="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-slate-500">
       <span>
         Minimum {min.toLocaleString()} {min === 1 ? 'character' : 'characters'}, maximum {max.toLocaleString()}.
       </span>
@@ -56,7 +56,7 @@ export function LoadingNotice({ label }: { label: string }) {
 
 export function AiNotice() {
   return (
-    <p className="text-xs leading-relaxed text-gray-500">
+    <p className="text-xs leading-relaxed text-slate-500">
       Your text is sent to Google Gemini through this site&apos;s API to generate the result. AI output can contain mistakes, so
       review it before you use it. Press Ctrl + Enter (⌘ + Enter on Mac) in the text box to run.
     </p>
@@ -66,7 +66,7 @@ export function AiNotice() {
 /** Copy feedback announced to screen readers. */
 export function CopyFeedback({ copied, copyError }: { copied: boolean; copyError: boolean }) {
   return (
-    <span aria-live="polite" className="text-sm text-gray-600" data-testid="copy-feedback">
+    <span aria-live="polite" className="text-sm text-slate-600" data-testid="copy-feedback">
       {copied ? 'Copied to clipboard' : copyError ? 'Copy failed. Select the text and copy it manually.' : ''}
     </span>
   );

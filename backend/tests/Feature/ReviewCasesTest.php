@@ -164,4 +164,51 @@ class ReviewCasesTest extends TestCase
         $this->review(['--undo' => true]);
         $this->assertSame(4, DB::table('comments')->where('is_approved', true)->count());
     }
+
+    public function test_cases_without_an_answer_are_deleted_with_their_copies_and_can_be_put_back(): void
+    {
+        $this->review(['--apply' => true]);
+        $back = array_merge(...array_map(fn ($file) => json_decode(file_get_contents($file), true)['correct'], glob(database_path('plans/answers-back-*.json'))));
+        DB::table('issues')->whereIn('id', array_column($back, 'id'))->update(['status' => 'resolved', 'is_locked' => false]);
+        $off = array_values(array_diff(array_column($this->plan['take_back'], 'id'), array_column($back, 'id')));
+        [$first, $second, $third] = $off;
+        $copy = fn ($id, $target) => DB::table('issues')->insert(['id' => $id, 'slug' => 'copy-'.$id, 'title' => 'Copy', 'user_id' => 1, 'status' => 'duplicate', 'is_locked' => true, 'merged_into' => $target]);
+        $copy(900001, $first);
+        $copy(900002, 900001); // a copy of a copy
+        $copy(900003, 999999); // leads to a good case
+        $copy(900004, $second);
+        $comment = fn ($id, $case, $user) => DB::table('comments')->insert(['id' => $id, 'commentable_type' => 'Issue', 'commentable_id' => $case, 'user_id' => $user, 'content' => 'Text']);
+        $comment(1, $first, 1);
+        $comment(2, 900004, null); // a visitor wrote under the copy: the whole group stays
+        $comment(3, 999999, 1);
+        DB::table('comments')->insert(['id' => 4, 'commentable_type' => 'Post', 'commentable_id' => $first, 'user_id' => 1, 'content' => 'About an article']);
+        DB::table('issue_upvotes')->insert(['issue_id' => $third, 'user_id' => 1]);
+        $all = fn () => array_map(fn ($table) => DB::table($table)->orderBy('id')->get()->map(fn ($r) => (array) $r)->all(), ['issues', 'comments', 'issue_upvotes']);
+        $before = $all();
+        $folder = sys_get_temp_dir().'/cases-'.uniqid();
+        $run = fn (array $options = []) => $this->artisan('cases:delete', ['folder' => $folder] + $options);
+        $goes = count($off) - 1;
+
+        $run()->expectsOutputToContain("can be deleted: {$goes} cases without an answer, 2 merged copies of them, 1 comments, skipped 1")->assertSuccessful();
+        $this->assertSame($before, $all());
+        $this->assertDirectoryDoesNotExist($folder);
+        $this->artisan('cases:delete', ['folder' => base_path('storage'), '--apply' => true])->assertFailed();
+        $this->artisan('cases:delete', ['folder' => '/dev/null/no', '--apply' => true])->assertFailed();
+        $this->assertSame($before, $all());
+
+        $listed = Issue::listed()->count();
+        $run(['--apply' => true])->expectsOutputToContain("deleted {$goes} cases")->assertSuccessful();
+        $this->assertSame($listed, Issue::listed()->count());
+        $this->assertSame([$second], Issue::where('status', 'closed')->pluck('id')->all());
+        $this->assertSame([900003, 900004], Issue::whereNotNull('merged_into')->orderBy('id')->pluck('id')->all());
+        $this->assertSame([2, 3, 4], DB::table('comments')->orderBy('id')->pluck('id')->all());
+        $this->get('/api/page/community/issues/'.collect($this->plan['take_back'])->firstWhere('id', $first)['slug'])->assertNotFound()->assertSee('noindex', false);
+        $this->get('/api/page/community/issues/'.$back[0]['slug'])->assertOk();
+
+        $run(['--undo' => true])->assertSuccessful();
+        $this->assertEquals($before, $all());
+        $run(['--undo' => true])->assertFailed();
+        array_map('unlink', glob($folder.'/*'));
+        rmdir($folder);
+    }
 }

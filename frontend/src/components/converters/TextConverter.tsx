@@ -107,7 +107,7 @@ function transform(text: string, type: ConversionType, caseType: CaseType, direc
 }
 
 const inputClass =
-  'w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-3 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500';
+  'w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-3 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500';
 
 export default function TextConverter() {
   const id = useId();
@@ -138,14 +138,14 @@ export default function TextConverter() {
 
   const buttonClass = (active: boolean) =>
     `flex-1 rounded-lg px-5 py-2.5 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 ${
-      active ? 'bg-blue-600 text-white' : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+      active ? 'bg-blue-700 text-white' : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
     }`;
 
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="min-w-0">
-          <label htmlFor={`${id}-type`} className="mb-1.5 block text-sm font-medium text-gray-700">
+          <label htmlFor={`${id}-type`} className="mb-1.5 block text-sm font-medium text-slate-700">
             Conversion type
           </label>
           <select id={`${id}-type`} value={type} onChange={(e) => setType(e.target.value as ConversionType)} className={inputClass}>
@@ -157,7 +157,7 @@ export default function TextConverter() {
         </div>
         {type === 'case' ? (
           <div className="min-w-0">
-            <label htmlFor={`${id}-case`} className="mb-1.5 block text-sm font-medium text-gray-700">
+            <label htmlFor={`${id}-case`} className="mb-1.5 block text-sm font-medium text-slate-700">
               Case
             </label>
             <select id={`${id}-case`} value={caseType} onChange={(e) => setCaseType(e.target.value as CaseType)} className={inputClass}>
@@ -170,7 +170,7 @@ export default function TextConverter() {
           </div>
         ) : (
           <div className="min-w-0">
-            <span className="mb-1.5 block text-sm font-medium text-gray-700" id={`${id}-dir`}>
+            <span className="mb-1.5 block text-sm font-medium text-slate-700" id={`${id}-dir`}>
               Direction
             </span>
             <div className="flex gap-2" role="group" aria-labelledby={`${id}-dir`}>
@@ -187,10 +187,10 @@ export default function TextConverter() {
 
       <div>
         <div className="mb-1.5 flex items-center justify-between gap-2">
-          <label htmlFor={`${id}-input`} className="text-sm font-medium text-gray-700">
+          <label htmlFor={`${id}-input`} className="text-sm font-medium text-slate-700">
             Input text
           </label>
-          <span className="text-xs text-gray-500">{input.length.toLocaleString('en-US')} characters</span>
+          <span className="text-xs text-slate-500">{input.length.toLocaleString('en-US')} characters</span>
         </div>
         <textarea
           id={`${id}-input`}
@@ -213,7 +213,7 @@ export default function TextConverter() {
 
       <div>
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-          <label htmlFor={`${id}-output`} className="text-sm font-medium text-gray-700">
+          <label htmlFor={`${id}-output`} className="text-sm font-medium text-slate-700">
             Output
           </label>
           <div className="flex flex-wrap gap-2">
@@ -222,7 +222,7 @@ export default function TextConverter() {
               type="button"
               onClick={download}
               disabled={!output}
-              className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Download .txt
             </button>
@@ -233,7 +233,7 @@ export default function TextConverter() {
                 if (type !== 'case') setDirection(direction === 'encode' ? 'decode' : 'encode');
               }}
               disabled={!output}
-              className="rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Use as input
             </button>
@@ -245,12 +245,12 @@ export default function TextConverter() {
           readOnly
           rows={6}
           data-testid="text-output"
-          className="w-full min-w-0 rounded-lg border border-gray-300 bg-gray-50 px-3 py-3 font-mono text-sm"
+          className="w-full min-w-0 rounded-lg border border-slate-300 bg-slate-50 px-3 py-3 font-mono text-sm"
           placeholder="The result appears here as you type."
         />
       </div>
 
-      <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-600">
+      <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
         Base64 and binary use UTF-8, so emoji and non-Latin text round-trip correctly. URL encoding follows encodeURIComponent (spaces become %20).
       </p>
     </div>

@@ -179,7 +179,7 @@ const SalaryNegotiation: React.FC = () => {
   const navButtons = (back: number | null, onNext: () => void, nextLabel: string, disabled = false) => (
     <div className="flex flex-col gap-3 sm:flex-row">
       {back !== null && (
-        <button type="button" onClick={() => goTo(back)} className="flex-1 rounded-md bg-gray-600 px-6 py-3 font-medium text-white hover:bg-gray-700">
+        <button type="button" onClick={() => goTo(back)} className="flex-1 rounded-md bg-slate-600 px-6 py-3 font-medium text-white hover:bg-slate-700">
           Back
         </button>
       )}
@@ -187,7 +187,7 @@ const SalaryNegotiation: React.FC = () => {
         type="button"
         onClick={onNext}
         disabled={disabled}
-        className="flex-1 rounded-md bg-blue-600 px-6 py-3 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex-1 rounded-md bg-blue-700 px-6 py-3 font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {nextLabel}
       </button>
@@ -200,8 +200,8 @@ const SalaryNegotiation: React.FC = () => {
         return (
           <div className="space-y-6">
             <div className="text-center">
-              <h2 className="mb-2 text-2xl font-bold text-gray-900">Salary Information</h2>
-              <p className="text-gray-600">Start with your current pay and what you want to ask for.</p>
+              <h2 className="mb-2 text-2xl font-bold text-slate-900">Salary Information</h2>
+              <p className="text-slate-600">Start with your current pay and what you want to ask for.</p>
             </div>
             <div className="grid gap-4 md:grid-cols-3">
               <div>
@@ -249,8 +249,8 @@ const SalaryNegotiation: React.FC = () => {
         return (
           <div className="space-y-6">
             <div className="text-center">
-              <h2 className="mb-2 text-2xl font-bold text-gray-900">Job Details</h2>
-              <p className="text-gray-600">Tell us about the position you're negotiating for.</p>
+              <h2 className="mb-2 text-2xl font-bold text-slate-900">Job Details</h2>
+              <p className="text-slate-600">Tell us about the position you're negotiating for.</p>
             </div>
             <div className="space-y-4">
               <div>
@@ -302,8 +302,8 @@ const SalaryNegotiation: React.FC = () => {
         return (
           <div className="space-y-6">
             <div className="text-center">
-              <h2 className="mb-2 text-2xl font-bold text-gray-900">Company Information</h2>
-              <p className="text-gray-600">Company size and industry change typical pay bands and flexibility.</p>
+              <h2 className="mb-2 text-2xl font-bold text-slate-900">Company Information</h2>
+              <p className="text-slate-600">Company size and industry change typical pay bands and flexibility.</p>
             </div>
             <div className="grid gap-4 md:grid-cols-2">
               <div>
@@ -343,47 +343,47 @@ const SalaryNegotiation: React.FC = () => {
         return plan ? (
           <div className="space-y-8">
             <div className="text-center">
-              <h2 className="mb-2 text-2xl font-bold text-gray-900">Your Negotiation Strategy</h2>
-              <p className="text-gray-600">AI estimates based on your inputs. Confirm the market range with a salary survey before you negotiate.</p>
+              <h2 className="mb-2 text-2xl font-bold text-slate-900">Your Negotiation Strategy</h2>
+              <p className="text-slate-600">AI estimates based on your inputs. Confirm the market range with a salary survey before you negotiate.</p>
             </div>
 
             <div className="rounded-lg bg-blue-50 p-4 sm:p-6">
-              <h3 className="mb-4 text-xl font-semibold text-gray-900">Market research</h3>
+              <h3 className="mb-4 text-xl font-semibold text-slate-900">Market research</h3>
               <dl className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <dt className="mb-1 text-sm text-gray-600">Market range</dt>
+                  <dt className="mb-1 text-sm text-slate-600">Market range</dt>
                   <dd className="text-lg font-semibold" data-testid="market-range">
                     {money(plan.market.min)} – {money(plan.market.max)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="mb-1 text-sm text-gray-600">Median salary</dt>
+                  <dt className="mb-1 text-sm text-slate-600">Median salary</dt>
                   <dd className="text-lg font-semibold">{money(plan.market.median)}</dd>
                 </div>
               </dl>
-              {plan.market.source && <p className="mt-3 text-sm text-gray-600">Source note: {plan.market.source}</p>}
+              {plan.market.source && <p className="mt-3 text-sm text-slate-600">Source note: {plan.market.source}</p>}
             </div>
 
             <div className="rounded-lg bg-green-50 p-4 sm:p-6">
-              <h3 className="mb-4 text-xl font-semibold text-gray-900">Your numbers</h3>
+              <h3 className="mb-4 text-xl font-semibold text-slate-900">Your numbers</h3>
               <dl className="grid gap-4 sm:grid-cols-3">
                 <div>
-                  <dt className="mb-1 text-sm text-gray-600">Anchor (first ask)</dt>
+                  <dt className="mb-1 text-sm text-slate-600">Anchor (first ask)</dt>
                   <dd className="text-lg font-semibold text-green-700">{money(plan.range.anchor)}</dd>
                 </div>
                 <div>
-                  <dt className="mb-1 text-sm text-gray-600">Target</dt>
+                  <dt className="mb-1 text-sm text-slate-600">Target</dt>
                   <dd className="text-lg font-semibold text-green-700" data-testid="target-salary">
                     {money(plan.range.target)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="mb-1 text-sm text-gray-600">Walk-away point</dt>
+                  <dt className="mb-1 text-sm text-slate-600">Walk-away point</dt>
                   <dd className="text-lg font-semibold text-red-700">{money(plan.range.walkAway)}</dd>
                 </div>
               </dl>
               {(plan.approach || plan.timing) && (
-                <p className="mt-4 text-sm text-gray-700">
+                <p className="mt-4 text-sm text-slate-700">
                   {plan.approach && (
                     <>
                       <strong>Approach:</strong> {plan.approach}.{' '}
@@ -400,8 +400,8 @@ const SalaryNegotiation: React.FC = () => {
 
             {plan.talkingPoints.length > 0 && (
               <div>
-                <h3 className="mb-3 text-xl font-semibold text-gray-900">Key talking points</h3>
-                <ul className="list-disc space-y-2 pl-5 text-gray-700">
+                <h3 className="mb-3 text-xl font-semibold text-slate-900">Key talking points</h3>
+                <ul className="list-disc space-y-2 pl-5 text-slate-700">
                   {plan.talkingPoints.map((p) => (
                     <li key={p}>{p}</li>
                   ))}
@@ -411,12 +411,12 @@ const SalaryNegotiation: React.FC = () => {
 
             {plan.scripts.length > 0 && (
               <div>
-                <h3 className="mb-3 text-xl font-semibold text-gray-900">Negotiation scripts</h3>
+                <h3 className="mb-3 text-xl font-semibold text-slate-900">Negotiation scripts</h3>
                 <div className="space-y-4">
                   {plan.scripts.map((s, i) => (
                     <div key={i} className="rounded-lg border bg-white p-4">
-                      <h4 className="mb-2 font-medium text-gray-900">{s.situation}</h4>
-                      <p className="italic text-gray-700">“{s.script}”</p>
+                      <h4 className="mb-2 font-medium text-slate-900">{s.situation}</h4>
+                      <p className="italic text-slate-700">“{s.script}”</p>
                     </div>
                   ))}
                 </div>
@@ -425,8 +425,8 @@ const SalaryNegotiation: React.FC = () => {
 
             {plan.redFlags.length > 0 && (
               <div className="rounded-lg bg-red-50 p-4 sm:p-6">
-                <h3 className="mb-3 text-xl font-semibold text-gray-900">What to avoid</h3>
-                <ul className="list-disc space-y-2 pl-5 text-gray-700">
+                <h3 className="mb-3 text-xl font-semibold text-slate-900">What to avoid</h3>
+                <ul className="list-disc space-y-2 pl-5 text-slate-700">
                   {plan.redFlags.map((f) => (
                     <li key={f}>{f}</li>
                   ))}
@@ -436,10 +436,10 @@ const SalaryNegotiation: React.FC = () => {
 
             {plan.benefits.length > 0 && (
               <div>
-                <h3 className="mb-3 text-xl font-semibold text-gray-900">Benefits and alternatives to negotiate</h3>
+                <h3 className="mb-3 text-xl font-semibold text-slate-900">Benefits and alternatives to negotiate</h3>
                 <ul className="grid gap-2 md:grid-cols-2">
                   {plan.benefits.map((b) => (
-                    <li key={b} className="rounded-lg bg-gray-50 p-3 text-gray-700">
+                    <li key={b} className="rounded-lg bg-slate-50 p-3 text-slate-700">
                       {b}
                     </li>
                   ))}
@@ -469,9 +469,9 @@ const SalaryNegotiation: React.FC = () => {
 
   return (
     <CareerToolLayout slug="salary-negotiation">
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-5xl">
         <StepIndicator steps={STEPS} current={currentStep} />
-        <div className="rounded-lg bg-white p-4 shadow-lg sm:p-6 lg:p-8">{renderStepContent()}</div>
+        <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">{renderStepContent()}</div>
       </div>
     </CareerToolLayout>
   );

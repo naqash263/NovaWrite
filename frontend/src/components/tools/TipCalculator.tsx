@@ -62,18 +62,18 @@ export default function TipCalculator() {
   const money = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(n);
 
   const inputClass = (error: string) =>
-    `w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg ${error ? 'border-red-400' : 'border-gray-300'}`;
+    `w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg ${error ? 'border-red-400' : 'border-slate-300'}`;
 
   const presetValue = PRESETS.find((p) => parse(tipPercent) === p);
 
   return (
-    <div className="max-w-4xl mx-auto p-4 sm:p-6">
-      <div className="bg-white rounded-lg shadow-lg p-4 sm:p-8">
+    <div className="min-w-0">
+      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Inputs */}
           <div className="space-y-5">
             <div>
-              <label htmlFor="tip-bill" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="tip-bill" className="block text-sm font-medium text-slate-700 mb-2">
                 Bill amount
               </label>
               <input
@@ -92,7 +92,7 @@ export default function TipCalculator() {
             </div>
 
             <fieldset>
-              <legend className="block text-sm font-medium text-gray-700 mb-2">Tip percentage</legend>
+              <legend className="block text-sm font-medium text-slate-700 mb-2">Tip percentage</legend>
               <div className="grid grid-cols-5 gap-2 mb-2">
                 {PRESETS.map((p) => (
                   <button
@@ -101,14 +101,14 @@ export default function TipCalculator() {
                     onClick={() => setTipPercent(String(p))}
                     aria-pressed={presetValue === p}
                     className={`py-2.5 rounded-lg border-2 text-sm sm:text-base transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-                      presetValue === p ? 'border-blue-500 bg-blue-50 text-blue-800 font-semibold' : 'border-gray-200 hover:border-gray-300'
+                      presetValue === p ? 'border-blue-500 bg-blue-50 text-blue-800 font-semibold' : 'border-slate-200 hover:border-slate-300'
                     }`}
                   >
                     {p}%
                   </button>
                 ))}
               </div>
-              <label htmlFor="tip-percent" className="block text-xs text-gray-600 mb-1">
+              <label htmlFor="tip-percent" className="block text-xs text-slate-600 mb-1">
                 Custom tip %
               </label>
               <div className="relative">
@@ -125,13 +125,13 @@ export default function TipCalculator() {
                   aria-describedby={errors.percent ? 'tip-percent-error' : undefined}
                   className={`${inputClass(errors.percent)} pr-10`}
                 />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500" aria-hidden="true">%</span>
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true">%</span>
               </div>
               {errors.percent && <p id="tip-percent-error" className="text-sm text-red-700 mt-1">{errors.percent}</p>}
             </fieldset>
 
             <div>
-              <label htmlFor="tip-people" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="tip-people" className="block text-sm font-medium text-slate-700 mb-2">
                 Number of people
               </label>
               <div className="flex gap-2">
@@ -139,7 +139,7 @@ export default function TipCalculator() {
                   type="button"
                   aria-label="One person fewer"
                   onClick={() => setPeople(String(Math.max(1, (Number.isInteger(peopleCount) ? peopleCount : 1) - 1)))}
-                  className="w-12 flex-none rounded-lg border border-gray-300 text-xl hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-12 flex-none rounded-lg border border-slate-300 text-xl hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   −
                 </button>
@@ -159,7 +159,7 @@ export default function TipCalculator() {
                   type="button"
                   aria-label="One more person"
                   onClick={() => setPeople(String(Math.min(1000, (Number.isInteger(peopleCount) ? peopleCount : 0) + 1)))}
-                  className="w-12 flex-none rounded-lg border border-gray-300 text-xl hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-12 flex-none rounded-lg border border-slate-300 text-xl hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   +
                 </button>
@@ -168,7 +168,7 @@ export default function TipCalculator() {
             </div>
 
             <div>
-              <label htmlFor="tip-tax" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="tip-tax" className="block text-sm font-medium text-slate-700 mb-2">
                 Tax included in the bill (optional)
               </label>
               <input
@@ -186,28 +186,28 @@ export default function TipCalculator() {
               {errors.tax ? (
                 <p id="tip-tax-error" className="text-sm text-red-700 mt-1">{errors.tax}</p>
               ) : (
-                <p id="tip-tax-hint" className="text-xs text-gray-500 mt-1">If entered, the tip is calculated on the pre-tax amount.</p>
+                <p id="tip-tax-hint" className="text-xs text-slate-500 mt-1">If entered, the tip is calculated on the pre-tax amount.</p>
               )}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <label htmlFor="tip-round" className="flex items-center gap-2 text-sm font-medium text-gray-700">
+              <label htmlFor="tip-round" className="flex items-center gap-2 text-sm font-medium text-slate-700">
                 <input
                   type="checkbox"
                   id="tip-round"
                   checked={roundUp}
                   onChange={(e) => setRoundUp(e.target.checked)}
-                  className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  className="w-4 h-4 text-blue-600 border-slate-300 rounded focus:ring-blue-500"
                 />
                 Round each share up to a whole amount
               </label>
-              <label htmlFor="tip-currency" className="flex items-center gap-2 text-sm text-gray-700">
+              <label htmlFor="tip-currency" className="flex items-center gap-2 text-sm text-slate-700">
                 Currency
                 <select
                   id="tip-currency"
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
-                  className="px-2 py-1.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  className="px-2 py-1.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                 >
                   {currencies.map((c) => (
                     <option key={c} value={c}>
@@ -222,39 +222,39 @@ export default function TipCalculator() {
           {/* Results */}
           <div className="space-y-4" aria-live="polite">
             {!result ? (
-              <p className="p-4 bg-gray-50 rounded-lg text-gray-600">Fix the highlighted fields to see the tip.</p>
+              <p className="p-4 bg-slate-50 rounded-lg text-slate-600">Fix the highlighted fields to see the tip.</p>
             ) : (
               <>
                 <div className="bg-green-50 p-5 sm:p-6 rounded-lg">
-                  <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                  <h2 className="text-lg font-semibold text-slate-800 mb-4">
                     Per person{peopleCount > 1 ? ` (${peopleCount} people)` : ''}
                   </h2>
                   <dl className="space-y-3">
                     <div className="flex justify-between items-center">
-                      <dt className="text-gray-700">Tip each</dt>
+                      <dt className="text-slate-700">Tip each</dt>
                       <dd className="text-lg font-semibold text-green-700" data-testid="tip-each">{money(result.tipEach)}</dd>
                     </div>
                     <div className="flex justify-between items-center">
-                      <dt className="text-gray-700 font-medium">Total each</dt>
+                      <dt className="text-slate-700 font-medium">Total each</dt>
                       <dd className="text-2xl font-bold text-green-800" data-testid="total-each">{money(result.totalEach)}</dd>
                     </div>
                   </dl>
                 </div>
                 <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-5 sm:p-6 rounded-lg">
-                  <h2 className="text-lg font-semibold text-gray-800 mb-4">Whole bill</h2>
+                  <h2 className="text-lg font-semibold text-slate-800 mb-4">Whole bill</h2>
                   <dl className="space-y-3">
                     <div className="flex justify-between items-center">
-                      <dt className="text-gray-700">Bill</dt>
-                      <dd className="font-semibold text-gray-900">{money(billAmount)}</dd>
+                      <dt className="text-slate-700">Bill</dt>
+                      <dd className="font-semibold text-slate-900">{money(billAmount)}</dd>
                     </div>
                     <div className="flex justify-between items-center">
-                      <dt className="text-gray-700">
+                      <dt className="text-slate-700">
                         Tip ({Number(result.effectivePercent.toFixed(2))}%{taxAmount > 0 ? ' of pre-tax' : ''})
                       </dt>
                       <dd className="font-semibold text-green-700" data-testid="tip-total">{money(result.tip)}</dd>
                     </div>
-                    <div className="flex justify-between items-center border-t border-gray-300 pt-3">
-                      <dt className="text-gray-800 font-medium">Total</dt>
+                    <div className="flex justify-between items-center border-t border-slate-300 pt-3">
+                      <dt className="text-slate-800 font-medium">Total</dt>
                       <dd className="text-2xl font-bold text-blue-700" data-testid="bill-total">{money(result.total)}</dd>
                     </div>
                   </dl>

@@ -74,12 +74,12 @@ function todayLocal(): string {
 }
 
 const inputClass =
-  'w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-3 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500';
+  'w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-3 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500';
 
 function Field({ id, label, children }: { id: string; label: string; children: (id: string) => ReactNode }) {
   return (
     <div className="min-w-0">
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-gray-700">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700">
         {label}
       </label>
       {children(id)}
@@ -117,7 +117,7 @@ function ResultBox({ title, lines, copy }: { title: string; lines: { label: stri
 
 const Message = ({ children, error = false }: { children: ReactNode; error?: boolean }) => (
   <div className="rounded-xl border border-blue-100 bg-blue-50 p-4" aria-live="polite">
-    <p className={error ? 'text-sm font-medium text-red-700' : 'text-sm text-gray-700'} data-testid={error ? 'date-error' : undefined}>
+    <p className={error ? 'text-sm font-medium text-red-700' : 'text-sm text-slate-700'} data-testid={error ? 'date-error' : undefined}>
       {children}
     </p>
   </div>
@@ -225,7 +225,7 @@ export default function DateCalculator() {
 
   const tabClass = (active: boolean) =>
     `rounded-lg px-4 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-      active ? 'bg-blue-600 text-white' : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+      active ? 'bg-blue-700 text-white' : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
     }`;
 
   return (
@@ -248,8 +248,8 @@ export default function DateCalculator() {
               {(fid) => <input id={fid} type="date" value={end} onChange={(e) => setEnd(e.target.value)} className={inputClass} />}
             </Field>
           </div>
-          <label className="inline-flex items-center gap-2 text-sm text-gray-700">
-            <input type="checkbox" checked={includeEnd} onChange={(e) => setIncludeEnd(e.target.checked)} className="h-4 w-4 rounded border-gray-300" />
+          <label className="inline-flex items-center gap-2 text-sm text-slate-700">
+            <input type="checkbox" checked={includeEnd} onChange={(e) => setIncludeEnd(e.target.checked)} className="h-4 w-4 rounded border-slate-300" />
             Include end date (add 1 day)
           </label>
         </div>
@@ -304,7 +304,7 @@ export default function DateCalculator() {
 
       {output}
 
-      <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-600">
+      <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
         Leap years are handled automatically. The end date is not counted unless you tick “Include end date”. Adding months keeps the day of the month
         and moves to the month’s last day when needed (31 January + 1 month = 28 or 29 February). Weekday counts exclude Saturdays and Sundays but not
         public holidays.

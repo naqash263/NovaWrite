@@ -161,7 +161,7 @@ export default function UUIDGenerator() {
   const checked = check.trim() ? inspect(check) : null;
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <div>
           <label htmlFor="uuid-version" className="mb-1.5 block text-sm font-medium text-slate-700">
@@ -199,7 +199,7 @@ export default function UUIDGenerator() {
           )}
         </div>
         <div className="flex items-end">
-          <button type="button" onClick={generate} className={`${btn} w-full bg-blue-600 py-2.5 text-white hover:bg-blue-700`}>
+          <button type="button" onClick={generate} className={`${btn} w-full bg-blue-700 py-2.5 text-white hover:bg-blue-800`}>
             Generate
           </button>
         </div>

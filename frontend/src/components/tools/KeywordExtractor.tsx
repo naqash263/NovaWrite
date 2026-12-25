@@ -138,7 +138,7 @@ export default function KeywordExtractor() {
     <ToolCard>
       <div>
         <div className="mb-2 flex items-center justify-between gap-2">
-          <label htmlFor="keyword-input" className="block text-sm font-medium text-gray-700">
+          <label htmlFor="keyword-input" className="block text-sm font-medium text-slate-700">
             Text to extract keywords from
           </label>
           <button type="button" onClick={handleClear} disabled={!text && keywords.length === 0 && !error} className={secondaryButtonClass}>
@@ -168,7 +168,7 @@ export default function KeywordExtractor() {
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <div>
-          <label htmlFor="max-keywords" className="mb-2 block text-sm font-medium text-gray-700">
+          <label htmlFor="max-keywords" className="mb-2 block text-sm font-medium text-slate-700">
             Maximum keywords: <span data-testid="max-keywords-value">{maxKeywords}</span>
           </label>
           <input
@@ -181,19 +181,19 @@ export default function KeywordExtractor() {
             onChange={(e) => setMaxKeywords(Number(e.target.value))}
             className="w-full accent-blue-600"
           />
-          <div className="mt-1 flex justify-between text-xs text-gray-500" aria-hidden="true">
+          <div className="mt-1 flex justify-between text-xs text-slate-500" aria-hidden="true">
             <span>5</span>
             <span>50</span>
           </div>
         </div>
-        <label className="flex cursor-pointer items-center gap-3 self-center rounded-lg border border-gray-300 p-3 hover:bg-gray-50">
+        <label className="flex cursor-pointer items-center gap-3 self-center rounded-lg border border-slate-300 p-3 hover:bg-slate-50">
           <input
             type="checkbox"
             checked={includeRelated}
             onChange={(e) => setIncludeRelated(e.target.checked)}
             className="h-5 w-5 rounded text-blue-600 focus:ring-blue-500"
           />
-          <span className="text-sm text-gray-700">Include related keywords and synonyms</span>
+          <span className="text-sm text-slate-700">Include related keywords and synonyms</span>
         </label>
       </div>
 
@@ -210,7 +210,7 @@ export default function KeywordExtractor() {
       {rows.length > 0 && (
         <section aria-labelledby="keywords-heading" data-testid="ai-result" className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="keywords-heading" className="text-lg font-semibold text-gray-900">
+            <h2 id="keywords-heading" className="text-lg font-semibold text-slate-900">
               Keywords ({rows.length})
             </h2>
             <div className="flex flex-wrap items-center gap-2">
@@ -226,9 +226,9 @@ export default function KeywordExtractor() {
               </button>
             </div>
           </div>
-          <div className="overflow-x-auto rounded-lg border border-gray-200">
+          <div className="overflow-x-auto rounded-lg border border-slate-200">
             <table className="w-full text-left text-sm">
-              <thead className="bg-gray-50 text-gray-600">
+              <thead className="bg-slate-50 text-slate-600">
                 <tr>
                   <th scope="col" className="px-3 py-2 font-medium">
                     Keyword
@@ -241,18 +241,18 @@ export default function KeywordExtractor() {
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100" data-testid="ai-result-text">
+              <tbody className="divide-y divide-slate-100" data-testid="ai-result-text">
                 {rows.map((r) => (
                   <tr key={r.keyword}>
-                    <td className="break-words px-3 py-2 font-medium text-gray-900">{r.keyword}</td>
-                    <td className="px-3 py-2 text-right tabular-nums text-gray-700">{r.count === 0 ? 'related' : `${r.count}×`}</td>
-                    <td className="px-3 py-2 text-right tabular-nums text-gray-700">{r.count === 0 ? '–' : `${r.density.toFixed(1)}%`}</td>
+                    <td className="break-words px-3 py-2 font-medium text-slate-900">{r.keyword}</td>
+                    <td className="px-3 py-2 text-right tabular-nums text-slate-700">{r.count === 0 ? 'related' : `${r.count}×`}</td>
+                    <td className="px-3 py-2 text-right tabular-nums text-slate-700">{r.count === 0 ? '–' : `${r.density.toFixed(1)}%`}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-slate-500">
             Occurrences and density are counted in your browser (whole-word, case-insensitive). “related” means the AI suggested a term that
             does not appear in your text. Search volumes are not included.
           </p>

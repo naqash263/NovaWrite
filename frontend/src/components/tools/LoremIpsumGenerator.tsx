@@ -110,10 +110,10 @@ export default function LoremIpsumGenerator() {
   };
 
   return (
-    <div className="rounded-lg bg-white p-4 shadow-lg sm:p-6">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div className="space-y-6">
         <fieldset>
-          <legend className="mb-2 text-sm font-medium text-gray-700">Text style</legend>
+          <legend className="mb-2 text-sm font-medium text-slate-700">Text style</legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {(Object.keys(TEXT_TYPES) as TextType[]).map((key) => (
               <button
@@ -122,7 +122,7 @@ export default function LoremIpsumGenerator() {
                 aria-pressed={textType === key}
                 onClick={() => setTextType(key)}
                 className={`rounded-lg border-2 px-3 py-2 transition-colors ${
-                  textType === key ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-200 hover:border-gray-300'
+                  textType === key ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-slate-200 hover:border-slate-300'
                 }`}
               >
                 {TEXT_TYPES[key].name}
@@ -133,14 +133,14 @@ export default function LoremIpsumGenerator() {
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="lorem-unit" className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="lorem-unit" className="mb-2 block text-sm font-medium text-slate-700">
               Generate
             </label>
             <select
               id="lorem-unit"
               value={unit}
               onChange={(e) => setUnit(e.target.value as Unit)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
             >
               {(Object.keys(UNIT_LABELS) as Unit[]).map((u) => (
                 <option key={u} value={u}>
@@ -150,7 +150,7 @@ export default function LoremIpsumGenerator() {
             </select>
           </div>
           <div>
-            <label htmlFor="lorem-count" className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="lorem-count" className="mb-2 block text-sm font-medium text-slate-700">
               How many (1–{LIMITS[unit]})
             </label>
             <input
@@ -160,14 +160,14 @@ export default function LoremIpsumGenerator() {
               max={LIMITS[unit]}
               value={count}
               onChange={(e) => setCount(e.target.valueAsNumber)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
+              className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
             />
             {count > LIMITS[unit] && <p className="mt-1 text-xs text-amber-700">Limited to {LIMITS[unit]}.</p>}
           </div>
         </div>
 
         <div className="flex flex-wrap gap-x-6 gap-y-2">
-          <label className={`flex items-center gap-2 text-sm ${textType === 'lorem' ? 'text-gray-700' : 'text-gray-400'}`}>
+          <label className={`flex items-center gap-2 text-sm ${textType === 'lorem' ? 'text-slate-700' : 'text-slate-400'}`}>
             <input
               type="checkbox"
               checked={startClassic}
@@ -177,7 +177,7 @@ export default function LoremIpsumGenerator() {
             />
             Start with “Lorem ipsum dolor sit amet…”
           </label>
-          <label className="flex items-center gap-2 text-sm text-gray-700">
+          <label className="flex items-center gap-2 text-sm text-slate-700">
             <input type="checkbox" checked={html} onChange={(e) => setHtml(e.target.checked)} className="h-4 w-4 rounded" />
             Wrap in HTML tags ({unit === 'list' ? '<ul><li>' : '<p>'})
           </label>
@@ -186,21 +186,21 @@ export default function LoremIpsumGenerator() {
         <button
           type="button"
           onClick={generate}
-          className="w-full rounded-lg bg-blue-600 px-6 py-3 font-medium text-white transition-colors hover:bg-blue-700"
+          className="w-full rounded-lg bg-blue-700 px-6 py-3 font-medium text-white transition-colors hover:bg-blue-800"
         >
           Generate new text
         </button>
 
         <div>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-            <label htmlFor="lorem-output" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="lorem-output" className="block text-sm font-medium text-slate-700">
               Generated text
             </label>
             <div className="flex gap-2">
-              <button type="button" onClick={copy} className="rounded bg-gray-800 px-3 py-1.5 text-sm text-white hover:bg-gray-900">
+              <button type="button" onClick={copy} className="rounded bg-slate-800 px-3 py-1.5 text-sm text-white hover:bg-slate-900">
                 Copy
               </button>
-              <button type="button" onClick={download} className="rounded border border-gray-300 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50">
+              <button type="button" onClick={download} className="rounded border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50">
                 Download
               </button>
             </div>
@@ -210,9 +210,9 @@ export default function LoremIpsumGenerator() {
             data-testid="lorem-output"
             value={output}
             readOnly
-            className="h-64 w-full resize-y rounded-lg border border-gray-300 p-3 font-mono text-sm"
+            className="h-64 w-full resize-y rounded-lg border border-slate-300 p-3 font-mono text-sm"
           />
-          <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs text-gray-500">
+          <div className="mt-1 flex flex-wrap justify-between gap-2 text-xs text-slate-500">
             <span data-testid="lorem-stats">
               {wordCount.toLocaleString()} words · {output.length.toLocaleString()} characters
             </span>

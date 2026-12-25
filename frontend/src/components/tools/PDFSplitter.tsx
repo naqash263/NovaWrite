@@ -173,21 +173,21 @@ export default function PDFSplitter() {
   ];
 
   return (
-    <div className="max-w-4xl mx-auto p-4 sm:p-6">
-      <div className="bg-white rounded-lg shadow-lg p-4 sm:p-8">
+    <div className="min-w-0">
+      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
         {/* Stats */}
         {pdfFile && (
           <div className="grid grid-cols-3 gap-3 mb-6">
             <div className="bg-blue-50 p-3 rounded-lg min-w-0">
-              <div className="text-sm text-gray-600">File</div>
+              <div className="text-sm text-slate-600">File</div>
               <div className="text-sm font-bold text-blue-600 truncate">{pdfFile.name}</div>
             </div>
             <div className="bg-green-50 p-3 rounded-lg">
-              <div className="text-sm text-gray-600">Pages</div>
+              <div className="text-sm text-slate-600">Pages</div>
               <div className="text-2xl font-bold text-green-600" data-testid="split-page-count">{pageCount}</div>
             </div>
             <div className="bg-purple-50 p-3 rounded-lg">
-              <div className="text-sm text-gray-600">Size</div>
+              <div className="text-sm text-slate-600">Size</div>
               <div className="text-sm font-bold text-purple-600">{formatSize(pdfFile.size)}</div>
             </div>
           </div>
@@ -195,7 +195,7 @@ export default function PDFSplitter() {
 
         {/* File Upload */}
         <div
-          className={`mb-6 rounded-lg border-2 border-dashed p-4 transition-colors ${isDragOver ? 'border-blue-500 bg-blue-50' : 'border-gray-300'}`}
+          className={`mb-6 rounded-lg border-2 border-dashed p-4 transition-colors ${isDragOver ? 'border-blue-500 bg-blue-50' : 'border-slate-300'}`}
           onDragOver={(e) => {
             e.preventDefault();
             setIsDragOver(true);
@@ -207,7 +207,7 @@ export default function PDFSplitter() {
             void loadFile(e.dataTransfer.files?.[0]);
           }}
         >
-          <label htmlFor="pdf-splitter-input" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="pdf-splitter-input" className="block text-sm font-medium text-slate-700 mb-2">
             Select a PDF file (or drop it here)
           </label>
           <input
@@ -216,9 +216,9 @@ export default function PDFSplitter() {
             type="file"
             accept=".pdf,application/pdf"
             onChange={(e) => void loadFile(e.target.files?.[0])}
-            className="w-full min-w-0 p-3 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="w-full min-w-0 p-3 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           />
-          <p className="text-sm text-gray-500 mt-2">Password-protected PDFs are not supported.</p>
+          <p className="text-sm text-slate-500 mt-2">Password-protected PDFs are not supported.</p>
         </div>
 
         {/* Error Message */}
@@ -231,13 +231,13 @@ export default function PDFSplitter() {
         {/* Split Options */}
         {pdfFile && (
           <fieldset className="mb-6">
-            <legend className="block text-sm font-medium text-gray-700 mb-3">Split mode</legend>
+            <legend className="block text-sm font-medium text-slate-700 mb-3">Split mode</legend>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {modes.map((mode) => (
                 <label
                   key={mode.value}
-                  className={`flex items-start p-3 border-2 rounded-lg cursor-pointer hover:bg-gray-50 ${
-                    splitMode === mode.value ? 'border-blue-500 bg-blue-50' : 'border-gray-200'
+                  className={`flex items-start p-3 border-2 rounded-lg cursor-pointer hover:bg-slate-50 ${
+                    splitMode === mode.value ? 'border-blue-500 bg-blue-50' : 'border-slate-200'
                   }`}
                 >
                   <input
@@ -252,8 +252,8 @@ export default function PDFSplitter() {
                     className="mr-3 mt-1"
                   />
                   <span>
-                    <span className="block font-medium text-gray-900">{mode.title}</span>
-                    <span className="block text-sm text-gray-600">{mode.text}</span>
+                    <span className="block font-medium text-slate-900">{mode.title}</span>
+                    <span className="block text-sm text-slate-600">{mode.text}</span>
                   </span>
                 </label>
               ))}
@@ -261,7 +261,7 @@ export default function PDFSplitter() {
 
             {(splitMode === 'extract' || splitMode === 'ranges') && (
               <div className="mt-4">
-                <label htmlFor="pdf-splitter-pages" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="pdf-splitter-pages" className="block text-sm font-medium text-slate-700 mb-2">
                   {splitMode === 'extract' ? 'Pages to extract' : 'Ranges (one PDF per range)'}
                 </label>
                 <input
@@ -275,9 +275,9 @@ export default function PDFSplitter() {
                   }}
                   placeholder={splitMode === 'extract' ? 'e.g. 1-3, 5, 8-' : 'e.g. 1-3, 4-6, 7-'}
                   aria-describedby="pdf-splitter-pages-hint"
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
-                <p id="pdf-splitter-pages-hint" className="text-xs text-gray-500 mt-1">
+                <p id="pdf-splitter-pages-hint" className="text-xs text-slate-500 mt-1">
                   Pages 1–{pageCount}. Separate with commas; use a dash for ranges. “8-” means page 8 to the end.
                 </p>
               </div>
@@ -285,7 +285,7 @@ export default function PDFSplitter() {
 
             {splitMode === 'every' && (
               <div className="mt-4">
-                <label htmlFor="pdf-splitter-every" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="pdf-splitter-every" className="block text-sm font-medium text-slate-700 mb-2">
                   Pages per file
                 </label>
                 <input
@@ -296,7 +296,7 @@ export default function PDFSplitter() {
                   step={1}
                   value={everyN}
                   onChange={(e) => setEveryN(e.target.value)}
-                  className="w-full sm:w-40 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full sm:w-40 p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
             )}
@@ -309,7 +309,7 @@ export default function PDFSplitter() {
             type="button"
             onClick={handleSplit}
             disabled={!pdfFile || isProcessing}
-            className="flex-1 sm:flex-none px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed font-medium transition-colors"
+            className="flex-1 sm:flex-none px-6 py-3 bg-blue-700 text-white rounded-lg hover:bg-blue-800 disabled:bg-slate-400 disabled:cursor-not-allowed font-medium transition-colors"
           >
             {isProcessing ? 'Processing…' : 'Split PDF'}
           </button>
@@ -325,7 +325,7 @@ export default function PDFSplitter() {
           <button
             type="button"
             onClick={handleClear}
-            className="flex-1 sm:flex-none px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 font-medium transition-colors"
+            className="flex-1 sm:flex-none px-6 py-3 bg-slate-600 text-white rounded-lg hover:bg-slate-700 font-medium transition-colors"
           >
             Clear
           </button>
@@ -334,15 +334,15 @@ export default function PDFSplitter() {
         {/* Results */}
         {splitPdfs.length > 0 && (
           <div>
-            <h2 className="block text-sm font-medium text-gray-700 mb-2" role="status">
+            <h2 className="block text-sm font-medium text-slate-700 mb-2" role="status">
               Result: {splitPdfs.length} file{splitPdfs.length !== 1 ? 's' : ''}
             </h2>
-            <ul className="space-y-2 max-h-80 overflow-y-auto border border-gray-200 rounded-lg p-2 sm:p-4" data-testid="split-results">
+            <ul className="space-y-2 max-h-80 overflow-y-auto border border-slate-200 rounded-lg p-2 sm:p-4" data-testid="split-results">
               {splitPdfs.map((pdf) => (
-                <li key={pdf.url} className="flex items-center justify-between gap-2 p-3 bg-gray-50 rounded-lg">
+                <li key={pdf.url} className="flex items-center justify-between gap-2 p-3 bg-slate-50 rounded-lg">
                   <div className="min-w-0">
-                    <p className="font-medium text-gray-900 truncate">{pdf.name}</p>
-                    <p className="text-xs text-gray-500">
+                    <p className="font-medium text-slate-900 truncate">{pdf.name}</p>
+                    <p className="text-xs text-slate-500">
                       {pdf.pages} page{pdf.pages !== 1 ? 's' : ''}
                     </p>
                   </div>
@@ -350,7 +350,7 @@ export default function PDFSplitter() {
                     type="button"
                     onClick={() => handleDownload(pdf.url, pdf.name)}
                     aria-label={`Download ${pdf.name}`}
-                    className="flex-none px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium transition-colors"
+                    className="flex-none px-4 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 text-sm font-medium transition-colors"
                   >
                     Download
                   </button>

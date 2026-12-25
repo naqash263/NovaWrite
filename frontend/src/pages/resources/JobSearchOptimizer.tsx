@@ -94,10 +94,10 @@ function normalizeStrategy(raw: Record<string, unknown>): Strategy {
 const Card = ({ title, items, marker = '•' }: { title: string; items: string[]; marker?: string }) =>
   items.length ? (
     <div className="rounded-lg border bg-white p-4 sm:p-6">
-      <h3 className="mb-3 text-lg font-semibold text-gray-900">{title}</h3>
+      <h3 className="mb-3 text-lg font-semibold text-slate-900">{title}</h3>
       <ul className="space-y-2">
         {items.map((item) => (
-          <li key={item} className="flex items-start gap-2 text-sm text-gray-700">
+          <li key={item} className="flex items-start gap-2 text-sm text-slate-700">
             <span className="mt-0.5 text-blue-600" aria-hidden="true">
               {marker}
             </span>
@@ -221,7 +221,7 @@ const JobSearchOptimizer: React.FC = () => {
   const navButtons = (back: number | null, onNext: () => void, nextLabel: string, disabled = false) => (
     <div className="flex flex-col gap-3 sm:flex-row">
       {back !== null && (
-        <button type="button" onClick={() => goTo(back)} className="flex-1 rounded-md bg-gray-600 px-6 py-3 font-medium text-white hover:bg-gray-700">
+        <button type="button" onClick={() => goTo(back)} className="flex-1 rounded-md bg-slate-600 px-6 py-3 font-medium text-white hover:bg-slate-700">
           Back
         </button>
       )}
@@ -229,7 +229,7 @@ const JobSearchOptimizer: React.FC = () => {
         type="button"
         onClick={onNext}
         disabled={disabled}
-        className="flex-1 rounded-md bg-blue-600 px-6 py-3 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex-1 rounded-md bg-blue-700 px-6 py-3 font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {nextLabel}
       </button>
@@ -238,8 +238,8 @@ const JobSearchOptimizer: React.FC = () => {
 
   const heading = (title: string, text: string) => (
     <div className="text-center">
-      <h2 className="mb-2 text-2xl font-bold text-gray-900">{title}</h2>
-      <p className="text-gray-600">{text}</p>
+      <h2 className="mb-2 text-2xl font-bold text-slate-900">{title}</h2>
+      <p className="text-slate-600">{text}</p>
     </div>
   );
 
@@ -247,7 +247,7 @@ const JobSearchOptimizer: React.FC = () => {
     <div className="space-y-6">
       {heading('Your Job Search Strategy', `A focused plan for ${data.jobTitle} roles in ${data.location}.`)}
 
-      <div role="tablist" aria-label="Strategy sections" className="flex flex-wrap gap-2 border-b border-gray-200">
+      <div role="tablist" aria-label="Strategy sections" className="flex flex-wrap gap-2 border-b border-slate-200">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -257,7 +257,7 @@ const JobSearchOptimizer: React.FC = () => {
             aria-selected={tab === t.id}
             aria-controls={`js-panel-${t.id}`}
             onClick={() => setTab(t.id)}
-            className={`-mb-px border-b-2 px-4 py-2 font-medium ${tab === t.id ? 'border-blue-600 text-blue-700' : 'border-transparent text-gray-600 hover:text-gray-900'}`}
+            className={`-mb-px border-b-2 px-4 py-2 font-medium ${tab === t.id ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-600 hover:text-slate-900'}`}
           >
             {t.label}
           </button>
@@ -268,10 +268,10 @@ const JobSearchOptimizer: React.FC = () => {
         {tab === 'jobs' && (
           <>
             <div className="rounded-lg bg-blue-50 p-4 sm:p-6">
-              <h3 className="mb-4 text-lg font-semibold text-gray-900">Search strategy</h3>
+              <h3 className="mb-4 text-lg font-semibold text-slate-900">Search strategy</h3>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <h4 className="mb-2 font-medium text-gray-900">Keywords to search</h4>
+                  <h4 className="mb-2 font-medium text-slate-900">Keywords to search</h4>
                   <ul className="flex flex-wrap gap-2" data-testid="search-keywords">
                     {s.keywords.map((k) => (
                       <li key={k} className="rounded bg-blue-100 px-2 py-1 text-sm text-blue-800">
@@ -281,8 +281,8 @@ const JobSearchOptimizer: React.FC = () => {
                   </ul>
                 </div>
                 <div>
-                  <h4 className="mb-2 font-medium text-gray-900">Job boards</h4>
-                  <ul className="list-disc space-y-1 pl-5 text-sm text-gray-700">
+                  <h4 className="mb-2 font-medium text-slate-900">Job boards</h4>
+                  <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
                     {s.platforms.map((p) => (
                       <li key={p}>{p}</li>
                     ))}
@@ -290,36 +290,36 @@ const JobSearchOptimizer: React.FC = () => {
                 </div>
                 {s.timing && (
                   <div>
-                    <h4 className="mb-1 font-medium text-gray-900">When to apply</h4>
-                    <p className="text-sm text-gray-700">{s.timing}</p>
+                    <h4 className="mb-1 font-medium text-slate-900">When to apply</h4>
+                    <p className="text-sm text-slate-700">{s.timing}</p>
                   </div>
                 )}
                 {s.frequency && (
                   <div>
-                    <h4 className="mb-1 font-medium text-gray-900">Application pace</h4>
-                    <p className="text-sm text-gray-700">{s.frequency}</p>
+                    <h4 className="mb-1 font-medium text-slate-900">Application pace</h4>
+                    <p className="text-sm text-slate-700">{s.frequency}</p>
                   </div>
                 )}
               </div>
             </div>
 
             <div>
-              <h3 className="mb-1 text-lg font-semibold text-gray-900">Example roles to search for</h3>
-              <p className="mb-4 text-sm text-gray-600">These are AI-generated examples, not live vacancies. Use the keywords above on job boards to find open roles.</p>
+              <h3 className="mb-1 text-lg font-semibold text-slate-900">Example roles to search for</h3>
+              <p className="mb-4 text-sm text-slate-600">These are AI-generated examples, not live vacancies. Use the keywords above on job boards to find open roles.</p>
               {s.jobs.length ? (
                 <ul className="space-y-4">
                   {s.jobs.map((job, i) => (
                     <li key={i} className="rounded-lg border bg-white p-4 sm:p-6">
-                      <h4 className="text-lg font-semibold text-gray-900">{job.title}</h4>
-                      <p className="mb-2 text-gray-600">{[job.company, job.location].filter(Boolean).join(' • ')}</p>
-                      {job.description && <p className="mb-2 text-gray-700">{job.description}</p>}
+                      <h4 className="text-lg font-semibold text-slate-900">{job.title}</h4>
+                      <p className="mb-2 text-slate-600">{[job.company, job.location].filter(Boolean).join(' • ')}</p>
+                      {job.description && <p className="mb-2 text-slate-700">{job.description}</p>}
                       <p className="mb-2 flex flex-wrap gap-3 text-sm">
                         {job.salary && <span className="font-semibold text-green-700">{job.salary}</span>}
-                        {job.match && <span className="rounded-full bg-gray-100 px-2 py-0.5 text-gray-800">{job.match} match</span>}
+                        {job.match && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-800">{job.match} match</span>}
                       </p>
-                      {job.whyMatch && <p className="text-sm text-gray-600">{job.whyMatch}</p>}
+                      {job.whyMatch && <p className="text-sm text-slate-600">{job.whyMatch}</p>}
                       {job.applicationTips.length > 0 && (
-                        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-600">
+                        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-600">
                           {job.applicationTips.map((t) => (
                             <li key={t}>{t}</li>
                           ))}
@@ -329,7 +329,7 @@ const JobSearchOptimizer: React.FC = () => {
                   ))}
                 </ul>
               ) : (
-                <p className="italic text-gray-500">No example roles were returned.</p>
+                <p className="italic text-slate-500">No example roles were returned.</p>
               )}
             </div>
           </>
@@ -353,12 +353,12 @@ const JobSearchOptimizer: React.FC = () => {
             </div>
             {s.salaryTips.length > 0 && (
               <div className="rounded-lg bg-green-50 p-4 sm:p-6">
-                <h3 className="mb-3 text-lg font-semibold text-gray-900">Salary negotiation tips</h3>
+                <h3 className="mb-3 text-lg font-semibold text-slate-900">Salary negotiation tips</h3>
                 <dl className="grid gap-4 md:grid-cols-2">
                   {s.salaryTips.map((t) => (
                     <div key={t.label}>
-                      <dt className="font-medium text-gray-900">{t.label}</dt>
-                      <dd className="text-sm text-gray-700">{t.text}</dd>
+                      <dt className="font-medium text-slate-900">{t.label}</dt>
+                      <dd className="text-sm text-slate-700">{t.text}</dd>
                     </div>
                   ))}
                 </dl>
@@ -528,9 +528,9 @@ const JobSearchOptimizer: React.FC = () => {
 
   return (
     <CareerToolLayout slug="job-search-optimizer">
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-5xl">
         <StepIndicator steps={STEPS} current={currentStep} />
-        <div className="rounded-lg bg-white p-4 shadow-lg sm:p-6 lg:p-8">{renderStepContent()}</div>
+        <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">{renderStepContent()}</div>
       </div>
     </CareerToolLayout>
   );

@@ -10,7 +10,8 @@ import NotFound from '../NotFound';
 import AdPlacement from '../../components/AdPlacement';
 import ApiKeyBanner from '../../components/ApiKeyBanner';
 import ApiKeyManager from '../../components/ApiKeyManager';
-import { Breadcrumbs, CheckList, FaqList } from '../../components/site/ui';
+import { CheckList, FaqList } from '../../components/site/ui';
+import { HowToSteps, RelatedTools, ToolHeading, ToolHero, ToolNote } from '../../components/site/ToolParts';
 import { ErrorBoundary } from '../../components/ErrorBoundary';
 import ToolServiceCta from '../../components/site/ToolServiceCta';
 import { trackEvent } from '../../utils/analytics';
@@ -24,6 +25,9 @@ const processingCopy: Record<ToolContent['processing'], { label: string; text: s
   },
   ai: { label: 'AI-powered', text: 'Your text is sent to an AI model to generate the result. It is not stored or used for training by this site.' },
 };
+
+/** The converters come without a card of their own; the other tools bring one or more. */
+const toolCard: Partial<Record<ToolHub, string>> = { 'conversion-tools': 'min-w-0 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8' };
 
 export default function ToolPage({ hub }: { hub: ToolHub }) {
   const { slug } = useParams();
@@ -73,38 +77,21 @@ function ToolPageContent({ tool }: { tool: ToolContent }) {
   });
 
   return (
-    <div className="bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto w-full max-w-[1280px] px-5 pb-6 pt-6 sm:px-6 lg:px-8">
-          <Breadcrumbs
-            tone="light"
-            items={[
-              { name: 'Home', path: '/' },
-              { name: 'Resources', path: '/resources' },
-              { name: hub.name, path: `/resources/${tool.hub}` },
-              { name: tool.name },
-            ]}
-          />
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-3xl" aria-hidden="true">
-              {tool.icon}
-            </span>
-            <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">{tool.name}</h1>
-            <span
-              className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800 ring-1 ring-emerald-200"
-              data-testid="processing-badge"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
-              Free · No signup · {processing.label}
-            </span>
-          </div>
-          <p className="mt-3 max-w-3xl text-lg leading-relaxed text-slate-600" data-testid="tool-answer">
-            {tool.answer || tool.summary}
-          </p>
-        </div>
-      </header>
+    <div className="bg-blue-50/60 text-slate-900">
+      <ToolHero
+        icon={tool.icon}
+        title={tool.name}
+        answer={tool.answer || tool.summary}
+        badges={['Free', 'No signup', processing.label]}
+        breadcrumbs={[
+          { name: 'Home', path: '/' },
+          { name: 'Resources', path: '/resources' },
+          { name: hub.name, path: `/resources/${tool.hub}` },
+          { name: tool.name },
+        ]}
+      />
 
-      <div className="mx-auto grid w-full max-w-[1280px] gap-6 px-5 py-6 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:px-8">
+      <div className="mx-auto -mt-14 grid w-full max-w-[1280px] gap-6 px-3 pb-16 sm:px-6 sm:pb-24 lg:grid-cols-[250px_minmax(0,1fr)] lg:px-8">
         <aside className="order-2 lg:order-1">
           <ToolSidebar hub={tool.hub} />
         </aside>
@@ -113,11 +100,12 @@ function ToolPageContent({ tool }: { tool: ToolContent }) {
           {tool.processing === 'ai' && (
             <div className="mb-4 space-y-4">
               <ApiKeyBanner />
-              <ApiKeyManager />
+              <div className="rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200">
+                <ApiKeyManager />
+              </div>
             </div>
           )}
-          <AdPlacement position="content-top" className="mb-6" />
-          <section aria-label={`${tool.name} tool`} data-testid="tool-root" className="min-w-0" onClickCapture={trackFirstUse}>
+          <section aria-label={`${tool.name} tool`} data-testid="tool-root" className={toolCard[tool.hub] ?? 'min-w-0'} onClickCapture={trackFirstUse}>
             <ErrorBoundary
               fallback={
                 <div role="alert" data-testid="tool-error" className="rounded-2xl border border-red-200 bg-red-50 p-6 text-red-900">
@@ -138,39 +126,18 @@ function ToolPageContent({ tool }: { tool: ToolContent }) {
               </Suspense>
             </ErrorBoundary>
           </section>
-          <ToolServiceCta category={tool.category} toolSlug={tool.slug} toolName={tool.name} />
-          {/* Kept well clear of the tool's own buttons (accidental-click policy). */}
-          <AdPlacement position="content-bottom" className="mt-10" />
+          {/* Below the tool, and well clear of its own buttons (accidental-click policy) */}
+          <AdPlacement position="content-top" className="mt-10" />
 
-          <div className="mt-8 space-y-6">
-            {tool.howTo.length > 0 && (
-              <section aria-labelledby="how-to-heading" className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-                <h2 id="how-to-heading" className="text-2xl font-semibold tracking-tight">
-                  How to use the {tool.name}
-                </h2>
-                <ol className="mt-5 space-y-3">
-                  {tool.howTo.map((step, i) => (
-                    <li key={step} id={`how-to-step-${i + 1}`} className="flex gap-4">
-                      <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-blue-50 font-mono text-xs font-semibold text-blue-800 ring-1 ring-blue-100">
-                        {i + 1}
-                      </span>
-                      <span className="pt-0.5 leading-relaxed text-slate-700">{step}</span>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            )}
+          <div className="mt-12 space-y-14 px-2 sm:px-0">
+            {tool.howTo.length > 0 && <HowToSteps name={tool.name} steps={tool.howTo} />}
+
+            <ToolServiceCta category={tool.category} toolSlug={tool.slug} toolName={tool.name} />
 
             {(tool.features.length > 0 || tool.comparison.advantages.length > 0) && (
-              <section aria-labelledby="features-heading" className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-                <h2 id="features-heading" className="text-2xl font-semibold tracking-tight">
-                  Features
-                </h2>
-                {tool.features.length > 0 && (
-                  <div className="mt-5">
-                    <CheckList items={tool.features} />
-                  </div>
-                )}
+              <section aria-labelledby="features-heading" className="rounded-2xl bg-white p-6 ring-1 ring-slate-200 sm:p-8">
+                <ToolHeading id="features-heading">Features</ToolHeading>
+                {tool.features.length > 0 && <CheckList items={tool.features} />}
                 {tool.comparison.advantages.length > 0 && (
                   <>
                     <h3 className="mt-8 text-lg font-semibold">Why use this {tool.name.toLowerCase()}</h3>
@@ -188,55 +155,26 @@ function ToolPageContent({ tool }: { tool: ToolContent }) {
 
             {tool.faqs.length > 0 && (
               <section aria-labelledby="faq-heading">
-                <h2 id="faq-heading" className="mb-4 text-2xl font-semibold tracking-tight">
-                  {tool.name} FAQ
-                </h2>
+                <ToolHeading id="faq-heading">{tool.name} FAQ</ToolHeading>
                 <FaqList faqs={tool.faqs} />
               </section>
             )}
 
-            {related.length > 0 && (
-              <section aria-labelledby="related-heading">
-                <h2 id="related-heading" className="mb-4 text-2xl font-semibold tracking-tight">
-                  Related tools
-                </h2>
-                <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                  {related.map((r) => (
-                    <li key={r.slug}>
-                      <Link
-                        to={toolPath(r)}
-                        className="flex h-full gap-3 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-blue-300 hover:shadow-sm"
-                      >
-                        <span className="text-xl" aria-hidden="true">
-                          {r.icon}
-                        </span>
-                        <span>
-                          <span className="block font-semibold text-slate-900">{r.name}</span>
-                          <span className="mt-0.5 block text-sm text-slate-600">{r.summary}</span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
+            {related.length > 0 && <RelatedTools title="Related tools" tools={related.map((r) => ({ to: toolPath(r), icon: r.icon, name: r.name, summary: r.summary }))} />}
 
-            <footer className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600" data-testid="tool-meta">
-              <p>
-                <strong className="text-slate-900">Privacy:</strong> {processing.text}
-              </p>
-              <p className="mt-2">
-                Built and reviewed by{' '}
-                <Link to="/about" className="font-medium text-blue-700 hover:text-blue-800">
-                  {profile.name}
-                </Link>
-                , {profile.title}. Last reviewed{' '}
-                <time dateTime={tool.reviewed}>
-                  {reviewed.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
-                </time>
-                .
-              </p>
-            </footer>
+            <AdPlacement position="content-bottom" />
+
+            <ToolNote privacy={processing.text}>
+              Built and reviewed by{' '}
+              <Link to="/about" className="font-medium text-blue-700 hover:text-blue-800">
+                {profile.name}
+              </Link>
+              , {profile.title}. Last reviewed{' '}
+              <time dateTime={tool.reviewed}>
+                {reviewed.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
+              </time>
+              .
+            </ToolNote>
           </div>
         </div>
       </div>

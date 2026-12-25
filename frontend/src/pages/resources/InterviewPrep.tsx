@@ -106,7 +106,7 @@ const BulletList = ({ items, marker = '✓', markerClass = 'text-green-600' }: {
         <span className={`mt-0.5 ${markerClass}`} aria-hidden="true">
           {marker}
         </span>
-        <span className="text-gray-700">{item}</span>
+        <span className="text-slate-700">{item}</span>
       </li>
     ))}
   </ul>
@@ -177,14 +177,14 @@ const InterviewPrep: React.FC = () => {
 
   const navButtons = (back: () => void, next: () => void, nextLabel: string, disabled = false, backLabel = 'Back') => (
     <div className="flex flex-col gap-3 sm:flex-row">
-      <button type="button" onClick={back} className="flex-1 rounded-md bg-gray-600 px-6 py-3 font-medium text-white hover:bg-gray-700">
+      <button type="button" onClick={back} className="flex-1 rounded-md bg-slate-600 px-6 py-3 font-medium text-white hover:bg-slate-700">
         {backLabel}
       </button>
       <button
         type="button"
         onClick={next}
         disabled={disabled}
-        className="flex-1 rounded-md bg-blue-600 px-6 py-3 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex-1 rounded-md bg-blue-700 px-6 py-3 font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {nextLabel}
       </button>
@@ -203,8 +203,8 @@ const InterviewPrep: React.FC = () => {
         return (
           <div className="space-y-6">
             <div className="text-center">
-              <h2 className="mb-2 text-2xl font-bold text-gray-900">Job Details</h2>
-              <p className="text-gray-600">Tell us about the position you're interviewing for.</p>
+              <h2 className="mb-2 text-2xl font-bold text-slate-900">Job Details</h2>
+              <p className="text-slate-600">Tell us about the position you're interviewing for.</p>
             </div>
             <div className="space-y-4">
               <div>
@@ -237,7 +237,7 @@ const InterviewPrep: React.FC = () => {
               </div>
             </div>
             {errorBox}
-            <button type="button" onClick={continueFromJob} className="w-full rounded-md bg-blue-600 px-6 py-3 font-medium text-white hover:bg-blue-700">
+            <button type="button" onClick={continueFromJob} className="w-full rounded-md bg-blue-700 px-6 py-3 font-medium text-white hover:bg-blue-800">
               Continue
             </button>
           </div>
@@ -247,8 +247,8 @@ const InterviewPrep: React.FC = () => {
         return (
           <div className="space-y-6">
             <div className="text-center">
-              <h2 className="mb-2 text-2xl font-bold text-gray-900">Interview Type</h2>
-              <p className="text-gray-600">What type of interview are you preparing for?</p>
+              <h2 className="mb-2 text-2xl font-bold text-slate-900">Interview Type</h2>
+              <p className="text-slate-600">What type of interview are you preparing for?</p>
             </div>
             <div className="grid gap-4 md:grid-cols-2" role="radiogroup" aria-label="Interview type">
               {INTERVIEW_TYPES.map((type) => (
@@ -259,7 +259,7 @@ const InterviewPrep: React.FC = () => {
                   key={type.value}
                   onClick={() => setData({ ...data, interviewType: type.value })}
                   className={`rounded-lg border-2 p-4 text-left transition-colors ${
-                    data.interviewType === type.value ? 'border-blue-500 bg-blue-50' : 'border-gray-200 hover:border-gray-300'
+                    data.interviewType === type.value ? 'border-blue-500 bg-blue-50' : 'border-slate-200 hover:border-slate-300'
                   }`}
                 >
                   <span className="flex items-center gap-3">
@@ -279,8 +279,8 @@ const InterviewPrep: React.FC = () => {
         return (
           <div className="space-y-6">
             <div className="text-center">
-              <h2 className="mb-2 text-2xl font-bold text-gray-900">Skills &amp; Experience</h2>
-              <p className="text-gray-600">Highlight the skills the interviewer is likely to probe.</p>
+              <h2 className="mb-2 text-2xl font-bold text-slate-900">Skills &amp; Experience</h2>
+              <p className="text-slate-600">Highlight the skills the interviewer is likely to probe.</p>
             </div>
             <div className="space-y-4">
               <div>
@@ -317,8 +317,8 @@ const InterviewPrep: React.FC = () => {
         return (
           <div className="space-y-8">
             <div className="text-center">
-              <h2 className="mb-2 text-2xl font-bold text-gray-900">Practice Questions</h2>
-              <p className="text-gray-600">
+              <h2 className="mb-2 text-2xl font-bold text-slate-900">Practice Questions</h2>
+              <p className="text-slate-600">
                 Personalised questions for {data.jobTitle} at {data.company}. Answer out loud before opening the sample.
               </p>
             </div>
@@ -328,10 +328,10 @@ const InterviewPrep: React.FC = () => {
                   <li key={index} className="rounded-lg border bg-white p-4 sm:p-6">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div>
-                        <h3 className="mb-2 font-semibold text-gray-900">{q.question}</h3>
+                        <h3 className="mb-2 font-semibold text-slate-900">{q.question}</h3>
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="rounded-full bg-blue-100 px-2 py-1 text-xs font-medium text-blue-800">{q.category}</span>
-                          {q.difficulty && <span className="rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-800">{q.difficulty}</span>}
+                          {q.difficulty && <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-medium text-slate-800">{q.difficulty}</span>}
                         </div>
                       </div>
                       {(q.tips || q.sampleAnswer) && (
@@ -349,14 +349,14 @@ const InterviewPrep: React.FC = () => {
                     {openQuestion === index && (
                       <div id={`ip-answer-${index}`} className="mt-4 space-y-3 border-t pt-4">
                         {q.tips && (
-                          <p className="text-sm text-gray-700">
+                          <p className="text-sm text-slate-700">
                             <strong>Tip:</strong> {q.tips}
                           </p>
                         )}
                         {q.sampleAnswer && (
-                          <div className="rounded-lg bg-gray-50 p-4">
-                            <p className="mb-1 text-sm font-semibold text-gray-900">Sample answer</p>
-                            <p className="italic text-gray-700">{q.sampleAnswer}</p>
+                          <div className="rounded-lg bg-slate-50 p-4">
+                            <p className="mb-1 text-sm font-semibold text-slate-900">Sample answer</p>
+                            <p className="italic text-slate-700">{q.sampleAnswer}</p>
                           </div>
                         )}
                       </div>
@@ -365,7 +365,7 @@ const InterviewPrep: React.FC = () => {
                 ))}
               </ol>
             ) : (
-              <p className="italic text-gray-500">No practice questions were returned. Try generating the plan again.</p>
+              <p className="italic text-slate-500">No practice questions were returned. Try generating the plan again.</p>
             )}
             {navButtons(() => goTo(2), () => goTo(4), 'Learn STAR Method', false, 'Edit Details')}
           </div>
@@ -375,35 +375,35 @@ const InterviewPrep: React.FC = () => {
         return (
           <div className="space-y-8">
             <div className="text-center">
-              <h2 className="mb-2 text-2xl font-bold text-gray-900">STAR Method</h2>
-              <p className="text-gray-600">Structure behavioural answers so they are specific and easy to follow.</p>
+              <h2 className="mb-2 text-2xl font-bold text-slate-900">STAR Method</h2>
+              <p className="text-slate-600">Structure behavioural answers so they are specific and easy to follow.</p>
             </div>
             <div className="grid gap-4 md:grid-cols-2">
               {(prepPlan?.star ?? STAR_DEFAULTS).map((s) => (
                 <div key={s.key} className="rounded-lg border bg-white p-4 sm:p-6">
-                  <h3 className="mb-2 text-lg font-semibold text-gray-900">{s.key}</h3>
-                  <p className="text-gray-600">{s.text}</p>
+                  <h3 className="mb-2 text-lg font-semibold text-slate-900">{s.key}</h3>
+                  <p className="text-slate-600">{s.text}</p>
                 </div>
               ))}
             </div>
             <div className="rounded-lg bg-blue-50 p-4 sm:p-6">
-              <h3 className="mb-4 text-lg font-semibold text-gray-900">Example STAR answer</h3>
+              <h3 className="mb-4 text-lg font-semibold text-slate-900">Example STAR answer</h3>
               <dl className="space-y-3">
                 <div>
                   <dt className="font-semibold text-blue-800">Situation</dt>
-                  <dd className="text-gray-700">In my previous role our team was dealing with a critical bug that was affecting the production system.</dd>
+                  <dd className="text-slate-700">In my previous role our team was dealing with a critical bug that was affecting the production system.</dd>
                 </div>
                 <div>
                   <dt className="font-semibold text-blue-800">Task</dt>
-                  <dd className="text-gray-700">I was responsible for leading the debugging effort and restoring the service within 24 hours.</dd>
+                  <dd className="text-slate-700">I was responsible for leading the debugging effort and restoring the service within 24 hours.</dd>
                 </div>
                 <div>
                   <dt className="font-semibold text-blue-800">Action</dt>
-                  <dd className="text-gray-700">I organised the team, analysed the logs, identified the root cause and shipped a tested fix.</dd>
+                  <dd className="text-slate-700">I organised the team, analysed the logs, identified the root cause and shipped a tested fix.</dd>
                 </div>
                 <div>
                   <dt className="font-semibold text-blue-800">Result</dt>
-                  <dd className="text-gray-700">We restored the service in 18 hours and added monitoring so the issue could not recur unnoticed.</dd>
+                  <dd className="text-slate-700">We restored the service in 18 hours and added monitoring so the issue could not recur unnoticed.</dd>
                 </div>
               </dl>
             </div>
@@ -415,27 +415,27 @@ const InterviewPrep: React.FC = () => {
         return (
           <div className="space-y-8">
             <div className="text-center">
-              <h2 className="mb-2 text-2xl font-bold text-gray-900">Company Research</h2>
-              <p className="text-gray-600">AI-generated starting points for {data.company}. Verify facts on the company's own website and recent news.</p>
+              <h2 className="mb-2 text-2xl font-bold text-slate-900">Company Research</h2>
+              <p className="text-slate-600">AI-generated starting points for {data.company}. Verify facts on the company's own website and recent news.</p>
             </div>
             {prepPlan && (
               <div className="space-y-6">
                 {(prepPlan.keyPoints.length > 0 || prepPlan.culture || prepPlan.recentNews || prepPlan.values.length > 0) && (
                   <div className="rounded-lg border bg-white p-4 sm:p-6">
-                    <h3 className="mb-3 text-lg font-semibold text-gray-900">About the company</h3>
+                    <h3 className="mb-3 text-lg font-semibold text-slate-900">About the company</h3>
                     {prepPlan.keyPoints.length > 0 && <BulletList items={prepPlan.keyPoints} marker="•" markerClass="text-blue-600" />}
                     {prepPlan.culture && (
-                      <p className="mt-3 text-gray-700">
+                      <p className="mt-3 text-slate-700">
                         <strong>Culture:</strong> {prepPlan.culture}
                       </p>
                     )}
                     {prepPlan.values.length > 0 && (
-                      <p className="mt-3 text-gray-700">
+                      <p className="mt-3 text-slate-700">
                         <strong>Values:</strong> {prepPlan.values.join(', ')}
                       </p>
                     )}
                     {prepPlan.recentNews && (
-                      <p className="mt-3 text-gray-700">
+                      <p className="mt-3 text-slate-700">
                         <strong>Recent news:</strong> {prepPlan.recentNews}
                       </p>
                     )}
@@ -443,13 +443,13 @@ const InterviewPrep: React.FC = () => {
                 )}
                 {prepPlan.technicalPrep.length > 0 && (
                   <div className="rounded-lg border bg-white p-4 sm:p-6">
-                    <h3 className="mb-3 text-lg font-semibold text-gray-900">Technical topics to revise</h3>
+                    <h3 className="mb-3 text-lg font-semibold text-slate-900">Technical topics to revise</h3>
                     <ul className="space-y-3">
                       {prepPlan.technicalPrep.map((t) => (
                         <li key={t.topic}>
-                          <span className="font-medium text-gray-900">{t.topic}</span>
-                          {t.importance && <span className="ml-2 text-sm text-gray-500">({t.importance} importance)</span>}
-                          {t.resources.length > 0 && <p className="text-sm text-gray-600">Resources: {t.resources.join(', ')}</p>}
+                          <span className="font-medium text-slate-900">{t.topic}</span>
+                          {t.importance && <span className="ml-2 text-sm text-slate-500">({t.importance} importance)</span>}
+                          {t.resources.length > 0 && <p className="text-sm text-slate-600">Resources: {t.resources.join(', ')}</p>}
                         </li>
                       ))}
                     </ul>
@@ -458,19 +458,19 @@ const InterviewPrep: React.FC = () => {
                 <div className="grid gap-6 md:grid-cols-2">
                   {prepPlan.questionsToAsk.length > 0 && (
                     <div className="rounded-lg bg-blue-50 p-4 sm:p-6">
-                      <h3 className="mb-3 text-lg font-semibold text-gray-900">Questions to ask the interviewer</h3>
+                      <h3 className="mb-3 text-lg font-semibold text-slate-900">Questions to ask the interviewer</h3>
                       <BulletList items={prepPlan.questionsToAsk} marker="?" markerClass="text-blue-700" />
                     </div>
                   )}
                   {(prepPlan.confidenceTips.length > 0 || prepPlan.interviewTips.length > 0) && (
                     <div className="rounded-lg bg-green-50 p-4 sm:p-6">
-                      <h3 className="mb-3 text-lg font-semibold text-gray-900">Interview tips</h3>
+                      <h3 className="mb-3 text-lg font-semibold text-slate-900">Interview tips</h3>
                       <BulletList items={[...prepPlan.interviewTips, ...prepPlan.confidenceTips]} />
                     </div>
                   )}
                   {prepPlan.commonMistakes.length > 0 && (
                     <div className="rounded-lg bg-red-50 p-4 sm:p-6">
-                      <h3 className="mb-3 text-lg font-semibold text-gray-900">Common mistakes to avoid</h3>
+                      <h3 className="mb-3 text-lg font-semibold text-slate-900">Common mistakes to avoid</h3>
                       <BulletList items={prepPlan.commonMistakes} marker="✗" markerClass="text-red-600" />
                     </div>
                   )}
@@ -502,9 +502,9 @@ const InterviewPrep: React.FC = () => {
 
   return (
     <CareerToolLayout slug="interview-prep">
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-5xl">
         <StepIndicator steps={STEPS} current={currentStep} />
-        <div className="rounded-lg bg-white p-4 shadow-lg sm:p-6 lg:p-8">{renderStepContent()}</div>
+        <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">{renderStepContent()}</div>
       </div>
     </CareerToolLayout>
   );

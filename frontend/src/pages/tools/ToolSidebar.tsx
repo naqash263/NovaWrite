@@ -11,7 +11,7 @@ export default function ToolSidebar({ hub }: { hub: ToolHub }) {
   const visible = q ? tools.filter((t) => `${t.name} ${t.summary} ${t.keywords.join(' ')}`.toLowerCase().includes(q)) : tools;
 
   return (
-    <nav aria-label={`${info.name} navigation`} className="rounded-2xl border border-slate-200 bg-white p-4 lg:sticky lg:top-24">
+    <nav aria-label={`${info.name} navigation`} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 lg:sticky lg:top-24">
       <label htmlFor={`tool-filter-${hub}`} className="sr-only">
         Filter {info.name.toLowerCase()}
       </label>
@@ -29,7 +29,7 @@ export default function ToolSidebar({ hub }: { hub: ToolHub }) {
           if (!items.length) return null;
           return (
             <div key={category}>
-              <p className="mb-1 px-2 text-base font-semibold text-slate-500">{categoryLabels[category]}</p>
+              <p className="mb-1 px-2 text-base font-display font-semibold text-slate-900">{categoryLabels[category]}</p>
               <ul>
                 {items.map((tool) => (
                   <li key={tool.slug}>
@@ -37,7 +37,7 @@ export default function ToolSidebar({ hub }: { hub: ToolHub }) {
                       to={toolPath(tool)}
                       className={({ isActive }) =>
                         `flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition-colors ${
-                          isActive ? 'bg-blue-50 font-semibold text-blue-800' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-950'
+                          isActive ? 'bg-blue-700 font-semibold text-white' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-950'
                         }`
                       }
                     >

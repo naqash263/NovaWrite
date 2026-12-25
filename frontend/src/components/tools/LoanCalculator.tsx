@@ -55,11 +55,11 @@ function NumberField({ id, label, value, onChange, error, prefix, suffix, step, 
   const describedBy = [error ? `${id}-error` : '', hint ? `${id}-hint` : ''].filter(Boolean).join(' ') || undefined;
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-2">
+      <label htmlFor={id} className="block text-sm font-medium text-slate-700 mb-2">
         {label}
       </label>
       <div className="relative">
-        {prefix && <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm" aria-hidden="true">{prefix}</span>}
+        {prefix && <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-sm" aria-hidden="true">{prefix}</span>}
         <input
           id={id}
           type="number"
@@ -71,13 +71,13 @@ function NumberField({ id, label, value, onChange, error, prefix, suffix, step, 
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy}
           className={`w-full ${prefix ? 'pl-12' : 'pl-4'} ${suffix ? 'pr-10' : 'pr-4'} py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
-            error ? 'border-red-400' : 'border-gray-300'
+            error ? 'border-red-400' : 'border-slate-300'
           }`}
         />
-        {suffix && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500" aria-hidden="true">{suffix}</span>}
+        {suffix && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true">{suffix}</span>}
       </div>
       {hint && !error && (
-        <p id={`${id}-hint`} className="text-xs text-gray-500 mt-1">
+        <p id={`${id}-hint`} className="text-xs text-slate-500 mt-1">
           {hint}
         </p>
       )}
@@ -189,8 +189,8 @@ export default function LoanCalculator() {
   const symbol = new Intl.NumberFormat('en-US', { style: 'currency', currency }).formatToParts(0).find((p) => p.type === 'currency')?.value ?? '';
 
   return (
-    <div className="max-w-6xl mx-auto p-4 sm:p-6">
-      <div className="bg-white rounded-lg shadow-lg p-4 sm:p-8">
+    <div className="min-w-0">
+      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Inputs */}
           <div className="space-y-5">
@@ -198,14 +198,14 @@ export default function LoanCalculator() {
             <NumberField id="loan-rate" label="Annual interest rate (APR)" value={interestRate} onChange={setInterestRate} error={errors.rate} suffix="%" step="0.1" />
             <NumberField id="loan-term" label="Loan term (years)" value={loanTerm} onChange={setLoanTerm} error={errors.years} step="1" />
             <div>
-              <label htmlFor="loan-frequency" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="loan-frequency" className="block text-sm font-medium text-slate-700 mb-2">
                 Payment frequency
               </label>
               <select
                 id="loan-frequency"
                 value={paymentFrequency}
                 onChange={(e) => setPaymentFrequency(e.target.value as Frequency)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 {(Object.keys(frequencies) as Frequency[]).map((f) => (
                   <option key={f} value={f}>
@@ -225,14 +225,14 @@ export default function LoanCalculator() {
               hint="Goes straight to principal and shortens the loan."
             />
             <div>
-              <label htmlFor="loan-currency" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="loan-currency" className="block text-sm font-medium text-slate-700 mb-2">
                 Currency
               </label>
               <select
                 id="loan-currency"
                 value={currency}
                 onChange={(e) => setCurrency(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 {currencies.map((c) => (
                   <option key={c} value={c}>
@@ -246,40 +246,40 @@ export default function LoanCalculator() {
           {/* Results */}
           <div aria-live="polite">
             {!results ? (
-              <p className="p-4 bg-gray-50 rounded-lg text-gray-600" data-testid="loan-empty">
+              <p className="p-4 bg-slate-50 rounded-lg text-slate-600" data-testid="loan-empty">
                 Enter a valid loan amount, rate and term to see your payment.
               </p>
             ) : (
               <div className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="bg-blue-50 p-4 rounded-lg sm:col-span-2">
-                    <div className="text-sm text-gray-600 mb-1">Payment</div>
+                    <div className="text-sm text-slate-600 mb-1">Payment</div>
                     <div className="text-3xl font-bold text-blue-700" data-testid="loan-payment">
                       {money(results.payment)}
                     </div>
-                    <div className="text-xs text-gray-600 mt-1">
+                    <div className="text-xs text-slate-600 mt-1">
                       {freq.per} for {results.periods} payments
                       {extra > 0 ? ` (plus ${money(extra)} extra)` : ''}
                     </div>
                   </div>
                   <div className="bg-green-50 p-4 rounded-lg">
-                    <div className="text-sm text-gray-600 mb-1">Total paid</div>
+                    <div className="text-sm text-slate-600 mb-1">Total paid</div>
                     <div className="text-xl font-bold text-green-700" data-testid="loan-total">
                       {money(results.totalPaid)}
                     </div>
                   </div>
                   <div className="bg-red-50 p-4 rounded-lg">
-                    <div className="text-sm text-gray-600 mb-1">Total interest</div>
+                    <div className="text-sm text-slate-600 mb-1">Total interest</div>
                     <div className="text-xl font-bold text-red-700" data-testid="loan-interest">
                       {money(results.totalInterest)}
                     </div>
                   </div>
                   <div className="bg-purple-50 p-4 rounded-lg">
-                    <div className="text-sm text-gray-600 mb-1">Principal</div>
+                    <div className="text-sm text-slate-600 mb-1">Principal</div>
                     <div className="text-xl font-bold text-purple-700">{money(amount)}</div>
                   </div>
                   <div className="bg-amber-50 p-4 rounded-lg">
-                    <div className="text-sm text-gray-600 mb-1">Paid off in</div>
+                    <div className="text-sm text-slate-600 mb-1">Paid off in</div>
                     <div className="text-xl font-bold text-amber-800" data-testid="loan-duration">
                       {describeDuration(results.schedule.length)}
                     </div>
@@ -293,31 +293,31 @@ export default function LoanCalculator() {
                 )}
 
                 {/* Amortization Schedule */}
-                <div className="bg-gray-50 p-3 sm:p-4 rounded-lg">
+                <div className="bg-slate-50 p-3 sm:p-4 rounded-lg">
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <h2 className="text-sm font-semibold text-gray-800">Amortization schedule</h2>
+                    <h2 className="text-sm font-semibold text-slate-800">Amortization schedule</h2>
                     <div className="flex flex-wrap items-center gap-2">
-                      <div className="inline-flex rounded-lg border border-gray-300 overflow-hidden" role="group" aria-label="Schedule view">
+                      <div className="inline-flex rounded-lg border border-slate-300 overflow-hidden" role="group" aria-label="Schedule view">
                         {(['yearly', 'all'] as const).map((v) => (
                           <button
                             key={v}
                             type="button"
                             onClick={() => setView(v)}
                             aria-pressed={view === v}
-                            className={`px-3 py-1 text-xs font-medium ${view === v ? 'bg-blue-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-100'}`}
+                            className={`px-3 py-1 text-xs font-medium ${view === v ? 'bg-blue-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-100'}`}
                           >
                             {v === 'yearly' ? 'By year' : 'Every payment'}
                           </button>
                         ))}
                       </div>
-                      <button type="button" onClick={downloadCsv} className="px-3 py-1 text-xs font-medium rounded-lg border border-gray-300 bg-white hover:bg-gray-100">
+                      <button type="button" onClick={downloadCsv} className="px-3 py-1 text-xs font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-100">
                         Download CSV
                       </button>
                     </div>
                   </div>
                   <div className="max-h-96 overflow-auto">
                     <table className="w-full text-xs sm:text-sm" data-testid="loan-schedule">
-                      <thead className="sticky top-0 bg-gray-50">
+                      <thead className="sticky top-0 bg-slate-50">
                         <tr className="border-b">
                           <th scope="col" className="text-left py-2 px-1 sm:px-2">{view === 'yearly' ? 'Year' : '#'}</th>
                           <th scope="col" className="text-right py-2 px-1 sm:px-2">Principal</th>
@@ -341,7 +341,7 @@ export default function LoanCalculator() {
                     </table>
                   </div>
                 </div>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-slate-500">
                   Estimates use the standard amortization formula with a fixed rate. Taxes, insurance and fees are not included.
                 </p>
               </div>

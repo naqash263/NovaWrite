@@ -140,11 +140,11 @@ export default function ExcelCsvConverter() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-4 sm:p-6">
-      <div className="bg-white rounded-lg shadow-lg p-4 sm:p-6">
+    <div className="min-w-0">
+      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
         {/* File Upload */}
         <div
-          className={`mb-6 rounded-lg border-2 border-dashed p-4 transition-colors ${isDragOver ? 'border-blue-500 bg-blue-50' : 'border-gray-300'}`}
+          className={`mb-6 rounded-lg border-2 border-dashed p-4 transition-colors ${isDragOver ? 'border-blue-500 bg-blue-50' : 'border-slate-300'}`}
           onDragOver={(e) => {
             e.preventDefault();
             setIsDragOver(true);
@@ -156,7 +156,7 @@ export default function ExcelCsvConverter() {
             loadFile(e.dataTransfer.files?.[0]);
           }}
         >
-          <label htmlFor="excel-csv-converter-input" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="excel-csv-converter-input" className="block text-sm font-medium text-slate-700 mb-2">
             Select an Excel or CSV file (or drop it here)
           </label>
           <input
@@ -166,9 +166,9 @@ export default function ExcelCsvConverter() {
             accept=".xlsx,.xls,.csv"
             onChange={(e) => loadFile(e.target.files?.[0])}
             aria-describedby="excel-csv-converter-hint"
-            className="block w-full min-w-0 text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+            className="block w-full min-w-0 text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
           />
-          <p id="excel-csv-converter-hint" className="text-sm text-gray-500 mt-2">
+          <p id="excel-csv-converter-hint" className="text-sm text-slate-500 mt-2">
             XLSX, XLS or CSV up to 10 MB.
           </p>
         </div>
@@ -177,13 +177,13 @@ export default function ExcelCsvConverter() {
         {selectedFile && sourceFormat && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
-              <span className="block text-sm font-medium text-gray-700 mb-2">From</span>
-              <p className="w-full px-4 py-2 border border-gray-200 rounded-lg bg-gray-50 truncate" data-testid="source-format">
+              <span className="block text-sm font-medium text-slate-700 mb-2">From</span>
+              <p className="w-full px-4 py-2 border border-slate-200 rounded-lg bg-slate-50 truncate" data-testid="source-format">
                 {formatLabels[sourceFormat]} · {selectedFile.name}
               </p>
             </div>
             <div>
-              <label htmlFor="excel-csv-converter-target" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="excel-csv-converter-target" className="block text-sm font-medium text-slate-700 mb-2">
                 Convert to
               </label>
               <select
@@ -193,7 +193,7 @@ export default function ExcelCsvConverter() {
                   setTargetFormat(e.target.value as TargetFormat);
                   setDownloadUrl('');
                 }}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
                 {targetsFor[sourceFormat].map((t) => (
                   <option key={t} value={t}>
@@ -240,20 +240,20 @@ export default function ExcelCsvConverter() {
             type="button"
             onClick={convertFile}
             disabled={isProcessing || !selectedFile}
-            className="flex-1 bg-blue-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+            className="flex-1 bg-blue-700 text-white py-2 px-4 rounded-lg font-medium hover:bg-blue-800 transition-colors disabled:bg-slate-400 disabled:cursor-not-allowed"
           >
             {isProcessing ? 'Converting…' : 'Convert file'}
           </button>
           <button
             type="button"
             onClick={reset}
-            className="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 transition-colors"
+            className="px-6 py-2 bg-slate-200 text-slate-800 rounded-lg font-medium hover:bg-slate-300 transition-colors"
           >
             Reset
           </button>
         </div>
 
-        <p className="mt-6 text-xs text-gray-500">
+        <p className="mt-6 text-xs text-slate-500">
           Your file is uploaded to our server for conversion, and the converted file is saved there so you can download it. Please
           do not upload confidential data.
         </p>

@@ -177,7 +177,7 @@ const CareerPathPlanner: React.FC = () => {
   const navButtons = (back: number | null, onNext: () => void, nextLabel: string, disabled = false, backLabel = 'Back') => (
     <div className="flex flex-col gap-3 sm:flex-row">
       {back !== null && (
-        <button type="button" onClick={() => goTo(back)} className="flex-1 rounded-md bg-gray-600 px-6 py-3 font-medium text-white hover:bg-gray-700">
+        <button type="button" onClick={() => goTo(back)} className="flex-1 rounded-md bg-slate-600 px-6 py-3 font-medium text-white hover:bg-slate-700">
           {backLabel}
         </button>
       )}
@@ -185,7 +185,7 @@ const CareerPathPlanner: React.FC = () => {
         type="button"
         onClick={onNext}
         disabled={disabled}
-        className="flex-1 rounded-md bg-blue-600 px-6 py-3 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex-1 rounded-md bg-blue-700 px-6 py-3 font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {nextLabel}
       </button>
@@ -194,8 +194,8 @@ const CareerPathPlanner: React.FC = () => {
 
   const heading = (title: string, text: string) => (
     <div className="text-center">
-      <h2 className="mb-2 text-2xl font-bold text-gray-900">{title}</h2>
-      <p className="text-gray-600">{text}</p>
+      <h2 className="mb-2 text-2xl font-bold text-slate-900">{title}</h2>
+      <p className="text-slate-600">{text}</p>
     </div>
   );
 
@@ -274,7 +274,7 @@ const CareerPathPlanner: React.FC = () => {
                   Career Goals *
                 </label>
                 <textarea id="cp-goals" value={data.goals} onChange={set('goals')} rows={4} maxLength={1000} className={inputClass} placeholder="e.g., Move into a QA lead role within two years and manage a small team." />
-                <p className="mt-1 text-right text-sm text-gray-500">{data.goals.length}/1000</p>
+                <p className="mt-1 text-right text-sm text-slate-500">{data.goals.length}/1000</p>
               </div>
               <div>
                 <label htmlFor="cp-location" className={labelClass}>
@@ -293,7 +293,7 @@ const CareerPathPlanner: React.FC = () => {
           <div className="space-y-6">
             {heading('Preferences', 'Optional: these help the plan suggest realistic routes.')}
             <fieldset className="rounded-lg bg-blue-50 p-4 sm:p-6">
-              <legend className="px-1 text-lg font-semibold text-gray-900">Work preferences</legend>
+              <legend className="px-1 text-lg font-semibold text-slate-900">Work preferences</legend>
               <div className="mt-2 grid gap-3 sm:grid-cols-2">
                 {PREFERENCES.map((pref) => (
                   <label key={pref} className="flex items-center gap-3">
@@ -336,23 +336,23 @@ const CareerPathPlanner: React.FC = () => {
                   <article key={index} className="rounded-lg border bg-white p-4 sm:p-6">
                     <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div>
-                        <h3 className="mb-2 text-xl font-semibold text-gray-900">{path.title}</h3>
-                        {path.description && <p className="mb-3 text-gray-600">{path.description}</p>}
+                        <h3 className="mb-2 text-xl font-semibold text-slate-900">{path.title}</h3>
+                        {path.description && <p className="mb-3 text-slate-600">{path.description}</p>}
                         <div className="flex flex-wrap items-center gap-3">
-                          {path.timeline && <span className="text-sm text-gray-500">Timeline: {path.timeline}</span>}
+                          {path.timeline && <span className="text-sm text-slate-500">Timeline: {path.timeline}</span>}
                           {path.probability && <span className={`rounded-full px-2 py-1 text-xs font-medium ${importanceClass(path.probability)}`}>{path.probability} likelihood</span>}
                         </div>
                       </div>
                       {path.futureSalary !== null && (
                         <div className="sm:text-right">
                           <div className="text-2xl font-bold text-green-600">{path.futureSalary.toLocaleString('en')}</div>
-                          <div className="text-sm text-gray-500">Potential salary (estimate)</div>
+                          <div className="text-sm text-slate-500">Potential salary (estimate)</div>
                         </div>
                       )}
                     </div>
                     {path.skills.length > 0 && (
                       <div className="mb-4">
-                        <h4 className="mb-2 font-medium text-gray-900">Required skills</h4>
+                        <h4 className="mb-2 font-medium text-slate-900">Required skills</h4>
                         <ul className="flex flex-wrap gap-2">
                           {path.skills.map((s) => (
                             <li key={s} className="rounded bg-blue-100 px-2 py-1 text-sm text-blue-800">
@@ -364,8 +364,8 @@ const CareerPathPlanner: React.FC = () => {
                     )}
                     {path.nextSteps.length > 0 && (
                       <div>
-                        <h4 className="mb-2 font-medium text-gray-900">Next steps</h4>
-                        <ul className="list-disc space-y-1 pl-5 text-sm text-gray-600">
+                        <h4 className="mb-2 font-medium text-slate-900">Next steps</h4>
+                        <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
                           {path.nextSteps.map((s) => (
                             <li key={s}>{s}</li>
                           ))}
@@ -376,7 +376,7 @@ const CareerPathPlanner: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <p className="italic text-gray-500">No career paths were returned. Try adding more detail to your goals.</p>
+              <p className="italic text-slate-500">No career paths were returned. Try adding more detail to your goals.</p>
             )}
             {navButtons(0, () => goTo(5), 'View Action Plan', false, 'Start Over')}
           </div>
@@ -390,16 +390,16 @@ const CareerPathPlanner: React.FC = () => {
               <>
                 {plan.skillGaps.length > 0 && (
                   <div className="rounded-lg bg-blue-50 p-4 sm:p-6">
-                    <h3 className="mb-4 text-lg font-semibold text-gray-900">Skill development plan</h3>
+                    <h3 className="mb-4 text-lg font-semibold text-slate-900">Skill development plan</h3>
                     <ul className="space-y-4">
                       {plan.skillGaps.map((gap) => (
                         <li key={gap.skill} className="rounded-lg bg-white p-4">
                           <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-                            <h4 className="font-medium text-gray-900">{gap.skill}</h4>
+                            <h4 className="font-medium text-slate-900">{gap.skill}</h4>
                             {gap.importance && <span className={`rounded-full px-2 py-1 text-xs font-medium ${importanceClass(gap.importance)}`}>{gap.importance} priority</span>}
                           </div>
-                          {gap.detail && <p className="text-sm text-gray-600">{gap.detail}</p>}
-                          {gap.resources.length > 0 && <p className="mt-1 text-sm text-gray-600">Resources: {gap.resources.join(', ')}</p>}
+                          {gap.detail && <p className="text-sm text-slate-600">{gap.detail}</p>}
+                          {gap.resources.length > 0 && <p className="mt-1 text-sm text-slate-600">Resources: {gap.resources.join(', ')}</p>}
                         </li>
                       ))}
                     </ul>
@@ -407,16 +407,16 @@ const CareerPathPlanner: React.FC = () => {
                 )}
                 {plan.sections.map((section) => (
                   <div key={section.title} className="rounded-lg border bg-white p-4 sm:p-6">
-                    <h3 className="mb-3 text-lg font-semibold text-gray-900">{section.title}</h3>
+                    <h3 className="mb-3 text-lg font-semibold text-slate-900">{section.title}</h3>
                     <ul className="space-y-2">
                       {section.items.map((item, i) => (
                         <li key={i} className="flex items-start gap-2">
                           <span className="mt-0.5 text-green-600" aria-hidden="true">
                             ✓
                           </span>
-                          <span className="text-gray-700">
+                          <span className="text-slate-700">
                             {item.title}
-                            {item.detail && <span className="block text-sm text-gray-500">{item.detail}</span>}
+                            {item.detail && <span className="block text-sm text-slate-500">{item.detail}</span>}
                           </span>
                         </li>
                       ))}
@@ -449,9 +449,9 @@ const CareerPathPlanner: React.FC = () => {
 
   return (
     <CareerToolLayout slug="career-path-planner">
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-5xl">
         <StepIndicator steps={STEPS} current={currentStep} />
-        <div className="rounded-lg bg-white p-4 shadow-lg sm:p-6 lg:p-8">{renderStepContent()}</div>
+        <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">{renderStepContent()}</div>
       </div>
     </CareerToolLayout>
   );

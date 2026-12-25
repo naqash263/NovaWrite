@@ -94,7 +94,7 @@ export default function CompoundInterestCalculator() {
     extra?: { suffix?: string; step?: string },
   ) => (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-2">
+      <label htmlFor={id} className="block text-sm font-medium text-slate-700 mb-2">
         {label}
       </label>
       <div className="relative">
@@ -109,10 +109,10 @@ export default function CompoundInterestCalculator() {
           aria-invalid={Boolean(error)}
           aria-describedby={error ? `${id}-error` : undefined}
           className={`w-full p-3 ${extra?.suffix ? 'pr-10' : ''} border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-lg ${
-            error ? 'border-red-400' : 'border-gray-300'
+            error ? 'border-red-400' : 'border-slate-300'
           }`}
         />
-        {extra?.suffix && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500" aria-hidden="true">{extra.suffix}</span>}
+        {extra?.suffix && <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true">{extra.suffix}</span>}
       </div>
       {error && (
         <p id={`${id}-error`} className="text-sm text-red-700 mt-1">
@@ -122,11 +122,11 @@ export default function CompoundInterestCalculator() {
     </div>
   );
 
-  const selectClass = 'w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent';
+  const selectClass = 'w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent';
 
   return (
-    <div className="max-w-5xl mx-auto p-4 sm:p-6">
-      <div className="bg-white rounded-lg shadow-lg p-4 sm:p-8">
+    <div className="min-w-0">
+      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Inputs */}
           <div className="space-y-5">
@@ -134,7 +134,7 @@ export default function CompoundInterestCalculator() {
             {field('ci-rate', 'Annual interest rate', interestRate, setInterestRate, errors.rate, { suffix: '%', step: '0.1' })}
             {field('ci-years', 'Time period (years)', timePeriod, setTimePeriod, errors.years, { step: '1' })}
             <div>
-              <label htmlFor="ci-compounding" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="ci-compounding" className="block text-sm font-medium text-slate-700 mb-2">
                 Compounding frequency
               </label>
               <select id="ci-compounding" value={compounding} onChange={(e) => setCompounding(e.target.value as Compounding)} className={selectClass}>
@@ -148,7 +148,7 @@ export default function CompoundInterestCalculator() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {field('ci-contribution', `Regular contribution (${currency})`, contribution, setContribution, errors.contribution, { step: '10' })}
               <div>
-                <label htmlFor="ci-contribution-frequency" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="ci-contribution-frequency" className="block text-sm font-medium text-slate-700 mb-2">
                   Contribution frequency
                 </label>
                 <select
@@ -164,7 +164,7 @@ export default function CompoundInterestCalculator() {
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label htmlFor="ci-timing" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="ci-timing" className="block text-sm font-medium text-slate-700 mb-2">
                   Contributions made at
                 </label>
                 <select id="ci-timing" value={timing} onChange={(e) => setTiming(e.target.value as 'end' | 'start')} className={selectClass}>
@@ -173,7 +173,7 @@ export default function CompoundInterestCalculator() {
                 </select>
               </div>
               <div>
-                <label htmlFor="ci-currency" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="ci-currency" className="block text-sm font-medium text-slate-700 mb-2">
                   Currency
                 </label>
                 <select id="ci-currency" value={currency} onChange={(e) => setCurrency(e.target.value)} className={selectClass}>
@@ -190,39 +190,39 @@ export default function CompoundInterestCalculator() {
           {/* Results */}
           <div className="space-y-4 min-w-0" aria-live="polite">
             {!results ? (
-              <p className="p-4 bg-gray-50 rounded-lg text-gray-600">Fix the highlighted fields to see your results.</p>
+              <p className="p-4 bg-slate-50 rounded-lg text-slate-600">Fix the highlighted fields to see your results.</p>
             ) : (
               <>
                 <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-5 sm:p-6 rounded-lg">
-                  <h2 className="text-lg font-semibold text-gray-800 mb-2">Future value</h2>
+                  <h2 className="text-lg font-semibold text-slate-800 mb-2">Future value</h2>
                   <div className="text-3xl font-bold text-green-700 mb-4 break-words" data-testid="ci-future-value">
                     {money(results.final.balance)}
                   </div>
                   <dl className="space-y-2 text-sm">
                     <div className="flex justify-between gap-2">
-                      <dt className="text-gray-700">Initial investment</dt>
+                      <dt className="text-slate-700">Initial investment</dt>
                       <dd className="font-medium">{money(p)}</dd>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <dt className="text-gray-700">Contributions</dt>
+                      <dt className="text-slate-700">Contributions</dt>
                       <dd className="font-medium" data-testid="ci-contributions">{money(results.final.deposited - p)}</dd>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <dt className="text-gray-700">Interest earned</dt>
+                      <dt className="text-slate-700">Interest earned</dt>
                       <dd className="font-medium text-green-700" data-testid="ci-interest">{money(results.final.interest)}</dd>
                     </div>
                     <div className="flex justify-between gap-2 pt-2 border-t border-green-200">
-                      <dt className="text-gray-700">Effective annual yield (APY)</dt>
+                      <dt className="text-slate-700">Effective annual yield (APY)</dt>
                       <dd className="font-medium" data-testid="ci-apy">{results.apy.toFixed(3)}%</dd>
                     </div>
                   </dl>
                 </div>
 
-                <div className="bg-gray-50 p-3 sm:p-4 rounded-lg">
-                  <h2 className="text-sm font-semibold text-gray-800 mb-3">Growth by year</h2>
+                <div className="bg-slate-50 p-3 sm:p-4 rounded-lg">
+                  <h2 className="text-sm font-semibold text-slate-800 mb-3">Growth by year</h2>
                   <div className="max-h-80 overflow-auto">
                     <table className="w-full text-xs sm:text-sm" data-testid="ci-table">
-                      <thead className="sticky top-0 bg-gray-50">
+                      <thead className="sticky top-0 bg-slate-50">
                         <tr className="border-b">
                           <th scope="col" className="text-left py-2 px-1 sm:px-2">Year</th>
                           <th scope="col" className="text-right py-2 px-1 sm:px-2">Deposited</th>
@@ -243,7 +243,7 @@ export default function CompoundInterestCalculator() {
                     </table>
                   </div>
                 </div>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-slate-500">
                   Assumes a fixed rate with no taxes, fees or withdrawals. Real investment returns vary.
                 </p>
               </>

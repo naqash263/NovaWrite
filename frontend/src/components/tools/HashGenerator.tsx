@@ -130,9 +130,9 @@ export default function HashGenerator() {
   const match = hashes && cleanExpected ? ALGORITHMS.find((a) => hashes[a] === cleanExpected) : undefined;
 
   return (
-    <div className="rounded-lg bg-white p-4 shadow-lg sm:p-6">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div className="space-y-6">
-        <div role="tablist" aria-label="Input type" className="inline-flex rounded-lg border border-gray-200 p-1">
+        <div role="tablist" aria-label="Input type" className="inline-flex rounded-lg border border-slate-200 p-1">
           {(['text', 'file'] as const).map((m) => (
             <button
               key={m}
@@ -145,7 +145,7 @@ export default function HashGenerator() {
                 setError('');
                 if (m === 'file' && file) handleFile(file);
               }}
-              className={`rounded-md px-4 py-2 text-sm font-medium ${mode === m ? 'bg-blue-600 text-white' : 'text-gray-700 hover:bg-gray-100'}`}
+              className={`rounded-md px-4 py-2 text-sm font-medium ${mode === m ? 'bg-blue-700 text-white' : 'text-slate-700 hover:bg-slate-100'}`}
             >
               {m === 'text' ? 'Text' : 'File'}
             </button>
@@ -154,7 +154,7 @@ export default function HashGenerator() {
 
         {mode === 'text' ? (
           <div>
-            <label htmlFor="hash-input" className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="hash-input" className="mb-2 block text-sm font-medium text-slate-700">
               Text to hash
             </label>
             <textarea
@@ -163,9 +163,9 @@ export default function HashGenerator() {
               onChange={(e) => setInputText(e.target.value)}
               placeholder="Type or paste text…"
               spellCheck={false}
-              className="h-32 w-full resize-y rounded-lg border border-gray-300 p-3 font-mono focus:border-transparent focus:ring-2 focus:ring-blue-500"
+              className="h-32 w-full resize-y rounded-lg border border-slate-300 p-3 font-mono focus:border-transparent focus:ring-2 focus:ring-blue-500"
             />
-            <div className="mt-1 flex justify-between text-xs text-gray-500">
+            <div className="mt-1 flex justify-between text-xs text-slate-500">
               <span>
                 {inputText.length.toLocaleString()} characters · {new TextEncoder().encode(inputText).length.toLocaleString()} bytes (UTF-8)
               </span>
@@ -187,7 +187,7 @@ export default function HashGenerator() {
               const f = e.dataTransfer.files?.[0];
               if (f) handleFile(f);
             }}
-            className={`rounded-lg border-2 border-dashed p-6 text-center ${dragging ? 'border-blue-500 bg-blue-50' : 'border-gray-300'}`}
+            className={`rounded-lg border-2 border-dashed p-6 text-center ${dragging ? 'border-blue-500 bg-blue-50' : 'border-slate-300'}`}
           >
             <input
               ref={fileInputRef}
@@ -205,13 +205,13 @@ export default function HashGenerator() {
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700"
+              className="rounded-lg bg-blue-700 px-4 py-2 font-medium text-white hover:bg-blue-800"
             >
               Choose file
             </button>
-            <p className="mt-2 text-sm text-gray-500">or drag and drop any file here. It is read locally and never uploaded.</p>
+            <p className="mt-2 text-sm text-slate-500">or drag and drop any file here. It is read locally and never uploaded.</p>
             {file && (
-              <p className="mt-2 break-all text-sm text-gray-700">
+              <p className="mt-2 break-all text-sm text-slate-700">
                 {file.name} · {formatBytes(file.size)}
               </p>
             )}
@@ -219,14 +219,14 @@ export default function HashGenerator() {
         )}
 
         <div className="flex flex-wrap items-center gap-4">
-          <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-700">
             <input type="checkbox" checked={uppercase} onChange={(e) => setUppercase(e.target.checked)} className="h-4 w-4 rounded" />
             Uppercase hex
           </label>
         </div>
 
         {processing && (
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-slate-600">
             Hashing file…
           </p>
         )}
@@ -238,9 +238,9 @@ export default function HashGenerator() {
 
         <div className="space-y-3" data-testid="hash-results">
           {ALGORITHMS.map((algo) => (
-            <div key={algo} className="rounded-lg border border-gray-200 p-3">
+            <div key={algo} className="rounded-lg border border-slate-200 p-3">
               <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-gray-900">
+                <span className="text-sm font-semibold text-slate-900">
                   {algo}
                   {WEAK.includes(algo) && <span className="ml-2 text-xs font-normal text-amber-700">checksums only, not for security</span>}
                 </span>
@@ -249,12 +249,12 @@ export default function HashGenerator() {
                   disabled={!hashes}
                   onClick={() => hashes && copy(show(hashes[algo]), algo)}
                   aria-label={`Copy ${algo} hash`}
-                  className="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+                  className="rounded bg-blue-700 px-3 py-1 text-sm text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300"
                 >
                   Copy
                 </button>
               </div>
-              <code data-testid={`hash-${algo}`} className="block min-h-[1.25rem] break-all font-mono text-sm text-gray-900">
+              <code data-testid={`hash-${algo}`} className="block min-h-[1.25rem] break-all font-mono text-sm text-slate-900">
                 {hashes ? show(hashes[algo]) : ''}
               </code>
             </div>
@@ -265,7 +265,7 @@ export default function HashGenerator() {
         </p>
 
         <div>
-          <label htmlFor="hash-expected" className="mb-2 block text-sm font-medium text-gray-700">
+          <label htmlFor="hash-expected" className="mb-2 block text-sm font-medium text-slate-700">
             Verify against an expected hash (optional)
           </label>
           <input
@@ -275,7 +275,7 @@ export default function HashGenerator() {
             onChange={(e) => setExpected(e.target.value)}
             placeholder="Paste a checksum to compare"
             spellCheck={false}
-            className="w-full rounded-lg border border-gray-300 p-3 font-mono text-sm focus:border-transparent focus:ring-2 focus:ring-blue-500"
+            className="w-full rounded-lg border border-slate-300 p-3 font-mono text-sm focus:border-transparent focus:ring-2 focus:ring-blue-500"
           />
           {cleanExpected && hashes && (
             <p

@@ -69,14 +69,14 @@ export default function TokenCounter() {
   };
 
   return (
-    <div className="rounded-lg bg-white p-4 shadow-lg sm:p-6">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div className="space-y-6">
         <div>
           <div className="mb-2 flex items-center justify-between gap-2">
-            <label htmlFor="token-text" className="block text-sm font-medium text-gray-700">
+            <label htmlFor="token-text" className="block text-sm font-medium text-slate-700">
               Prompt or text
             </label>
-            <button type="button" onClick={() => setText('')} disabled={!text} className="text-sm text-blue-700 hover:underline disabled:text-gray-400">
+            <button type="button" onClick={() => setText('')} disabled={!text} className="text-sm text-blue-700 hover:underline disabled:text-slate-400">
               Clear
             </button>
           </div>
@@ -85,7 +85,7 @@ export default function TokenCounter() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Paste a prompt, document or code…"
-            className="h-56 w-full resize-y rounded-lg border border-gray-300 p-3 font-mono text-sm focus:border-transparent focus:ring-2 focus:ring-blue-500"
+            className="h-56 w-full resize-y rounded-lg border border-slate-300 p-3 font-mono text-sm focus:border-transparent focus:ring-2 focus:ring-blue-500"
           />
         </div>
 
@@ -100,27 +100,27 @@ export default function TokenCounter() {
                 type="button"
                 onClick={copy}
                 disabled={!stats.tokens}
-                className="rounded bg-blue-600 px-2 py-1 text-xs text-white hover:bg-blue-700 disabled:bg-gray-300"
+                className="rounded bg-blue-700 px-2 py-1 text-xs text-white hover:bg-blue-800 disabled:bg-slate-300"
               >
                 Copy
               </button>
             </dd>
           </div>
-          <div className="rounded-lg bg-gray-50 p-3">
-            <dt className="text-sm text-gray-600">Characters</dt>
-            <dd className="text-2xl font-bold text-gray-900" data-testid="token-characters">
+          <div className="rounded-lg bg-slate-50 p-3">
+            <dt className="text-sm text-slate-600">Characters</dt>
+            <dd className="text-2xl font-bold text-slate-900" data-testid="token-characters">
               {stats.characters.toLocaleString()}
             </dd>
           </div>
-          <div className="rounded-lg bg-gray-50 p-3">
-            <dt className="text-sm text-gray-600">Words</dt>
-            <dd className="text-2xl font-bold text-gray-900" data-testid="token-words">
+          <div className="rounded-lg bg-slate-50 p-3">
+            <dt className="text-sm text-slate-600">Words</dt>
+            <dd className="text-2xl font-bold text-slate-900" data-testid="token-words">
               {stats.words.toLocaleString()}
             </dd>
           </div>
-          <div className="rounded-lg bg-gray-50 p-3">
-            <dt className="text-sm text-gray-600">Chars per token</dt>
-            <dd className="text-2xl font-bold text-gray-900">{stats.charsPerToken ? stats.charsPerToken.toFixed(1) : '—'}</dd>
+          <div className="rounded-lg bg-slate-50 p-3">
+            <dt className="text-sm text-slate-600">Chars per token</dt>
+            <dd className="text-2xl font-bold text-slate-900">{stats.charsPerToken ? stats.charsPerToken.toFixed(1) : '—'}</dd>
           </div>
         </dl>
         <p aria-live="polite" className="min-h-[1.25rem] text-sm text-green-700">
@@ -128,8 +128,8 @@ export default function TokenCounter() {
         </p>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-lg bg-gray-50 p-4">
-            <label htmlFor="token-context" className="mb-2 block text-sm font-medium text-gray-700">
+          <div className="rounded-lg bg-slate-50 p-4">
+            <label htmlFor="token-context" className="mb-2 block text-sm font-medium text-slate-700">
               Context window (tokens)
             </label>
             <div className="flex flex-wrap gap-2">
@@ -139,7 +139,7 @@ export default function TokenCounter() {
                 min={1}
                 value={contextWindow}
                 onChange={(e) => setContextWindow(e.target.valueAsNumber || 0)}
-                className="w-36 rounded-lg border border-gray-300 px-3 py-2 font-mono"
+                className="w-36 rounded-lg border border-slate-300 px-3 py-2 font-mono"
               />
               {CONTEXT_PRESETS.map((n) => (
                 <button
@@ -147,22 +147,22 @@ export default function TokenCounter() {
                   type="button"
                   onClick={() => setContextWindow(n)}
                   aria-pressed={contextWindow === n}
-                  className={`rounded-lg border px-2 py-1 text-xs ${contextWindow === n ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-gray-300 text-gray-700'}`}
+                  className={`rounded-lg border px-2 py-1 text-xs ${contextWindow === n ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-slate-300 text-slate-700'}`}
                 >
                   {n >= 1_000_000 ? `${n / 1_000_000}M` : `${n / 1000}K`}
                 </button>
               ))}
             </div>
-            <div className="mt-3 h-2 rounded-full bg-gray-200" aria-hidden="true">
+            <div className="mt-3 h-2 rounded-full bg-slate-200" aria-hidden="true">
               <div className={`h-2 rounded-full ${usage > 100 ? 'bg-red-500' : 'bg-blue-500'}`} style={{ width: `${Math.min(100, usage)}%` }} />
             </div>
-            <p className={`mt-1 text-sm ${usage > 100 ? 'font-semibold text-red-700' : 'text-gray-600'}`} data-testid="token-context-usage">
+            <p className={`mt-1 text-sm ${usage > 100 ? 'font-semibold text-red-700' : 'text-slate-600'}`} data-testid="token-context-usage">
               {usage.toFixed(usage < 1 ? 2 : 1)}% of the context window{usage > 100 ? ' (too long)' : ''}
             </p>
           </div>
 
-          <div className="rounded-lg bg-gray-50 p-4">
-            <label htmlFor="token-price" className="mb-2 block text-sm font-medium text-gray-700">
+          <div className="rounded-lg bg-slate-50 p-4">
+            <label htmlFor="token-price" className="mb-2 block text-sm font-medium text-slate-700">
               Your model’s price per 1M input tokens (USD)
             </label>
             <input
@@ -174,9 +174,9 @@ export default function TokenCounter() {
               value={price}
               onChange={(e) => setPrice(e.target.value)}
               placeholder="e.g. 3"
-              className="w-36 rounded-lg border border-gray-300 px-3 py-2 font-mono"
+              className="w-36 rounded-lg border border-slate-300 px-3 py-2 font-mono"
             />
-            <p className="mt-3 text-sm text-gray-700" data-testid="token-cost">
+            <p className="mt-3 text-sm text-slate-700" data-testid="token-cost">
               {cost === null ? 'Enter the current price from your provider’s pricing page to estimate cost.' : `Estimated input cost: ${formatUsd(cost)}`}
             </p>
           </div>

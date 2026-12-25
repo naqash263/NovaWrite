@@ -88,7 +88,7 @@ export default function URLEncoder() {
   const encoding = mode === 'encode';
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div role="group" aria-label="Mode" className="mb-4 grid grid-cols-2 gap-2">
         {(['encode', 'decode'] as Mode[]).map((m) => (
           <button
@@ -96,7 +96,7 @@ export default function URLEncoder() {
             type="button"
             aria-pressed={mode === m}
             onClick={() => setMode(m)}
-            className={`${btn} py-2.5 ${mode === m ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
+            className={`${btn} py-2.5 ${mode === m ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`}
           >
             {m === 'encode' ? 'Encode' : 'Decode'}
           </button>
@@ -146,7 +146,7 @@ export default function URLEncoder() {
               {encoding ? 'Encoded result' : 'Decoded text'}
             </label>
             <div className="flex gap-2">
-              <button type="button" onClick={() => copy(result.output)} disabled={!result.output} className={`${btn} bg-blue-600 px-3 py-1 text-xs text-white hover:bg-blue-700`}>
+              <button type="button" onClick={() => copy(result.output)} disabled={!result.output} className={`${btn} bg-blue-700 px-3 py-1 text-xs text-white hover:bg-blue-800`}>
                 Copy
               </button>
               <button type="button" onClick={swap} disabled={!result.output} className={`${btn} bg-slate-100 px-3 py-1 text-xs text-slate-800 hover:bg-slate-200`}>

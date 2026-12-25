@@ -596,14 +596,14 @@ export default function TextToImage() {
 
   return (
     <div>
-      <div className="bg-white rounded-lg shadow-lg p-4 sm:p-6">
+      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Controls */}
           <div className="space-y-6">
             {/* Text Inputs */}
             <div>
-              <label htmlFor="tti-heading" className="block text-sm font-medium text-gray-700 mb-2">
+              <label htmlFor="tti-heading" className="block text-sm font-medium text-slate-700 mb-2">
                 Heading Text
               </label>
               <input
@@ -612,13 +612,13 @@ export default function TextToImage() {
                 value={heading}
                 onChange={(e) => setHeading(e.target.value)}
                 placeholder="Enter your heading..."
-                className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-2">
-                <label htmlFor="tti-summary" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="tti-summary" className="block text-sm font-medium text-slate-700">
                   Summary/Description Text
                 </label>
                 <label className="flex items-center space-x-2 cursor-pointer">
@@ -628,7 +628,7 @@ export default function TextToImage() {
                     onChange={(e) => setUseHtmlMode(e.target.checked)}
                     className="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
                   />
-                  <span className="text-xs text-gray-600">HTML Mode</span>
+                  <span className="text-xs text-slate-600">HTML Mode</span>
                 </label>
               </div>
               {useHtmlMode ? (
@@ -639,7 +639,7 @@ export default function TextToImage() {
                     onChange={(e) => setSummary(e.target.value)}
                     placeholder="Enter HTML text (supports &lt;b&gt;, &lt;i&gt;, &lt;br&gt;, &lt;p&gt;, &lt;div&gt;)..."
                     rows={6}
-                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
+                    className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
                   />
                   <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-lg">
                     <p className="text-xs text-blue-800 font-semibold mb-1">Supported HTML Tags:</p>
@@ -659,14 +659,14 @@ export default function TextToImage() {
                   onChange={(e) => setSummary(e.target.value)}
                   placeholder="Enter your summary or description (press Enter for a new line)..."
                   rows={4}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               )}
             </div>
 
             {/* Size Presets */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-slate-700 mb-2">
                 Image Size Presets
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -675,7 +675,7 @@ export default function TextToImage() {
                     type="button"
                     key={preset.name}
                     onClick={() => applyPresetSize(preset)}
-                    className="p-2 text-xs border border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors"
+                    className="p-2 text-xs border border-slate-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors"
                   >
                     {preset.name}
                   </button>
@@ -686,7 +686,7 @@ export default function TextToImage() {
             {/* Custom Dimensions */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor="tti-width" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="tti-width" className="block text-sm font-medium text-slate-700 mb-2">
                   Width (px)
                 </label>
                 <input
@@ -697,11 +697,11 @@ export default function TextToImage() {
                   onBlur={() => setWidth(width)}
                   min="100"
                   max="5000"
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
               <div>
-                <label htmlFor="tti-height" className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="tti-height" className="block text-sm font-medium text-slate-700 mb-2">
                   Height (px)
                 </label>
                 <input
@@ -712,14 +712,14 @@ export default function TextToImage() {
                   onBlur={() => setHeight(height)}
                   min="100"
                   max="5000"
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 />
               </div>
             </div>
 
             {/* Background Image */}
             <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
-              <h3 className="text-sm font-semibold text-gray-900 mb-3">🖼️ Background Image</h3>
+              <h3 className="text-sm font-semibold text-slate-900 mb-3">🖼️ Background Image</h3>
               
               <div className="space-y-4">
                 <div>
@@ -735,7 +735,7 @@ export default function TextToImage() {
                       }}
                       className="w-5 h-5 text-blue-600 rounded focus:ring-blue-500"
                     />
-                    <span className="text-gray-700 font-medium">Use Background Image</span>
+                    <span className="text-slate-700 font-medium">Use Background Image</span>
                   </label>
                   
                   {useBackgroundImage && (
@@ -769,11 +769,11 @@ export default function TextToImage() {
                         <button
                           type="button"
                           onClick={() => backgroundImageInputRef.current?.click()}
-                          className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 text-sm font-medium"
+                          className="px-4 py-2 bg-blue-700 text-white rounded-lg hover:bg-blue-800 text-sm font-medium"
                         >
                           {backgroundImage ? 'Change image' : 'Choose image'}
                         </button>
-                        <p className="mt-1 text-xs text-gray-600">or drag and drop. It stays on your device and is cropped to fill the canvas.</p>
+                        <p className="mt-1 text-xs text-slate-600">or drag and drop. It stays on your device and is cropped to fill the canvas.</p>
                       </div>
                       
                       {backgroundImage && (
@@ -781,7 +781,7 @@ export default function TextToImage() {
                           <img
                             src={backgroundImage}
                             alt="Background preview"
-                            className="w-full h-32 object-cover rounded-lg border border-gray-300"
+                            className="w-full h-32 object-cover rounded-lg border border-slate-300"
                           />
                           <button
                             type="button"
@@ -803,11 +803,11 @@ export default function TextToImage() {
                             onChange={(e) => setBackgroundOverlay(e.target.checked)}
                             className="w-5 h-5 text-blue-600 rounded focus:ring-blue-500"
                           />
-                          <span className="text-gray-700 text-sm">Add Dark Overlay (for better text readability)</span>
+                          <span className="text-slate-700 text-sm">Add Dark Overlay (for better text readability)</span>
                         </label>
                         {backgroundOverlay && (
                           <div className="mt-2">
-                            <label className="block text-xs text-gray-600 mb-1">
+                            <label className="block text-xs text-slate-600 mb-1">
                               Overlay Opacity: {Math.round(backgroundOverlayOpacity * 100)}%
                             </label>
                             <input
@@ -830,7 +830,7 @@ export default function TextToImage() {
 
             {/* Color Presets */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-slate-700 mb-2">
                 Color Presets {useBackgroundImage && '(disabled when using background image)'}
               </label>
               <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
@@ -844,14 +844,14 @@ export default function TextToImage() {
                       }
                     }}
                     disabled={useBackgroundImage}
-                    className="p-2 border-2 border-gray-300 rounded-lg hover:border-blue-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="p-2 border-2 border-slate-300 rounded-lg hover:border-blue-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     title={preset.name}
                   >
                     <div
                       className="w-full h-8 rounded mb-1"
                       style={{ backgroundColor: preset.bg }}
                     />
-                    <div className="text-xs text-gray-600">{preset.name}</div>
+                    <div className="text-xs text-slate-600">{preset.name}</div>
                   </button>
                 ))}
               </div>
@@ -860,7 +860,7 @@ export default function TextToImage() {
             {/* Custom Colors */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-slate-700 mb-2">
                   Background {useBackgroundImage && '(image in use)'}
                 </label>
                 <div className="flex gap-2">
@@ -869,19 +869,19 @@ export default function TextToImage() {
                     value={backgroundColor}
                     onChange={(e) => setBackgroundColor(e.target.value)}
                     disabled={useBackgroundImage}
-                    className="w-16 h-10 border border-gray-300 rounded cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-16 h-10 border border-slate-300 rounded cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   />
                   <input
                     type="text"
                     value={backgroundColor}
                     onChange={(e) => setBackgroundColor(e.target.value)}
                     disabled={useBackgroundImage}
-                    className="flex-1 p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="flex-1 p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-slate-700 mb-2">
                   Heading
                 </label>
                 <div className="flex gap-2">
@@ -889,18 +889,18 @@ export default function TextToImage() {
                     type="color"
                     value={headingColor}
                     onChange={(e) => setHeadingColor(e.target.value)}
-                    className="w-16 h-10 border border-gray-300 rounded cursor-pointer"
+                    className="w-16 h-10 border border-slate-300 rounded cursor-pointer"
                   />
                   <input
                     type="text"
                     value={headingColor}
                     onChange={(e) => setHeadingColor(e.target.value)}
-                    className="flex-1 p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
+                    className="flex-1 p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-slate-700 mb-2">
                   Summary
                 </label>
                 <div className="flex gap-2">
@@ -908,13 +908,13 @@ export default function TextToImage() {
                     type="color"
                     value={summaryColor}
                     onChange={(e) => setSummaryColor(e.target.value)}
-                    className="w-16 h-10 border border-gray-300 rounded cursor-pointer"
+                    className="w-16 h-10 border border-slate-300 rounded cursor-pointer"
                   />
                   <input
                     type="text"
                     value={summaryColor}
                     onChange={(e) => setSummaryColor(e.target.value)}
-                    className="flex-1 p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
+                    className="flex-1 p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent font-mono text-sm"
                   />
                 </div>
               </div>
@@ -923,7 +923,7 @@ export default function TextToImage() {
             {/* Typography Options */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-slate-700 mb-2">
                   Heading Size: {headingSize}px
                 </label>
                 <input
@@ -936,7 +936,7 @@ export default function TextToImage() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-slate-700 mb-2">
                   Summary Size: {summarySize}px
                 </label>
                 <input
@@ -952,13 +952,13 @@ export default function TextToImage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-slate-700 mb-2">
                   Font Family
                 </label>
                 <select
                   value={fontFamily}
                   onChange={(e) => setFontFamily(e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
                   {fontOptions.map((font) => (
                     <option key={font} value={font} style={{ fontFamily: font }}>
@@ -968,13 +968,13 @@ export default function TextToImage() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-slate-700 mb-2">
                   Text Alignment
                 </label>
                 <select
                   value={textAlign}
                   onChange={(e) => setTextAlign(e.target.value as 'left' | 'center' | 'right')}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  className="w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
                   <option value="left">Left</option>
                   <option value="center">Center</option>
@@ -984,7 +984,7 @@ export default function TextToImage() {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-slate-700 mb-2">
                 Padding: {padding}px
               </label>
               <input
@@ -999,7 +999,7 @@ export default function TextToImage() {
 
             {/* Visual Enhancements */}
             <div className="p-4 bg-purple-50 rounded-lg border border-purple-200">
-              <h3 className="text-sm font-semibold text-gray-900 mb-3">✨ Visual Enhancements</h3>
+              <h3 className="text-sm font-semibold text-slate-900 mb-3">✨ Visual Enhancements</h3>
               
               <div className="space-y-4">
                 {/* Gradient Background */}
@@ -1017,7 +1017,7 @@ export default function TextToImage() {
                       disabled={useBackgroundImage}
                       className="w-5 h-5 text-purple-600 rounded focus:ring-purple-500 disabled:opacity-50"
                     />
-                    <span className="text-gray-700 font-medium">Gradient Background {useBackgroundImage && '(disabled when using background image)'}</span>
+                    <span className="text-slate-700 font-medium">Gradient Background {useBackgroundImage && '(disabled when using background image)'}</span>
                   </label>
                   {useGradient && !useBackgroundImage && (
                     <div className="mt-2 flex gap-2">
@@ -1025,13 +1025,13 @@ export default function TextToImage() {
                         type="color"
                         value={gradientColor}
                         onChange={(e) => setGradientColor(e.target.value)}
-                        className="w-16 h-10 border border-gray-300 rounded cursor-pointer"
+                        className="w-16 h-10 border border-slate-300 rounded cursor-pointer"
                       />
                       <input
                         type="text"
                         value={gradientColor}
                         onChange={(e) => setGradientColor(e.target.value)}
-                        className="flex-1 p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent font-mono text-sm"
+                        className="flex-1 p-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent font-mono text-sm"
                         placeholder="#1E40AF"
                       />
                     </div>
@@ -1047,11 +1047,11 @@ export default function TextToImage() {
                       onChange={(e) => setTextShadow(e.target.checked)}
                       className="w-5 h-5 text-purple-600 rounded focus:ring-purple-500"
                     />
-                    <span className="text-gray-700 font-medium">Text Shadow (Better Readability)</span>
+                    <span className="text-slate-700 font-medium">Text Shadow (Better Readability)</span>
                   </label>
                   {textShadow && (
                     <div className="mt-2">
-                      <label className="block text-xs text-gray-600 mb-1">
+                      <label className="block text-xs text-slate-600 mb-1">
                         Shadow Blur: {textShadowBlur}px
                       </label>
                       <input
@@ -1068,7 +1068,7 @@ export default function TextToImage() {
 
                 {/* Line Spacing */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-slate-700 mb-2">
                     Summary Line Spacing: {lineSpacing.toFixed(1)}
                   </label>
                   <input
@@ -1084,7 +1084,7 @@ export default function TextToImage() {
 
                 {/* Heading Spacing */}
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label className="block text-sm font-medium text-slate-700 mb-2">
                     Heading-Summary Gap: {headingSpacing}px
                   </label>
                   <input
@@ -1128,10 +1128,10 @@ export default function TextToImage() {
 
           {/* Preview */}
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-slate-700 mb-2">
               Preview
             </label>
-            <div className="bg-gray-50 p-4 rounded-lg border-2 border-dashed border-gray-300 min-h-[400px] flex items-center justify-center">
+            <div className="bg-slate-50 p-4 rounded-lg border-2 border-dashed border-slate-300 min-h-[400px] flex items-center justify-center">
               {generatedImage ? (
                 <div className="text-center">
                   <img
@@ -1139,12 +1139,12 @@ export default function TextToImage() {
                     alt="Generated text image preview" data-testid="tti-preview"
                     className="max-w-full max-h-[600px] mx-auto rounded-lg shadow-lg"
                   />
-                  <div className="text-sm text-gray-600 mt-2">
+                  <div className="text-sm text-slate-600 mt-2">
                     {width} × {height} px
                   </div>
                 </div>
               ) : (
-                <div className="text-center text-gray-400">
+                <div className="text-center text-slate-400">
                   <div className="text-6xl mb-4">✨</div>
                   <p>Enter text to generate image</p>
                 </div>

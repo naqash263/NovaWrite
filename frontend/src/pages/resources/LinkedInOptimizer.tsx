@@ -121,8 +121,8 @@ const LinkedInOptimizer: React.FC = () => {
   const renderProfileStep = () => (
     <div className="space-y-6">
       <div className="text-center">
-        <h2 className="mb-2 text-2xl font-bold text-gray-900">Profile Information</h2>
-        <p className="text-gray-600">Paste the sections recruiters see first. You don't need to connect your LinkedIn account.</p>
+        <h2 className="mb-2 text-2xl font-bold text-slate-900">Profile Information</h2>
+        <p className="text-slate-600">Paste the sections recruiters see first. You don't need to connect your LinkedIn account.</p>
       </div>
 
       <div className="space-y-4">
@@ -140,7 +140,7 @@ const LinkedInOptimizer: React.FC = () => {
             placeholder="e.g., QA Automation Lead | Playwright, CI/CD | Helping SaaS teams ship faster"
             aria-describedby="li-headline-count"
           />
-          <p id="li-headline-count" className="mt-1 flex justify-between gap-2 text-sm text-gray-500">
+          <p id="li-headline-count" className="mt-1 flex justify-between gap-2 text-sm text-slate-500">
             <span>Put your role and main keywords first; long headlines are truncated in search results.</span>
             <span data-testid="headline-count" className={profile.headline.length > 200 ? 'text-orange-600' : ''}>
               {profile.headline.length}/{HEADLINE_MAX}
@@ -161,7 +161,7 @@ const LinkedInOptimizer: React.FC = () => {
             className={inputClass}
             placeholder="Paste your LinkedIn About section..."
           />
-          <p className="mt-1 text-right text-sm text-gray-500">
+          <p className="mt-1 text-right text-sm text-slate-500">
             {profile.summary.length}/{SUMMARY_MAX}
           </p>
         </div>
@@ -178,7 +178,7 @@ const LinkedInOptimizer: React.FC = () => {
             className={inputClass}
             placeholder="e.g., Test Automation, Playwright, Project Management, Leadership"
           />
-          <p className="mt-1 text-sm text-gray-500">{skills.length} skills listed. Keep the ones most relevant to your target role at the top.</p>
+          <p className="mt-1 text-sm text-slate-500">{skills.length} skills listed. Keep the ones most relevant to your target role at the top.</p>
         </div>
 
         <div>
@@ -206,7 +206,7 @@ const LinkedInOptimizer: React.FC = () => {
         type="button"
         onClick={handleAnalyze}
         disabled={isAnalyzing}
-        className="w-full rounded-md bg-blue-600 px-6 py-3 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="w-full rounded-md bg-blue-700 px-6 py-3 font-medium text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isAnalyzing ? 'Analyzing Profile…' : 'Analyze My Profile'}
       </button>
@@ -216,7 +216,7 @@ const LinkedInOptimizer: React.FC = () => {
   const renderResults = (a: LinkedInAnalysis) => (
     <div className="space-y-8">
       <div className="text-center">
-        <h2 className="mb-4 text-2xl font-bold text-gray-900">Analysis Results</h2>
+        <h2 className="mb-4 text-2xl font-bold text-slate-900">Analysis Results</h2>
         <div className="mb-6 rounded-lg bg-blue-50 p-6">
           <p className="mb-1 text-4xl font-bold text-blue-600" data-testid="overall-score">
             {score(a.overallScore)}
@@ -232,25 +232,25 @@ const LinkedInOptimizer: React.FC = () => {
           ['Skills', a.skillsScore],
         ].map(([label, value]) => (
           <div key={label as string} className="flex flex-col-reverse rounded-lg border bg-white p-4">
-            <dt className="text-sm text-gray-600">{label} score</dt>
+            <dt className="text-sm text-slate-600">{label} score</dt>
             <dd className="mb-1 text-2xl font-bold text-green-600">{score(value as number | null)}</dd>
           </div>
         ))}
       </dl>
 
       <section>
-        <h3 className="mb-4 text-xl font-semibold text-gray-900">Recommendations</h3>
+        <h3 className="mb-4 text-xl font-semibold text-slate-900">Recommendations</h3>
         {a.recommendations.length > 0 ? (
           <ul className="space-y-4">
             {a.recommendations.map((rec, index) => (
-              <li key={index} className="rounded-lg border border-gray-200 bg-white p-4">
+              <li key={index} className="rounded-lg border border-slate-200 bg-white p-4">
                 <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
-                  <h4 className="font-medium text-gray-900">{rec.category}</h4>
+                  <h4 className="font-medium text-slate-900">{rec.category}</h4>
                   <span className={`rounded-full px-2 py-1 text-xs font-medium ${priorityClass(rec.priority)}`}>{rec.priority} priority</span>
                 </div>
-                <p className="mb-2 text-gray-600">{rec.suggestion}</p>
+                <p className="mb-2 text-slate-600">{rec.suggestion}</p>
                 {rec.example && (
-                  <p className="rounded bg-gray-50 p-3 text-sm">
+                  <p className="rounded bg-slate-50 p-3 text-sm">
                     <strong>Example:</strong> {rec.example}
                   </p>
                 )}
@@ -258,14 +258,14 @@ const LinkedInOptimizer: React.FC = () => {
             ))}
           </ul>
         ) : (
-          <p className="italic text-gray-500">No recommendations returned.</p>
+          <p className="italic text-slate-500">No recommendations returned.</p>
         )}
       </section>
 
       {a.keywordSuggestions.length > 0 && (
         <section>
-          <h3 className="mb-2 text-xl font-semibold text-gray-900">Keyword suggestions</h3>
-          <p className="mb-3 text-sm text-gray-600">Click a keyword to add it to your skills list, then copy the list into LinkedIn.</p>
+          <h3 className="mb-2 text-xl font-semibold text-slate-900">Keyword suggestions</h3>
+          <p className="mb-3 text-sm text-slate-600">Click a keyword to add it to your skills list, then copy the list into LinkedIn.</p>
           <div className="flex flex-wrap gap-2">
             {a.keywordSuggestions.map((keyword) => {
               const added = skills.some((s) => s.toLowerCase() === keyword.toLowerCase());
@@ -282,14 +282,14 @@ const LinkedInOptimizer: React.FC = () => {
               );
             })}
           </div>
-          <p className="mt-3 break-words text-sm text-gray-700" data-testid="skills-list">
+          <p className="mt-3 break-words text-sm text-slate-700" data-testid="skills-list">
             <strong>Your skills:</strong> {skills.join(', ') || '–'}
           </p>
         </section>
       )}
 
       <section>
-        <h3 className="mb-4 text-xl font-semibold text-gray-900">Action plan</h3>
+        <h3 className="mb-4 text-xl font-semibold text-slate-900">Action plan</h3>
         <ol className="space-y-4">
           {[
             ['Headline', a.headlineScore, 'Lead with your target role and two or three keywords, then add the value you bring. Keep the key terms in the first 60 characters.'],
@@ -298,13 +298,13 @@ const LinkedInOptimizer: React.FC = () => {
             ['Profile completeness', null, 'Add a professional photo, a banner, detailed experience entries, education and certifications.'],
           ].map(([title, value, text], i) => (
             <li key={title as string} className="flex gap-4">
-              <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">{i + 1}</span>
+              <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-blue-700 text-sm font-bold text-white">{i + 1}</span>
               <div>
-                <h4 className="font-semibold text-gray-900">
+                <h4 className="font-semibold text-slate-900">
                   {title as string}
-                  {value !== null && <span className="ml-2 text-sm font-normal text-gray-500">current score {score(value as number)}</span>}
+                  {value !== null && <span className="ml-2 text-sm font-normal text-slate-500">current score {score(value as number)}</span>}
                 </h4>
-                <p className="text-gray-600">{text as string}</p>
+                <p className="text-slate-600">{text as string}</p>
               </div>
             </li>
           ))}
@@ -330,7 +330,7 @@ const LinkedInOptimizer: React.FC = () => {
 
       {a.industryKeywords.length > 0 && (
         <section>
-          <h3 className="mb-3 text-xl font-semibold text-gray-900">Industry keywords</h3>
+          <h3 className="mb-3 text-xl font-semibold text-slate-900">Industry keywords</h3>
           <ul className="flex flex-wrap gap-2">
             {a.industryKeywords.map((k) => (
               <li key={k} className="rounded-full bg-purple-100 px-3 py-1 text-sm text-purple-800">
@@ -345,7 +345,7 @@ const LinkedInOptimizer: React.FC = () => {
         <button
           type="button"
           onClick={() => setCurrentStep(0)}
-          className="flex-1 rounded-md bg-gray-600 px-6 py-3 font-medium text-white hover:bg-gray-700"
+          className="flex-1 rounded-md bg-slate-600 px-6 py-3 font-medium text-white hover:bg-slate-700"
         >
           Edit Profile &amp; Re-analyze
         </button>
@@ -359,7 +359,7 @@ const LinkedInOptimizer: React.FC = () => {
                 : { type: 'error', title: 'Copy failed', description: 'Your browser blocked clipboard access.' },
             );
           }}
-          className="flex-1 rounded-md bg-blue-600 px-6 py-3 font-medium text-white hover:bg-blue-700"
+          className="flex-1 rounded-md bg-blue-700 px-6 py-3 font-medium text-white hover:bg-blue-800"
         >
           Copy Results
         </button>
@@ -369,9 +369,9 @@ const LinkedInOptimizer: React.FC = () => {
 
   return (
     <CareerToolLayout slug="linkedin-optimizer">
-      <div className="mx-auto max-w-4xl">
+      <div className="mx-auto max-w-5xl">
         <StepIndicator steps={STEPS} current={currentStep} />
-        <div className="rounded-lg bg-white p-4 shadow-lg sm:p-6 lg:p-8">
+        <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
           {currentStep === 1 && optimizations ? renderResults(optimizations) : renderProfileStep()}
         </div>
       </div>

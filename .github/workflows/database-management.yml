@@ -23,6 +23,9 @@ on:
         - review-cases-check
         - review-cases-apply
         - review-cases-undo
+        - delete-cases-check
+        - delete-cases-apply
+        - delete-cases-undo
       plan:
         description: 'Plan for the review-cases actions'
         required: false
@@ -88,6 +91,13 @@ jobs:
               mode="${{ github.event.inputs.action }}"; mode="${mode#review-cases-}"
               flag="--no-interaction"; [ "$mode" = "check" ] || flag="--$mode"
               (cd ~/naqashthaheem.com/public_html/api && php artisan cases:review "${{ github.event.inputs.plan }}" "$flag") || exit 1
+              ;;
+              
+            "delete-cases-check"|"delete-cases-apply"|"delete-cases-undo")
+              # Cases without an answer and their merged copies; the backup stays outside the web folder
+              mode="${{ github.event.inputs.action }}"; mode="${mode#delete-cases-}"
+              flag="--no-interaction"; [ "$mode" = "check" ] || flag="--$mode"
+              (cd ~/naqashthaheem.com/public_html/api && php artisan cases:delete ~/naqashthaheem.com/case-backups "$flag") || exit 1
               ;;
               
             "check-permissions")

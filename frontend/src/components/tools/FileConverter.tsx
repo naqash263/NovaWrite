@@ -440,11 +440,11 @@ export default function FileConverter() {
   const shownError = readError || error;
 
   return (
-    <div className="max-w-6xl mx-auto p-4 sm:p-6">
-      <div className="bg-white rounded-lg shadow-lg p-4 sm:p-6">
+    <div className="min-w-0">
+      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
         {/* File Upload */}
         <div
-          className={`mb-4 rounded-lg border-2 border-dashed p-4 transition-colors ${isDragOver ? 'border-blue-500 bg-blue-50' : 'border-gray-300'}`}
+          className={`mb-4 rounded-lg border-2 border-dashed p-4 transition-colors ${isDragOver ? 'border-blue-500 bg-blue-50' : 'border-slate-300'}`}
           onDragOver={(e) => {
             e.preventDefault();
             setIsDragOver(true);
@@ -456,7 +456,7 @@ export default function FileConverter() {
             loadFile(e.dataTransfer.files?.[0]);
           }}
         >
-          <label htmlFor="file-converter-input" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="file-converter-input" className="block text-sm font-medium text-slate-700 mb-2">
             Open a file (or drop it here), or paste content below
           </label>
           <input
@@ -465,21 +465,21 @@ export default function FileConverter() {
             type="file"
             accept=".txt,.csv,.tsv,.json,.xml,.html,.htm"
             onChange={(e) => loadFile(e.target.files?.[0])}
-            className="block w-full min-w-0 text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+            className="block w-full min-w-0 text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
           />
         </div>
 
         {/* Format Selection */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
           <div>
-            <label htmlFor="file-converter-source" className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="file-converter-source" className="block text-sm font-medium text-slate-700 mb-2">
               From
             </label>
             <select
               id="file-converter-source"
               value={sourceChoice}
               onChange={(e) => setSourceChoice(e.target.value as 'auto' | SourceFormat)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
               <option value="auto">Auto-detect{input.trim() ? ` (${sourceLabels[detected]})` : ''}</option>
               {(Object.keys(sourceLabels) as SourceFormat[]).map((f) => (
@@ -490,14 +490,14 @@ export default function FileConverter() {
             </select>
           </div>
           <div>
-            <label htmlFor="file-converter-target" className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="file-converter-target" className="block text-sm font-medium text-slate-700 mb-2">
               To
             </label>
             <select
               id="file-converter-target"
               value={targetFormat}
               onChange={(e) => setTargetFormat(e.target.value as TargetFormat)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             >
               {(Object.keys(targetLabels) as TargetFormat[]).map((f) => (
                 <option key={f} value={f}>
@@ -517,7 +517,7 @@ export default function FileConverter() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
           <div className="min-w-0">
             <div className="flex justify-between items-center mb-2 gap-2">
-              <label htmlFor="file-converter-text" className="text-sm font-medium text-gray-700">
+              <label htmlFor="file-converter-text" className="text-sm font-medium text-slate-700">
                 Input{fileName ? ` · ${fileName}` : ''}
               </label>
               <button type="button" onClick={() => setInput(SAMPLE)} className="text-sm text-blue-700 hover:underline">
@@ -530,20 +530,20 @@ export default function FileConverter() {
               onChange={(e) => setInput(e.target.value)}
               spellCheck={false}
               placeholder={'Paste CSV, JSON, XML, HTML or text here…\n\nname,city\nAnna,London'}
-              className="w-full h-64 p-3 border border-gray-300 rounded-lg font-mono text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full h-64 p-3 border border-slate-300 rounded-lg font-mono text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
             />
-            <p className="text-xs text-gray-500 mt-1">{input.length.toLocaleString()} characters</p>
+            <p className="text-xs text-slate-500 mt-1">{input.length.toLocaleString()} characters</p>
           </div>
           <div className="min-w-0">
             <div className="flex justify-between items-center mb-2 gap-2">
-              <label htmlFor="file-converter-output" className="text-sm font-medium text-gray-700">
+              <label htmlFor="file-converter-output" className="text-sm font-medium text-slate-700">
                 Output ({targetLabels[targetFormat]})
               </label>
               <div className="flex gap-3">
-                <button type="button" onClick={copy} disabled={!output} className="text-sm text-blue-700 hover:underline disabled:text-gray-400 disabled:no-underline">
+                <button type="button" onClick={copy} disabled={!output} className="text-sm text-blue-700 hover:underline disabled:text-slate-400 disabled:no-underline">
                   {copied ? 'Copied!' : 'Copy'}
                 </button>
-                <button type="button" onClick={download} disabled={!output} className="text-sm text-blue-700 hover:underline disabled:text-gray-400 disabled:no-underline">
+                <button type="button" onClick={download} disabled={!output} className="text-sm text-blue-700 hover:underline disabled:text-slate-400 disabled:no-underline">
                   Download .{targetFormat}
                 </button>
               </div>
@@ -554,7 +554,7 @@ export default function FileConverter() {
               readOnly
               spellCheck={false}
               placeholder="The converted result appears here as you type."
-              className="w-full h-64 p-3 border border-gray-300 rounded-lg bg-gray-50 font-mono text-sm"
+              className="w-full h-64 p-3 border border-slate-300 rounded-lg bg-slate-50 font-mono text-sm"
             />
           </div>
         </div>
@@ -564,15 +564,15 @@ export default function FileConverter() {
             type="button"
             onClick={download}
             disabled={!output}
-            className="flex-1 sm:flex-none bg-blue-600 text-white py-2 px-6 rounded-lg font-medium hover:bg-blue-700 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+            className="flex-1 sm:flex-none bg-blue-700 text-white py-2 px-6 rounded-lg font-medium hover:bg-blue-800 transition-colors disabled:bg-slate-400 disabled:cursor-not-allowed"
           >
             Download converted file
           </button>
-          <button type="button" onClick={reset} className="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300 transition-colors">
+          <button type="button" onClick={reset} className="px-6 py-2 bg-slate-200 text-slate-800 rounded-lg font-medium hover:bg-slate-300 transition-colors">
             Reset
           </button>
         </div>
-        <p className="mt-4 text-xs text-gray-500">
+        <p className="mt-4 text-xs text-slate-500">
           CSV headers become keys; XML attributes appear as “@name”. HTML input uses the first table, or the page text when there is no table.
           YAML is available as an output format only.
         </p>

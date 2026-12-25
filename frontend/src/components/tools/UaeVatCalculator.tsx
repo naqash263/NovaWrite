@@ -19,7 +19,7 @@ interface Line {
 }
 
 const inputClass = (error?: string) =>
-  `w-full min-w-0 rounded-lg border px-3 py-2.5 focus:border-transparent focus:ring-2 focus:ring-blue-500 ${error ? 'border-red-400' : 'border-gray-300'}`;
+  `w-full min-w-0 rounded-lg border px-3 py-2.5 focus:border-transparent focus:ring-2 focus:ring-blue-500 ${error ? 'border-red-400' : 'border-slate-300'}`;
 
 const MAX_FILS = 100_000_000_000n; // AED 1,000,000,000
 
@@ -43,20 +43,20 @@ const qty = (raw: string) => BigInt(raw.trim() === '' ? 1 : Number(raw));
 function Result({ r, testid }: { r: VatBreakdown; testid: string }) {
   return (
     <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3" data-testid={testid}>
-      <div className="rounded-lg bg-gray-50 p-3">
-        <dt className="text-sm text-gray-600">Net (excl. VAT)</dt>
-        <dd className="break-words text-xl font-bold text-gray-900 tabular-nums" data-testid={`${testid}-net`}>
+      <div className="rounded-lg bg-slate-50 p-3">
+        <dt className="text-sm text-slate-600">Net (excl. VAT)</dt>
+        <dd className="break-words text-xl font-bold text-slate-900 tabular-nums" data-testid={`${testid}-net`}>
           {formatFils(r.net)}
         </dd>
       </div>
       <div className="rounded-lg bg-amber-50 p-3">
-        <dt className="text-sm text-gray-600">VAT (5%)</dt>
+        <dt className="text-sm text-slate-600">VAT (5%)</dt>
         <dd className="break-words text-xl font-bold text-amber-800 tabular-nums" data-testid={`${testid}-vat`}>
           {formatFils(r.vat)}
         </dd>
       </div>
       <div className="rounded-lg bg-blue-50 p-3">
-        <dt className="text-sm text-gray-600">Total (incl. VAT)</dt>
+        <dt className="text-sm text-slate-600">Total (incl. VAT)</dt>
         <dd className="break-words text-xl font-bold text-blue-800 tabular-nums" data-testid={`${testid}-gross`}>
           {formatFils(r.gross)}
         </dd>
@@ -142,8 +142,8 @@ export default function UaeVatCalculator() {
 
   return (
     <div className="min-w-0">
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-        <div className="mb-5 inline-flex overflow-hidden rounded-lg border border-gray-300" role="group" aria-label="Calculator view">
+      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
+        <div className="mb-5 inline-flex overflow-hidden rounded-lg border border-slate-300" role="group" aria-label="Calculator view">
           {(
             [
               ['single', 'Single amount'],
@@ -155,7 +155,7 @@ export default function UaeVatCalculator() {
               type="button"
               aria-pressed={view === v}
               onClick={() => setView(v)}
-              className={`px-3 py-1.5 text-sm font-medium ${view === v ? 'bg-blue-600 text-white' : 'bg-white text-gray-700 hover:bg-gray-100'}`}
+              className={`px-3 py-1.5 text-sm font-medium ${view === v ? 'bg-blue-700 text-white' : 'bg-white text-slate-700 hover:bg-slate-100'}`}
             >
               {label}
             </button>
@@ -172,7 +172,7 @@ export default function UaeVatCalculator() {
                   aria-pressed={mode === m}
                   onClick={() => setMode(m)}
                   className={`rounded-lg border px-3 py-1.5 text-sm font-medium ${
-                    mode === m ? 'border-blue-600 bg-blue-600 text-white' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-100'
+                    mode === m ? 'border-blue-600 bg-blue-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
                   }`}
                 >
                   {modes[m].label}
@@ -181,7 +181,7 @@ export default function UaeVatCalculator() {
             </div>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="min-w-0">
-                <label htmlFor="vat-amount" className="mb-1.5 block text-sm font-medium text-gray-700">
+                <label htmlFor="vat-amount" className="mb-1.5 block text-sm font-medium text-slate-700">
                   {info.amountLabel}
                 </label>
                 <input
@@ -201,14 +201,14 @@ export default function UaeVatCalculator() {
                     {amtError}
                   </p>
                 ) : (
-                  <p id="vat-amount-hint" className="mt-1 text-xs text-gray-500">
+                  <p id="vat-amount-hint" className="mt-1 text-xs text-slate-500">
                     {info.hint}
                   </p>
                 )}
               </div>
               {mode !== 'reverse' && (
                 <div className="min-w-0">
-                  <label htmlFor="vat-quantity" className="mb-1.5 block text-sm font-medium text-gray-700">
+                  <label htmlFor="vat-quantity" className="mb-1.5 block text-sm font-medium text-slate-700">
                     Quantity (optional)
                   </label>
                   <input
@@ -229,7 +229,7 @@ export default function UaeVatCalculator() {
                       {qtyError}
                     </p>
                   ) : (
-                    <p id="vat-quantity-hint" className="mt-1 text-xs text-gray-500">
+                    <p id="vat-quantity-hint" className="mt-1 text-xs text-slate-500">
                       The amount is treated as a unit price and multiplied by the quantity.
                     </p>
                   )}
@@ -240,7 +240,7 @@ export default function UaeVatCalculator() {
               {single ? (
                 <Result r={single} testid="vat-result" />
               ) : (
-                <p className="rounded-lg bg-gray-50 p-4 text-gray-600" data-testid="vat-empty">
+                <p className="rounded-lg bg-slate-50 p-4 text-slate-600" data-testid="vat-empty">
                   Enter a valid amount to see the VAT breakdown.
                 </p>
               )}
@@ -249,14 +249,14 @@ export default function UaeVatCalculator() {
         ) : (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-3">
-              <label htmlFor="vat-lines-basis" className="text-sm font-medium text-gray-700">
+              <label htmlFor="vat-lines-basis" className="text-sm font-medium text-slate-700">
                 Unit prices are
               </label>
               <select
                 id="vat-lines-basis"
                 value={pricesInclude ? 'incl' : 'excl'}
                 onChange={(e) => setPricesInclude(e.target.value === 'incl')}
-                className="min-w-0 rounded-lg border border-gray-300 px-3 py-2"
+                className="min-w-0 rounded-lg border border-slate-300 px-3 py-2"
               >
                 <option value="excl">Excluding VAT</option>
                 <option value="incl">Including VAT</option>
@@ -264,10 +264,10 @@ export default function UaeVatCalculator() {
             </div>
             <ol className="space-y-3" data-testid="vat-lines">
               {lineResults.map(({ line, errors, result }, i) => (
-                <li key={line.id} className="rounded-lg border border-gray-200 p-3">
+                <li key={line.id} className="rounded-lg border border-slate-200 p-3">
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,0.9fr)_minmax(0,1.2fr)_minmax(0,1.6fr)_auto] sm:items-end">
                     <div className="col-span-2 min-w-0 sm:col-span-1">
-                      <label htmlFor={`vat-line-${line.id}-desc`} className="mb-1 block text-xs font-medium text-gray-600">
+                      <label htmlFor={`vat-line-${line.id}-desc`} className="mb-1 block text-xs font-medium text-slate-600">
                         Line {i + 1} description
                       </label>
                       <input
@@ -279,7 +279,7 @@ export default function UaeVatCalculator() {
                       />
                     </div>
                     <div className="min-w-0">
-                      <label htmlFor={`vat-line-${line.id}-qty`} className="mb-1 block text-xs font-medium text-gray-600">
+                      <label htmlFor={`vat-line-${line.id}-qty`} className="mb-1 block text-xs font-medium text-slate-600">
                         Line {i + 1} quantity
                       </label>
                       <input
@@ -295,7 +295,7 @@ export default function UaeVatCalculator() {
                       />
                     </div>
                     <div className="min-w-0">
-                      <label htmlFor={`vat-line-${line.id}-price`} className="mb-1 block text-xs font-medium text-gray-600">
+                      <label htmlFor={`vat-line-${line.id}-price`} className="mb-1 block text-xs font-medium text-slate-600">
                         Line {i + 1} unit price
                       </label>
                       <input
@@ -311,7 +311,7 @@ export default function UaeVatCalculator() {
                       />
                     </div>
                     <div className="col-span-2 min-w-0 sm:col-span-1">
-                      <label htmlFor={`vat-line-${line.id}-rate`} className="mb-1 block text-xs font-medium text-gray-600">
+                      <label htmlFor={`vat-line-${line.id}-rate`} className="mb-1 block text-xs font-medium text-slate-600">
                         Line {i + 1} VAT rate
                       </label>
                       <select
@@ -329,7 +329,7 @@ export default function UaeVatCalculator() {
                       onClick={() => removeLine(line.id)}
                       disabled={lines.length === 1}
                       aria-label={`Remove line ${i + 1}`}
-                      className="col-span-2 rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-700 hover:bg-gray-100 disabled:opacity-40 sm:col-span-1"
+                      className="col-span-2 rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-40 sm:col-span-1"
                     >
                       Remove
                     </button>
@@ -338,7 +338,7 @@ export default function UaeVatCalculator() {
                     <p className="mt-2 text-sm text-red-700">{[errors.quantity, errors.price].filter(Boolean).join(' ')}</p>
                   )}
                   {result && (
-                    <p className="mt-2 text-xs text-gray-600 tabular-nums" data-testid={`vat-line-${i + 1}-result`}>
+                    <p className="mt-2 text-xs text-slate-600 tabular-nums" data-testid={`vat-line-${i + 1}-result`}>
                       Net {formatFils(result.net)} · VAT {formatFils(result.vat)} · Total {formatFils(result.gross)}
                     </p>
                   )}
@@ -352,40 +352,40 @@ export default function UaeVatCalculator() {
               {linesValid ? (
                 <Result r={totals} testid="vat-lines-total" />
               ) : (
-                <p className="rounded-lg bg-gray-50 p-4 text-gray-600" data-testid="vat-lines-invalid">
+                <p className="rounded-lg bg-slate-50 p-4 text-slate-600" data-testid="vat-lines-invalid">
                   Fix the highlighted lines to see the invoice total.
                 </p>
               )}
             </div>
-            <p className="text-xs text-gray-500">VAT is calculated and rounded to the fils on each line, and the lines are added up for the total.</p>
+            <p className="text-xs text-slate-500">VAT is calculated and rounded to the fils on each line, and the lines are added up for the total.</p>
           </div>
         )}
 
         <div className="mt-5 flex flex-wrap items-center gap-2">
-          <button type="button" onClick={copy} disabled={!canCopy} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
+          <button type="button" onClick={copy} disabled={!canCopy} className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-50">
             Copy
           </button>
-          <span aria-live="polite" className="text-sm text-gray-600" data-testid="vat-notice">
+          <span aria-live="polite" className="text-sm text-slate-600" data-testid="vat-notice">
             {notice}
           </span>
         </div>
       </div>
 
       <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-6" aria-labelledby="vat-formula-heading">
-        <h2 id="vat-formula-heading" className="text-xl font-semibold text-gray-900">
+        <h2 id="vat-formula-heading" className="text-xl font-semibold text-slate-900">
           UAE VAT formulas
         </h2>
-        <ul className="mt-3 list-disc space-y-1.5 pl-5 text-gray-700">
+        <ul className="mt-3 list-disc space-y-1.5 pl-5 text-slate-700">
           <li>Add VAT: VAT = net × 5%; total = net × 1.05.</li>
           <li>Remove VAT: VAT = total × 5 ÷ 105 (about 4.76% of the total); net = total ÷ 1.05.</li>
           <li>From a VAT amount: net = VAT × 20; total = VAT × 21.</li>
         </ul>
-        <h3 className="mt-5 text-lg font-semibold text-gray-900">Worked examples</h3>
-        <p className="mt-2 text-gray-700">
+        <h3 className="mt-5 text-lg font-semibold text-slate-900">Worked examples</h3>
+        <p className="mt-2 text-slate-700">
           AED 1,000 before VAT: VAT AED 50.00, total AED 1,050.00. AED 1,000 including VAT: VAT = 1,000 × 5 ÷ 105 = AED 47.62, net AED 952.38.
           Taking 5% of a VAT-inclusive total (AED 50) overstates the VAT.
         </p>
-        <h3 className="mt-5 text-lg font-semibold text-gray-900">Sources</h3>
+        <h3 className="mt-5 text-lg font-semibold text-slate-900">Sources</h3>
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
           <li>
             <a href="https://tax.gov.ae/en/faqs" target="_blank" rel="noopener noreferrer" className="break-words text-blue-700 underline hover:text-blue-800">
@@ -408,7 +408,7 @@ export default function UaeVatCalculator() {
             </a>
           </li>
         </ul>
-        <p className="mt-4 text-sm text-gray-600">Estimate for everyday pricing and invoices; it does not decide whether a supply is standard-rated, zero-rated or exempt.</p>
+        <p className="mt-4 text-sm text-slate-600">Estimate for everyday pricing and invoices; it does not decide whether a supply is standard-rated, zero-rated or exempt.</p>
       </section>
     </div>
   );

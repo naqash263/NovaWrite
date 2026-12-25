@@ -77,7 +77,7 @@ export function CopyButton({ text, label = 'Copy', className = '', disabled = fa
         window.clearTimeout(timer.current);
         timer.current = window.setTimeout(() => setCopied(false), 1500);
       }}
-      className={`inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
     >
       {copyIcon}
       <span aria-live="polite">{copied ? 'Copied' : label}</span>
@@ -178,13 +178,13 @@ export default function UnitConverter({
   };
 
   const inputClass =
-    'w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-3 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500';
+    'w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-3 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500';
 
   return (
     <div className="space-y-4 sm:space-y-6">
       <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_minmax(0,1fr)] md:items-end">
         <div className="min-w-0">
-          <label htmlFor={`${id}-value`} className="mb-1.5 block text-sm font-medium text-gray-700">
+          <label htmlFor={`${id}-value`} className="mb-1.5 block text-sm font-medium text-slate-700">
             Value
           </label>
           <input
@@ -201,7 +201,7 @@ export default function UnitConverter({
           />
         </div>
         <div className="min-w-0">
-          <label htmlFor={`${id}-from`} className="mb-1.5 block text-sm font-medium text-gray-700">
+          <label htmlFor={`${id}-from`} className="mb-1.5 block text-sm font-medium text-slate-700">
             From
           </label>
           <select id={`${id}-from`} value={from.id} onChange={(e) => setFromId(e.target.value)} className={inputClass}>
@@ -213,12 +213,12 @@ export default function UnitConverter({
           onClick={swap}
           aria-label="Swap units"
           title="Swap units"
-          className="h-12 rounded-lg border border-gray-300 bg-white px-4 text-lg text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-12 rounded-lg border border-slate-300 bg-white px-4 text-lg text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <span aria-hidden="true">⇄</span>
         </button>
         <div className="min-w-0">
-          <label htmlFor={`${id}-to`} className="mb-1.5 block text-sm font-medium text-gray-700">
+          <label htmlFor={`${id}-to`} className="mb-1.5 block text-sm font-medium text-slate-700">
             To
           </label>
           <select id={`${id}-to`} value={to.id} onChange={(e) => setToId(e.target.value)} className={inputClass}>
@@ -229,7 +229,7 @@ export default function UnitConverter({
 
       <div className="rounded-xl border border-blue-100 bg-blue-50 p-4 sm:p-5" aria-live="polite" id={`${id}-message`}>
         {error ? (
-          <p className={parsed === null ? 'text-sm text-gray-600' : 'text-sm font-medium text-red-700'} data-testid="converter-error">
+          <p className={parsed === null ? 'text-sm text-slate-600' : 'text-sm font-medium text-red-700'} data-testid="converter-error">
             {error}
           </p>
         ) : (
@@ -251,16 +251,16 @@ export default function UnitConverter({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-gray-600">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
         <p className="min-w-0 break-words" data-testid="converter-formula">
-          <span className="font-medium text-gray-800">Formula:</span> {formulaText}
+          <span className="font-medium text-slate-800">Formula:</span> {formulaText}
         </p>
         <label className="flex items-center gap-2">
           <span>Precision</span>
           <select
             value={precision}
             onChange={(e) => setPrecision(e.target.value as Precision)}
-            className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             <option value="auto">Auto</option>
             <option value="0">0 decimals</option>
@@ -283,7 +283,7 @@ export default function UnitConverter({
                 setFromId(p.from);
                 setToId(p.to);
               }}
-              className="rounded-full border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:border-blue-400 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:border-blue-400 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
               {p.label}
             </button>
@@ -292,29 +292,29 @@ export default function UnitConverter({
       )}
 
       {value !== null && (
-        <details className="rounded-xl border border-gray-200 bg-white" open>
-          <summary className="cursor-pointer select-none px-4 py-3 text-sm font-semibold text-gray-900">
+        <details className="rounded-xl border border-slate-200 bg-white" open>
+          <summary className="cursor-pointer select-none px-4 py-3 text-sm font-semibold text-slate-900">
             {formatNumber(value)} {from.symbol} in all {quantity} units
           </summary>
           <div className="overflow-x-auto px-4 pb-4">
             <table className="w-full text-left text-sm" data-testid="all-units-table">
               <tbody>
                 {units.map((u) => (
-                  <tr key={u.id} className={`border-t border-gray-100 ${u.id === to.id ? 'bg-blue-50/60' : ''}`}>
-                    <th scope="row" className="py-2 pr-3 font-normal text-gray-600">
+                  <tr key={u.id} className={`border-t border-slate-100 ${u.id === to.id ? 'bg-blue-50/60' : ''}`}>
+                    <th scope="row" className="py-2 pr-3 font-normal text-slate-600">
                       {u.name}
                     </th>
-                    <td className="break-all py-2 text-right font-mono text-gray-900" data-unit={u.id}>
+                    <td className="break-all py-2 text-right font-mono text-slate-900" data-unit={u.id}>
                       {formatNumber(doConvert(value, from, u), precision)} {u.symbol}
                     </td>
                   </tr>
                 ))}
                 {extraRows?.(value, from).map((row) => (
-                  <tr key={row.label} className="border-t border-gray-100">
-                    <th scope="row" className="py-2 pr-3 font-normal text-gray-600">
+                  <tr key={row.label} className="border-t border-slate-100">
+                    <th scope="row" className="py-2 pr-3 font-normal text-slate-600">
                       {row.label}
                     </th>
-                    <td className="break-all py-2 text-right font-mono text-gray-900">{row.value}</td>
+                    <td className="break-all py-2 text-right font-mono text-slate-900">{row.value}</td>
                   </tr>
                 ))}
               </tbody>
@@ -323,7 +323,7 @@ export default function UnitConverter({
         </details>
       )}
 
-      {note && <div className="rounded-xl bg-gray-50 p-4 text-sm text-gray-600">{note}</div>}
+      {note && <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">{note}</div>}
     </div>
   );
 }

@@ -49,7 +49,7 @@ function group(text: string, size: number, sep: string) {
 }
 
 const inputClass =
-  'w-full min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-3 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500';
+  'w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-3 text-base focus:border-transparent focus:outline-none focus:ring-2 focus:ring-blue-500';
 
 export default function NumberSystemConverter() {
   const id = useId();
@@ -73,7 +73,7 @@ export default function NumberSystemConverter() {
     <div className="space-y-4 sm:space-y-6">
       <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto_minmax(0,1fr)] md:items-end">
         <div className="min-w-0">
-          <label htmlFor={`${id}-value`} className="mb-1.5 block text-sm font-medium text-gray-700">
+          <label htmlFor={`${id}-value`} className="mb-1.5 block text-sm font-medium text-slate-700">
             Number
           </label>
           <input
@@ -90,7 +90,7 @@ export default function NumberSystemConverter() {
           />
         </div>
         <div className="min-w-0">
-          <label htmlFor={`${id}-from`} className="mb-1.5 block text-sm font-medium text-gray-700">
+          <label htmlFor={`${id}-from`} className="mb-1.5 block text-sm font-medium text-slate-700">
             From
           </label>
           <select id={`${id}-from`} value={fromBase} onChange={(e) => setFromBase(Number(e.target.value))} className={inputClass}>
@@ -106,12 +106,12 @@ export default function NumberSystemConverter() {
           onClick={swap}
           aria-label="Swap bases"
           title="Swap bases (uses the result as the new input)"
-          className="h-12 rounded-lg border border-gray-300 bg-white px-4 text-lg text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-12 rounded-lg border border-slate-300 bg-white px-4 text-lg text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <span aria-hidden="true">⇄</span>
         </button>
         <div className="min-w-0">
-          <label htmlFor={`${id}-to`} className="mb-1.5 block text-sm font-medium text-gray-700">
+          <label htmlFor={`${id}-to`} className="mb-1.5 block text-sm font-medium text-slate-700">
             To
           </label>
           <select id={`${id}-to`} value={toBaseValue} onChange={(e) => setToBaseValue(Number(e.target.value))} className={inputClass}>
@@ -125,7 +125,7 @@ export default function NumberSystemConverter() {
       </div>
 
       <div id={`${id}-result`} aria-live="polite" className="rounded-xl border border-blue-100 bg-blue-50 p-4 sm:p-5">
-        {parsed === null && <p className="text-sm text-gray-700">Enter a number to convert.</p>}
+        {parsed === null && <p className="text-sm text-slate-700">Enter a number to convert.</p>}
         {parsed && 'error' in parsed && (
           <p className="text-sm font-medium text-red-700" data-testid="number-error">
             {parsed.error}
@@ -145,15 +145,15 @@ export default function NumberSystemConverter() {
       </div>
 
       {value !== null && (
-        <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white">
+        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
           <table className="w-full text-left text-sm" data-testid="number-table">
             <tbody>
               {rows.map((row) => (
-                <tr key={row.base} className="border-t border-gray-100 first:border-t-0">
-                  <th scope="row" className="whitespace-nowrap px-4 py-2 font-normal text-gray-600">
+                <tr key={row.base} className="border-t border-slate-100 first:border-t-0">
+                  <th scope="row" className="whitespace-nowrap px-4 py-2 font-normal text-slate-600">
                     {baseLabel(row.base)}
                   </th>
-                  <td className="break-all px-4 py-2 font-mono text-gray-900" data-base={row.base}>
+                  <td className="break-all px-4 py-2 font-mono text-slate-900" data-base={row.base}>
                     {row.base === 2 && row.text.replace('-', '').length > 4 ? group(row.text, 4, ' ') : row.text}
                   </td>
                   <td className="px-2 py-2 text-right">
@@ -166,7 +166,7 @@ export default function NumberSystemConverter() {
         </div>
       )}
 
-      <p className="rounded-xl bg-gray-50 p-4 text-sm text-gray-600">
+      <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">
         Supports whole numbers of any size in bases 2 to 36, including negative numbers (shown with a minus sign, not two’s complement). Prefixes 0b, 0o
         and 0x, spaces and underscores are ignored. Binary output is grouped in 4-bit nibbles for readability.
       </p>

@@ -266,7 +266,7 @@ export default function Blog() {
   };
 
   return (
-    <div className="bg-gray-50 min-h-screen pb-16">
+    <div className="min-h-screen bg-blue-50/60 pb-16">
       <PageHero
         title={pageHeroes.blog.title}
         lead={pageHeroes.blog.lead}
@@ -435,7 +435,7 @@ export default function Blog() {
 
             {/* Posts Display */}
             {loading ? (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
+              <div className="grid gap-8 mb-8 sm:grid-cols-2">
                 {Array.from({ length: 6 }).map((_, index) => (
                   <PostCardSkeleton key={index} />
                 ))}
@@ -447,7 +447,7 @@ export default function Blog() {
                 
                 {/* Grid View */}
                 {viewMode === 'grid' ? (
-                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 mb-8">
+                  <div className="grid gap-8 mb-8 sm:grid-cols-2">
                     {posts.map((post: Post, index: number) => (
                       <div key={post.id}>
                         <PostCard post={post} />
