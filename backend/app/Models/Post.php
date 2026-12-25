@@ -49,6 +49,14 @@ class Post extends Model
             ->where(fn (Builder $q) => $q->whereNull('published_at')->orWhere('published_at', '<=', now()));
     }
 
+    /** Address of the post that replaced one taken offline, or null. */
+    public static function replacementFor(string $slug): ?string
+    {
+        $moved = json_decode((string) @file_get_contents(resource_path('post-redirects.json')), true)[$slug] ?? null;
+
+        return $moved && self::live()->where('slug', $moved)->exists() ? $moved : null;
+    }
+
     /** Part of every cached list's name: it changes the moment a scheduled post goes live. */
     public static function latestLiveDate(): string
     {

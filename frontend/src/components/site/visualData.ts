@@ -7,12 +7,21 @@ export const art = (name: string) => `/images/art/${name}.webp`;
 /** For articles without a picture of their own: a desk picture that fits the topic. */
 const topicArt: [RegExp, string][] = [
   [/seo/i, 'service-seo-organic-growth'],
-  [/market|commerce|sales/i, 'service-digital-marketing'],
-  [/analytics|intelligence|dashboard|finance/i, 'service-crm-business-systems'],
-  [/\bai\b|automation|n8n|workflow/i, 'service-ai-automation'],
+  [/power bi|dashboard/i, 'tools-conversion'],
+  [/chatbot|customer (service|support)|openai|sora/i, 'service-ai-agents-chatbots'],
+  [/testing|security|compliance/i, 'service-qa-test-automation'],
+  [/lead|crm|sales team/i, 'service-crm-business-systems'],
+  [/marketing|personali[sz]ation|payment/i, 'service-digital-marketing'],
+  [/commerce|shopping|selling/i, 'service-web-development'],
+  [/inventory|manufacturer|healthcare|real estate|orchestration|beginner/i, 'service-technical-project-management'],
+  [/webhook|api|event-driven|cloud|database/i, 'service-saas-product-development'],
+  [/no-code|n8n|make\.com|zapier/i, 'workflows'],
+  [/tools/i, 'tools-ai'],
+  [/analytics|intelligence|data|finance/i, 'tools-conversion'],
+  [/\bai\b|automation|workflow/i, 'service-ai-automation'],
 ];
 type PicturedPost = { title: string; featured_image?: string; category?: { name: string } };
-export const topicPicture = (post: PicturedPost) => art(topicArt.find(([pattern]) => pattern.test(`${post.category?.name} ${post.title}`))?.[1] ?? 'method');
+export const topicPicture = (post: PicturedPost) => art(topicArt.find(([pattern]) => pattern.test(`${post.title} ${post.category?.name}`))?.[1] ?? 'method');
 export const postPicture = (post: PicturedPost) =>
   !post.featured_image ? topicPicture(post) : /^(https?:|\/)/.test(post.featured_image) ? post.featured_image : API_CONFIG.getStorageUrl(post.featured_image);
 

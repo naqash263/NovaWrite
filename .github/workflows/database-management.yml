@@ -26,6 +26,9 @@ on:
         - delete-cases-check
         - delete-cases-apply
         - delete-cases-undo
+        - update-posts-check
+        - update-posts-apply
+        - update-posts-undo
       plan:
         description: 'Plan for the review-cases actions'
         required: false
@@ -98,6 +101,13 @@ jobs:
               mode="${{ github.event.inputs.action }}"; mode="${mode#delete-cases-}"
               flag="--no-interaction"; [ "$mode" = "check" ] || flag="--$mode"
               (cd ~/naqashthaheem.com/public_html/api && php artisan cases:delete ~/naqashthaheem.com/case-backups "$flag") || exit 1
+              ;;
+              
+            "update-posts-check"|"update-posts-apply"|"update-posts-undo")
+              # Reviewed new texts for blog posts; "check" changes nothing
+              mode="${{ github.event.inputs.action }}"; mode="${mode#update-posts-}"
+              flag="--no-interaction"; [ "$mode" = "check" ] || flag="--$mode"
+              (cd ~/naqashthaheem.com/public_html/api && php artisan posts:update articles-2027 "$flag") || exit 1
               ;;
               
             "check-permissions")
