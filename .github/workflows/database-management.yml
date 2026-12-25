@@ -32,9 +32,10 @@ on:
       plan:
         description: 'Plan for the review-cases and update-posts actions'
         required: false
-        default: 'articles-2027-crm-link'
+        default: 'articles-2027-sources'
         type: choice
         options:
+        - articles-2027-sources
         - articles-2027-crm-link
         - articles-2027-stories
         - articles-2027
