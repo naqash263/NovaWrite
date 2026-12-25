@@ -31,7 +31,7 @@ class SendBlogPostNotification
             
             $title = "New Blog Post: {$post->title}";
             $body = "Check out our latest blog post: " . substr($post->excerpt, 0, 100) . "...";
-            $url = config('app.url') . "/posts/{$post->slug}";
+            $url = config('app.url') . '/blog/' . ($post->published_at ?? $post->created_at)->copy()->utc()->format('Y/m/d') . "/{$post->slug}";
             $imageUrl = $post->featured_image ? Storage::url($post->featured_image) : null;
 
             $this->pushService->sendToSubscribersByType('blogPosts', $title, $body, $url, $imageUrl);

@@ -29,6 +29,9 @@ on:
         - update-posts-check
         - update-posts-apply
         - update-posts-undo
+        - weekly-post-check
+        - weekly-post-apply
+        - weekly-post-undo
       plan:
         description: 'Plan for the review-cases and update-posts actions'
         required: false
@@ -109,6 +112,13 @@ jobs:
               mode="${{ github.event.inputs.action }}"; mode="${mode#delete-cases-}"
               flag="--no-interaction"; [ "$mode" = "check" ] || flag="--$mode"
               (cd ~/naqashthaheem.com/public_html/api && php artisan cases:delete ~/naqashthaheem.com/case-backups "$flag") || exit 1
+              ;;
+              
+            "weekly-post-check"|"weekly-post-apply"|"weekly-post-undo")
+              # The newest backend/database/plans/blog-*.json; rules in docs/weekly-blog.md
+              mode="${{ github.event.inputs.action }}"; mode="${mode#weekly-post-}"
+              flag="--no-interaction"; [ "$mode" = "check" ] || flag="--$mode"
+              (cd ~/naqashthaheem.com/public_html/api && php artisan posts:add "$flag") || exit 1
               ;;
               
             "update-posts-check"|"update-posts-apply"|"update-posts-undo")

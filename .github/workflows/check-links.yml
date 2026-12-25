@@ -1,0 +1,48 @@
+name: Check source links
+
+# Opens the source links of a draft from the live server, before anything is merged. Changes nothing.
+# Start it with scripts/check-links.sh; used for the weekly article (docs/weekly-blog.md).
+on:
+  workflow_dispatch:
+    inputs:
+      payload:
+        description: 'Addresses, one per line, compressed with gzip and written as base64'
+        required: true
+      request_id:
+        description: 'Lets the script find its own run'
+        required: false
+
+run-name: Link check ${{ inputs.request_id }}
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - name: Check the payload
+      env:
+        LINKS: ${{ inputs.payload }}
+      run: printf %s "$LINKS" | grep -qE '^[A-Za-z0-9+/=]+$' && printf %s "$LINKS" | base64 -d | gunzip | head -c 20000 >/dev/null
+
+    - name: Open the links on the server
+      uses: appleboy/ssh-action@v0.1.5
+      env:
+        LINKS: ${{ inputs.payload }}
+      with:
+        host: ${{ secrets.HOST }}
+        username: ${{ secrets.USERNAME }}
+        key: ${{ secrets.SSH_KEY }}
+        passphrase: ${{ secrets.SSH_PASSPHRASE }}
+        port: 21098
+        timeout: 60s
+        command_timeout: 300s
+        envs: LINKS
+        script: |
+          set -e
+          cd ~/naqashthaheem.com/public_html/api
+          file=$(mktemp)
+          trap 'rm -f "$file"' EXIT
+          printf %s "$LINKS" | base64 -d | gunzip > "$file"
+          php artisan links:check --file="$file"

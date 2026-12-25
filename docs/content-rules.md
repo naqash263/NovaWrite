@@ -30,7 +30,7 @@ These really happened:
 2. Write. Then someone else checks every number, rule and link without seeing the writer's notes.
 3. The live server opens every source link (`update-posts-check`; the case publisher does it itself). 404 means dead: find another source, or remove the number. 403 and 429 usually mean that the site refuses programs.
 4. Look at the page on a phone (390 px) and on a computer.
-5. Blog articles are shown to the owner before they go live. The daily case publishes by itself.
+5. Blog articles are shown to the owner before they go live (`weekly-blog.md`). The daily case publishes by itself.
 
 ## Language and form
 
