@@ -30,11 +30,13 @@ on:
         - update-posts-apply
         - update-posts-undo
       plan:
-        description: 'Plan for the review-cases actions'
+        description: 'Plan for the review-cases and update-posts actions'
         required: false
-        default: 'answers-back-2'
+        default: 'articles-2027-stories'
         type: choice
         options:
+        - articles-2027-stories
+        - articles-2027
         - answers-back-2
         - answers-back-1
         - answer-review-2026-12
@@ -107,7 +109,7 @@ jobs:
               # Reviewed new texts for blog posts; "check" changes nothing
               mode="${{ github.event.inputs.action }}"; mode="${mode#update-posts-}"
               flag="--no-interaction"; [ "$mode" = "check" ] || flag="--$mode"
-              (cd ~/naqashthaheem.com/public_html/api && php artisan posts:update articles-2027 "$flag") || exit 1
+              (cd ~/naqashthaheem.com/public_html/api && php artisan posts:update "${{ github.event.inputs.plan }}" "$flag") || exit 1
               ;;
               
             "check-permissions")

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Post;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
@@ -17,6 +18,8 @@ class UpdatePostsTest extends TestCase
     {
         parent::setUp();
         config(['database.default' => 'sqlite', 'database.connections.sqlite.database' => ':memory:', 'cache.default' => 'array', 'app.url' => 'https://example.test', 'app.frontend_path' => base_path('../frontend')]);
+        Http::preventStrayRequests();
+        Http::fake(['*hubspot.com*' => Http::response('', 404), '*' => Http::response('ok')]);
         Schema::create('users', function (Blueprint $t) { $t->id(); foreach (['name', 'email', 'role', 'avatar'] as $c) { $t->string($c)->nullable(); } $t->timestamps(); });
         Schema::create('categories', function (Blueprint $t) { $t->id(); $t->string('name'); $t->timestamps(); });
         Schema::create('tags', function (Blueprint $t) { $t->id(); $t->string('name'); });
@@ -42,9 +45,10 @@ class UpdatePostsTest extends TestCase
         }
     }
 
+    /** Those of the first plan; test_every_moved_address_is_redirected covers the later ones. */
     private function redirects(): array
     {
-        return json_decode(file_get_contents(resource_path('post-redirects.json')), true);
+        return array_slice(json_decode(file_get_contents(resource_path('post-redirects.json')), true), 0, 12);
     }
 
     private function rows(): array
@@ -58,7 +62,7 @@ class UpdatePostsTest extends TestCase
         $run = fn (array $options = []) => $this->artisan('posts:update', ['plan' => 'articles-2027'] + $options)->assertSuccessful();
         $count = count($this->plan);
 
-        $run()->expectsOutputToContain("CHECKED: {$count} posts, skipped 0");
+        $run()->expectsOutputToContain('LINK 404: 196 https://knowledge.hubspot.com')->expectsOutputToContain("CHECKED: {$count} posts, skipped 0");
         $this->assertSame($before, $this->rows());
         $run(['--apply' => true])->expectsOutputToContain("APPLIED: {$count} posts, skipped 0");
         foreach ($this->plan as $row) {
@@ -107,5 +111,23 @@ class UpdatePostsTest extends TestCase
         foreach ($new as $id => $row) {
             $this->assertLessThanOrEqual(160, mb_strlen($row['meta_description'] ?? ''), (string) $id);
         }
+    }
+
+    public function test_every_moved_address_is_redirected_and_no_plan_is_cut_short(): void
+    {
+        $redirects = json_decode(file_get_contents(resource_path('post-redirects.json')), true);
+        foreach (glob(database_path('plans/articles-*.json')) as $file) {
+            foreach (json_decode(file_get_contents($file), true)['posts'] as $row) {
+                $this->assertSame(array_keys($row['old']), array_keys($row['new']), basename($file).' '.$row['id']);
+                if (isset($row['new']['slug'])) {
+                    $this->assertSame($row['new']['slug'], $redirects[$row['old']['slug']] ?? null, $row['old']['slug']);
+                }
+                if (isset($row['new']['content'])) {
+                    $this->assertDoesNotMatchRegularExpression('/\*\*|\]\(|<p>#|<p>\|/', $row['new']['content'], (string) $row['id']);
+                }
+            }
+        }
+        // No chains: an old address leads straight to a page
+        $this->assertSame([], array_values(array_intersect($redirects, array_keys($redirects))));
     }
 }
