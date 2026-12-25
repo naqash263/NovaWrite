@@ -61,3 +61,10 @@ test('a wide table stays inside the screen on phones @mobile', async ({ page }) 
   await expect(page.getByRole('region', { name: 'Table' })).toBeAttached();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test('an article that was joined with another one opens the one that replaced it', async ({ page }) => {
+  await page.route('**/api/posts/old-reports', (r) => r.fulfill({ status: 404, json: { message: 'Post not found', redirect_to: 'weekly-reports' } }));
+  await page.goto('/blog/2025/11/01/old-reports');
+  await expect(page.locator('h1')).toHaveText(post.title);
+  await expect(page).toHaveURL(/\/blog\/weekly-reports$/);
+});

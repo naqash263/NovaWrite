@@ -586,6 +586,12 @@ table.compact-table th {
   border-radius: 1rem;
   box-shadow: none;
 }
+.article-body table {
+  white-space: normal;
+}
+.article-body :is(th, td) {
+  min-width: 7.5rem;
+}
 .article-body li::marker {
   color: #146b75;
 }

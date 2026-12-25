@@ -41,6 +41,10 @@ class ContentPageController extends Controller
             $slug = preg_match('~^(?:\d{4}/\d{2}/\d{2}/)?([^/]+)$~', $path, $match) ? $match[1] : null;
             $record = $slug === null ? null : $this->find($type, $slug);
 
+            // A post that was joined with another one gives its place to it
+            if (! $record && $type === 'blog' && $slug !== null && ($moved = Post::replacementFor($slug))) {
+                return redirect()->away($this->url(RelatedLinks::path('blog', $this->find('blog', $moved))), 301)->header('Cache-Control', 'no-cache');
+            }
             if (! $record) {
                 return $this->html($this->replaceMeta($shell, 'name', 'robots', 'noindex, follow'), 404);
             }

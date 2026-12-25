@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import apiClient from '../api/axios';
 import RelatedLinks from '../components/site/RelatedLinks';
 import { FileList } from '../components/FileList';
@@ -50,6 +50,7 @@ export default function BlogPost() {
   const { slug, year, month, day } = useParams<{ slug?: string; year?: string; month?: string; day?: string }>();
   // Extract slug from URL (handles both date-based and old format)
   const actualSlug = slug || (year && month && day ? extractSlugFromUrl(window.location.pathname) : '');
+  const navigate = useNavigate();
   const [post, setPost] = useState<Post | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<'' | 'missing' | 'failed'>('');
@@ -105,6 +106,12 @@ export default function BlogPost() {
       .get(`/posts/${actualSlug}`)
       .then((response) => current && setPost(response.data))
       .catch((err) => {
+        // Joined with another article: go there, as the server does for a direct visit
+        const moved = err.response?.data?.redirect_to;
+        if (moved) {
+          if (current) navigate(`/blog/${moved}`, { replace: true });
+          return;
+        }
         console.error('Error fetching post:', err);
         if (current) setError(err.response?.status === 404 ? 'missing' : 'failed');
       })
@@ -112,7 +119,7 @@ export default function BlogPost() {
     return () => {
       current = false;
     };
-  }, [actualSlug]);
+  }, [actualSlug, navigate]);
 
   // Three more articles, from the same topic first
   useEffect(() => {

@@ -233,14 +233,14 @@ export const utilityDocumentsFinanceTools: ToolContent[] = [
     name: 'UAE Gratuity Calculator',
     icon: '💼',
     summary: 'Estimate UAE end-of-service gratuity from basic salary and exact dates, with unpaid leave, the two-year cap and a yearly schedule.',
-    seoTitle: 'UAE Gratuity Calculator 2026: End of Service Benefits',
+    seoTitle: 'UAE Gratuity Calculator 2027: End of Service Benefits',
     seoDescription:
-      'Free UAE gratuity calculator for 2026: estimate end-of-service pay from basic salary and exact dates, with unpaid leave, the two-year cap and a yearly schedule.',
+      'Free UAE gratuity calculator for 2027: estimate end-of-service pay from basic salary and exact dates, with unpaid leave, the two-year cap and a yearly schedule.',
     keywords: [
       'gratuity calculator',
       'gratuity calculator uae',
       'uae gratuity calculator',
-      'gratuity calculator uae 2026',
+      'gratuity calculator uae 2027',
       'end of service calculator uae',
       'end of service benefits uae',
       'gratuity calculator dubai',
@@ -351,7 +351,7 @@ export const utilityDocumentsFinanceTools: ToolContent[] = [
         'Runs entirely in your browser; salary details are never sent anywhere',
       ],
     },
-    reviewed: '2026-09-29',
+    reviewed: '2026-12-25',
   },
   {
     slug: 'uae-leave-salary-calculator',
@@ -361,7 +361,7 @@ export const utilityDocumentsFinanceTools: ToolContent[] = [
     name: 'UAE Leave Salary Calculator',
     icon: '🏖️',
     summary: 'Work out UAE annual leave earned, leave salary for a planned holiday and the payout for unused leave when you leave a job.',
-    seoTitle: 'UAE Leave Salary Calculator 2026: Annual Leave Pay',
+    seoTitle: 'UAE Leave Salary Calculator 2027: Annual Leave Pay',
     seoDescription:
       'Free UAE leave salary calculator: annual leave earned under Article 29, leave salary on full wage and unused leave encashment on basic salary at exit.',
     keywords: [
@@ -453,7 +453,7 @@ export const utilityDocumentsFinanceTools: ToolContent[] = [
         'Runs entirely in your browser; salary details are never sent anywhere',
       ],
     },
-    reviewed: '2026-12-22',
+    reviewed: '2026-12-25',
   },
   {
     slug: 'uae-overtime-calculator',
@@ -463,7 +463,7 @@ export const utilityDocumentsFinanceTools: ToolContent[] = [
     name: 'UAE Overtime Calculator',
     icon: '⏱️',
     summary: 'Calculate UAE overtime pay from basic salary: regular, night-time and rest-day or public-holiday hours, with legal-limit warnings.',
-    seoTitle: 'UAE Overtime Calculator 2026: 25% and 50% Rates',
+    seoTitle: 'UAE Overtime Calculator 2027: 25% and 50% Rates',
     seoDescription:
       'Free UAE overtime calculator under Article 19: hourly basic wage, 25% regular, 50% night (10 pm–4 am) and rest-day pay, with warnings for legal limits.',
     keywords: [
@@ -553,7 +553,7 @@ export const utilityDocumentsFinanceTools: ToolContent[] = [
         'Runs entirely in your browser; salary details are never sent anywhere',
       ],
     },
-    reviewed: '2026-12-22',
+    reviewed: '2026-12-25',
   },
   {
     slug: 'uae-vat-calculator',

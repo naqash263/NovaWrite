@@ -262,8 +262,13 @@ class PostController extends Controller
                         $query->where('slug', $idOrSlug);
                     }
                 })
-                ->firstOrFail();
+                ->first();
         });
+        if (! $post) {
+            Cache::forget($cacheKey);
+
+            return response()->json(['message' => 'Post not found', 'redirect_to' => Post::replacementFor((string) $idOrSlug)], 404);
+        }
 
         // Increment views (this shouldn't be cached)
         Post::where('id', $post->id)->increment('views');
