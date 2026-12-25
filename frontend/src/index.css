@@ -597,6 +597,331 @@ table.compact-table th {
 }
 
 /* A thin line on top of an article that fills as the reader scrolls. Decorative, so there is no fallback. */
+/* Diagrams inside articles: plain lists with a class, so the text stays text for phones, screen readers and search.
+   Articles hold them as <figure class="guide">; without this file they still read as lists. */
+.article-body .answer {
+  border-radius: 1rem;
+  background: #eff8f8;
+  color: #10272c;
+  margin: 2.2em 0;
+  padding: 1.5rem 1.6rem;
+  font-size: 1.08em;
+}
+.article-body .answer h2 {
+  border-top: 0;
+  margin: 0 0 0.5em;
+  padding-top: 0;
+}
+.article-body .answer > :last-child {
+  margin-bottom: 0;
+}
+.guide {
+  container-type: inline-size;
+  margin: 2.4em 0;
+  color: #10272c;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.guide figcaption {
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-bottom: 1.1rem;
+  text-wrap: balance;
+}
+.guide > p {
+  margin-top: 0.9rem;
+  color: #475569;
+  font-size: 0.95rem;
+}
+.article-body.prose .guide :is(ol, ul) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.article-body.prose .guide li {
+  margin: 0;
+}
+.guide li > b {
+  display: block;
+  font-weight: 600;
+}
+/* A path of stations with arrows: downwards on phones, across where there is room */
+.guide .flow {
+  display: grid;
+  gap: 2.1rem;
+}
+.guide .flow li {
+  position: relative;
+  border-radius: 0.9rem;
+  background: #eff8f8;
+  padding: 1rem 1.1rem;
+}
+.guide .flow li + li::before {
+  content: '';
+  position: absolute;
+  top: -1.5rem;
+  left: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  border: solid #146b75;
+  border-width: 0 3px 3px 0;
+  transform: translateX(-50%) rotate(45deg);
+}
+@container (min-width: 36rem) {
+  .guide .flow {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 2rem;
+  }
+  .guide .flow li + li::before {
+    top: 50%;
+    left: -1.35rem;
+    transform: translateY(-50%) rotate(-45deg);
+  }
+}
+/* Questions from top to bottom: yes gives the answer, no goes on */
+.guide .ladder {
+  counter-reset: question;
+}
+.guide .ladder li {
+  position: relative;
+  display: grid;
+  gap: 0.6rem 1.25rem;
+  padding: 0 0 1.9rem 3.4rem;
+}
+.guide .ladder li::before {
+  counter-increment: question;
+  content: counter(question);
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 50%;
+  background: #146b75;
+  color: #fff;
+  font-weight: 700;
+}
+.guide .ladder li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1.1rem;
+  width: 0.2rem;
+  background: #b9dcde;
+}
+.guide .ladder li > b {
+  padding-top: 0.4rem;
+}
+.guide .ladder em {
+  border-radius: 0.75rem;
+  background: #eff8f8;
+  font-style: normal;
+  padding: 0.65rem 0.9rem;
+}
+.guide .ladder li:last-child {
+  padding-bottom: 0;
+}
+.guide .ladder li:last-child::before {
+  background: #ffbe3d;
+  color: #10272c;
+}
+.guide .ladder li:last-child em {
+  background: #fff3d9;
+}
+@container (min-width: 36rem) {
+  .guide .ladder li {
+    grid-template-columns: 1fr 1.1fr;
+    align-items: start;
+  }
+}
+/* Numbered steps and dates on one line */
+.guide .steps {
+  counter-reset: step;
+}
+.guide .steps li {
+  position: relative;
+  padding: 0 0 1.5rem 3.4rem;
+}
+.guide .steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: 0.7rem;
+  background: #10272c;
+  color: #fff;
+  font-weight: 700;
+}
+.guide .steps li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1.1rem;
+  width: 0.2rem;
+  background: #d5e4e5;
+}
+.guide .steps li > b {
+  padding-top: 0.35rem;
+}
+.guide .steps li:last-child {
+  padding-bottom: 0;
+}
+/* Bars: --v is the length in percent, the number itself stands in the text */
+.guide .bars {
+  display: grid;
+  gap: 1.1rem;
+}
+.guide .bars li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.4rem 1rem;
+  align-items: end;
+}
+.guide .bars li > b {
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.guide .bars li::after {
+  content: '';
+  grid-column: 1 / -1;
+  height: 1.15rem;
+  border-radius: 0.35rem;
+  background: linear-gradient(90deg, #146b75 calc(var(--v) * 1%), #e3eeee 0);
+  transform-origin: 0 50%;
+}
+.guide .bars .key::after {
+  background: linear-gradient(90deg, #ffbe3d calc(var(--v) * 1%), #e3eeee 0);
+}
+/* One bar made of parts; --v is the share of the longest bar */
+.guide .stack {
+  display: grid;
+  gap: 1.5rem;
+}
+.article-body.prose .guide .stack ul {
+  display: flex;
+  gap: 3px;
+  margin-top: 0.5rem;
+  width: calc(var(--v) * 1%);
+}
+.guide .stack ul li {
+  flex: var(--v) 1 0;
+  min-width: 0;
+  height: 2.6rem;
+  background: var(--c, #146b75);
+}
+.guide .stack ul li:first-child {
+  border-radius: 0.4rem 0 0 0.4rem;
+}
+.guide .stack ul li:last-child {
+  border-radius: 0 0.4rem 0.4rem 0;
+}
+.article-body.prose .guide .legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  margin-top: 1.1rem;
+}
+.guide .legend li::before {
+  content: '';
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  margin-right: 0.5rem;
+  border-radius: 0.2rem;
+  background: var(--c);
+  vertical-align: -0.08em;
+}
+/* A table in the middle with the tables that describe it */
+.guide .star {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.2rem clamp(0.5rem, 3cqi, 1rem);
+}
+.guide .star li {
+  position: relative;
+  border-radius: 0.9rem;
+  background: #eff8f8;
+  padding: 0.9rem clamp(0.6rem, 3cqi, 1rem);
+}
+.guide .star li:first-child {
+  grid-column: 1 / -1;
+  background: #10272c;
+  color: #fff;
+  text-align: center;
+}
+.guide .star li:not(:first-child)::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 2.2rem;
+  background: #146b75;
+}
+/* Few at the top, many at the bottom */
+.guide .pyramid {
+  display: grid;
+  gap: 0.4rem;
+  justify-items: center;
+  text-align: center;
+}
+.guide .pyramid li {
+  border-radius: 0.6rem;
+  background: #146b75;
+  color: #fff;
+  padding: 0.8rem 1rem;
+}
+.guide .pyramid li:nth-child(1) {
+  width: 52%;
+  background: #ffbe3d;
+  color: #10272c;
+}
+.guide .pyramid li:nth-child(2) {
+  width: 76%;
+}
+.guide .pyramid li:nth-child(3) {
+  width: 100%;
+  background: #10272c;
+}
+.guide svg {
+  display: block;
+  width: min(100%, 38rem);
+  height: auto;
+}
+.guide svg text {
+  fill: currentColor;
+  font-family: inherit;
+  font-size: 17px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .guide .bars li::after {
+      animation: grow-progress auto cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .guide :is(li, em, li::before, li::after),
+  .article-body .answer {
+    forced-color-adjust: none;
+  }
+}
 .reading-progress {
   display: none;
 }

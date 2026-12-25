@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures';
+import { readFileSync } from 'node:fs';
 
 const text = '<p>Words to read. </p>'.repeat(40);
 const post = {
@@ -67,4 +68,17 @@ test('an article that was joined with another one opens the one that replaced it
   await page.goto('/blog/2025/11/01/old-reports');
   await expect(page.locator('h1')).toHaveText(post.title);
   await expect(page).toHaveURL(/\/blog\/weekly-reports$/);
+});
+
+test('the short answer and the diagrams of the reviewed articles fit phones @mobile', async ({ page }) => {
+  const plan = JSON.parse(readFileSync(new URL('../../backend/database/plans/articles-2027-visuals.json', import.meta.url), 'utf8')).posts as { new: { content: string } }[];
+  const content = plan.map((row) => row.new.content.replace(/<h2>The short answer<\/h2>/, '')).join('');
+  await page.route('**/api/posts/weekly-reports', (r) => r.fulfill({ json: { ...post, content: `<h2>The short answer</h2><p>Yes.</p><p>Always.</p><h2>Why</h2>${content}` } }));
+  await page.goto('/blog/2025/12/20/weekly-reports');
+  await expect(page.locator('.answer > p')).toHaveCount(2);
+  await expect(page.locator('.guide')).toHaveCount(plan.reduce((sum, row) => sum + row.new.content.split('class="guide').length - 1, 0));
+  // Steps carry their own numbers, so the list must not add a second one
+  await expect(page.locator('.guide ol').first()).toHaveCSS('list-style-type', 'none');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBe(0);
+  expect(await page.evaluate(() => [...document.querySelectorAll('.guide li')].filter((el) => el.scrollWidth > el.clientWidth + 1).map((el) => el.textContent))).toEqual([]);
 });
