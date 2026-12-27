@@ -71,33 +71,6 @@ export const experienceAreas = [
   'Digital transformation projects',
 ];
 
-export const backgroundPillars = [
-  {
-    title: 'Project Management',
-    text: 'Planning, scope definition, milestones, stakeholder communication, risk management, change management, UAT, deployment, and project closure.',
-  },
-  {
-    title: 'Technical Implementation',
-    text: 'Understanding APIs, databases, integrations, automation platforms, cloud systems, SaaS architecture, and software development workflows.',
-  },
-  {
-    title: 'AI & Automation',
-    text: 'Designing AI agents and automated workflows using OpenAI, n8n, APIs, CRM systems, WhatsApp, email, databases, and third-party platforms.',
-  },
-  {
-    title: 'Quality Assurance',
-    text: 'Functional testing, API testing, UI automation, Selenium, Playwright, Cypress, regression testing, UAT, and release validation.',
-  },
-  {
-    title: 'Business Systems',
-    text: 'CRM, recruitment platforms, booking systems, POS systems, dashboards, lead management, customer communication, and operational workflows.',
-  },
-  {
-    title: 'Technical SEO',
-    text: 'Keyword research, technical audits, competitor analysis, on-page optimization, structured data, and automated SEO validation.',
-  },
-];
-
 export const processSteps = [
   {
     step: '01',
@@ -224,17 +197,6 @@ export const industries = [
   'Professional Services',
   'E-commerce',
   'Digital Marketing',
-];
-
-export const deliveryPrinciples = [
-  'Solve the correct business problem',
-  'Have clearly defined ownership',
-  'Be measurable',
-  'Integrate with existing operations',
-  'Be tested properly',
-  'Have manageable risks',
-  'Be maintainable',
-  'Deliver measurable business value',
 ];
 
 export const skillGroups = [

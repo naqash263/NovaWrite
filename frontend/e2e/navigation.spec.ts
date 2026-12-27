@@ -42,7 +42,7 @@ test.describe('Desktop navigation', () => {
     const primary = page.getByRole('navigation', { name: 'Primary' });
     for (const [label, path, heading] of [
       ['Case Studies', '/case-studies', 'Case studies'],
-      ['About', '/about', 'Business + Project Management + Technology + Quality'],
+      ['About', '/about', /One person, from the first idea to a tested launch$/],
     ] as const) {
       await primary.getByRole('link', { name: label, exact: true }).click();
       await expect(page).toHaveURL(new RegExp(`${path}$`));

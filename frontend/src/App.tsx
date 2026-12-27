@@ -1,7 +1,7 @@
 import { Suspense, lazy } from 'react';
 // Not lazy: the static page already shows its first view, and a loading spinner would replace it
 import Home from './pages/Home';
-import { Issues, Projects, Services, Workflows } from './firstPage';
+import { Issues, Projects, Services, About, Workflows } from './firstPage';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import RouteAnalytics from './components/analytics/RouteAnalytics';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -14,7 +14,6 @@ import { ToastContainer } from './hooks/use-toast';
 import { ConfirmDialog } from './hooks/use-confirm';
 
 // Lazy load components for better performance
-const About = lazy(() => import('./pages/About'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Blog = lazy(() => import('./pages/Blog'));
 const BlogPost = lazy(() => import('./pages/BlogPost'));

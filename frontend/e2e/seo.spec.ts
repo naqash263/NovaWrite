@@ -114,7 +114,7 @@ test.describe('On-page SEO for every marketing page', () => {
     expect(schemaTypes(await page.locator('script[type="application/ld+json"]').allTextContents())).toContain('FAQPage');
 
     await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'About', exact: true }).click();
-    await expect(page.locator('h1')).toContainText('Business + Project Management');
+    await expect(page.locator('h1')).toContainText('One person, from the first idea');
     const aboutTypes = schemaTypes(await page.locator('script[type="application/ld+json"]').allTextContents());
     expect(aboutTypes).not.toContain('FAQPage');
     expect(aboutTypes.filter((t) => t === 'Person')).toHaveLength(1);
