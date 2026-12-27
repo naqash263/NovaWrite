@@ -146,6 +146,23 @@ class ContentPageTest extends TestCase
         }
     }
 
+    public function test_a_visit_does_not_change_the_date_of_an_article_or_case(): void
+    {
+        Schema::table('posts', fn (Blueprint $t) => $t->integer('views')->default(0));
+        Schema::table('issues', fn (Blueprint $t) => $t->integer('views_count')->default(0));
+        $old = '2026-01-02 03:04:05';
+        DB::table('posts')->insert(['id' => 900, 'title' => 'A', 'slug' => 'dated', 'content' => 'x', 'is_published' => true, 'approval_status' => 'approved', 'published_at' => $old, 'updated_at' => $old]);
+        DB::table('issues')->insert(['id' => 900, 'title' => 'B', 'slug' => 'dated', 'description' => 'x', 'updated_at' => $old]);
+        Schema::hasTable('tags') || Schema::create('tags', function (Blueprint $t) { $t->id(); $t->string('name'); });
+        Schema::hasTable('post_tag') || Schema::create('post_tag', function (Blueprint $t) { $t->integer('post_id'); $t->integer('tag_id'); });
+
+        $this->getJson('/api/posts/dated')->assertOk();
+        \App\Models\Issue::find(900)->incrementViews();
+
+        $this->assertSame([1, $old], [(int) DB::table('posts')->where('id', 900)->value('views'), DB::table('posts')->where('id', 900)->value('updated_at')]);
+        $this->assertSame([1, $old], [(int) DB::table('issues')->where('id', 900)->value('views_count'), DB::table('issues')->where('id', 900)->value('updated_at')]);
+    }
+
     public function test_community_cases_reach_crawlers_with_sources_and_without_scripts(): void
     {
         $dates = ['created_at' => now(), 'updated_at' => now()];

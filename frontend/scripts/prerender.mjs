@@ -26,7 +26,7 @@ const vite = await createServer({ root, logLevel: 'error', server: { middlewareM
 const load = (p) => vite.ssrLoadModule(p);
 
 try {
-  const [{ profile, processSteps, faqs: homeFaqs, skillGroups, industries, aiExamples }, { services, serviceGroups }, { caseStudies }, tools, { careerTools }, schema, { pageMeta, pageHeroes, contactSteps, artSrcSet, heroPictureSizes, aboutPicture, legalMeta }, siteLinks, { heroPicture }, { HomeHero }, { ListHero, CommunityHero }, { AboutHero }, about] =
+  const [{ profile, problemsSolved, faqs: homeFaqs, skillGroups, industries, aiExamples }, { services, serviceGroups }, { caseStudies, homeCaseStudies }, tools, { careerTools }, schema, { pageMeta, pageHeroes, contactSteps, artSrcSet, heroPictureSizes, aboutPicture, legalMeta }, siteLinks, { heroPicture }, { HomeHero }, { ListHero, CommunityHero }, { AboutHero }, about] =
     await Promise.all([
       load('/src/data/profile.ts'),
       load('/src/data/services.ts'),
@@ -163,12 +163,14 @@ try {
     preload: `<link rel="preload" as="image" type="image/webp" imagesrcset="${heroPicture.srcSet}" imagesizes="${heroPicture.sizes}" fetchpriority="high" />`,
     jsonLd: [schema.personSchema(), schema.websiteSchema(), schema.businessSchema(services), schema.faqSchema(homeFaqs)],
     hero: staticMarkup(createElement(HomeHero, { stage: still })),
-    body: `<p>${esc(profile.name)}: ${esc(profile.summary)}</p><p>${esc(profile.intro[0])}</p>
+    body: `<p>${esc(profile.name)}: ${esc(profile.summary)}</p>
+      <section><h2>Sound familiar?</h2>${links(problemsSolved.map((p) => ({ href: `/services/${p.service}`, label: p.answer, text: p.text })))}</section>
+      <section><h2>${esc(about.homeAbout.title)}</h2><p>${esc(about.homeAbout.text)}</p>${links([{ href: '/about', label: 'About me and my work' }])}</section>
       <section><h2>Services</h2>${serviceGroups.map((g) => `<h3>${esc(g.title)}</h3><p>${esc(g.text)}</p>${links(services.filter((s) => s.group === g.id).map((s) => ({ href: `/services/${s.slug}`, label: s.name })))}`).join('')}</section>
       <section><h2>AI that does a job, not a demo</h2><p>I add AI where it saves time or answers customers, connect it to the systems you already use, and test what it says before your customers see it.</p>${aiExamples.map((x) => `<h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>${links([{ href: `/case-studies/${x.caseStudy}`, label: `${caseStudyBySlug(x.caseStudy).name} case study` }])}`).join('')}</section>
-      <section><h2>Featured case studies</h2>${links(caseStudies.filter((c) => c.featured).map((c) => ({ href: `/case-studies/${c.slug}`, label: c.name, text: c.tagline })))}</section>
+      <section><h2>Work you can look at</h2>${links(homeCaseStudies.map((c) => ({ href: `/case-studies/${c.slug}`, label: c.name, text: c.tagline })))}</section>
       <section><h2>Free tools</h2>${siteLinks.toolGroups.map((g) => `<h3>${esc(g.title)}</h3>${links(toLinks(g.links))}`).join('')}<p><a href="/resources">All free tools</a></p></section>
-      <section><h2>How I work</h2><ol>${processSteps.map((s) => `<li>${esc(s.title)}</li>`).join('')}</ol></section>
+      <section><h2>How a project runs</h2><ol>${about.aboutPhases.flatMap((p) => p.steps).map(([step, text]) => `<li><strong>${esc(step)}</strong>: ${esc(text)}</li>`).join('')}</ol></section>
       ${faqHtml(homeFaqs)}<p><a href="/contact">Discuss a project</a></p>`,
   });
 

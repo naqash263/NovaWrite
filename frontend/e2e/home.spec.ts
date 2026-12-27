@@ -1,7 +1,8 @@
 import { test, expect, mockPosts } from './fixtures';
 import { services } from '../src/data/services';
-import { hero } from '../src/data/profile';
-import { featuredCaseStudies } from '../src/data/caseStudies';
+import { hero, problemsSolved } from '../src/data/profile';
+import { homeAbout } from '../src/data/about';
+import { homeCaseStudies } from '../src/data/caseStudies';
 
 test.describe('Home page', () => {
   test.beforeEach(async ({ page }) => {
@@ -47,18 +48,29 @@ test.describe('Home page', () => {
 
   test('shows the featured case studies', async ({ page }) => {
     const cards = page.getByTestId('case-study-card');
-    await expect(cards).toHaveCount(featuredCaseStudies.length);
-    expect(featuredCaseStudies.map((c) => c.name)).toEqual(
-      expect.arrayContaining(['CloudPOS4U', 'Villas Olimpia', 'Recruitment ONE', 'AI Proposal Factory']),
+    await expect(cards).toHaveCount(homeCaseStudies.length);
+    expect(homeCaseStudies.map((c) => c.name)).toEqual(
+      expect.arrayContaining(['CloudPOS4U', 'Villas Olimpia', 'Recruitment ONE']),
     );
     await cards.filter({ hasText: 'Villas Olimpia' }).click();
     await expect(page.locator('h1')).toHaveText('Villas Olimpia');
   });
 
-  test('automation approach lists the ten discovery questions', async ({ page }) => {
-    const section = page.locator('section', { has: page.getByRole('heading', { name: 'The process comes before the tool' }) });
-    await expect(section.locator('ol > li')).toHaveCount(10);
-    await expect(section).toContainText('Human approval points');
+  test('a visitor finds their problem first, and one tap opens the service that answers it', async ({ page }) => {
+    const cards = page.getByTestId('problem-card');
+    await expect(cards).toHaveCount(problemsSolved.length);
+    for (const problem of problemsSolved) expect(services.map((s) => s.slug)).toContain(problem.service);
+    // Problem, offer, proof, person: in this order
+    const tops = await Promise.all(['Sound familiar?', 'What I can do for you', 'Work you can look at', homeAbout.title].map((name) => page.getByRole('heading', { level: 2, name }).evaluate((h) => h.getBoundingClientRect().top)));
+    expect(tops).toEqual([...tops].sort((x, y) => x - y));
+    await cards.filter({ hasText: 'WhatsApp messages' }).click();
+    await expect(page).toHaveURL(/\/services\/ai-agents-chatbots$/);
+  });
+
+  test('the project steps say what the client gets, and the last band opens WhatsApp', async ({ page }) => {
+    const section = page.locator('section', { has: page.getByRole('heading', { name: 'How a project runs' }) });
+    await expect(section.getByText('You get:')).toHaveCount(3);
+    await expect(page.locator('section[aria-labelledby="cta-heading"]').getByRole('link', { name: /Ask on WhatsApp/ })).toHaveAttribute('href', /^https:\/\/wa\.me\/971543868100/);
   });
 
   test('FAQ answers expand on click', async ({ page }) => {
@@ -70,7 +82,7 @@ test.describe('Home page', () => {
   });
 
   test('latest insights render posts from the API', async ({ page }) => {
-    await expect(page.getByRole('heading', { name: 'Latest insights' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'From the blog' })).toBeVisible();
     for (const post of mockPosts) {
       await expect(page.getByText(post.title).first()).toBeVisible();
     }

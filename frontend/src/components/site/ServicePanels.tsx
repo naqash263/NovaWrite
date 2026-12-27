@@ -88,15 +88,15 @@ const panels: Record<ServiceGroup, { art: ReactNode; ground: string; span: strin
 
 export function ServicePanels() {
   return (
-    <div className="grid gap-x-6 gap-y-14 lg:grid-cols-12">
+    <div className="grid gap-x-6 gap-y-10 sm:gap-y-14 lg:grid-cols-12">
       {serviceGroups.map((group) => {
         const { art, ground, span } = panels[group.id];
         return (
           <div key={group.id} className={span}>
-            <div aria-hidden="true" className={`relative h-[300px] overflow-hidden rounded-2xl sm:h-[340px] ${ground}`}>
+            <div aria-hidden="true" className={`relative h-[290px] overflow-hidden rounded-2xl sm:h-[340px] ${ground}`}>
               {art}
             </div>
-            <h3 className="mt-6 font-display text-3xl font-semibold text-slate-900">{group.title}</h3>
+            <h3 className="mt-5 font-display text-2xl sm:text-3xl font-semibold text-slate-900">{group.title}</h3>
             <p className="mt-1 text-slate-600">{group.text}</p>
             <ul className={`mt-4 grid gap-x-8 sm:grid-cols-2 ${span.endsWith('5') ? 'lg:grid-cols-1' : ''}`}>
               {services
