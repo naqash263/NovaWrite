@@ -17,5 +17,7 @@ for _ in $(seq 40); do
 done
 [[ $run == *" completed "* ]] || { echo "No result after 3 minutes: look at the workflow run."; exit 2; }
 job=$(gh api "$repo/actions/runs/${run%% *}/jobs" --jq '.jobs[0].id')
-gh api "$repo/actions/jobs/$job/logs" | grep -oE '(REJECTED|LINK [a-z0-9 ]+): .*' | sort -u || true
-[[ $run == *" success" ]]
+said=$(gh api "$repo/actions/jobs/$job/logs" | grep -oE '(REJECTED|LINK [a-z0-9 ]+): .*' | sort -u || true)
+printf '%s\n' "$said"
+# Dead links are a successful run, so the words decide as well
+[[ $run == *" success" && $said == *"LINK check: "* ]] && ! grep -qE '^(REJECTED|LINK (404|410)): ' <<< "$said"

@@ -45,4 +45,8 @@ jobs:
           file=$(mktemp)
           trap 'rm -f "$file"' EXIT
           printf %s "$LINKS" | base64 -d | gunzip > "$file"
-          php artisan links:check --file="$file"
+          # A dead link is a normal answer, not a failed run; a crash still fails
+          status=0; out=$(php artisan links:check --file="$file" 2>&1) || status=$?
+          printf '%s\n' "$out"
+          if printf '%s\n' "$out" | grep -qE '^(REJECTED|LINK (404|410)): '; then exit 0; fi
+          exit "$status"

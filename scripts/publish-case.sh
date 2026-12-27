@@ -18,5 +18,7 @@ for _ in $(seq 60); do
 done
 [[ $run == *" completed "* ]] || { echo "No result after 5 minutes. Look at the workflow run before you try again: it may still publish."; exit 2; }
 job=$(gh api "$repo/actions/runs/${run%% *}/jobs" --jq '.jobs[0].id')
-gh api "$repo/actions/jobs/$job/logs" | grep -oE '(REJECTED|CHECKED|PUBLISHED): .*' | sort -u || true
-[[ $run == *" success" ]]
+said=$(gh api "$repo/actions/jobs/$job/logs" | grep -oE '(REJECTED|CHECKED|PUBLISHED): .*' | sort -u || true)
+printf '%s\n' "$said"
+# A refused trial check is a successful run, so there the words decide
+[[ $run == *" success" ]] && { [ "$dry" = false ] || [[ $said == *"CHECKED: "* ]]; }
