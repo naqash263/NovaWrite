@@ -6,6 +6,7 @@ import { serviceGroups, services, type Service } from '../../data/services';
 import type { CaseStudy } from '../../data/caseStudies';
 import { artSrcSet, heroPictureSizes } from '../../data/pageMeta';
 import { ServiceTile } from './visual';
+import WhatsAppLink, { WhatsAppIcon } from './WhatsAppLink';
 
 export function Container({ children, className = '' }: { children: ReactNode; className?: string }) {
   return <div className={`mx-auto w-full max-w-[1200px] px-5 sm:px-6 lg:px-8 ${className}`}>{children}</div>;
@@ -125,12 +126,13 @@ export function ServiceDirectory({ headingLevel: Heading = 'h3' }: { headingLeve
   );
 }
 
-export function CaseStudyCard({ study }: { study: CaseStudy }) {
+/** `compact` puts the picture beside the text on phones, so a list stays short. */
+export function CaseStudyCard({ study, compact = false }: { study: CaseStudy; compact?: boolean }) {
   return (
     <Link
       to={`/case-studies/${study.slug}`}
       data-testid="case-study-card"
-      className="group block focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-4"
+      className={`group focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-4 ${compact ? 'grid grid-cols-[7.5rem_1fr] items-start gap-x-4 sm:block' : 'block'}`}
     >
       <span className="rise block overflow-hidden rounded-xl bg-blue-50">
         <img
@@ -140,15 +142,17 @@ export function CaseStudyCard({ study }: { study: CaseStudy }) {
           height={450}
           loading="lazy"
           decoding="async"
-          className="aspect-video w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
+          className={`w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03] ${compact ? 'aspect-square sm:aspect-video' : 'aspect-video'}`}
         />
       </span>
-      <h3 className="mt-4 font-display text-xl font-semibold text-slate-900 group-hover:text-blue-700">{study.name}</h3>
+      <div>
+      <h3 className={`${compact ? 'sm:mt-4' : 'mt-4'} font-display text-xl font-semibold text-slate-900 group-hover:text-blue-700`}>{study.name}</h3>
       <p className="mt-1 text-slate-600">{study.tagline}</p>
       <p className="mt-2 text-sm text-slate-500">
         {study.industry} ·{' '}
         {study.stack.slice(0, 3).join(', ')}
       </p>
+      </div>
     </Link>
   );
 }
@@ -317,9 +321,9 @@ export function CtaBand({
           >
             Discuss your idea <ArrowRight />
           </Link>
-          <Link to="/case-studies" className="py-2 font-semibold text-white underline sm:px-2 decoration-white/40 underline-offset-4 hover:decoration-white">
-            See my work
-          </Link>
+          <WhatsAppLink place="closing-band" className="inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3.5 font-semibold text-white ring-1 ring-white/50 transition-colors hover:bg-white hover:text-slate-950">
+            <WhatsAppIcon className="h-5 w-5" /> Ask on WhatsApp
+          </WhatsAppLink>
         </div>
       </Container>
     </section>

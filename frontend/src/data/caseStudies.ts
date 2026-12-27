@@ -1076,6 +1076,9 @@ export const caseStudies: CaseStudy[] = [
 
 export const featuredCaseStudies = caseStudies.filter((c) => c.featured);
 
+/** Six for the home page: four products with real screens, then two client projects. */
+export const homeCaseStudies = featuredCaseStudies.slice(0, 6);
+
 export function getCaseStudy(slug: string | undefined) {
   return caseStudies.find((c) => c.slug === slug);
 }

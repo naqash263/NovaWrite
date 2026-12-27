@@ -6,6 +6,12 @@ export const aboutHero = {
   lead: 'I am a Technical Project Manager in the United Arab Emirates. I plan the work, build or coordinate it, test it and put it live, for businesses here and for remote clients.',
 };
 
+/** The section about me on the home page. */
+export const homeAbout = {
+  title: 'You talk to the person who does the work',
+  text: 'I am Naqash Thaheem, a Technical Project Manager in the UAE. I find out what should get better, plan it, build or coordinate it, and test it before your customers see it.',
+};
+
 export const aboutFacts: [string, string][] = [
   ['3 apps', 'live on Google Play: CloudPOS4U, Zakifi and Zakifi Kids'],
   ['4 countries', 'with projects: UAE, Germany, Switzerland and Nicaragua'],
@@ -21,7 +27,7 @@ export const aboutWork: { title: string; text: string; caseStudy: string }[] = [
   { title: 'Getting found on Google', text: 'This website is my own test case. Its topics come from search data, and automated tests check every change.', caseStudy: 'free-online-tools-platform' },
 ];
 
-/** The nine steps of processSteps (data/profile.ts) in plain words, in three parts, with what the client holds at the end of each. */
+/** The nine steps of a project in plain words, in three parts, with what the client holds at the end of each. */
 export const aboutPhases: { title: string; steps: [string, string][]; result: string }[] = [
   { title: 'Understand', steps: [['Discovery', 'the problem, the people and the limits'], ['Requirements', 'what the system must do, and how we check it'], ['Planning', 'scope, milestones, timeline and risks']], result: 'a clear scope, a timeline and a list of risks' },
   { title: 'Build and test', steps: [['Solution architecture', 'how the parts, data and tools fit together'], ['Implementation', 'development, connections and moving your data'], ['Quality assurance', 'tests by software, by me and by your team']], result: 'a working system that you have tried yourself' },

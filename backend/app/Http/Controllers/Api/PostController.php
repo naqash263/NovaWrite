@@ -271,7 +271,8 @@ class PostController extends Controller
         }
 
         // Increment views (this shouldn't be cached)
-        Post::where('id', $post->id)->increment('views');
+        // A visit is not a change of the article: its date must stay
+        Post::withoutTimestamps(fn () => Post::where('id', $post->id)->increment('views'));
 
         return response()->json($post);
     }

@@ -20,10 +20,6 @@ export const profile = {
     'https://www.linkedin.com/in/naqash-thaheem-297464147',
     'https://www.fiverr.com/hoiyothaheem',
   ],
-  intro: [
-    'I work at the intersection of Project Management, Artificial Intelligence, Automation, SaaS, CRM, QA, and Business Process Improvement.',
-    'My focus is not simply building software. I help organizations understand the business problem, define the right solution, coordinate implementation, automate repetitive processes, validate quality, manage risks, and move the solution into production.',
-  ],
 };
 
 export const hero = {
@@ -45,87 +41,6 @@ export const disciplines = [
   'Digital Marketing',
   'Quality Assurance',
   'Business Systems',
-];
-
-export const experienceAreas = [
-  'AI-powered business automation',
-  'SaaS platforms',
-  'Multilingual websites and free web tools',
-  'Mobile and web apps in English, Arabic and Urdu',
-  'Android apps on Google Play',
-  'CRM implementation and workflow automation',
-  'WhatsApp and conversational AI',
-  'Matching and search by meaning with embeddings',
-  'Booking and reservation systems',
-  'Recruitment technology',
-  'Restaurant POS systems',
-  'API integrations',
-  'n8n workflow automation',
-  'QA and test automation',
-  'GenAI testing and prompt regression checks',
-  'AI-assisted software delivery with Claude Code',
-  'AI search optimization (AEO and GEO)',
-  'Digital marketing and Google Ads planning',
-  'Business intelligence and reporting',
-  'Cloud infrastructure and deployment',
-  'Digital transformation projects',
-];
-
-export const processSteps = [
-  {
-    step: '01',
-    title: 'Discovery',
-    verb: 'Understand',
-    items: ['Business problem', 'Existing process', 'Stakeholders', 'Users', 'Pain points', 'Constraints', 'Expected outcomes'],
-  },
-  {
-    step: '02',
-    title: 'Requirements',
-    verb: 'Create',
-    items: ['Business requirements', 'Functional requirements', 'Technical requirements', 'Acceptance criteria', 'Integration requirements'],
-  },
-  {
-    step: '03',
-    title: 'Planning',
-    verb: 'Prepare',
-    items: ['Project charter', 'Scope', 'WBS', 'Milestones', 'Timeline', 'Resources', 'Risks', 'Dependencies', 'Communication plan'],
-  },
-  {
-    step: '04',
-    title: 'Solution Architecture',
-    verb: 'Determine',
-    items: ['Application architecture', 'Automation architecture', 'APIs', 'Database', 'AI components', 'CRM', 'Infrastructure', 'Security considerations'],
-  },
-  {
-    step: '05',
-    title: 'Implementation',
-    verb: 'Coordinate',
-    items: ['Development', 'Integrations', 'Automation workflows', 'Infrastructure', 'Data migration', 'CRM configuration'],
-  },
-  {
-    step: '06',
-    title: 'Quality Assurance',
-    verb: 'Perform',
-    items: ['Functional testing', 'Integration testing', 'API testing', 'Regression testing', 'Automated testing', 'UAT'],
-  },
-  {
-    step: '07',
-    title: 'Deployment',
-    verb: 'Manage',
-    items: ['Production readiness', 'Environment configuration', 'Deployment', 'Smoke testing', 'Monitoring', 'Rollback planning'],
-  },
-  {
-    step: '08',
-    title: 'Handover',
-    verb: 'Provide',
-    items: ['Documentation', 'User guidance', 'Technical documentation', 'System access', 'Known limitations', 'Support procedures'],
-  },
-  {
-    step: '09',
-    title: 'Project Closure',
-    verb: 'Complete',
-    items: ['Client acceptance', 'Lessons learned', 'Final deliverables', 'Improvement recommendations', 'Portfolio case study'],
-  },
 ];
 
 /** AI work shown on the home page. Each text states only what its case study documents. */
@@ -152,37 +67,14 @@ export const aiExamples: { title: string; text: string; caseStudy: string }[] = 
   },
 ];
 
-export const automationQuestions = [
-  'Trigger',
-  'Data source',
-  'Decision points',
-  'Manual work',
-  'AI opportunities',
-  'Required integrations',
-  'Human approval points',
-  'Failure scenarios',
-  'Monitoring',
-  'Business outcome',
-];
-
-export const problemsSolved = [
-  'We need a website in Arabic and English.',
-  'We have an app idea and need it on Google Play and the App Store.',
-  "Our website isn't getting found on Google.",
-  "We pay for ads but can't see which ones bring enquiries.",
-  'Our employees are doing the same task repeatedly.',
-  "Our CRM isn't properly organized.",
-  'We receive too many WhatsApp inquiries.',
-  "Our systems don't communicate with each other.",
-  "We want to use AI but don't know where it makes sense.",
-  'Our software releases keep having bugs.',
-  'We need someone who understands both management and technology.',
-  'We have multiple SaaS tools but no integrated workflow.',
-  'We need to automate lead generation.',
-  'We need better project visibility.',
-  'We want an AI assistant for customers or employees.',
-  'We need to automate proposals and follow-ups.',
-  'We need a technical person who can manage vendors and developers.',
+/** What visitors come with, and the service page that answers it. */
+export const problemsSolved: { text: string; answer: string; service: string }[] = [
+  { text: 'We need a website in Arabic and English.', answer: 'Web development', service: 'web-development' },
+  { text: 'We have an app idea and need it on Google Play and the App Store.', answer: 'App development', service: 'app-development' },
+  { text: 'We receive too many WhatsApp messages.', answer: 'AI agents and chatbots', service: 'ai-agents-chatbots' },
+  { text: "Our website isn't getting found on Google.", answer: 'SEO', service: 'seo-organic-growth' },
+  { text: 'Our employees do the same task again and again.', answer: 'AI and automation', service: 'ai-automation' },
+  { text: "Our systems and our CRM don't work together.", answer: 'CRM and business systems', service: 'crm-business-systems' },
 ];
 
 export const industries = [
@@ -244,9 +136,9 @@ export const skillGroups = [
 
 export const faqs = [
   {
-    question: 'What does a Technical Project Manager do?',
+    question: 'Do you build websites and mobile apps?',
     answer:
-      'A Technical Project Manager connects business goals with technical delivery: gathering requirements, planning scope and milestones, coordinating developers and vendors, managing risks and change requests, organising QA and UAT, and moving the solution safely into production.',
+      'Yes. I plan, build and test business websites, landing pages, online shops and web apps, and I take mobile apps from scope to store release. Zakifi, Zakifi Kids and CloudPOS4U are live on Google Play, and SocialAI Prompter is a Mac app in public beta, with an Android app in testing.',
   },
   {
     question: 'Can you build an AI agent or chatbot for my business?',
@@ -254,19 +146,9 @@ export const faqs = [
       'Yes. I plan, build and test AI assistants for WhatsApp, websites and voice, in Arabic and English. They answer from content you approve, say when they do not know, and hand over to a person. Actions such as orders or refunds can wait for human approval.',
   },
   {
-    question: 'Which business processes can be automated with AI?',
+    question: 'Do you work with businesses outside the UAE?',
     answer:
-      'Common candidates are lead qualification, customer support on WhatsApp and email, proposal generation, document processing, appointment booking, CRM updates, follow-ups, and reporting. I start with the business process, not the tool, and add human approval points where they are needed.',
-  },
-  {
-    question: 'Which tools do you use for workflow automation?',
-    answer:
-      'Typically n8n, Make or Zapier for orchestration, OpenAI for language tasks, REST APIs and webhooks for integrations, WhatsApp Business API or Twilio for messaging, and CRMs such as Zoho CRM and HubSpot. The final stack depends on the process, budget, and existing systems.',
-  },
-  {
-    question: 'Do you build websites and mobile apps?',
-    answer:
-      'Yes. I plan, build and test business websites, landing pages, online shops and web apps, and I take mobile apps from scope to store release. Zakifi, Zakifi Kids and CloudPOS4U are live on Google Play, and SocialAI Prompter is a Mac app in public beta, with an Android app in testing.',
+      'Yes. I am based in the United Arab Emirates and work remotely with teams in other regions, including recruitment projects in Germany and Switzerland and a hospitality project in Nicaragua.',
   },
   {
     question: 'Can you run digital marketing for a small business?',
@@ -279,8 +161,18 @@ export const faqs = [
       'Yes. I run technical SEO audits, keyword and competitor research, on-page optimisation, structured data, and content planning, and I validate SEO changes with automated browser tests using Playwright so fixes do not regress.',
   },
   {
-    question: 'Do you work with businesses outside the UAE?',
+    question: 'Which business processes can be automated with AI?',
     answer:
-      'Yes. I am based in the United Arab Emirates and work remotely with teams in other regions, including recruitment projects in Germany and Switzerland and a hospitality project in Nicaragua.',
+      'Common candidates are lead qualification, customer support on WhatsApp and email, proposal generation, document processing, appointment booking, CRM updates, follow-ups, and reporting. I start with the business process, not the tool, and add human approval points where they are needed.',
+  },
+  {
+    question: 'Which tools do you use for workflow automation?',
+    answer:
+      'Typically n8n, Make or Zapier for orchestration, OpenAI for language tasks, REST APIs and webhooks for integrations, WhatsApp Business API or Twilio for messaging, and CRMs such as Zoho CRM and HubSpot. The final stack depends on the process, budget, and existing systems.',
+  },
+  {
+    question: 'What does a Technical Project Manager do?',
+    answer:
+      'A Technical Project Manager connects business goals with technical delivery: gathering requirements, planning scope and milestones, coordinating developers and vendors, managing risks and change requests, organising QA and UAT, and moving the solution safely into production.',
   },
 ];

@@ -251,7 +251,8 @@ class Issue extends Model
      */
     public function incrementViews(): void
     {
-        $this->increment('views_count');
+        // A visit is not a change of the case: its date must stay
+        static::withoutTimestamps(fn () => $this->increment('views_count'));
     }
 
     /**
