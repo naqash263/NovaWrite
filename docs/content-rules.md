@@ -37,6 +37,7 @@ These really happened:
 - Simple English: short sentences, common words, no idioms, no hype, no exclamation marks.
 - Title up to 60 characters, description 120 to 155 characters, no year in an address.
 - A blog article starts with what the reader gets, then "The short answer" (shown as a box), and ends with "Start with this today": one small step.
+- Two to four links to other articles, on words that say what the reader will find there ("data quality", not "here"). At most one in a paragraph.
 - 700 to 1,000 words, one table, two or three questions people ask.
 
 ## Pictures that explain
