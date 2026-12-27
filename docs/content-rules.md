@@ -57,6 +57,16 @@ A diagram uses only facts and numbers that are in the text. It is made of a plai
 | Few and many | `<ol class="pyramid" role="list">` | `<li><b>Name</b> few words</li>`, three items, the smallest first |
 | Numbers to compare | `<ul class="bars" role="list">` | `<li style="--v:63">Label <b>63%</b></li>`, `--v` is the length from 0 to 100; `class="key"` marks the important bar |
 
+### Every article and every case has its own thumbnail
+
+The server draws it by itself from the page (`backend/app/Support/Thumbnail.php`): the title, icons for the topic, and the first of these that it finds: `bars`, another diagram, code with three lines or more, the first column of a table, labels, headings. So nobody uploads a picture, and nobody uses a general one.
+
+- Give the best diagram short bold names (one to three words): they are what people read on the thumbnail.
+- After publishing, look at the picture in the list and on the page. Cut or empty words mean that a name in the diagram, a label or a heading is too long or missing: correct the text, and the picture follows.
+- No uploaded pictures with words on them. The old ones had the name of the owner spelled wrong.
+
+### Diagrams, 3D and clips
+
 - Bars start at zero, and all bars of one diagram use the same scale. Put the source of the numbers next to the diagram.
 - 3D only where movement explains the idea and the reader can change something. The two existing scenes are in `frontend/src/components/site/stage/scene-guide.ts`; the flat diagram stays as the fallback. Never in a daily case.
 - An animated clip only for something that really travels: data, orders, messages. 10 to 20 seconds, no sound, one short sentence per step, a wide and a tall version, under 300 KB each. The flat diagram says the same and stays in the text. How to make one: `frontend/scripts/clips/README.md`. Never in a daily case.

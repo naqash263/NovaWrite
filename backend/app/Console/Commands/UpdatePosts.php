@@ -58,7 +58,7 @@ class UpdatePosts extends Command
                     $post->update($row[$to]);
                     $post->touch();
                     foreach ([$row['id'], $row['old']['slug'] ?? null, $row['new']['slug'] ?? null, $post->slug] as $key) {
-                        Cache::forget("post.v2.{$key}");
+                        Cache::forget("post.v3.{$key}");
                     }
                 }
                 $done++;

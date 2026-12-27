@@ -28,7 +28,7 @@ class PostController extends Controller
     {
         // Create cache key based on request parameters and last update timestamp
         $lastUpdated = Cache::get('posts.last_updated', now()->subDays(1));
-        $cacheKey = 'posts.index.v2.' . md5(serialize($request->all()) . $lastUpdated->timestamp . Post::latestLiveDate());
+        $cacheKey = 'posts.index.v3.' . md5(serialize($request->all()) . $lastUpdated->timestamp . Post::latestLiveDate());
         
         return Cache::remember($cacheKey, 900, function () use ($request) { // 15 minutes cache
             $query = Post::with(['category', 'user:'.User::PUBLIC_COLUMNS, 'tags'])
@@ -250,7 +250,7 @@ class PostController extends Controller
 
     public function show($idOrSlug)
     {
-        $cacheKey = "post.v2.{$idOrSlug}";
+        $cacheKey = "post.v3.{$idOrSlug}";
         
         $post = Cache::remember($cacheKey, 1800, function () use ($idOrSlug) { // 30 minutes cache
             return Post::with(['category', 'user:'.User::PUBLIC_COLUMNS, 'tags'])
@@ -385,8 +385,8 @@ class PostController extends Controller
         // Clear individual post caches (we'll clear the most recent ones)
         $recentPosts = Post::orderBy('created_at', 'desc')->take(10)->get();
         foreach ($recentPosts as $post) {
-            Cache::forget("post.v2.{$post->id}");
-            Cache::forget("post.v2.{$post->slug}");
+            Cache::forget("post.v3.{$post->id}");
+            Cache::forget("post.v3.{$post->slug}");
         }
         
         // Clear posts index caches with common parameter combinations
@@ -399,7 +399,7 @@ class PostController extends Controller
         ];
         
         foreach ($commonParams as $params) {
-            $cacheKey = 'posts.index.v2.' . md5($params);
+            $cacheKey = 'posts.index.v3.' . md5($params);
             Cache::forget($cacheKey);
         }
         

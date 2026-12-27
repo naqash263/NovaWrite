@@ -8,9 +8,11 @@ import Textarea from '../../components/ui/Textarea';
 import { metaDescription } from '../../utils/schema';
 import RelatedLinks from '../../components/site/RelatedLinks';
 import { useSEO } from '../../utils/seo';
+import { drawnPicture } from '../../components/site/visualData';
 import AdPlacement from '../../components/AdPlacement';
 
 interface Issue {
+  thumbnail?: string | null;
   id: number;
   title: string;
   slug: string;
@@ -72,6 +74,7 @@ export default function IssueDetail() {
     description: issue ? metaDescription(issue.summary, issue.description) : 'View issue details',
     url: issue ? `/community/issues/${issue.slug || issue.id}` : `/community/issues/${id}`,
     type: 'article',
+    image: issue?.thumbnail ? new URL(drawnPicture(issue.thumbnail), window.location.origin).href : undefined,
     ...(underReview && { robots: 'noindex, follow' }),
     publishedTime: issue?.created_at,
     modifiedTime: issue?.updated_at,
@@ -318,9 +321,12 @@ export default function IssueDetail() {
 
                 {/* Description */}
                 {issue.summary && (
-                  <div className="mb-6 rounded-lg border-l-4 border-blue-700 bg-blue-50 p-4">
-                    <h2 className="mb-1 text-lg font-semibold text-gray-900">Quick answer</h2>
-                    <p className="text-gray-800">{issue.summary}</p>
+                  <div className="mb-6 items-center gap-6 rounded-lg border-l-4 border-blue-700 bg-blue-50 p-4 md:flex">
+                    <div className="flex-1">
+                      <h2 className="mb-1 text-lg font-semibold text-gray-900">Quick answer</h2>
+                      <p className="text-gray-800">{issue.summary}</p>
+                    </div>
+                    {issue.thumbnail && <img src={drawnPicture(issue.thumbnail, '-art')} alt="" width={1200} height={675} decoding="async" className="mt-4 aspect-video w-full rounded-lg object-cover md:mt-0 md:w-72" onError={(e) => e.currentTarget.remove()} />}
                   </div>
                 )}
 

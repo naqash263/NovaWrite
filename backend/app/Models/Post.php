@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Thumbnail;
 use App\Traits\HasAccessControl;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -9,6 +10,9 @@ use Illuminate\Database\Eloquent\Model;
 class Post extends Model
 {
     use HasAccessControl;
+
+    protected $appends = ['thumbnail'];
+
     protected $fillable = [
         'title',
         'slug',
@@ -61,6 +65,19 @@ class Post extends Model
     public static function latestLiveDate(): string
     {
         return (string) self::live()->max('published_at');
+    }
+
+    /** Address of the picture drawn from this article; null when its text was not loaded. */
+    public function getThumbnailAttribute(): ?string
+    {
+        return isset($this->attributes['content'], $this->attributes['title'], $this->attributes['id'])
+            ? Thumbnail::url('post', $this->id, $this->title, $this->content) : null;
+    }
+
+    /** What Thumbnail::draw() shows. */
+    public function thumbnailPage(): array
+    {
+        return Thumbnail::describe($this->title, $this->content, (string) $this->category?->name, null, explode(',', (string) $this->meta_keywords));
     }
 
     public function category()

@@ -9,7 +9,7 @@ import TableOfContents from '../components/TableOfContents';
 import { PostCard } from '../components/PostCard';
 import NotFound from './NotFound';
 import { Breadcrumbs, Container, CtaBand, LinkCards, Section, SectionHeading, Tags } from '../components/site/ui';
-import { postPicture, topicPicture } from '../components/site/visualData';
+import { drawnPicture, postPicture, topicPicture } from '../components/site/visualData';
 import { articleHeadings, readingMinutes } from '../utils/articleHeadings';
 import { addClips } from '../components/site/stage/clip';
 import { addGuideScenes } from '../components/site/stage/guide3d';
@@ -27,6 +27,7 @@ interface Post {
   content: string;
   excerpt?: string;
   featured_image?: string;
+  thumbnail?: string | null;
   published_at: string;
   updated_at: string;
   meta_description?: string;
@@ -78,7 +79,7 @@ export default function BlogPost() {
   };
 
   const getFeaturedImageUrl = () => {
-    if (!post?.featured_image) return undefined;
+    if (!post?.featured_image) return post?.thumbnail ? new URL(drawnPicture(post.thumbnail), window.location.origin).href : undefined;
     return post.featured_image.startsWith('http') 
       ? post.featured_image 
       : `${window.location.origin}${post.featured_image}`;
@@ -219,7 +220,8 @@ export default function BlogPost() {
               <img src={postPicture(post)} alt={post.title} width={1200} height={675} fetchPriority="high" decoding="async" className={picture} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = topicPicture(post); }} />
             </button>
           ) : (
-            <img src={topicPicture(post)} alt="" width={1200} height={675} fetchPriority="high" decoding="async" className={`settle-fade ${picture}`} />
+            // The title stands beside it, so here the drawing comes without words
+            <img src={post.thumbnail ? drawnPicture(post.thumbnail, '-art') : topicPicture(post)} alt="" width={1200} height={675} fetchPriority="high" decoding="async" className={`settle-fade ${picture}`} onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = topicPicture(post); }} />
           )}
         </Container>
       </header>

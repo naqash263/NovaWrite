@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Thumbnail;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -45,7 +46,7 @@ class Issue extends Model
     protected $hidden = ['guest_email', 'ip_address'];
 
     /** Lets the page ask a guest for the email they used, without showing it. */
-    protected $appends = ['has_guest_email'];
+    protected $appends = ['has_guest_email', 'thumbnail'];
 
     protected $casts = [
         'labels' => 'array',
@@ -89,6 +90,25 @@ class Issue extends Model
         }
 
         return $slug;
+    }
+
+    /** Address of the picture drawn from this case; null when its text was not loaded. */
+    public function getThumbnailAttribute(): ?string
+    {
+        return isset($this->attributes['description'], $this->attributes['title'], $this->attributes['id'])
+            ? Thumbnail::url('case', $this->id, $this->title, $this->thumbnailText(), $this->labels ?? []) : null;
+    }
+
+    /** What Thumbnail::draw() shows. */
+    public function thumbnailPage(): array
+    {
+        return Thumbnail::describe($this->title, $this->thumbnailText(), (string) $this->category?->name, $this->labels ?? []);
+    }
+
+    /** The answer comes first; one that was taken back must not appear in a picture either. */
+    private function thumbnailText(): string
+    {
+        return ($this->isUnderReview() ? '' : $this->resolution_notes).$this->description;
     }
 
     public function getHasGuestEmailAttribute(): bool

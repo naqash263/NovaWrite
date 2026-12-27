@@ -16,13 +16,14 @@ One new article a week. The owner reads a preview and decides; nothing goes live
 3. Start a separate agent as checker. It gets the text, not your notes, and searches for every number, rule, price and name itself. Correct what it finds.
 4. `scripts/check-links.sh article.html` opens the links from the live server. Replace dead ones. 403 and 429 usually mean that the site refuses programs.
 5. `cd frontend && npm ci && npm run build && node scripts/weekly-article.mjs DRAFT_DIR PREVIEW.html`. Look at the preview at 390 and 1280 pixels.
-6. Read it once more as a critical customer. Is anything wrong, obvious, padded or a hidden advertisement? Then fix it or drop the topic.
+6. The thumbnail is drawn from the first diagram (see `content-rules.md`), so its bold names must be short and make sense alone.
+7. Read it once more as a critical customer. Is anything wrong, obvious, padded or a hidden advertisement? Then fix it or drop the topic.
 
 ## Ask the owner
 
 Commit only the new plan file, push the branch and open a draft pull request. Send the preview file, and say in simple words: what it is about, why this topic, what could not be confirmed. End with one question: publish it or not?
 
-- **Yes:** mark the pull request ready, merge it, wait for "Deploy to Production", run `weekly-post-check` and then `weekly-post-apply` in the workflow "Database Management". Open the `PUBLISHED` address and check the page, the diagrams, the phone view and the sitemap.
+- **Yes:** mark the pull request ready, merge it, wait for "Deploy to Production", run `weekly-post-check` and then `weekly-post-apply` in the workflow "Database Management". Open the `PUBLISHED` address and check the page, the thumbnail in the blog list, the diagrams, the phone view and the sitemap.
 - **Changes:** make them, send a new preview, ask again.
 - **No or no answer:** publish nothing. Do not ask again before the next weekly run; close an unanswered pull request when a new article is ready.
 
