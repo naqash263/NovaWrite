@@ -20,10 +20,13 @@ const topicArt: [RegExp, string][] = [
   [/analytics|intelligence|data|finance/i, 'tools-conversion'],
   [/\bai\b|automation|workflow/i, 'service-ai-automation'],
 ];
-type PicturedPost = { title: string; featured_image?: string; category?: { name: string } };
+type PicturedPost = { title: string; featured_image?: string | null; thumbnail?: string | null; category?: { name: string } };
 export const topicPicture = (post: PicturedPost) => art(topicArt.find(([pattern]) => pattern.test(`${post.title} ${post.category?.name}`))?.[1] ?? 'method');
+/** The picture the server draws from the content (backend Thumbnail.php): whole, small for lists, or the drawing without the title. */
+export const drawnPicture = (thumbnail: string, variant: '' | '-s' | '-art' = '') => `${API_CONFIG.STORAGE_URL}${thumbnail.replace(/\.webp$/, `${variant}.webp`)}`;
+export const drawnSet = (thumbnail: string) => `${drawnPicture(thumbnail, '-s')} 640w, ${drawnPicture(thumbnail)} 1200w`;
 export const postPicture = (post: PicturedPost) =>
-  !post.featured_image ? topicPicture(post) : /^(https?:|\/)/.test(post.featured_image) ? post.featured_image : API_CONFIG.getStorageUrl(post.featured_image);
+  !post.featured_image ? (post.thumbnail ? drawnPicture(post.thumbnail) : topicPicture(post)) : /^(https?:|\/)/.test(post.featured_image) ? post.featured_image : API_CONFIG.getStorageUrl(post.featured_image);
 
 const topicIcons: [RegExp, LucideIcon][] = [
   [/automation/i, Workflow],

@@ -5,7 +5,7 @@ import { SlidersHorizontal, ThumbsUp } from 'lucide-react';
 import { CommunityHero } from '../../components/site/ListHero';
 import { IconTile } from '../../components/site/visual';
 import Pagination from '../../components/Pagination';
-import { topicIcon } from '../../components/site/visualData';
+import { drawnPicture, topicIcon } from '../../components/site/visualData';
 import apiClient from '../../api/axios';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
@@ -42,6 +42,7 @@ interface Issue {
     name: string;
   };
   labels?: string[];
+  thumbnail?: string | null;
 }
 
 interface IssueCategory {
@@ -359,8 +360,12 @@ export default function Issues() {
                 <div className="space-y-4">
                   {issues.map((issue, index) => (
                     <React.Fragment key={issue.id}>
-                      <article className="flex items-start gap-4 rounded-2xl bg-white p-4 ring-1 ring-slate-200 transition-shadow hover:shadow-md sm:p-5">
-                        <IconTile icon={topicIcon(issue.category?.name)} tone={issue.category?.id ?? 0} className="hidden h-14 w-14 sm:flex" />
+                      <article className="flex flex-wrap items-start gap-4 rounded-2xl bg-white p-4 ring-1 ring-slate-200 transition-shadow hover:shadow-md sm:flex-nowrap sm:p-5">
+                        {issue.thumbnail ? (
+                          <img src={drawnPicture(issue.thumbnail, '-s')} alt="" width={640} height={360} loading="lazy" decoding="async" className="aspect-video w-full flex-none rounded-lg bg-blue-50 object-cover sm:w-44" />
+                        ) : (
+                          <IconTile icon={topicIcon(issue.category?.name)} tone={issue.category?.id ?? 0} className="hidden h-14 w-14 sm:flex" />
+                        )}
                         <div className="min-w-0 flex-1">
                           <h3 className="text-lg font-semibold leading-snug text-slate-900">
                             {issue.is_pinned && <span aria-label="Pinned">📌 </span>}

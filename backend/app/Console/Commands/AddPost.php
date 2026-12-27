@@ -122,8 +122,8 @@ class AddPost extends Command
 
     private function refresh(Post $post): void
     {
-        Cache::forget("post.v2.{$post->id}");
-        Cache::forget("post.v2.{$post->slug}");
+        Cache::forget("post.v3.{$post->id}");
+        Cache::forget("post.v3.{$post->slug}");
         Cache::put('posts.last_updated', now(), now()->addDay());
         Cache::forget('posts.popular');
         Cache::forget('related-links.v1');

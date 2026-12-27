@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
 import { generateDateBasedUrl } from '../utils/urlHelpers';
-import { postPicture, topicPicture } from './site/visualData';
+import { drawnSet, postPicture, topicPicture } from './site/visualData';
 
 interface Post {
   id: number;
   title: string;
   slug: string;
   excerpt?: string;
-  featured_image?: string;
+  featured_image?: string | null;
+  thumbnail?: string | null;
   published_at: string;
   category: {
     id: number;
@@ -27,6 +28,8 @@ export function PostCard({ post }: PostCardProps) {
     <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-slate-200 transition-shadow focus-within:ring-2 focus-within:ring-blue-600 hover:shadow-lg">
       <span className="block overflow-hidden bg-blue-50">
         <img
+          srcSet={!post.featured_image && post.thumbnail ? drawnSet(post.thumbnail) : undefined}
+          sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, calc(100vw - 2.5rem)"
           src={postPicture(post)}
           alt=""
           width={1200}
@@ -34,6 +37,7 @@ export function PostCard({ post }: PostCardProps) {
           className="aspect-video w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.04]"
           onError={(e) => {
             e.currentTarget.onerror = null;
+            e.currentTarget.removeAttribute('srcset');
             e.currentTarget.src = topicPicture(post);
           }}
           loading="lazy"

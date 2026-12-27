@@ -196,7 +196,7 @@ class IssueController extends Controller
 
             if ($request->input('view') === 'cards') {
                 $issues->setCollection($issues->getCollection()->map(fn (Issue $issue) => [
-                    ...$issue->only(['id', 'title', 'slug', 'status', 'is_pinned', 'is_upvoted', 'upvotes_count', 'comments_count', 'created_at']),
+                    ...$issue->only(['id', 'title', 'slug', 'status', 'is_pinned', 'is_upvoted', 'upvotes_count', 'comments_count', 'created_at', 'thumbnail']),
                     'category' => $issue->category?->only(['id', 'name']),
                 ]));
             }

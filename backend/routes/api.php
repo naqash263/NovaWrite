@@ -421,6 +421,9 @@ Route::middleware('api.auth')->group(function () {
 });
 
 // Issues routes (public read, authenticated write, admin for status/assign)
+// Pictures of articles and cases, drawn from their own content
+Route::get('thumbs/{type}/{file}', [\App\Http\Controllers\ThumbnailController::class, 'show'])->whereIn('type', ['post', 'case'])->where('file', '[0-9a-z-]+\.webp');
+
 Route::get('issues', [App\Http\Controllers\Api\IssueController::class, 'index']);
 Route::get('issues/stats', [App\Http\Controllers\Api\IssueController::class, 'stats']);
 Route::get('issues/check-similar', [App\Http\Controllers\Api\IssueController::class, 'checkSimilar']); // Public - for real-time duplicate detection

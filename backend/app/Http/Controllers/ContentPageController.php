@@ -157,7 +157,7 @@ class ContentPageController extends Controller
                 'title' => $record->title.' | Naqash Thaheem',
                 'description' => $this->description($record->meta_description, $record->excerpt, $record->content),
                 'path' => RelatedLinks::path('blog', $record),
-                'image' => $record->featured_image,
+                'image' => $record->featured_image ?: $record->thumbnail,
                 'author' => $record->user?->name ?: 'Naqash Thaheem',
                 'schema' => 'BlogPosting',
                 'parent' => ['Blog', '/blog'],
@@ -211,7 +211,7 @@ class ContentPageController extends Controller
             'title' => $issue->title.' - Community Issue | Naqash Thaheem',
             'description' => $this->description($issue->summary, $issue->description),
             'path' => RelatedLinks::path('community', $issue),
-            'image' => null,
+            'image' => $issue->thumbnail,
             'author' => $issue->user?->name ?: ($issue->guest_name ?: 'Anonymous'),
             // A researched article cites its sources; the others are questions people posted
             'schema' => $sources ? 'TechArticle' : 'DiscussionForumPosting',
