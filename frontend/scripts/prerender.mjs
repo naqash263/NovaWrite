@@ -26,7 +26,7 @@ const vite = await createServer({ root, logLevel: 'error', server: { middlewareM
 const load = (p) => vite.ssrLoadModule(p);
 
 try {
-  const [{ profile, processSteps, faqs: homeFaqs, skillGroups, backgroundPillars, aiExamples }, { services, serviceGroups }, { caseStudies }, tools, { careerTools }, schema, { pageMeta, pageHeroes, contactSteps, artSrcSet, heroPictureSizes, legalMeta }, siteLinks, { heroPicture }, { HomeHero }, { ListHero, CommunityHero }] =
+  const [{ profile, processSteps, faqs: homeFaqs, skillGroups, industries, aiExamples }, { services, serviceGroups }, { caseStudies }, tools, { careerTools }, schema, { pageMeta, pageHeroes, contactSteps, artSrcSet, heroPictureSizes, aboutPicture, legalMeta }, siteLinks, { heroPicture }, { HomeHero }, { ListHero, CommunityHero }, { AboutHero }, about] =
     await Promise.all([
       load('/src/data/profile.ts'),
       load('/src/data/services.ts'),
@@ -39,6 +39,8 @@ try {
       load('/src/components/site/stage/products.ts'),
       load('/src/components/site/HomeHero.tsx'),
       load('/src/components/site/ListHero.tsx'),
+      load('/src/components/site/AboutHero.tsx'),
+      load('/src/data/about.ts'),
     ]);
   const { allTools, hubs, toolPath, toolsInHub, categoryLabels, getToolBySlug } = tools;
 
@@ -176,11 +178,14 @@ try {
     title: pageMeta.about.title,
     description: pageMeta.about.description,
     jsonLd: [{ ...schema.personSchema(), mainEntityOfPage: `${SITE}/about` }, schema.breadcrumbSchema([home, { name: 'About', path: '/about' }])],
-    body: `${crumbs([home, { name: 'About' }])}<h1>About ${esc(profile.name)}</h1><p>${esc(profile.summary)} ${esc(profile.shortVersion)}</p>
-      ${profile.intro.map((p) => `<p>${esc(p)}</p>`).join('')}
-      <section><h2>Background</h2>${backgroundPillars.map((b) => `<h3>${esc(b.title)}</h3><p>${esc(b.text)}</p>`).join('')}</section>
-      <section><h2>Project methodology</h2><ol>${processSteps.map((s) => `<li><strong>${esc(s.title)}</strong>: ${esc(s.items.join(', '))}</li>`).join('')}</ol></section>
-      <section><h2>Technical skills</h2>${skillGroups.map((g) => `<h3>${esc(g.title)}</h3><p>${esc(g.skills.join(', '))}</p>`).join('')}</section>`,
+    preload: `<link rel="preload" as="image" type="image/webp" imagesrcset="${aboutPicture.srcSet}" imagesizes="${aboutPicture.sizes}" fetchpriority="high" />${pageScripts('src/pages/About.tsx')}`,
+    hero: staticMarkup(createElement(AboutHero)),
+    body: `<p>${esc(profile.name)}: ${esc(profile.summary)}</p>
+      <section><h2>What I do, and where I did it</h2>${about.aboutWork.map((w) => `<h3>${esc(w.title)}</h3><p>${esc(w.text)}</p>${links([{ href: `/case-studies/${w.caseStudy}`, label: `${caseStudyBySlug(w.caseStudy).name} case study` }])}`).join('')}</section>
+      <section><h2>How a project runs</h2>${about.aboutPhases.map((p, i) => `<h3>${esc(p.title)}</h3><ol start="${i * 3 + 1}">${p.steps.map(([step, text]) => `<li><strong>${esc(step)}</strong>: ${esc(text)}</li>`).join('')}</ol><p>You get: ${esc(p.result)}</p>`).join('')}</section>
+      <section><h2>What you can expect from me</h2>${about.aboutPromises.map((p) => `<h3>${esc(p.title)}</h3><p>${esc(p.text)}</p>`).join('')}</section>
+      <section><h2>Skills and tools</h2>${skillGroups.map((g) => `<h3>${esc(g.title)}</h3><p>${esc(g.skills.join(', '))}</p>${about.skillService[g.title] ? links([{ href: `/services/${about.skillService[g.title]}`, label: `See the ${g.title} service` }]) : ''}`).join('')}<h3>Industries</h3><p>${esc(industries.join(', '))}</p></section>
+      <p><a href="/contact">Discuss a project</a></p>`,
   });
 
   // Services

@@ -88,6 +88,13 @@ export const artSrcSet = (src: string) => (src.startsWith('/images/art/') ? `${s
 /** How wide a page's top picture is shown; the preload in scripts/prerender.mjs must say the same. */
 export const heroPictureSizes = '(min-width: 1024px) 600px, calc(100vw - 2.5rem)';
 
+/** Top picture of the About page; its preload in scripts/prerender.mjs uses the same values. */
+export const aboutPicture = {
+  src: '/images/case-studies/cloudpos4u-pos.webp',
+  srcSet: '/images/case-studies/cloudpos4u-pos-480.webp 480w, /images/case-studies/cloudpos4u-pos-800.webp 800w, /images/case-studies/cloudpos4u-pos.webp 1200w',
+  sizes: '(min-width: 1200px) 480px, (min-width: 1024px) 40vw, 85vw',
+};
+
 /** Heading and intro of the list pages, shared by the React page and its prerendered copy. */
 export const pageHeroes = {
   contact: { title: 'Tell me about your project', lead: 'Say what you need in a few lines. I reply by email.' },
