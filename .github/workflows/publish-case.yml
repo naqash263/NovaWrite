@@ -54,4 +54,9 @@ jobs:
           file=$(mktemp)
           trap 'rm -f "$file"' EXIT
           printf %s "$CASE_PAYLOAD" | base64 -d | gunzip > "$file"
-          php artisan cases:publish --file="$file" "$CASE_FLAGS"
+          # A refused draft is a normal answer to a trial check, not a failed run. A crash still fails, and so does
+          # a real publication that is refused.
+          status=0; out=$(php artisan cases:publish --file="$file" "$CASE_FLAGS" 2>&1) || status=$?
+          printf '%s\n' "$out"
+          if [ "$CASE_FLAGS" = --dry-run ] && printf '%s\n' "$out" | grep -q '^REJECTED: '; then exit 0; fi
+          exit "$status"
