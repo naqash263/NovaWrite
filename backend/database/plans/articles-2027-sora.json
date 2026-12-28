@@ -1,0 +1,13 @@
+{
+ "posts": [
+  {
+   "id": 1,
+   "old": {
+    "is_published": true
+   },
+   "new": {
+    "is_published": false
+   }
+  }
+ ]
+}
