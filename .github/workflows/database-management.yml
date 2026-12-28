@@ -35,9 +35,10 @@ on:
       plan:
         description: 'Plan for the review-cases and update-posts actions'
         required: false
-        default: 'articles-2027-sora'
+        default: 'articles-2027-ten-2'
         type: choice
         options:
+        - articles-2027-ten-2
         - articles-2027-sora
         - articles-2027-ten-1
         - articles-2027-links
