@@ -5,6 +5,7 @@ export const SITE_URL = 'https://naqashthaheem.com';
 
 export const profile = {
   name: 'Naqash Thaheem',
+  photo: '/images/naqash-thaheem.webp',
   title: 'Technical Project Manager',
   headline: 'Technical Project Manager | AI Automation, SEO & Business Systems Specialist',
   shortTitle: 'Technical Project Manager · AI Automation & Business Systems',

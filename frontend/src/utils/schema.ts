@@ -22,7 +22,7 @@ export function personSchema() {
     description: profile.summary,
     url: SITE_URL,
     email: `mailto:${profile.email}`,
-    image: abs('/images/og-default.png'),
+    image: abs(profile.photo),
     address: { '@type': 'PostalAddress', addressCountry: 'AE' },
     knowsAbout: [
       'Technical Project Management',

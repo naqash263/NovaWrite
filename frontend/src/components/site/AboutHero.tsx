@@ -5,6 +5,7 @@ import { aboutFacts, aboutHero } from '../../data/about';
 import { profile } from '../../data/profile';
 import { aboutPicture } from '../../data/pageMeta';
 import { ArrowRight, Breadcrumbs, Container } from './ui';
+import { Portrait } from './Portrait';
 import WhatsAppLink, { WhatsAppIcon } from './WhatsAppLink';
 
 const phone = 'absolute aspect-[540/1169] rounded-[1.1rem] border-4 border-slate-950 bg-slate-950 object-cover shadow-2xl ring-1 ring-white/25 sm:rounded-[1.4rem]';
@@ -33,12 +34,13 @@ export function AboutHero() {
           </div>
         </div>
         <figure className="settle-fade">
-          <div className="relative pb-[9%] pr-[4%]">
+          <div className="relative pb-[15%] pr-[4%]">
             <img srcSet={aboutPicture.srcSet} sizes={aboutPicture.sizes} src={aboutPicture.src} alt="CloudPOS4U order screen on a restaurant counter" width={1200} height={751} fetchPriority="high" decoding="async" className="w-[88%] rounded-xl shadow-2xl ring-1 ring-white/15" />
+            <Portrait sizes="(min-width: 1024px) 200px, 36vw" className="absolute bottom-0 left-[4%] w-[36%] max-w-[200px] rounded-2xl border-4 border-white shadow-2xl" />
             <img src="/images/case-studies/zakifi-kids-map.webp" srcSet="/images/case-studies/zakifi-kids-map-270.webp 270w, /images/case-studies/zakifi-kids-map.webp 540w" sizes="(min-width: 1024px) 110px, 19vw" alt="Zakifi Kids learning map on a phone" width={540} height={1169} decoding="async" className={`${phone} bottom-[4%] right-[21%] w-[19%]`} />
             <img src="/images/case-studies/zakifi-home.webp" srcSet="/images/case-studies/zakifi-home-270.webp 270w, /images/case-studies/zakifi-home.webp 540w" sizes="(min-width: 1024px) 125px, 22vw" alt="Zakifi family budget on a phone" width={540} height={1169} decoding="async" className={`${phone} bottom-0 right-0 w-[22%]`} />
           </div>
-          <figcaption className="mt-3 text-sm text-slate-300">Products I work on: CloudPOS4U, Zakifi Kids and Zakifi, with example data.</figcaption>
+          <figcaption className="mt-3 text-sm text-slate-300">Me, and products I work on: CloudPOS4U, Zakifi Kids and Zakifi, with example data.</figcaption>
         </figure>
       </Container>
       <Container className="mt-10">
