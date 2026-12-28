@@ -22,6 +22,7 @@ import {
   ServiceIcon,
 } from '../components/site/ui';
 import { ServicePanels } from '../components/site/ServicePanels';
+import { Portrait } from '../components/site/Portrait';
 import WhatsAppLink, { WhatsAppIcon } from '../components/site/WhatsAppLink';
 import { ProjectPhases } from '../components/site/ProjectPhases';
 import { HomeHero } from '../components/site/HomeHero';
@@ -160,9 +161,12 @@ export default function Home() {
             </figcaption>
           </figure>
           <div>
-            <h2 id="about-heading" className="title-lg text-slate-900">
-              {homeAbout.title}
-            </h2>
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
+              <Portrait lazy sizes="(min-width: 640px) 176px, 128px" className="w-32 flex-none rounded-2xl sm:w-44" />
+              <h2 id="about-heading" className="title-lg text-slate-900">
+                {homeAbout.title}
+              </h2>
+            </div>
             <p className="mt-4 text-lg leading-relaxed text-slate-700">
               {homeAbout.text}
             </p>
