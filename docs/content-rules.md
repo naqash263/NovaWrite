@@ -23,6 +23,15 @@ These really happened:
 - A tool that was closed or renamed this month. Check the vendor's list of retired features.
 - A sentence that says more than its source. "Accuracy rose 10%" is not "10 percentage points".
 - A guessed address. A link that looks right can still be dead.
+- A safe-sounding rule without its condition. "The same key prevents doubles" is true only if the other system supports it.
+- A test that proves the wrong thing: restoring a fresh backup instead of last night's.
+- A short answer or a diagram that leaves out a case from the text, or a conclusion that the example's own numbers do not support.
+- A number for "all companies asked" that counts only the users of the product. One survey shown as two sources.
+- The highest amount of a whole table of fines or fees, shown as the amount for one case.
+- A price without its terms: how long you must pay, what happens after that, VAT, what is billed separately.
+- "Test it with your real cases" without the step to remove names, phone numbers and account numbers first.
+- "We found no rule", although the linked source has one. Search twice.
+- Law: the owner wants the safe option. General information, reports worded as reports, the careful choice as advice, and the official text or a specialist as the next step.
 
 ## Process
 
@@ -57,6 +66,20 @@ A diagram uses only facts and numbers that are in the text. It is made of a plai
 | Work to do | `<ol class="steps" role="list">` | `<li><b>Step</b> what to do</li>`, the numbers come by themselves |
 | Few and many | `<ol class="pyramid" role="list">` | `<li><b>Name</b> few words</li>`, three items, the smallest first |
 | Numbers to compare | `<ul class="bars" role="list">` | `<li style="--v:63">Label <b>63%</b></li>`, `--v` is the length from 0 to 100; `class="key"` marks the important bar |
+
+### Real pictures first
+
+A real screen of a real run says more than a drawn box. If the article explains a program or a page that we can run, run it and photograph it.
+
+- Only real runs, with invented customers (`Demo Customer A`, `example.com`). Write the version and the date next to it. No secrets, no real names, no edited results. If the test shows a problem, tell it: it is the best part.
+- Say in the caption what the reader sees. For our own products: "filled with demo data".
+- Two versions in `frontend/public/images/guides`: `NAME.webp` (up to 1500 pixels wide, cut to the important part) and `NAME-phone.webp` (up to 900, parts below each other, so that the text stays readable at 390 pixels), under 150 KB each:
+
+```html
+<figure><picture><source media="(max-width: 640px)" srcset="/images/guides/NAME-phone.webp" width="900" height="698"><img src="/images/guides/NAME.webp" alt="What the picture shows" width="1500" height="273" loading="lazy"></picture><figcaption>What the reader sees</figcaption></figure>
+```
+
+- Merge the pictures first, then apply the text. The daily case uses no screenshots, because nobody looks at them before they go live.
 
 ### Every article and every case has its own thumbnail
 
