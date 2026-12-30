@@ -352,22 +352,13 @@ class FileController extends Controller
     public function serve($path)
     {
         try {
-            // Decode URL-encoded path
-            $path = urldecode($path);
-            
-            // The path should be relative to storage/app/public/
-            // Path format: converted-documents/filename.docx or uploads/filename.png
-            $filePath = storage_path('app/public/' . $path);
-            
-            // Check if file exists
-            if (!file_exists($filePath)) {
-                \Log::warning('File not found', [
-                    'requested_path' => $path,
-                    'full_path' => $filePath,
-                    'exists' => file_exists($filePath),
-                    'storage_path' => storage_path('app/public'),
-                    'directory_exists' => is_dir(dirname($filePath))
-                ]);
+            // Laravel has already decoded the address. Only files inside the public folder are served.
+            $folder = realpath(storage_path('app/public'));
+            $filePath = realpath($folder . '/' . $path);
+
+            if ($folder === false || $filePath === false || !is_file($filePath)
+                || !str_starts_with($filePath, $folder . DIRECTORY_SEPARATOR)
+                || str_starts_with(basename($filePath), '.')) {
                 return response()->json(['message' => 'File not found'], 404);
             }
             
@@ -412,15 +403,8 @@ class FileController extends Controller
             }
             
         } catch (\Exception $e) {
-            \Log::error('Error serving file', [
-                'path' => $path,
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
-            return response()->json([
-                'message' => 'Error serving file.',
-                'error' => $e->getMessage()
-            ], 500);
+            \Log::error('Error serving file: ' . $e->getMessage());
+            return response()->json(['message' => 'Error serving file.'], 500);
         }
     }
 }
