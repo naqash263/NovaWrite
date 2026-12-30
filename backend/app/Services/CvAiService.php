@@ -256,8 +256,7 @@ class CvAiService
             $parsedData = json_decode($cleanResponse, true);
             if (json_last_error() !== JSON_ERROR_NONE) {
                 Log::error('JSON parsing error: ' . json_last_error_msg());
-                Log::error('Raw AI response: ' . $aiResponse);
-                Log::error('Cleaned response: ' . $cleanResponse);
+                // The answer itself is not logged: it holds somebody's CV
                 
                 // Try to extract JSON from the response if it's embedded in text
                 if (preg_match('/\{.*\}/s', $cleanResponse, $matches)) {

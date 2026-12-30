@@ -150,4 +150,34 @@ class SiteAssistantTest extends TestCase
         $this->expectException(ClientException::class);
         $tools(new Response(404))->generate($key, 'Hi');
     }
+
+    private function gemini(array $parts, string $finish = 'STOP'): Response
+    {
+        return new Response(200, [], json_encode(['candidates' => [['finishReason' => $finish, 'content' => ['parts' => $parts]]]]));
+    }
+
+    public function test_a_gemini_answer_in_several_parts_is_read_completely(): void
+    {
+        config(['ai.claude.key' => null]);
+        $ask = fn (Response $r, string $prompt = 'Hi') => (new AiTextService(app(ClaudeService::class), $this->http([$r])))->generate((object) ['api_key' => 'k'], $prompt);
+
+        $this->assertSame('One answer.', $ask($this->gemini([['text' => 'hidden', 'thought' => true], ['text' => 'One '], ['text' => 'answer.']])));
+        $this->assertArrayNotHasKey('responseMimeType', $this->body(0)['generationConfig']);
+        $ask($this->gemini([['text' => '{}']]), 'Return only valid JSON, no additional text.');
+        $this->assertSame('application/json', $this->body(1)['generationConfig']['responseMimeType']);
+
+        $this->expectExceptionMessage('did not finish');
+        $ask($this->gemini([['text' => 'Half an ans']], 'MAX_TOKENS'));
+    }
+
+    public function test_the_tools_answer_with_claude_and_never_crash_on_an_unreadable_answer(): void
+    {
+        // No database in this test, so no Gemini key is found and Claude answers
+        $this->claude($this->says('Chatbot, تجربة, Chatbot'), $this->says('no data at all'));
+        $this->postJson('/api/ai-tools/keyword-extractor/extract', ['text' => 'A chatbot answers questions.'])
+            ->assertOk()->assertJson(['data' => ['keywords' => ['chatbot', 'تجربة']]]);
+
+        $letter = ['job_title' => 'Tester', 'company_name' => 'Example', 'job_description' => 'Test', 'years_experience' => 4, 'current_position' => 'Tester', 'achievements' => 'x', 'skills' => 'SQL'];
+        $this->postJson('/api/career-tools/cover-letter/generate', $letter)->assertStatus(500)->assertJson(['success' => false]);
+    }
 }

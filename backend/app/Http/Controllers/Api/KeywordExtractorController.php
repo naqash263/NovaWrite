@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\GeminiApiKey;
+use App\Models\UserApiKey;
 use App\Services\CareerAiService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -61,7 +63,7 @@ class KeywordExtractorController extends Controller
             $keywords = $this->parseKeywords($response);
 
             // Increment API usage
-            $this->careerAiService->incrementApiUsage($apiKey);
+            $apiKey?->incrementUsage();
 
             return response()->json([
                 'success' => true,
@@ -84,17 +86,11 @@ class KeywordExtractorController extends Controller
     private function getAvailableApiKey()
     {
         try {
-            // Try to get user's API key first
+            // The visitor's own key first, then the shared one
             $user = auth('api')->user();
-            if ($user) {
-                $userApiKey = $this->careerAiService->getAvailableUserApiKey($user->id);
-                if ($userApiKey) {
-                    return $userApiKey;
-                }
-            }
+            $own = $user ? UserApiKey::where('user_id', $user->id)->where('is_active', true)->whereRaw('used_requests < max_requests')->first() : null;
 
-            // Fallback to shared API key
-            return $this->careerAiService->getAvailableSharedApiKey();
+            return $own ?? GeminiApiKey::active()->withRemainingRequests()->first();
         } catch (\Exception $e) {
             Log::warning('Error getting API key: ' . $e->getMessage());
             return null;
@@ -124,11 +120,11 @@ class KeywordExtractorController extends Controller
 
         // Remove empty values and duplicates
         $keywords = array_filter($keywords, function($keyword) {
-            return !empty($keyword) && strlen($keyword) > 1;
+            return !empty($keyword) && mb_strlen($keyword) > 1;
         });
 
         // Remove duplicates (case-insensitive)
-        $keywords = array_unique(array_map('strtolower', $keywords));
+        $keywords = array_unique(array_map('mb_strtolower', $keywords));
         $keywords = array_values($keywords);
 
         return $keywords;
