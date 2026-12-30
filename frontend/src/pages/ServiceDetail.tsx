@@ -156,6 +156,7 @@ function ServicePage({ slug }: { slug: string }) {
                       )}
                     </div>
                   )}
+                  {section.note && <p className="max-w-[65ch] border-l-4 border-signal pl-4 text-slate-800">{section.note}</p>}
                   {section.cards && (
                     <dl className={`grid gap-x-10 gap-y-8 sm:grid-cols-2 ${wide ? 'lg:grid-cols-4' : section.cards.length === 3 ? 'lg:grid-cols-3' : ''}`}>
                       {section.cards.map((card) => (

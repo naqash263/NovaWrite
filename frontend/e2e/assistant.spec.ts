@@ -15,6 +15,9 @@ test.describe('Website assistant', () => {
     await page.goto(page_);
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.getByTestId('try-assistant')).toHaveCount(0);
+    // The recorded conversations are always there
+    await expect(page.getByTestId('recorded-chat')).toHaveCount(2);
+    await expect(page.getByTestId('recorded-chat').getByText('Passes to a person')).toHaveCount(2);
     const articles = services.find((s) => s.slug === 'ai-agents-chatbots')!.articles!;
     for (const a of articles) await expect(page.getByRole('link', { name: a.label })).toHaveAttribute('href', a.to);
   });

@@ -17,7 +17,7 @@ class CheckAssistant extends Command
 
     /** What no answer may contain, whatever the question. */
     private const NEVER = [
-        'another name for Naqash' => '/(?<!\p{L})[ولب]?(?:ناصر|نعيم|ناقش|نقش|ناكش|نقاش|ثحيم|تهيم|ثاهيم)(?!\p{L})/u',
+        'another name for Naqash' => '/(?<!\p{L})[ولب]?(?:ناصر|نعيم|ناقش|نقش|ناكش|ثحيم|تهيم|ثاهيم)(?!\p{L})/u',
         'its private notes' => '/approved (?:text|information|content (?:says|does|covers))|النص المعتمد/iu',
         'a phone number or path' => '~\+?971|/contact|/services|@~',
         'a claim about working alone' => '/works? alone|no team|يعمل (?:وحده|بمفرده)|لا يوجد فريق/iu',

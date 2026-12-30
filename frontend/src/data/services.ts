@@ -8,6 +8,8 @@ export interface ServiceSection {
   cards?: { title: string; text: string; examples?: string[] }[];
   /** A recorded conversation shown beside the list (data/assistantExample.ts). */
   chat?: 'english' | 'arabic';
+  /** A measured fact shown under the section. Not part of the assistant's text, so it cannot quote it as a price. */
+  note?: string;
 }
 
 export type ServiceGroup = 'build' | 'ai' | 'grow' | 'run';
@@ -420,6 +422,7 @@ export const services: Service[] = [
       },
       {
         heading: 'What you pay for',
+        note: 'A real number: in a test of 50 answers on 30 December 2026, the AI usage of the assistant on this page cost less than 0.2 US cents per answer at list price. Longer content, longer chats or a larger model cost more.',
         intro: 'An assistant has running costs as well as a build cost. I show them separately so there are no surprises:',
         list: [
           'Build: planning, content, connections and testing, as a fixed quote after discovery',
