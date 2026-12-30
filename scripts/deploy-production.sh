@@ -319,6 +319,9 @@ if [ "$ARTISAN_WORKS" = 1 ]; then
   bash ../scripts/backend-packages.sh swap
 fi
 
+# The live site uses a saved copy of its settings; give it the AI settings of this deploy
+env -u ANTHROPIC_API_KEY php ../scripts/live-ai-config.php ~/naqashthaheem.com/public_html/api || echo "::warning::The AI settings did not reach the live site"
+
 # A cached route list would hide routes added by this deploy; Laravel reads routes/ without it
 rm -f ~/naqashthaheem.com/public_html/api/bootstrap/cache/routes-*.php
 
