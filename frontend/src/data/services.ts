@@ -6,6 +6,10 @@ export interface ServiceSection {
   list?: string[];
   steps?: string[]; // rendered as an ordered flow
   cards?: { title: string; text: string; examples?: string[] }[];
+  /** A recorded conversation shown beside the list (data/assistantExample.ts). */
+  chat?: 'english' | 'arabic';
+  /** A measured fact shown under the section. Not part of the assistant's text, so it cannot quote it as a price. */
+  note?: string;
 }
 
 export type ServiceGroup = 'build' | 'ai' | 'grow' | 'run';
@@ -45,6 +49,8 @@ export interface Service {
   references?: ServiceReference[];
   sections: ServiceSection[];
   tools?: string[];
+  /** Articles that help to decide, e.g. on limits and cost. */
+  articles?: { to: string; label: string }[];
   faqs: { question: string; answer: string }[];
 }
 
@@ -408,14 +414,27 @@ export const services: Service[] = [
         heading: 'Assistants I build',
         intro: 'Each assistant has one clear job. If the job is moving data between systems with no conversation, my AI & Automation service is the better place to start.',
         cards: [
-          { title: 'Customer assistant', text: 'Answers questions on WhatsApp or your website, collects details, and takes booking or order requests for your team to confirm.' },
+          { title: 'Customer assistant', text: 'Answers questions on WhatsApp or your website, collects details, and takes booking or order requests for your team to confirm. It can reply at any hour, also when you are closed.' },
           { title: 'Company knowledge assistant', text: 'Answers staff questions from your own policies, manuals and price lists, and shows which document the answer came from.' },
           { title: 'Voice assistant', text: 'Understands voice notes and can reply with speech, for people who would rather talk than type.' },
           { title: 'AI inside your product', text: 'Search by meaning, summaries, feedback or guided help, added to an app or web product you already have.' },
         ],
       },
       {
+        heading: 'What you pay for',
+        note: 'A real number: in a test of 50 answers on 30 December 2026, the AI usage of the assistant on this page cost less than 0.2 US cents per answer at list price. Longer content, longer chats or a larger model cost more.',
+        intro: 'An assistant has running costs as well as a build cost. I show them separately so there are no surprises:',
+        list: [
+          'Build: planning, content, connections and testing, as a fixed quote after discovery',
+          'AI model usage: charged by the provider, and grows with the number and length of conversations',
+          'WhatsApp: Meta message fees, plus the provider if you use one',
+          'Hosting: the server, database and monitoring',
+          'Care: reviewing conversations and updating content, if you want me to do it',
+        ],
+      },
+      {
         heading: 'Arabic and English conversations',
+        chat: 'arabic',
         intro: 'Customers may write in Gulf Arabic, formal Arabic, English, or a mix in one message. I treat language as something to test, not something to assume.',
         list: [
           'Test questions written the way your customers really write',
@@ -427,6 +446,7 @@ export const services: Service[] = [
       },
       {
         heading: 'Guardrails and human handover',
+        chat: 'english',
         intro: 'AI models can be wrong and still sound sure. These limits are part of the build:',
         list: [
           'Answers come only from content you have approved',
@@ -462,19 +482,14 @@ export const services: Service[] = [
           'Where consent is needed, and how it is recorded',
         ],
       },
-      {
-        heading: 'What you pay for',
-        intro: 'An assistant has running costs as well as a build cost. I show them separately so there are no surprises:',
-        list: [
-          'Build: planning, content, connections and testing, as a fixed quote after discovery',
-          'AI model usage: charged by the provider, and grows with the number and length of conversations',
-          'WhatsApp: Meta message fees, plus the provider if you use one',
-          'Hosting: the server, database and monitoring',
-          'Care: reviewing conversations and updating content, if you want me to do it',
-        ],
-      },
     ],
     tools: ['OpenAI', 'WhatsApp Business API', 'Meta Cloud API', 'Twilio', 'OpenAI TTS', 'Embeddings', 'Pinecone', 'n8n', 'REST APIs', 'Promptfoo', 'Pytest'],
+    articles: [
+      { to: '/blog/2025/11/08/ai-customer-support-published-results', label: 'AI customer support: published results, good and bad' },
+      { to: '/blog/2025/11/02/customer-service-automation-chatbots-and-ticket-management-in-industry', label: 'Chatbots and tickets: what to automate, when to hand over' },
+      { to: '/blog/2025/10/23/what-is-ai-automation-a-complete-beginners-guide', label: 'Rule, AI step or AI agent: which one do you need?' },
+      { to: '/blog/2025/10/30/unlocking-business-potential-with-openai-integration', label: 'OpenAI API for business: tasks, costs and data rules' },
+    ],
     faqs: [
       {
         question: 'How much does an AI chatbot cost in the UAE?',

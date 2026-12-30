@@ -29,7 +29,7 @@ class CareerAiService
                 $apiKey = $this->getAvailableApiKey();
             }
             
-            if (!$apiKey) {
+            if (! AiTextService::ready($apiKey)) {
                 throw new \Exception('No available API keys');
             }
 
@@ -65,7 +65,7 @@ class CareerAiService
                 $apiKey = $this->getAvailableApiKey();
             }
             
-            if (!$apiKey) {
+            if (! AiTextService::ready($apiKey)) {
                 throw new \Exception('No available API keys');
             }
 
@@ -98,7 +98,7 @@ class CareerAiService
                 $apiKey = $this->getAvailableApiKey();
             }
             
-            if (!$apiKey) {
+            if (! AiTextService::ready($apiKey)) {
                 throw new \Exception('No available API keys');
             }
 
@@ -131,7 +131,7 @@ class CareerAiService
                 $apiKey = $this->getAvailableApiKey();
             }
             
-            if (!$apiKey) {
+            if (! AiTextService::ready($apiKey)) {
                 throw new \Exception('No available API keys');
             }
 
@@ -164,7 +164,7 @@ class CareerAiService
                 $apiKey = $this->getAvailableApiKey();
             }
             
-            if (!$apiKey) {
+            if (! AiTextService::ready($apiKey)) {
                 throw new \Exception('No available API keys');
             }
 
@@ -197,7 +197,7 @@ class CareerAiService
                 $apiKey = $this->getAvailableApiKey();
             }
             
-            if (!$apiKey) {
+            if (! AiTextService::ready($apiKey)) {
                 throw new \Exception('No available API keys');
             }
 
@@ -230,7 +230,7 @@ class CareerAiService
                 $apiKey = $this->getAvailableApiKey();
             }
             
-            if (!$apiKey) {
+            if (! AiTextService::ready($apiKey)) {
                 throw new \Exception('No available API keys');
             }
 
@@ -391,60 +391,7 @@ class CareerAiService
     public function callGeminiApi($apiKey, string $prompt): mixed
     {
         try {
-            // Get the actual API key value
-            if ($apiKey instanceof UserApiKey) {
-                $apiKeyValue = $apiKey->api_key;
-            } elseif ($apiKey instanceof GeminiApiKey) {
-                try {
-                    $firstDecrypt = decrypt($apiKey->getRawOriginal('api_key'));
-                    if (strpos($firstDecrypt, 'AIza') === 0) {
-                        $apiKeyValue = $firstDecrypt;
-                    } else {
-                        $apiKeyValue = decrypt($firstDecrypt);
-                    }
-                } catch (\Exception $e) {
-                    Log::error('Failed to decrypt Gemini API key: ' . $e->getMessage());
-                    $fallbackKey = env('FALLBACK_GEMINI_API_KEY', 'AIzaSyDummyKeyForTesting123456789');
-                    if ($fallbackKey && strpos($fallbackKey, 'AIza') === 0) {
-                        Log::warning('Using fallback API key due to decryption failure');
-                        $apiKeyValue = $fallbackKey;
-                    } else {
-                        throw new \Exception('Failed to decrypt API key and no fallback available. Please contact support.');
-                    }
-                }
-            } else {
-                $apiKeyValue = $apiKey->api_key ?? $apiKey->apiKey ?? null;
-            }
-            
-            $response = $this->client->post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={$apiKeyValue}", [
-                'headers' => [
-                    'Content-Type' => 'application/json',
-                ],
-                'json' => [
-                    'contents' => [
-                        [
-                            'parts' => [
-                                ['text' => $prompt]
-                            ]
-                        ]
-                    ],
-                    'generationConfig' => [
-                        'temperature' => 0.7,
-                        'topK' => 40,
-                        'topP' => 0.95,
-                        'maxOutputTokens' => 2048,
-                    ]
-                ],
-                'timeout' => 30
-            ]);
-
-            $data = json_decode($response->getBody()->getContents(), true);
-            
-            if (!isset($data['candidates'][0]['content']['parts'][0]['text'])) {
-                throw new \Exception('Invalid API response');
-            }
-
-            $aiResponse = $data['candidates'][0]['content']['parts'][0]['text'];
+            $aiResponse = app(AiTextService::class)->generate($apiKey, $prompt);
             Log::info('AI Response Length: ' . strlen($aiResponse));
             
             // Clean the response - remove markdown code blocks if present

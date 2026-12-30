@@ -218,6 +218,17 @@ if ! grep -q "^JWT_SECRET=" .env; then
   echo "JWT_SECRET=$JWT_SECRET" >> .env
 fi
 
+# Claude key for the website assistant and the AI tools. Never printed.
+if [[ "$ANTHROPIC_API_KEY" =~ ^sk-ant-[A-Za-z0-9_-]+$ ]]; then
+  sed -i '/^ANTHROPIC_API_KEY=/d' .env
+  # A file without a last line break would glue the key to the line before it
+  [ -z "$(tail -c1 .env)" ] || echo >> .env
+  echo "ANTHROPIC_API_KEY=$ANTHROPIC_API_KEY" >> .env
+  echo -e "${GREEN}✅ Claude key saved${NC}"
+elif [ -n "$ANTHROPIC_API_KEY" ]; then
+  echo -e "${YELLOW}⚠️ The repository secret ANTHROPIC_API_KEY does not look like a Claude key, so it was not saved${NC}"
+fi
+
 # Add VAPID keys if provided
 if [ ! -z "$VAPID_PUBLIC_KEY" ]; then
   if grep -q "^VAPID_PUBLIC_KEY=" .env; then

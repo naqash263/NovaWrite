@@ -12,7 +12,8 @@
     "test:e2e": "playwright test",
     "test:e2e:build": "npm run build && playwright test",
     "og:image": "node scripts/generate-og-image.mjs",
-    "prerender": "node scripts/prerender.mjs"
+    "prerender": "node scripts/prerender.mjs",
+    "assistant:knowledge": "node scripts/assistant-knowledge.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",

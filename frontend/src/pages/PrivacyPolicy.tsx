@@ -7,7 +7,7 @@ export default function PrivacyPolicy() {
 
   return (
     <div className="min-h-screen bg-white">
-      <PageHero title="Privacy Policy" lead="Last updated: 25 September 2026" breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Privacy Policy' }]} />
+      <PageHero title="Privacy Policy" lead="Last updated: 30 December 2026" breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Privacy Policy' }]} />
       <div className="mx-auto w-full max-w-[52rem] px-5 py-14 sm:px-6">
         <div>
 
@@ -86,6 +86,18 @@ export default function PrivacyPolicy() {
             <p className="text-gray-700 mb-6">
               These third parties have access to your Personal Data only to perform these tasks on our behalf 
               and are obligated not to disclose or use it for any other purpose.
+            </p>
+
+            <h3 className="text-xl font-semibold text-gray-900 mb-3">AI features</h3>
+            <p className="text-gray-700 mb-4">
+              The free AI tools, such as the summarizer, the translator and the CV and career tools, send the text you enter to
+              Google (Gemini) to create the result. When Google cannot answer, the text goes to Anthropic (Claude) instead.
+              The website assistant on the AI agents page sends your questions to Anthropic (Claude) only.
+            </p>
+            <p className="text-gray-700 mb-6">
+              This website does not store your conversation with the assistant. The AI providers handle the text under their own
+              terms, and may keep it for a limited time. Depending on the plan, Google may also use text from the free AI tools
+              to improve its products. Please do not enter private or confidential details that the task does not need.
             </p>
 
             <h3 className="text-xl font-semibold text-gray-900 mb-3">Advertising</h3>

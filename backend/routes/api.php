@@ -51,7 +51,7 @@ Route::prefix('linkedin')->group(function () {
 });
 
 // Career tools AI routes (public access - authentication optional)
-Route::prefix('career-tools')->group(function () {
+Route::prefix('career-tools')->middleware('throttle:20,1')->group(function () {
     Route::post('/linkedin/analyze', [App\Http\Controllers\Api\CareerToolsController::class, 'analyzeLinkedIn']);
     Route::post('/cover-letter/generate', [App\Http\Controllers\Api\CareerToolsController::class, 'generateCoverLetter']);
     Route::post('/interview-prep/generate', [App\Http\Controllers\Api\CareerToolsController::class, 'generateInterviewPrep']);
@@ -62,7 +62,7 @@ Route::prefix('career-tools')->group(function () {
 });
 
 // AI-powered utility tools (public access - authentication optional)
-Route::prefix('ai-tools')->group(function () {
+Route::prefix('ai-tools')->middleware('throttle:20,1')->group(function () {
     Route::post('/text-summarizer/summarize', [App\Http\Controllers\Api\TextSummarizerController::class, 'summarize']);
     Route::post('/article-rewriter/rewrite', [App\Http\Controllers\Api\ArticleRewriterController::class, 'rewrite']);
     Route::post('/grammar-checker/check', [App\Http\Controllers\Api\GrammarCheckerController::class, 'check']);
@@ -483,6 +483,10 @@ Route::get('workflows/{slug}', [WorkflowController::class, 'show']);
 
 Route::get('projects', [App\Http\Controllers\Api\ProjectController::class, 'index']);
 Route::get('projects/{slug}', [App\Http\Controllers\Api\ProjectController::class, 'show']);
+
+// The assistant on /services/ai-agents-chatbots
+Route::get('assistant', [\App\Http\Controllers\Api\AssistantController::class, 'status']);
+Route::post('assistant', [\App\Http\Controllers\Api\AssistantController::class, 'ask'])->middleware('throttle:8,1');
 
 // Public lead endpoints are rate-limited per IP (spam and AI-cost protection).
 Route::post('workflow-downloads', [WorkflowDownloadController::class, 'requestDownload'])->middleware('throttle:20,1');

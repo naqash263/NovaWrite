@@ -65,7 +65,10 @@ jobs:
 
     - name: Deploy to server
       uses: appleboy/ssh-action@v0.1.5
+      env:
+        ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       with:
+        envs: ANTHROPIC_API_KEY
         host: ${{ secrets.HOST }}
         username: ${{ secrets.USERNAME }}
         key: ${{ secrets.SSH_KEY }}
@@ -75,6 +78,7 @@ jobs:
         command_timeout: 600s
         script: |
           # Export environment variables
+          export ANTHROPIC_API_KEY
           export STABLE_APP_KEY="${{ secrets.STABLE_APP_KEY }}"
           export VAPID_PUBLIC_KEY="${{ secrets.VAPID_PUBLIC_KEY }}"
           export VAPID_PRIVATE_KEY="${{ secrets.VAPID_PRIVATE_KEY }}"

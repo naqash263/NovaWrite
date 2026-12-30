@@ -5,6 +5,8 @@ import { caseStudies, getCaseStudy } from '../data/caseStudies';
 import { serviceTools } from '../data/siteLinks';
 import { serviceSchema, breadcrumbSchema, faqSchema } from '../utils/schema';
 import NotFound from './NotFound';
+import { RecordedChat, TryAssistant } from '../components/site/Assistant';
+import { chatExamples } from '../data/assistantExample';
 import { Fold, Picture } from '../components/site/visual';
 import {
   Section,
@@ -89,6 +91,8 @@ function ServicePage({ slug }: { slug: string }) {
         </Container>
       </section>
 
+      {service.slug === 'ai-agents-chatbots' && <TryAssistant />}
+
       {service.references && (
         <Section labelledBy="references-heading">
           <SectionHeading id="references-heading" title="Apps and sites you can try" />
@@ -122,6 +126,7 @@ function ServicePage({ slug }: { slug: string }) {
         {service.sections.map((section, index) => {
           const id = `section-${index}`;
           const hasDetail = Boolean(section.steps || section.list || section.cards);
+          const chat = section.chat && chatExamples[section.chat];
           const wide = Boolean(section.cards && section.cards.length > 4);
           return (
             <section key={section.heading} aria-labelledby={id} className="border-t border-slate-200 py-12 first:border-t-0">
@@ -131,11 +136,20 @@ function ServicePage({ slug }: { slug: string }) {
                     {section.heading}
                   </h2>
                   {section.intro && hasDetail && <p className="mt-3 text-lg leading-relaxed text-slate-600">{section.intro}</p>}
+                  {chat && section.list && (
+                    <div className="mt-6">
+                      <CheckList items={section.list.slice(0, 3)} columns={1} />
+                      <Fold label={`Show ${section.list.length - 3} more`}>
+                        <CheckList items={section.list.slice(3)} columns={1} />
+                      </Fold>
+                    </div>
+                  )}
                 </div>
                 <div className="space-y-6">
+                  {chat && <RecordedChat example={chat} />}
                   {section.intro && !hasDetail && <p className="max-w-[65ch] text-lg leading-relaxed text-slate-700">{section.intro}</p>}
                   {section.steps && <FlowSteps steps={section.steps} />}
-                  {section.list && (
+                  {section.list && !chat && (
                     <div>
                       <CheckList items={section.list.length > 8 ? section.list.slice(0, 6) : section.list} columns={2} />
                       {section.list.length > 8 && (
@@ -145,6 +159,7 @@ function ServicePage({ slug }: { slug: string }) {
                       )}
                     </div>
                   )}
+                  {section.note && <p className="max-w-[65ch] border-l-4 border-signal pl-4 text-slate-800">{section.note}</p>}
                   {section.cards && (
                     <dl className={`grid gap-x-10 gap-y-8 sm:grid-cols-2 ${wide ? 'lg:grid-cols-4' : section.cards.length === 3 ? 'lg:grid-cols-3' : ''}`}>
                       {section.cards.map((card) => (
@@ -189,6 +204,13 @@ function ServicePage({ slug }: { slug: string }) {
               <CaseStudyCard key={study.slug} study={study} />
             ))}
           </div>
+        </Section>
+      )}
+
+      {service.articles && (
+        <Section labelledBy="articles-heading">
+          <SectionHeading id="articles-heading" title="Read before you decide" />
+          <LinkCards links={service.articles} wide />
         </Section>
       )}
 

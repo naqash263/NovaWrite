@@ -26,7 +26,7 @@ const vite = await createServer({ root, logLevel: 'error', server: { middlewareM
 const load = (p) => vite.ssrLoadModule(p);
 
 try {
-  const [{ profile, problemsSolved, faqs: homeFaqs, skillGroups, industries, aiExamples }, { services, serviceGroups }, { caseStudies, homeCaseStudies }, tools, { careerTools }, schema, { pageMeta, pageHeroes, contactSteps, artSrcSet, heroPictureSizes, aboutPicture, legalMeta }, siteLinks, { heroPicture }, { HomeHero }, { ListHero, CommunityHero }, { AboutHero }, about] =
+  const [{ profile, problemsSolved, faqs: homeFaqs, skillGroups, industries, aiExamples }, { services, serviceGroups }, { caseStudies, homeCaseStudies }, tools, { careerTools }, schema, { pageMeta, pageHeroes, contactSteps, artSrcSet, heroPictureSizes, aboutPicture, legalMeta }, siteLinks, { heroPicture }, { HomeHero }, { ListHero, CommunityHero }, { AboutHero }, about, { chatExamples }] =
     await Promise.all([
       load('/src/data/profile.ts'),
       load('/src/data/services.ts'),
@@ -41,6 +41,7 @@ try {
       load('/src/components/site/ListHero.tsx'),
       load('/src/components/site/AboutHero.tsx'),
       load('/src/data/about.ts'),
+      load('/src/data/assistantExample.ts'),
     ]);
   const { allTools, hubs, toolPath, toolsInHub, categoryLabels, getToolBySlug } = tools;
 
@@ -66,6 +67,8 @@ try {
     if (!study) throw new Error(`Link to unknown case study "${slug}"`);
     return study;
   };
+  const chatHtml = (chat) =>
+    chat ? `<figure lang="${chat.lang}">${chat.lines.map((l) => `<p>${esc(l.q)}</p><blockquote>${esc(l.reply)}</blockquote>`).join('')}<figcaption lang="en">${esc(chat.caption)}</figcaption></figure>` : '';
   // Live products on a service page: what it is, where it runs, the product link and the case study
   const referencesHtml = (references) =>
     references?.length
@@ -208,8 +211,8 @@ try {
       jsonLd: [schema.serviceSchema(s), schema.breadcrumbSchema([home, { name: 'Services', path: '/services' }, { name: s.name, path: p }]), schema.faqSchema(s.faqs)],
       body: `${crumbs([home, { name: 'Services', path: '/services' }, { name: s.name }])}<h1>${esc(s.h1)}</h1><p>${esc(s.lead)}</p><p>${esc(s.answer)}</p>
         ${referencesHtml(s.references)}
-        ${s.sections.map((sec) => `<section><h2>${esc(sec.heading)}</h2>${sec.intro ? `<p>${esc(sec.intro)}</p>` : ''}${sec.steps ? `<ol>${sec.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${sec.list ? list(sec.list) : ''}${sec.cards ? sec.cards.map((c) => `<h3>${esc(c.title)}</h3><p>${esc(c.text)}</p>${c.examples ? list(c.examples) : ''}`).join('') : ''}</section>`).join('')}
-        ${s.tools ? `<section><h2>Tools &amp; technologies</h2><p>${esc(s.tools.join(', '))}</p></section>` : ''}${faqHtml(s.faqs)}
+        ${s.sections.map((sec) => `<section><h2>${esc(sec.heading)}</h2>${sec.intro ? `<p>${esc(sec.intro)}</p>` : ''}${sec.steps ? `<ol>${sec.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>` : ''}${sec.list ? list(sec.list) : ''}${sec.cards ? sec.cards.map((c) => `<h3>${esc(c.title)}</h3><p>${esc(c.text)}</p>${c.examples ? list(c.examples) : ''}`).join('') : ''}${sec.note ? `<p>${esc(sec.note)}</p>` : ''}${chatHtml(chatExamples[sec.chat])}</section>`).join('')}
+        ${s.articles ? `<section><h2>Read before you decide</h2>${links(s.articles.map((a) => ({ href: a.to, label: a.label })))}</section>` : ''}${s.tools ? `<section><h2>Tools &amp; technologies</h2><p>${esc(s.tools.join(', '))}</p></section>` : ''}${faqHtml(s.faqs)}
         <section><h2>Related case studies</h2>${links(caseStudies.filter((c) => c.services.includes(s.slug) && !(s.references ?? []).some((r) => r.caseStudy === c.slug)).slice(0, 3).map((c) => ({ href: `/case-studies/${c.slug}`, label: c.name, text: c.tagline })))}</section>
         <section><h2>Free tools</h2>${links(toLinks(siteLinks.serviceTools[s.slug] ?? []))}</section>
         <p><a href="/contact">Discuss your project</a></p>`,

@@ -35,7 +35,7 @@ class KeywordExtractorController extends Controller
 
             // Get available API key
             $apiKey = $this->getAvailableApiKey();
-            if (!$apiKey) {
+            if (! \App\Services\AiTextService::ready($apiKey)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'AI service is temporarily unavailable. Please try again later.'

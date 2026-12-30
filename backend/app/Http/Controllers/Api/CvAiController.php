@@ -176,7 +176,7 @@ class CvAiController extends Controller
             // Get available API key
             $apiKey = $this->getAvailableApiKey();
             
-            if (!$apiKey) {
+            if (! \App\Services\AiTextService::ready($apiKey)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'No API keys available. Please add your own API key or contact support.'
@@ -243,7 +243,7 @@ class CvAiController extends Controller
             // Get available API key (user-specific or admin)
             $apiKey = $this->getAvailableApiKey();
             
-            if (!$apiKey) {
+            if (! \App\Services\AiTextService::ready($apiKey)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'No API keys available. Please add your own API key or contact support.'
@@ -309,7 +309,7 @@ class CvAiController extends Controller
             // Get available API key (user-specific or admin)
             $apiKey = $this->getAvailableApiKey();
             
-            if (!$apiKey) {
+            if (! \App\Services\AiTextService::ready($apiKey)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'No API keys available. Please add your own API key or contact support.'
@@ -946,7 +946,8 @@ class CvAiController extends Controller
         try {
             $response = \Http::withHeaders([
                 'Content-Type' => 'application/json',
-            ])->post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={$apiKey}", [
+                'x-goog-api-key' => $apiKey,
+            ])->post(\App\Services\AiTextService::geminiUrl(), [
                 'contents' => [
                     [
                         'parts' => [
