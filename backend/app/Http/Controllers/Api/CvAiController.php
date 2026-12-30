@@ -150,7 +150,7 @@ class CvAiController extends Controller
                  strpos($fileContent, 'Unable to extract text') !== false)) {
                 
                 // Log the warning but continue if there's some text
-                Log::warning('PDF extraction warning: ' . substr($fileContent, 0, 100) . '...');
+                Log::warning('PDF extraction warning: almost no text found');
                 
                 // If the content is just the warning message with no actual text, return an error
                 if (strlen(trim($fileContent)) < 200) {  // Warning messages are typically shorter than this

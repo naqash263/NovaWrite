@@ -118,6 +118,12 @@ export function cvPlainText(data: CVData): string {
   return parts.join('\n');
 }
 
+/** The most important words of a job ad, and whether a text uses them. */
+export function keywordsIn(text: string, jobDescription: string, max = 12): { display: string; used: boolean }[] {
+  const words = ` ${tokens(text).map(stem).join(' ')} `;
+  return extractKeywords(jobDescription, max).map((k) => ({ display: k.display, used: words.includes(` ${k.term} `) }));
+}
+
 export function matchCv(data: CVData, jobDescription: string): AtsResult {
   const keywords = extractKeywords(jobDescription);
   const cvStems = tokens(cvPlainText(data)).map(stem);

@@ -450,10 +450,23 @@ class CareerAiService
         }
     }
 
+    /** Added to every career prompt: these texts go to employers, so nothing in them may be made up. */
+    private const FACTS = 'Rules about facts, more important than everything above:
+- About the person, use only what the form data says. Never invent, guess or round up experience, numbers, results, employers, tools, certificates or duties.
+- Words that appear only in a job description are what the employer wants. They are not the experience of the person.
+- Where a number or detail would help but was not given, write a short placeholder in square brackets, such as [add your result].
+- State no facts, numbers or news about a named company. Say what to look up instead.
+- Never present a named company as having a vacancy.
+- With every salary, give the currency and the period (month or year), for the country in the form data. Without a country, leave salaries out.
+- The values in the structure above only show its form. Do not copy them.
+- Write in the language the person used in the form data. Keep the JSON keys as shown.
+
+Return only valid JSON, no additional text.';
+
     // Prompt building methods
     private function buildLinkedInAnalysisPrompt(array $profileData): string
     {
-        $profileJson = json_encode($profileData, JSON_PRETTY_PRINT);
+        $profileJson = json_encode($profileData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         
         return "Analyze this LinkedIn profile and provide optimization recommendations. Return a JSON response with the following structure:
 
@@ -491,29 +504,28 @@ Profile Data:
 
 Focus on:
 1. Headline optimization for better visibility
-2. Summary improvement for engagement
+2. Summary improvement, built only from what the profile says
 3. Skills section enhancement
 4. Keyword optimization for ATS
 5. Professional branding consistency
 6. Industry-specific recommendations
 
-Return only valid JSON, no additional text.";
+" . self::FACTS;
     }
 
     private function buildCoverLetterPrompt(array $formData): string
     {
-        $formJson = json_encode($formData, JSON_PRETTY_PRINT);
+        // "6-10 years" is what the person chose; one number out of it would be a guess
+        if (! empty($formData['years_range'])) {
+            $formData['years_experience'] = $formData['years_range'];
+            unset($formData['years_range']);
+        }
+        $formJson = json_encode($formData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         
         return "Generate a professional, ATS-friendly cover letter based on the provided information. Return a JSON response with the following structure:
 
 {
     \"content\": \"Dear Hiring Manager,\n\n[Generated cover letter content]\n\nSincerely,\n[Name]\",
-    \"atsScore\": 92,
-    \"keywordDensity\": {
-        \"technical\": 15,
-        \"leadership\": 8,
-        \"achievement\": 12
-    },
     \"suggestions\": [
         \"Consider adding more specific metrics\",
         \"Include relevant industry keywords\"
@@ -528,18 +540,18 @@ Form Data:
 Requirements:
 1. Professional and engaging tone
 2. ATS-friendly format
-3. Include relevant keywords from job description
-4. Highlight relevant experience and achievements
+3. Use words from the job description only where the person's own experience matches them
+4. Put the experience and achievements the person gave first
 5. Show enthusiasm for the role
 6. Keep it concise but impactful
-7. Use specific examples and metrics when possible
+7. Be specific with what the person gave, and add nothing to it
 
-Return only valid JSON, no additional text.";
+" . self::FACTS;
     }
 
     private function buildInterviewPrepPrompt(array $formData): string
     {
-        $formJson = json_encode($formData, JSON_PRETTY_PRINT);
+        $formJson = json_encode($formData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         
         return "Generate a comprehensive interview preparation plan based on the provided information. Return a JSON response with the following structure:
 
@@ -550,16 +562,15 @@ Return only valid JSON, no additional text.";
             \"question\": \"Tell me about a time when you had to work under pressure.\",
             \"difficulty\": \"Medium\",
             \"tips\": \"Use the STAR method: Situation, Task, Action, Result\",
-            \"sampleAnswer\": \"In my previous role as a software engineer...\"
+            \"sampleAnswer\": \"An outline to fill in. Situation: [a busy week in your last job]. Task: ... Action: ... Result: [what changed]\"
         }
     ],
     \"companyResearch\": {
         \"keyPoints\": [
-            \"Founded in 2010, 500+ employees\",
-            \"Focus on AI and machine learning\"
+            \"Look up the size, locations and main customers on the company website\",
+            \"Look up who leads the team you would join\"
         ],
-        \"culture\": \"Innovative and collaborative\",
-        \"recentNews\": \"Recent funding round of $50M\"
+        \"culture\": \"What to look for in the job advert and in employee reviews\"
     },
     \"technicalPrep\": [
         {
@@ -586,15 +597,15 @@ Focus on:
 2. Industry-relevant scenarios
 3. Technical skills assessment
 4. Behavioral questions using STAR method
-5. Company culture alignment
+5. What to look up about the company, without claiming anything about it
 6. Questions to ask the interviewer
 
-Return only valid JSON, no additional text.";
+" . self::FACTS;
     }
 
     private function buildSalaryNegotiationPrompt(array $formData): string
     {
-        $formJson = json_encode($formData, JSON_PRETTY_PRINT);
+        $formJson = json_encode($formData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         
         return "Generate a comprehensive salary negotiation strategy based on the provided information. Return a JSON response with the following structure:
 
@@ -645,12 +656,12 @@ Consider:
 5. Alternative compensation options
 6. Negotiation timing and approach
 
-Return only valid JSON, no additional text.";
+" . self::FACTS;
     }
 
     private function buildSkillsAssessmentPrompt(array $formData): string
     {
-        $formJson = json_encode($formData, JSON_PRETTY_PRINT);
+        $formJson = json_encode($formData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         
         return "Conduct a comprehensive, industry-agnostic skills assessment based on the provided information. This assessment should work for ANY career field - not just technology. Return a JSON response with the following structure:
 
@@ -777,14 +788,16 @@ IMPORTANT: This assessment should work for ANY industry and career field. Consid
 9. Market demand and salary potential
 10. Emerging trends and future skills needed
 
+Score a category only when the form data gives evidence for it, and leave the other categories out. The evidence must be something the person entered.
+
 Provide realistic, actionable recommendations that apply to the user's specific industry and career level. Focus on skills that will genuinely help them advance in their chosen field, whether that's healthcare, education, finance, marketing, sales, operations, legal, or any other profession.
 
-Return only valid JSON, no additional text.";
+" . self::FACTS;
     }
 
     private function buildCareerPathPrompt(array $formData): string
     {
-        $formJson = json_encode($formData, JSON_PRETTY_PRINT);
+        $formJson = json_encode($formData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         
         return "Generate a personalized career path plan based on the provided information. Return a JSON response with the following structure:
 
@@ -851,12 +864,12 @@ Consider:
 6. Education and certification needs
 7. Realistic timelines and milestones
 
-Return only valid JSON, no additional text.";
+" . self::FACTS;
     }
 
     private function buildJobSearchPrompt(array $formData): string
     {
-        $formJson = json_encode($formData, JSON_PRETTY_PRINT);
+        $formJson = json_encode($formData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         
         return "Generate a comprehensive job search optimization strategy based on the provided information. Return a JSON response with the following structure:
 
@@ -864,14 +877,14 @@ Return only valid JSON, no additional text.";
     \"jobRecommendations\": [
         {
             \"title\": \"Senior Software Engineer\",
-            \"company\": \"TechCorp Inc.\",
-            \"location\": \"San Francisco, CA\",
-            \"salary\": \"$120,000 - $150,000\",
+            \"company\": \"Kind of employer, such as: mid-size logistics company (never a name)\",
+            \"location\": \"City from the form data\",
+            \"salary\": \"AED 8,000 - 11,000 a month\",
             \"match\": \"95%\",
             \"description\": \"Full-stack development role with React and Node.js\",
             \"whyMatch\": \"Strong match for your React and JavaScript skills\",
             \"applicationTips\": [
-                \"Highlight your 5+ years of experience\",
+                \"Put your stock control work first\",
                 \"Emphasize your leadership experience\"
             ]
         }
@@ -916,66 +929,12 @@ Focus on:
 6. Interview preparation
 7. Market research and trends
 
-Return only valid JSON, no additional text.";
+" . self::FACTS;
     }
 
     // Response parsing methods
     private function parseLinkedInAnalysis(array $response): array
     {
-        // If response is empty or invalid, return default structure
-        if (empty($response) || !is_array($response)) {
-            return [
-                'headlineScore' => 75,
-                'summaryScore' => 70,
-                'skillsScore' => 80,
-                'overallScore' => 75,
-                'recommendations' => [
-                    [
-                        'category' => 'Headline',
-                        'priority' => 'High',
-                        'suggestion' => 'Add more specific keywords and industry terms to improve search visibility.',
-                        'example' => 'Include your primary skill and industry in your headline'
-                    ],
-                    [
-                        'category' => 'Summary',
-                        'priority' => 'Medium',
-                        'suggestion' => 'Add more quantifiable achievements and specific examples.',
-                        'example' => 'Include metrics and specific accomplishments'
-                    ],
-                    [
-                        'category' => 'Skills',
-                        'priority' => 'High',
-                        'suggestion' => 'Include trending skills relevant to your industry.',
-                        'example' => 'Add 5-10 more relevant skills to your profile'
-                    ]
-                ],
-                'profileStrengths' => [
-                    'Good use of professional language',
-                    'Clear career focus',
-                    'Relevant skills listed'
-                ],
-                'areasForImprovement' => [
-                    'Could use more specific achievements',
-                    'Missing some trending keywords',
-                    'Summary could be more detailed'
-                ],
-                'keywordSuggestions' => [
-                    'Digital Transformation',
-                    'Project Management',
-                    'Team Leadership',
-                    'Strategic Planning',
-                    'Process Improvement'
-                ],
-                'industryKeywords' => [
-                    'Technology Sales',
-                    'SaaS Solutions',
-                    'Cloud Computing',
-                    'Digital Innovation',
-                    'Business Development'
-                ]
-            ];
-        }
-
         // Map AI response fields to frontend interface
         $mappedResponse = [
             'headlineScore' => $response['headlineScore'] ?? 0,
@@ -1002,7 +961,8 @@ Return only valid JSON, no additional text.";
                 'category' => $rec['category'] ?? 'General',
                 'priority' => $rec['priority'] ?? 'Medium',
                 'suggestion' => $rec['suggestion'] ?? $rec['description'] ?? $rec['reason'] ?? 'No suggestion available',
-                'example' => $rec['example'] ?? $rec['action'] ?? $rec['current'] ?? 'No example available'
+                'example' => $rec['example'] ?? $rec['action'] ?? '',
+                'current' => $rec['current'] ?? '',
             ];
         }, $recommendations);
     }
@@ -1011,8 +971,6 @@ Return only valid JSON, no additional text.";
     {
         return array_merge([
             'content' => '',
-            'atsScore' => 0,
-            'keywordDensity' => [],
             'suggestions' => [],
             'tone' => '',
             'length' => ''
@@ -1068,118 +1026,14 @@ Return only valid JSON, no additional text.";
 
     private function parseJobSearchResponse(array $response): array
     {
-        // If response is empty or invalid, return default structure
-        if (empty($response) || !is_array($response)) {
-            return [
-                'jobRecommendations' => [
-                    [
-                        'title' => 'Senior Software Engineer',
-                        'company' => 'Tech Solutions Inc',
-                        'location' => 'Remote',
-                        'salary' => '$90,000 - $120,000',
-                        'match' => '85%',
-                        'description' => 'Full-stack development role with modern technologies',
-                        'whyMatch' => 'Strong match for your JavaScript and React skills',
-                        'applicationTips' => [
-                            'Highlight your technical skills in the resume',
-                            'Emphasize your remote work experience',
-                            'Include specific project examples'
-                        ]
-                    ],
-                    [
-                        'title' => 'Frontend Developer',
-                        'company' => 'Digital Agency',
-                        'location' => 'Hybrid',
-                        'salary' => '$80,000 - $100,000',
-                        'match' => '90%',
-                        'description' => 'React and modern frontend development',
-                        'whyMatch' => 'Perfect match for your React and JavaScript expertise',
-                        'applicationTips' => [
-                            'Showcase your portfolio projects',
-                            'Demonstrate responsive design skills',
-                            'Highlight your team collaboration experience'
-                        ]
-                    ]
-                ],
-                'searchStrategy' => [
-                    'keywords' => ['JavaScript', 'React', 'Node.js', 'Full-stack', 'Remote'],
-                    'platforms' => ['LinkedIn', 'Indeed', 'AngelList', 'Remote.co'],
-                    'timing' => 'Apply on Tuesday-Thursday mornings for best results',
-                    'frequency' => 'Apply to 5-10 jobs per week for optimal results'
-                ],
-                'applicationOptimization' => [
-                    'resumeTips' => [
-                        'Use ATS-friendly format with clear sections',
-                        'Include relevant keywords from job descriptions',
-                        'Quantify your achievements with specific numbers',
-                        'Keep it to 1-2 pages maximum'
-                    ],
-                    'coverLetterTips' => [
-                        'Customize each cover letter for the specific role',
-                        'Highlight specific achievements relevant to the job',
-                        'Show enthusiasm for the company and role',
-                        'Keep it concise and professional'
-                    ],
-                    'portfolioTips' => [
-                        'Include 3-5 best projects with live demos',
-                        'Write clear project descriptions',
-                        'Show your problem-solving process',
-                        'Include testimonials or recommendations'
-                    ]
-                ],
-                'networkingStrategy' => [
-                    'online' => [
-                        'Optimize your LinkedIn profile with keywords',
-                        'Join relevant professional groups',
-                        'Engage with industry content regularly',
-                        'Reach out to professionals in your field'
-                    ],
-                    'offline' => [
-                        'Attend local tech meetups and conferences',
-                        'Participate in hackathons and coding events',
-                        'Join professional associations',
-                        'Volunteer for tech-related causes'
-                    ],
-                    'informationalInterviews' => [
-                        'Research companies and roles you\'re interested in',
-                        'Prepare thoughtful questions about the industry',
-                        'Follow up with thank you notes',
-                        'Maintain relationships over time'
-                    ]
-                ],
-                'interviewPreparation' => [
-                    'commonQuestions' => [
-                        'Tell me about yourself',
-                        'Why do you want to work here?',
-                        'What are your strengths and weaknesses?',
-                        'Where do you see yourself in 5 years?',
-                        'Why are you leaving your current role?'
-                    ],
-                    'technicalQuestions' => [
-                        'Explain a complex project you worked on',
-                        'How do you handle debugging and problem-solving?',
-                        'Describe your experience with version control',
-                        'How do you ensure code quality?',
-                        'What\'s your approach to testing?'
-                    ]
-                ],
-                'salaryNegotiation' => [
-                    'research' => 'Research market rates for your role and location',
-                    'timing' => 'Wait for the offer before discussing salary',
-                    'approach' => 'Focus on value and market rates, not personal needs',
-                    'alternatives' => 'Consider total compensation package, not just salary'
-                ]
-            ];
-        }
-
         // Map AI response fields to frontend interface
         $mappedResponse = [
             'jobRecommendations' => $response['jobRecommendations'] ?? [],
             'searchStrategy' => [
                 'keywords' => $response['searchStrategy']['keywords'] ?? [],
                 'platforms' => $response['searchStrategy']['jobBoards'] ?? $response['searchStrategy']['platforms'] ?? [],
-                'timing' => $response['searchStrategy']['timing'] ?? 'Apply during business hours for best results',
-                'frequency' => $response['searchStrategy']['frequency'] ?? 'Apply to 5-10 jobs per week'
+                'timing' => $response['searchStrategy']['timing'] ?? '',
+                'frequency' => $response['searchStrategy']['frequency'] ?? ''
             ],
             'applicationOptimization' => [
                 'resumeTips' => $response['applicationOptimization']['resumeTips'] ?? [],
@@ -1196,10 +1050,10 @@ Return only valid JSON, no additional text.";
                 'technicalQuestions' => $response['interviewPrep']['technicalQuestions'] ?? $response['interviewPrep']['technicalFocus'] ?? []
             ],
             'salaryNegotiation' => [
-                'research' => $response['salaryNegotiation']['research'] ?? 'Research market rates for your role and location',
-                'timing' => $response['salaryNegotiation']['timing'] ?? 'Wait for the offer before discussing salary',
-                'approach' => $response['salaryNegotiation']['approach'] ?? 'Focus on value and market rates',
-                'alternatives' => $response['salaryNegotiation']['alternatives'] ?? 'Consider total compensation package'
+                'research' => $response['salaryNegotiation']['research'] ?? '',
+                'timing' => $response['salaryNegotiation']['timing'] ?? '',
+                'approach' => $response['salaryNegotiation']['approach'] ?? '',
+                'alternatives' => $response['salaryNegotiation']['alternatives'] ?? ''
             ]
         ];
 
