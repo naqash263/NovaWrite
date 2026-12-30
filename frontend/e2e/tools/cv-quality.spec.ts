@@ -18,6 +18,8 @@ async function exportCv(page: Page, format: keyof typeof formats): Promise<Buffe
   return fs.readFileSync(await (await download).path());
 }
 
+const arabicCv = { ...sampleCv, fullName: 'عائشة المثال', jobTitle: 'مديرة منتجات', professionalSummary: 'مديرة منتجات بخبرة تسع سنوات في الخليج.', workExperience: [{ jobTitle: 'مديرة منتجات', company: 'شركة المثال', startDate: '2021-03', endDate: '', description: '- إدارة فريق من ثمانية أشخاص' }] };
+
 test.describe('CV builder export quality', () => {
   test.beforeEach(async ({ page }) => {
     await noTemplates(page);
@@ -242,12 +244,51 @@ test.describe('CV builder modern features', () => {
   });
 
   test('an Arabic CV runs right to left with Arabic headings', async ({ page }) => {
-    await seedCv(page, { ...sampleCv, fullName: 'عائشة المثال', jobTitle: 'مديرة منتجات', professionalSummary: 'مديرة منتجات بخبرة تسع سنوات في الخليج.', workExperience: [{ jobTitle: 'مديرة منتجات', company: 'شركة المثال', startDate: '2021-03', endDate: '', description: '- إدارة فريق من ثمانية أشخاص' }] }, 9);
+    await seedCv(page, arabicCv, 9);
     await page.goto('/resources/cv-builder');
     const cv = page.locator('[data-cv-preview] .cv-template').first();
     await expect(cv).toHaveAttribute('dir', 'rtl');
     await expect(cv.getByRole('heading', { name: 'الخبرة العملية' })).toBeVisible();
     await expect(cv).toContainText('مارس 2021 – حتى الآن');
+  });
+
+  test('an Arabic CV is Arabic in Word and text too, and its PDF comes from the print window', async ({ page }) => {
+    await seedCv(page, { ...arabicCv, nationality: 'أردنية' }, 10);
+    await page.goto('/resources/cv-builder');
+    const xml = unzipEntry(await exportCv(page, 'Word'), 'word/document.xml');
+    expect(xml).toContain('الخبرة العملية');
+    expect(xml).toContain('<w:bidi/>');
+    expect(xml).not.toContain('EXPERIENCE');
+    const txt = (await exportCv(page, 'TXT')).toString('utf8');
+    expect(txt).toContain('الجنسية: أردنية');
+    expect(txt).toContain('حتى الآن');
+
+    await page.getByRole('button', { name: formats.PDF }).click();
+    await expect(page.getByRole('radio', { name: /ATS text layout/ })).toBeDisabled();
+    await expect(page.getByRole('radio', { name: /Template design/ })).toBeChecked();
+    await expect(page.getByRole('button', { name: 'Print or save as PDF' })).toBeVisible();
+  });
+
+  test('@mobile every design is readable on a phone: no text runs out of its box', async ({ page }) => {
+    for (const id of ['classic', 'modern', 'executive', 'compact', 'sidebar', 'dark-sidebar', 'timeline', 'tech', 'minimal', 'gulf']) {
+      await page.addInitScript((value) => localStorage.setItem('cv-builder-template-id', value), `builtin-${id}`);
+      await seedCv(page, { ...sampleCv, linkedin: 'linkedin.com/in/aisha-example', nationality: 'Jordanian', visaStatus: 'Residence visa' }, 9);
+      await page.goto('/resources/cv-builder');
+      const cv = page.locator(`[data-cv-preview] .cv-${id}`);
+      await expect(cv).toBeVisible();
+      const bad = await cv.evaluate((root) =>
+        [...root.querySelectorAll('span, p, li, h3, h4')].filter((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const text = range.getBoundingClientRect();
+          const box = (el.closest('aside, .cv-template') as Element).getBoundingClientRect();
+          return text.width > 0 && (text.right > box.right + 1 || text.left < box.left - 1);
+        }).map((el) => el.textContent),
+      );
+      expect(bad, id).toEqual([]);
+      const job = await cv.locator('.experience-card').first().evaluate((el) => el.querySelector('li, p')!.getBoundingClientRect().width);
+      expect(job, `${id}: room for the job text`).toBeGreaterThan(200);
+    }
   });
 
   test('@mobile new panels fit a 390px phone', async ({ page }) => {

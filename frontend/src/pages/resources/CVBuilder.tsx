@@ -12,7 +12,7 @@ import CareerToolLayout from '../../components/career/CareerToolLayout';
 import { builtinTemplate, builtinTemplates, findTemplate, isReplacedTemplate, styleFor, type CvTemplateRecord } from '../../components/cv-builder/builtin-template';
 import { defaultCVStyle } from '../../components/cv-builder/cv-style';
 import { buildCvDocx } from '../../components/cv-builder/cv-docx';
-import { buildCvPdf, unsupportedPdfCharacters } from '../../components/cv-builder/cv-pdf';
+import { buildCvPdf, unsupportedPdfCharacters, needsPrintWindow } from '../../components/cv-builder/cv-pdf';
 import { cvForAi, mergeTailored, normalizeAiCv, postCvAi } from '../../components/cv-builder/cv-ai';
 import { makeBackup, parseBackup } from '../../components/cv-builder/cv-backup';
 import { printCv } from '../../components/cv-builder/cv-print';
@@ -2514,10 +2514,10 @@ export default function CVBuilder() {
 
   // Default: text-based ATS PDF built from the data. "Template design" opens the print dialog instead.
   const exportAsPDF = async (options: Partial<CvExportSettings> = {}): Promise<void> => {
-    if (options.pdfLayout === 'design') {
+    if (options.pdfLayout === 'design' || needsPrintWindow(cvData)) {
       const html = renderTemplateHtml(cvData, cvStyle, selectedTemplate, cvLayout);
       if (!printCv(html, `${exportFileBase()}_Resume`, options)) {
-        addToast({ type: 'error', title: 'The print window was blocked', description: 'Allow pop-ups for this site and try again, or choose the ATS text layout to download a PDF directly.', duration: 8000 });
+        addToast({ type: 'error', title: 'The print window was blocked', description: 'Allow pop-ups for this site and try again, or download the Word version.', duration: 8000 });
       }
       return;
     }
@@ -2589,6 +2589,7 @@ export default function CVBuilder() {
         <html>
         <head>
           <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
           <title>${escapeHtml(cvData.fullName || 'CV')} - Resume</title>
           <style>
             body {

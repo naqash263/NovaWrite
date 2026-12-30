@@ -65,6 +65,9 @@ export function unsupportedPdfCharacters(data: CVData): string[] {
   return [...found];
 }
 
+/** Letters such as Arabic, Urdu or Cyrillic need the fonts of the visitor's device, so the PDF is made by the print window. */
+export const needsPrintWindow = (data: CVData): boolean => unsupportedPdfCharacters(data).some((ch) => /\p{L}/u.test(ch));
+
 /** Loads the profile photo as a data URL (data URLs as-is; remote images only if CORS allows it). */
 async function photoDataUrl(url: string): Promise<string | null> {
   if (/^data:image\/(png|jpe?g|webp);base64,/i.test(url)) return url;

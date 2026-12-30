@@ -14,7 +14,7 @@ const HEADINGS: Record<string, string> = {
   Interests: 'الاهتمامات',
   References: 'المراجع',
 };
-const DETAILS: Record<string, string> = { Nationality: 'الجنسية', 'Visa status': 'حالة التأشيرة', 'Driving licence': 'رخصة القيادة', 'Notice period': 'فترة الإشعار' };
+const LABELS: Record<string, string> = { Nationality: 'الجنسية', 'Visa status': 'حالة التأشيرة', 'Driving licence': 'رخصة القيادة', 'Notice period': 'فترة الإشعار', Technologies: 'التقنيات', 'Credential ID': 'رقم الشهادة' };
 const MONTHS: Record<string, string> = { Jan: 'يناير', Feb: 'فبراير', Mar: 'مارس', Apr: 'أبريل', May: 'مايو', Jun: 'يونيو', Jul: 'يوليو', Aug: 'أغسطس', Sep: 'سبتمبر', Oct: 'أكتوبر', Nov: 'نوفمبر', Dec: 'ديسمبر' };
 
 const count = (text: string, pattern: RegExp) => text.match(pattern)?.length ?? 0;
@@ -26,6 +26,13 @@ export function isArabicCv(data: Partial<CVData>): boolean {
   return count(text, /\p{Script=Arabic}/gu) > count(text, /\p{Script=Latin}/gu);
 }
 
+/** A section heading or label of the builder in Arabic; the visitor's own headings stay as they are. */
+export const arabicLabel = (label: string) => HEADINGS[label] ?? LABELS[label] ?? label;
+
+/** "Mar 2021 – Present" with Arabic months. */
+export const arabicDate = (date: string) =>
+  date.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, (m) => MONTHS[m]).replace(/\bPresent\b/, 'حتى الآن');
+
 export function makeArabic(doc: Document): void {
   const root = doc.querySelector('.cv-template');
   root?.setAttribute('dir', 'rtl');
@@ -35,10 +42,10 @@ export function makeArabic(doc: Document): void {
     if (arabic) h.textContent = arabic;
   });
   doc.querySelectorAll('.item-date').forEach((el) => {
-    el.textContent = (el.textContent ?? '').replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, (m) => MONTHS[m]).replace(/\bPresent\b/, 'حتى الآن');
+    el.textContent = arabicDate(el.textContent ?? '');
   });
   doc.querySelectorAll('.cv-detail').forEach((el) => {
     const [label, ...value] = (el.textContent ?? '').split(': ');
-    if (DETAILS[label]) el.textContent = `${DETAILS[label]}: ${value.join(': ')}`;
+    if (LABELS[label]) el.textContent = `${LABELS[label]}: ${value.join(': ')}`;
   });
 }

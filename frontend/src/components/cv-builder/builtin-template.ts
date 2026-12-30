@@ -117,6 +117,9 @@ ${body}
   };
 };
 
+/** On a phone screen the page is too narrow for side columns; the printed page and the gallery pictures are wider. */
+const PHONE = '@media screen and (max-width: 600px)';
+
 const COLUMNS = `
   .cv-x { padding: 0; }
   .cv-x .cv-cols { display: grid; grid-template-columns: minmax(0, 31fr) minmax(0, 69fr); min-height: 100%; }
@@ -128,7 +131,8 @@ const COLUMNS = `
   .cv-x .cv-side .language-item, .cv-x .cv-side .interest-item { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 3px; }
   .cv-x .cv-side .skill-tags { flex-direction: column; gap: 3px; margin: 0; }
   .cv-x .cv-side .skill-tag { border: 0; padding: 0; font-size: 1em; }
-  @media print { .cv-x .cv-main { padding: 0; padding-inline-start: 22px; } .cv-x .cv-side { padding: 16px 14px; } }`;
+  @media print { .cv-x .cv-main { padding: 0; padding-inline-start: 22px; } .cv-x .cv-side { padding: 16px 14px; } }
+  ${PHONE} { .cv-x .cv-cols { display: flex; flex-direction: column; } .cv-x .cv-main { display: contents; } .cv-x .cv-main > * { margin-inline: 24px; } .cv-x .cv-main > .cv-header { order: -2; margin-top: 24px; } .cv-x .cv-side { order: -1; padding: 22px 24px; margin-bottom: 20px; } .cv-x .cv-side .skill-tags { flex-flow: row wrap; gap: 3px 16px; } .cv-x .cv-side .language-item { justify-content: flex-start; } }`;
 
 export const builtinTemplate = design({
   id: BUILTIN_TEMPLATE_ID,
@@ -221,7 +225,13 @@ export const builtinTemplates: CvTemplateRecord[] = [
   .cv-x .item-date { position: absolute; inset-inline-start: 0; top: 0.1em; width: 11em; white-space: normal; }
   .cv-x .experience-card::before, .cv-x .education-item::before, .cv-x .project-card::before, .cv-x .certificate-item::before, .cv-x .achievement-item::before { content: ''; position: absolute; inset-inline-start: 10.8em; top: 0.42em; width: 7px; height: 7px; border-radius: 50%; background: {{primaryColor}}; }
   .cv-x .experience-card:not(:last-child)::after { content: ''; position: absolute; inset-inline-start: calc(10.8em + 3px); top: 1.35em; bottom: -0.2em; width: 1px; background: #cfd6dd; }
-  .cv-x section > :last-child { padding-bottom: 0; }`,
+  .cv-x section > :last-child { padding-bottom: 0; }
+  ${PHONE} {
+    .cv-x .experience-card, .cv-x .education-item, .cv-x .project-card, .cv-x .certificate-item, .cv-x .achievement-item { padding-inline-start: 18px; }
+    .cv-x .item-date { position: static; width: auto; }
+    .cv-x .experience-card::before, .cv-x .education-item::before, .cv-x .project-card::before, .cv-x .certificate-item::before, .cv-x .achievement-item::before { inset-inline-start: 0; }
+    .cv-x .experience-card:not(:last-child)::after { inset-inline-start: 3px; }
+  }`,
   }),
   design({
     id: 'builtin-tech',
@@ -247,7 +257,8 @@ export const builtinTemplates: CvTemplateRecord[] = [
   .cv-x .cv-name { font-weight: 400; }
   .cv-x .cv-role { font-weight: 400; }
   .cv-x section { position: relative; border-top: 1px solid #d5dbe1; padding-top: 9px; margin-bottom: 12px; padding-inline-start: 24%; }
-  .cv-x h3 { position: absolute; inset-inline-start: 0; top: 9px; width: 22%; border: 0; padding: 0; margin: 0; text-transform: none; letter-spacing: 0; font-size: 1.05em; }`,
+  .cv-x h3 { position: absolute; inset-inline-start: 0; top: 9px; width: 22%; border: 0; padding: 0; margin: 0; text-transform: none; letter-spacing: 0; font-size: 1.05em; }
+  ${PHONE} { .cv-x .cv-header, .cv-x section { padding-inline-start: 0; } .cv-x h3 { position: static; width: auto; margin-bottom: 5px; } }`,
   }),
   design({
     id: 'builtin-gulf',
