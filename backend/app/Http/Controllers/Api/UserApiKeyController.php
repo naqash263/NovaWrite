@@ -231,7 +231,8 @@ class UserApiKeyController extends Controller
             
             $response = \Http::withHeaders([
                 'Content-Type' => 'application/json',
-            ])->timeout(10)->post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={$apiKey}", [
+                'x-goog-api-key' => $apiKey,
+            ])->timeout(10)->post(\App\Services\AiTextService::geminiUrl(), [
                 'contents' => [
                     [
                         'parts' => [

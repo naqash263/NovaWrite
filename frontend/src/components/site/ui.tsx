@@ -158,9 +158,9 @@ export function CaseStudyCard({ study, compact = false }: { study: CaseStudy; co
 }
 
 /** Compact grid of internal links. */
-export function LinkCards({ links }: { links: { to: string; label: string }[] }) {
+export function LinkCards({ links, wide = false }: { links: { to: string; label: string }[]; wide?: boolean }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    <ul className={`grid gap-3 sm:grid-cols-2 ${wide ? 'lg:grid-cols-4' : 'lg:grid-cols-5'}`}>
       {links.map((l) => (
         <li key={l.to}>
           <Link

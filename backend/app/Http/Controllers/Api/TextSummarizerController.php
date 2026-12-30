@@ -41,7 +41,7 @@ class TextSummarizerController extends Controller
 
         try {
             $apiKey = $this->getAvailableApiKey();
-            if (!$apiKey) {
+            if (! \App\Services\AiTextService::ready($apiKey)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Service temporarily unavailable. Please try again later.'

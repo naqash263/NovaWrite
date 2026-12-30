@@ -650,7 +650,8 @@ public function resetLimits(): JsonResponse
         try {
             $response = \Http::withHeaders([
                 'Content-Type' => 'application/json',
-            ])->post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={$apiKey}", [
+                'x-goog-api-key' => $apiKey,
+            ])->post(\App\Services\AiTextService::geminiUrl(), [
                 'contents' => [
                     [
                         'parts' => [
@@ -719,7 +720,8 @@ public function resetLimits(): JsonResponse
         try {
             $response = \Http::withHeaders([
                 'Content-Type' => 'application/json',
-            ])->post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={$apiKey}", [
+                'x-goog-api-key' => $apiKey,
+            ])->post(\App\Services\AiTextService::geminiUrl(), [
                 'contents' => [
                     [
                         'parts' => [

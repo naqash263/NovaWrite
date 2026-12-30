@@ -1,0 +1,54 @@
+name: Assistant check (real answers)
+
+# Asks the website assistant a fixed set of real questions and fails when an answer breaks a rule.
+# Uses the repository secret ANTHROPIC_API_KEY; a run costs a few cents at most.
+on:
+  pull_request:
+    paths:
+      - 'backend/app/Services/SiteAssistant.php'
+      - 'backend/app/Services/ClaudeService.php'
+      - 'backend/app/Console/Commands/CheckAssistant.php'
+      - 'backend/resources/assistant/**'
+      - 'backend/config/ai.php'
+      - '.github/workflows/assistant-check.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: assistant-check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  assistant:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      CACHE_STORE: array
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Is the Claude key saved?
+        id: key
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then echo "saved=yes" >> "$GITHUB_OUTPUT"; else
+            echo "::warning::The repository secret ANTHROPIC_API_KEY is not saved, so no question was asked."; fi
+
+      - name: Setup PHP
+        if: steps.key.outputs.saved == 'yes'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+
+      - name: Install packages
+        if: steps.key.outputs.saved == 'yes'
+        run: cd backend && composer install --no-dev --prefer-dist --no-interaction --no-progress
+
+      - name: Ask the questions
+        if: steps.key.outputs.saved == 'yes'
+        run: |
+          cd backend
+          export APP_KEY="base64:$(head -c32 /dev/urandom | base64)"
+          php artisan assistant:check

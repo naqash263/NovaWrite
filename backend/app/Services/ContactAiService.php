@@ -128,9 +128,10 @@ class ContactAiService
             throw new \Exception('Invalid API key');
         }
 
-        $response = $this->client->post("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={$apiKeyValue}", [
+        $response = $this->client->post(AiTextService::geminiUrl(), [
             'headers' => [
                 'Content-Type' => 'application/json',
+                'x-goog-api-key' => $apiKeyValue,
             ],
             'json' => [
                 'contents' => [

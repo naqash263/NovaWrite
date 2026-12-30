@@ -55,7 +55,7 @@ class CareerToolsController extends Controller
 
         try {
             $apiKey = $this->getAvailableApiKey();
-            if (!$apiKey) {
+            if (! \App\Services\AiTextService::ready($apiKey)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'No API keys available. Please add your own API key or contact support.'
@@ -104,7 +104,7 @@ class CareerToolsController extends Controller
 
         try {
             $apiKey = $this->getAvailableApiKey();
-            if (!$apiKey) {
+            if (! \App\Services\AiTextService::ready($apiKey)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'No API keys available. Please add your own API key or contact support.'
@@ -153,7 +153,7 @@ class CareerToolsController extends Controller
 
         try {
             $apiKey = $this->getAvailableApiKey();
-            if (!$apiKey) {
+            if (! \App\Services\AiTextService::ready($apiKey)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'No API keys available. Please add your own API key or contact support.'
@@ -203,7 +203,7 @@ class CareerToolsController extends Controller
 
         try {
             $apiKey = $this->getAvailableApiKey();
-            if (!$apiKey) {
+            if (! \App\Services\AiTextService::ready($apiKey)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'No API keys available. Please add your own API key or contact support.'
@@ -265,7 +265,7 @@ class CareerToolsController extends Controller
 
         try {
             $apiKey = $this->getAvailableApiKey();
-            if (!$apiKey) {
+            if (! \App\Services\AiTextService::ready($apiKey)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'No API keys available. Please add your own API key or contact support.'
@@ -314,7 +314,7 @@ class CareerToolsController extends Controller
 
         try {
             $apiKey = $this->getAvailableApiKey();
-            if (!$apiKey) {
+            if (! \App\Services\AiTextService::ready($apiKey)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'No API keys available. Please add your own API key or contact support.'
@@ -363,7 +363,7 @@ class CareerToolsController extends Controller
 
         try {
             $apiKey = $this->getAvailableApiKey();
-            if (!$apiKey) {
+            if (! \App\Services\AiTextService::ready($apiKey)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'No API keys available. Please add your own API key or contact support.'

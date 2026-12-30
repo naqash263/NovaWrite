@@ -1,0 +1,12 @@
+{
+  "english": [
+    "Hi, I have a small clinic in Sharjah. Can a WhatsApp assistant answer patients at night?",
+    "What if it does not know the answer?",
+    "Ok, how much is it? Can you start next week?"
+  ],
+  "arabic": [
+    "السلام عليكم، عندي مطعم في دبي وأريد مساعد واتساب يستقبل الطلبات بالعربي",
+    "وإذا العميل كتب باللهجة وما فهم البوت؟",
+    "ممكن أكلم شخص؟"
+  ]
+}
