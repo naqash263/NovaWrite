@@ -138,7 +138,10 @@ function ServicePage({ slug }: { slug: string }) {
                   {section.intro && hasDetail && <p className="mt-3 text-lg leading-relaxed text-slate-600">{section.intro}</p>}
                   {chat && section.list && (
                     <div className="mt-6">
-                      <CheckList items={section.list} columns={1} />
+                      <CheckList items={section.list.slice(0, 3)} columns={1} />
+                      <Fold label={`Show ${section.list.length - 3} more`}>
+                        <CheckList items={section.list.slice(3)} columns={1} />
+                      </Fold>
                     </div>
                   )}
                 </div>
