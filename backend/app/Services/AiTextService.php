@@ -40,18 +40,27 @@ class AiTextService
 
     private function gemini(mixed $key, string $prompt, int $timeout): string
     {
+        // The tools that read the answer as data ask for "JSON"; then Gemini must send nothing else
+        $json = (bool) preg_match('/(?:return only valid JSON|response in JSON format)/i', $prompt);
         $response = $this->http->post(self::geminiUrl(), [
             // In a header, not in the address: addresses end up in logs and error messages
             'headers' => ['Content-Type' => 'application/json', 'x-goog-api-key' => $this->geminiKeyValue($key)],
             'json' => [
                 'contents' => [['parts' => [['text' => $prompt]]]],
-                'generationConfig' => ['maxOutputTokens' => 4096],
+                'generationConfig' => ['maxOutputTokens' => 16384] + ($json ? ['responseMimeType' => 'application/json'] : []),
             ],
             'timeout' => $timeout,
         ]);
         $data = json_decode($response->getBody()->getContents(), true);
 
-        return $data['candidates'][0]['content']['parts'][0]['text'] ?? throw new \RuntimeException('Invalid API response');
+        $answer = $data['candidates'][0] ?? [];
+        // One answer can come in several parts; reading only the first cuts it off
+        $text = implode('', array_column(array_filter($answer['content']['parts'] ?? [], fn ($part) => empty($part['thought'])), 'text'));
+        if (trim($text) === '' || ($answer['finishReason'] ?? 'STOP') === 'MAX_TOKENS') {
+            throw new \RuntimeException('The AI did not finish its answer. Please try again, or use a shorter text.');
+        }
+
+        return $text;
     }
 
     public static function geminiUrl(): string

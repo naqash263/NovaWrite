@@ -38,6 +38,9 @@ class GeminiN8nFallbackService
         try {
             // Try Gemini API first
             $response = $geminiCall();
+            if (! is_array($response) || $response === []) {
+                throw new \RuntimeException('The AI sent an answer that could not be read. Please try again.');
+            }
             $responseTime = microtime(true) - $startTime;
 
             // Log successful Gemini call (no fallback needed)
