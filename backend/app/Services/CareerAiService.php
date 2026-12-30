@@ -814,9 +814,9 @@ Provide realistic, actionable recommendations that apply to the user's specific 
                 \"Complete leadership training\"
             ],
             \"salary\": {
-                \"current\": 95000,
-                \"next\": 120000,
-                \"future\": 180000
+                \"current\": \"AED 95,000 a year\",
+                \"next\": \"AED 120,000 a year\",
+                \"future\": \"AED 180,000 a year\"
             }
         }
     ],

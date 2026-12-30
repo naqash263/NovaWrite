@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import NumberInput from './NumberInput';
 
 type OutputFormat = 'same' | 'jpeg' | 'png' | 'webp';
 type Fit = 'stretch' | 'cover' | 'contain';
@@ -64,16 +65,12 @@ export default function ImageResizer() {
     image.src = url;
   };
 
-  const changeWidth = (w: number) => {
-    if (Number.isNaN(w)) return;
-    const v = clampSide(w);
+  const changeWidth = (v: number) => {
     setWidth(v);
     setPreset('');
     if (lock) setHeight(clampSide(v / ratio));
   };
-  const changeHeight = (h: number) => {
-    if (Number.isNaN(h)) return;
-    const v = clampSide(h);
+  const changeHeight = (v: number) => {
     setHeight(v);
     setPreset('');
     if (lock) setWidth(clampSide(v * ratio));
@@ -226,13 +223,12 @@ export default function ImageResizer() {
                   <label htmlFor="rs-width" className="mb-1 block text-sm font-medium text-slate-700">
                     Width (px)
                   </label>
-                  <input
+                  <NumberInput
                     id="rs-width"
-                    type="number"
                     min={1}
                     max={MAX_SIDE}
                     value={width}
-                    onChange={(e) => changeWidth(e.target.valueAsNumber)}
+                    onValue={changeWidth}
                     className="w-full rounded-lg border border-slate-300 p-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
@@ -240,13 +236,12 @@ export default function ImageResizer() {
                   <label htmlFor="rs-height" className="mb-1 block text-sm font-medium text-slate-700">
                     Height (px)
                   </label>
-                  <input
+                  <NumberInput
                     id="rs-height"
-                    type="number"
                     min={1}
                     max={MAX_SIDE}
                     value={height}
-                    onChange={(e) => changeHeight(e.target.valueAsNumber)}
+                    onValue={changeHeight}
                     className="w-full rounded-lg border border-slate-300 p-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
                   />
                 </div>

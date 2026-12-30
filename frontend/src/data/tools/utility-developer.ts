@@ -258,7 +258,7 @@ export const utilityDeveloperTools: ToolContent[] = [
       'All JavaScript flags: g, i, m, s, u and y',
       'Replace preview with $1, $<name> and $& references',
       'Clear error message for invalid patterns',
-      'Pauses live matching for patterns prone to catastrophic backtracking',
+      'Stops a pattern that takes longer than 1 second, so the page never freezes',
       'Preset patterns for emails, URLs, IPv4 addresses, dates and hex colours',
     ],
     faqs: [
@@ -279,7 +279,7 @@ export const utilityDeveloperTools: ToolContent[] = [
       {
         question: 'Why did live matching pause?',
         answer:
-          'Patterns with nested quantifiers such as (a+)+ can take exponential time on some inputs and freeze the page. The tester detects these and waits for you to click Run once.',
+          'Patterns with nested quantifiers such as (a+)+ can take exponential time on some inputs and freeze the page. The tester runs every pattern apart from the page, stops it after 1 second and tells you.',
       },
     ],
     related: ['url-encoder', 'json-formatter', 'text-case-converter', 'word-counter'],
@@ -311,7 +311,7 @@ export const utilityDeveloperTools: ToolContent[] = [
         'Shareable permalinks',
         'Run matching in a Web Worker with a timeout (needs a worker-src CSP change)',
       ],
-      advantages: ['Runs entirely in your browser – test data is never uploaded', 'No signup', 'Warns about catastrophic backtracking before it freezes the page'],
+      advantages: ['Runs entirely in your browser – test data is never uploaded', 'No signup', 'Stops slow patterns instead of freezing the page'],
     },
     reviewed: '2026-09-24',
   },

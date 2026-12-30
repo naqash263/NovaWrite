@@ -53,6 +53,10 @@ export default defineConfig({
           'images/**',
           // The 3D stage loads after the page and is not needed offline
           '**/scene-*.js',
+          // The document converter loads these when it is used
+          '**/pdf-*.js',
+          '**/pdf.worker*.js',
+          '**/mammoth*.js',
         ],
         // Keeps a large startup chunk from being dropped silently by the default limit (2 MiB).
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
@@ -200,6 +204,7 @@ export default defineConfig({
           if (id.includes('vite/preload-helper')) return 'react-core';
           // Shared by the 3D scenes; the name keeps it out of the offline download
           if (id.includes('node_modules/three/')) return 'scene-three';
+          if (id.includes('node_modules/mammoth/')) return 'mammoth';
           // Everything else follows the dynamic imports, so a page only loads the libraries it uses.
           // Grouping packages by name here used to put 2 MB of editor and PDF code on every page.
           return undefined;

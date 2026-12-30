@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useShowResults } from './useShowResults';
 
 type Target = 'jpeg' | 'png' | 'webp' | 'bmp' | 'avif';
 const TARGETS: { value: Target; label: string; mime: string; ext: string; lossy: boolean }[] = [
@@ -112,6 +113,7 @@ export default function ImageFormatConverter() {
   const [notice, setNotice] = useState('');
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const resultsRef = useShowResults(items.length);
   const nextId = useRef(1);
   const itemsRef = useRef<Item[]>([]);
   itemsRef.current = items;
@@ -173,6 +175,9 @@ export default function ImageFormatConverter() {
   return (
     <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div className="space-y-6">
+        <p className="text-sm text-slate-700" data-testid="fc-support">
+          This browser can make {TARGETS.filter((x) => support[x.value]).map((x) => x.label).join(', ')} files.{!support.avif && ' It cannot make AVIF files.'}
+        </p>
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -232,7 +237,6 @@ export default function ImageFormatConverter() {
                 </button>
               ))}
             </div>
-            {!support.avif && <p className="mt-2 text-xs text-slate-500">AVIF output needs a browser that can encode AVIF; yours cannot, so it is disabled.</p>}
           </fieldset>
           {t.lossy && (
             <div>
@@ -248,7 +252,7 @@ export default function ImageFormatConverter() {
 
         {items.length > 0 && (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div ref={resultsRef} className="flex scroll-mb-44 flex-wrap items-center justify-between gap-2">
               <p className="text-sm text-slate-700" aria-live="polite">
                 {done.length} of {items.length} converted to {t.label}
               </p>

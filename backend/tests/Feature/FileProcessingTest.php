@@ -39,10 +39,10 @@ class FileProcessingTest extends TestCase
         $this->assertEmpty($errors);
 
         // Test file too large
-        $largeFile = UploadedFile::fake()->create('test.txt', 11 * 1024 * 1024); // 11MB
+        $largeFile = UploadedFile::fake()->create('test.txt', 6 * 1024); // 6 MB, in KB
         $errors = $this->fileProcessingService->validateFile($largeFile);
         $this->assertNotEmpty($errors);
-        $this->assertStringContainsString('File size must be less than 10MB', implode(', ', $errors));
+        $this->assertStringContainsString('File size must be less than 5MB', implode(', ', $errors));
 
         // Test invalid file type
         $invalidFile = UploadedFile::fake()->create('test.jpg', 1000);

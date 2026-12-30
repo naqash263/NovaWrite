@@ -16,6 +16,7 @@ interface Recommendation {
   priority: string;
   suggestion: string;
   example: string;
+  current: string;
 }
 
 interface LinkedInAnalysis {
@@ -47,6 +48,7 @@ function normalizeAnalysis(raw: Record<string, unknown>): LinkedInAnalysis {
       priority: asText(r?.priority) || 'Medium',
       suggestion: asText(r?.suggestion ?? r?.description),
       example: asText(r?.example ?? r?.action),
+      current: asText(r?.current),
     })),
     keywordSuggestions: list(raw.keywordSuggestions),
     profileStrengths: list(raw.profileStrengths ?? raw.strengths),
@@ -57,15 +59,23 @@ function normalizeAnalysis(raw: Record<string, unknown>): LinkedInAnalysis {
 
 const score = (n: number | null) => (n === null ? '–' : `${Math.round(n)}%`);
 
+const ACTION_PLAN = [
+  { title: 'Headline', text: 'Lead with your target role and two or three keywords, then add the value you bring. Keep the key terms in the first 60 characters.' },
+  { title: 'About section', text: 'Open with who you help and how, add two or three quantified achievements and finish with a call to action.' },
+  { title: 'Skills', text: 'List the skills from your target job descriptions, pin the top three and ask colleagues for endorsements.' },
+  { title: 'Profile completeness', text: 'Add a professional photo, a banner, detailed experience entries, education and certifications.' },
+];
+
 function analysisToText(a: LinkedInAnalysis): string {
   const lines = [
     'LinkedIn profile analysis',
     `Overall: ${score(a.overallScore)} | Headline: ${score(a.headlineScore)} | Summary: ${score(a.summaryScore)} | Skills: ${score(a.skillsScore)}`,
     '',
     'Recommendations:',
-    ...a.recommendations.map((r) => `- [${r.priority}] ${r.category}: ${r.suggestion}${r.example ? ` (Example: ${r.example})` : ''}`),
+    ...a.recommendations.map((r) => `- [${r.priority}] ${r.category}: ${r.suggestion}${r.example ? ` (Example: ${r.example})` : ''}${r.current ? ` (Your current text: ${r.current})` : ''}`),
   ];
   if (a.keywordSuggestions.length) lines.push('', `Keyword suggestions: ${a.keywordSuggestions.join(', ')}`);
+  lines.push('', 'Action plan:', ...ACTION_PLAN.map((s, i) => `${i + 1}. ${s.title}: ${s.text}`));
   if (a.profileStrengths.length) lines.push('', 'Strengths:', ...a.profileStrengths.map((s) => `- ${s}`));
   if (a.areasForImprovement.length) lines.push('', 'Areas for improvement:', ...a.areasForImprovement.map((s) => `- ${s}`));
   if (a.industryKeywords.length) lines.push('', `Industry keywords: ${a.industryKeywords.join(', ')}`);
@@ -132,6 +142,7 @@ const LinkedInOptimizer: React.FC = () => {
           </label>
           <input
             id="li-headline"
+            dir="auto"
             type="text"
             value={profile.headline}
             maxLength={HEADLINE_MAX}
@@ -154,6 +165,7 @@ const LinkedInOptimizer: React.FC = () => {
           </label>
           <textarea
             id="li-summary"
+            dir="auto"
             value={profile.summary}
             maxLength={SUMMARY_MAX}
             onChange={(e) => setProfile({ ...profile, summary: e.target.value })}
@@ -172,6 +184,7 @@ const LinkedInOptimizer: React.FC = () => {
           </label>
           <input
             id="li-skills"
+            dir="auto"
             type="text"
             value={profile.skills}
             onChange={(e) => setProfile({ ...profile, skills: e.target.value })}
@@ -248,11 +261,18 @@ const LinkedInOptimizer: React.FC = () => {
                   <h4 className="font-medium text-slate-900">{rec.category}</h4>
                   <span className={`rounded-full px-2 py-1 text-xs font-medium ${priorityClass(rec.priority)}`}>{rec.priority} priority</span>
                 </div>
-                <p className="mb-2 text-slate-600">{rec.suggestion}</p>
+                <p dir="auto" className="mb-2 text-slate-600">{rec.suggestion}</p>
                 {rec.example && (
-                  <p className="rounded bg-slate-50 p-3 text-sm">
-                    <strong>Example:</strong> {rec.example}
-                  </p>
+                  <div className="mb-2 rounded bg-slate-50 p-3 text-sm">
+                    <p className="font-semibold">Example</p>
+                    <p dir="auto">{rec.example}</p>
+                  </div>
+                )}
+                {rec.current && (
+                  <div className="rounded bg-slate-50 p-3 text-sm">
+                    <p className="font-semibold">Your current text</p>
+                    <p dir="auto">{rec.current}</p>
+                  </div>
                 )}
               </li>
             ))}
@@ -270,44 +290,42 @@ const LinkedInOptimizer: React.FC = () => {
             {a.keywordSuggestions.map((keyword) => {
               const added = skills.some((s) => s.toLowerCase() === keyword.toLowerCase());
               return (
-                <button
-                  type="button"
-                  key={keyword}
-                  onClick={() => addKeyword(keyword)}
-                  aria-pressed={added}
-                  className={`rounded-full px-3 py-1 text-sm ${added ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800 hover:bg-blue-200'}`}
-                >
-                  {added ? '✓' : '+'} {keyword}
-                </button>
-              );
-            })}
-          </div>
-          <p className="mt-3 break-words text-sm text-slate-700" data-testid="skills-list">
-            <strong>Your skills:</strong> {skills.join(', ') || '–'}
-          </p>
-        </section>
-      )}
+                  <button
+                    type="button"
+                    key={keyword}
+                    onClick={() => addKeyword(keyword)}
+                    aria-pressed={added}
+                    className={`rounded-full px-3 py-1 text-sm ${added ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800 hover:bg-blue-200'}`}
+                  >
+                    {added ? '✓' : '+'} {keyword}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-3 break-words text-sm text-slate-700" data-testid="skills-list">
+              <strong>Your skills:</strong> {skills.join(', ') || '–'}
+            </p>
+          </section>
+        )}
 
-      <section>
-        <h3 className="mb-4 text-xl font-semibold text-slate-900">Action plan</h3>
-        <ol className="space-y-4">
-          {[
-            ['Headline', a.headlineScore, 'Lead with your target role and two or three keywords, then add the value you bring. Keep the key terms in the first 60 characters.'],
-            ['About section', a.summaryScore, 'Open with who you help and how, add two or three quantified achievements and finish with a call to action.'],
-            ['Skills', a.skillsScore, 'List the skills from your target job descriptions, pin the top three and ask colleagues for endorsements.'],
-            ['Profile completeness', null, 'Add a professional photo, a banner, detailed experience entries, education and certifications.'],
-          ].map(([title, value, text], i) => (
-            <li key={title as string} className="flex gap-4">
-              <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-blue-700 text-sm font-bold text-white">{i + 1}</span>
-              <div>
-                <h4 className="font-semibold text-slate-900">
-                  {title as string}
-                  {value !== null && <span className="ml-2 text-sm font-normal text-slate-500">current score {score(value as number)}</span>}
-                </h4>
-                <p className="text-slate-600">{text as string}</p>
-              </div>
-            </li>
-          ))}
+        <section>
+          <h3 className="mb-4 text-xl font-semibold text-slate-900">Action plan</h3>
+          <ol className="space-y-4">
+            {ACTION_PLAN.map(({ title, text }, i) => {
+              const value = [a.headlineScore, a.summaryScore, a.skillsScore][i] ?? null;
+              return (
+              <li key={title} className="flex gap-4">
+                <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-blue-700 text-sm font-bold text-white">{i + 1}</span>
+                <div>
+                  <h4 className="font-semibold text-slate-900">
+                    {title}
+                    {value !== null && <span className="ml-2 text-sm font-normal text-slate-500">current score {score(value)}</span>}
+                  </h4>
+                  <p className="text-slate-600">{text}</p>
+                </div>
+              </li>
+            );
+          })}
         </ol>
       </section>
 
@@ -316,13 +334,13 @@ const LinkedInOptimizer: React.FC = () => {
           <div className="rounded-lg border border-green-200 bg-green-50 p-4">
             <h3 className="mb-2 font-medium text-green-900">What's working well</h3>
             <ul className="list-disc space-y-1 pl-5 text-sm text-green-800">
-              {a.profileStrengths.length ? a.profileStrengths.map((s) => <li key={s}>{s}</li>) : <li>No strengths returned.</li>}
+              {a.profileStrengths.length ? a.profileStrengths.map((s) => <li key={s} dir="auto">{s}</li>) : <li>No strengths returned.</li>}
             </ul>
           </div>
           <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4">
             <h3 className="mb-2 font-medium text-yellow-900">Areas for improvement</h3>
             <ul className="list-disc space-y-1 pl-5 text-sm text-yellow-800">
-              {a.areasForImprovement.length ? a.areasForImprovement.map((s) => <li key={s}>{s}</li>) : <li>No areas returned.</li>}
+              {a.areasForImprovement.length ? a.areasForImprovement.map((s) => <li key={s} dir="auto">{s}</li>) : <li>No areas returned.</li>}
             </ul>
           </div>
         </section>

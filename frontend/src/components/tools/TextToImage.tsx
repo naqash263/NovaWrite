@@ -1,5 +1,11 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 
+/** Text in one style; a word is one or more of them without a space between. */
+type Part = { text: string; bold?: boolean; italic?: boolean };
+type Word = Part[];
+type Line = { parts: Part[]; width: number; rtl: boolean };
+const RTL_LETTER = /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}]/u;
+
 const clampSize = (n: number) => Math.min(5000, Math.max(100, Math.round(n) || 100));
 
 export default function TextToImage() {
@@ -30,6 +36,7 @@ export default function TextToImage() {
   const [backgroundOverlayOpacity, setBackgroundOverlayOpacity] = useState<number>(0.3);
   const [useHtmlMode, setUseHtmlMode] = useState<boolean>(false);
   const [generatedImage, setGeneratedImage] = useState<string | null>(null);
+  const [fit, setFit] = useState<'ok' | 'smaller' | 'cut'>('ok');
   const [draggingBg, setDraggingBg] = useState<boolean>(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const backgroundImageInputRef = useRef<HTMLInputElement>(null);
@@ -143,100 +150,36 @@ export default function TextToImage() {
     }
   }, [heading, summary, useHtmlMode, backgroundColor, headingColor, summaryColor, width, height, headingSize, summarySize, fontFamily, textAlign, padding, useGradient, gradientColor, textShadow, textShadowBlur, lineSpacing, headingSpacing, useBackgroundImage, backgroundImage, backgroundOverlay, backgroundOverlayOpacity]);
 
-  // Parse HTML to extract text with formatting
-  const parseHtmlText = (html: string): Array<{ text: string; bold?: boolean; italic?: boolean }> => {
-    if (!html) return [];
-    
-    // DOMParser builds an inert document: scripts and event handlers in the input never run.
-    const tempDiv = new DOMParser().parseFromString(html, 'text/html').body;
-    
-    const result: Array<{ text: string; bold?: boolean; italic?: boolean }> = [];
-    
-    const traverse = (node: Node, isBold: boolean = false, isItalic: boolean = false) => {
+  /** Splits HTML into paragraphs of words; a word can hold parts in different styles, as in un<b>believ</b>able. */
+  const parseHtml = (html: string): Word[][] => {
+    const paragraphs: Word[][] = [[]];
+    let word: Word = [];
+    const endWord = () => {
+      if (word.length) paragraphs[paragraphs.length - 1].push(word);
+      word = [];
+    };
+    const newLine = () => {
+      endWord();
+      if (paragraphs[paragraphs.length - 1].length) paragraphs.push([]);
+    };
+    const visit = (node: Node, bold: boolean, italic: boolean) => {
       if (node.nodeType === Node.TEXT_NODE) {
-        const text = node.textContent || '';
-        // Keep text as-is, normalize whitespace but preserve structure
-        const normalizedText = text.replace(/\s+/g, ' '); // Normalize multiple spaces
-        if (normalizedText.length > 0) {
-          result.push({ text: normalizedText, bold: isBold, italic: isItalic });
-        }
+        (node.textContent ?? '').split(/\s+/).forEach((text, i) => {
+          if (i) endWord();
+          if (text) word.push({ text, bold, italic });
+        });
       } else if (node.nodeType === Node.ELEMENT_NODE) {
-        const element = node as Element;
-        const tagName = element.tagName.toLowerCase();
-        
-        // Update formatting state
-        let newBold = isBold;
-        let newItalic = isItalic;
-        
-        if (tagName === 'b' || tagName === 'strong') {
-          newBold = true;
-        } else if (tagName === 'i' || tagName === 'em') {
-          newItalic = true;
-        }
-        
-        // Add line breaks for block elements
-        if (tagName === 'br') {
-          result.push({ text: '\n', bold: false, italic: false });
-        } else if (tagName === 'p' || tagName === 'div') {
-          // Add line break before and after block elements
-          if (result.length > 0 && result[result.length - 1].text !== '\n') {
-            result.push({ text: '\n', bold: false, italic: false });
-          }
-          // Traverse children
-          Array.from(node.childNodes).forEach(child => traverse(child, newBold, newItalic));
-          // Add line break after
-          if (result.length > 0 && result[result.length - 1].text !== '\n') {
-            result.push({ text: '\n', bold: false, italic: false });
-          }
-          return;
-        }
-        
-        // Traverse child nodes with updated formatting
-        Array.from(node.childNodes).forEach(child => traverse(child, newBold, newItalic));
+        const tag = (node as Element).tagName.toLowerCase();
+        const isBlock = tag === 'p' || tag === 'div' || tag === 'br';
+        if (isBlock) newLine();
+        node.childNodes.forEach((child) => visit(child, bold || tag === 'b' || tag === 'strong', italic || tag === 'i' || tag === 'em'));
+        if (isBlock) newLine();
       }
     };
-    
-    Array.from(tempDiv.childNodes).forEach(node => traverse(node));
-    
-    // Clean up: merge only truly consecutive text nodes with same formatting
-    // Don't merge text that appears before/after HTML tags - keep them separate
-    type TextSegment = { text: string; bold?: boolean; italic?: boolean };
-    const cleaned: TextSegment[] = [];
-    
-    result.forEach((item: TextSegment) => {
-      if (item.text === '\n') {
-        // Line break - always add (but not if last was also line break)
-        const lastCleaned = cleaned[cleaned.length - 1];
-        if (cleaned.length === 0 || !lastCleaned || lastCleaned.text !== '\n') {
-          cleaned.push(item);
-        }
-      } else {
-        // Text node - trim and add
-        const trimmedText = item.text.trim();
-        if (trimmedText) {
-          // Check if we should merge with previous item
-          // Only merge if previous is also text (not line break) AND has same formatting
-          const lastCleaned = cleaned[cleaned.length - 1];
-          if (lastCleaned && 
-              lastCleaned.text !== '\n' && 
-              lastCleaned.bold === item.bold && 
-              lastCleaned.italic === item.italic) {
-            // Merge with previous - add space if needed
-            const needsSpace = !lastCleaned.text.endsWith(' ') && !trimmedText.startsWith(' ');
-            cleaned[cleaned.length - 1] = { 
-              text: lastCleaned.text + (needsSpace ? ' ' : '') + trimmedText, 
-              bold: lastCleaned.bold, 
-              italic: lastCleaned.italic 
-            };
-          } else {
-            // Add as new segment
-            cleaned.push({ text: trimmedText, bold: item.bold, italic: item.italic });
-          }
-        }
-      }
-    });
-    
-    return cleaned;
+    // DOMParser builds an inert document: scripts and event handlers in the input never run.
+    visit(new DOMParser().parseFromString(html, 'text/html').body, false, false);
+    newLine();
+    return paragraphs.filter((p) => p.length);
   };
 
   const drawColorBackground = (ctx: CanvasRenderingContext2D) => {
@@ -252,312 +195,140 @@ export default function TextToImage() {
     ctx.fillRect(0, 0, width, height);
   };
 
-  const drawTextOnCanvas = (ctx: CanvasRenderingContext2D) => {
+  const fontFor = (part: Part, size: number) => `${part.italic ? 'italic ' : ''}${part.bold ? 'bold ' : ''}${size}px ${fontFamily}`;
 
-    // Calculate text area
-    const textAreaWidth = width - (padding * 2);
-    const textX = padding;
-    
-    // Measure heading text
-    ctx.font = `bold ${headingSize}px ${fontFamily}`;
-    ctx.textAlign = textAlign;
-    const headingWords = heading.trim() ? heading.trim().split(/\s+/) : [];
-    const headingLines: string[] = [];
-    let headingCurrentLine = '';
-    
-    headingWords.forEach((word) => {
-      const testLine = headingCurrentLine + (headingCurrentLine ? ' ' : '') + word;
-      const metrics = ctx.measureText(testLine);
-      if (metrics.width > textAreaWidth && headingCurrentLine) {
-        headingLines.push(headingCurrentLine);
-        headingCurrentLine = word;
-      } else {
-        headingCurrentLine = testLine;
-      }
-    });
-    if (headingCurrentLine) headingLines.push(headingCurrentLine);
+  const widthOf = (ctx: CanvasRenderingContext2D, parts: Part[], size: number) =>
+    parts.reduce((sum, part) => {
+      ctx.font = fontFor(part, size);
+      return sum + ctx.measureText(part.text).width;
+    }, 0);
 
-    // Measure summary text - handle HTML mode
-    type SummaryLine = { text: string; bold?: boolean; italic?: boolean } | string;
-    const summaryLines: SummaryLine[] = [];
-    
-    if (useHtmlMode && summary.trim()) {
-      // Parse HTML and create formatted segments
-      const segments = parseHtmlText(summary);
-      let currentLine: Array<{ text: string; bold?: boolean; italic?: boolean }> = [];
-      let currentLineWidth = 0;
-      
-      segments.forEach((segment: { text: string; bold?: boolean; italic?: boolean }) => {
-        if (segment.text === '\n') {
-          // Line break - finalize current line
-          if (currentLine.length > 0) {
-            summaryLines.push(...currentLine);
-            summaryLines.push({ text: '\n' });
-            currentLine = [];
-            currentLineWidth = 0;
-          } else {
-            // Empty line break
-            summaryLines.push({ text: '\n' });
-          }
+  /** Adds a word to a line. Neighbours in the same style become one part, so Arabic joins and orders correctly. */
+  const addWord = (line: Part[], word: Word): Part[] => {
+    const parts = line.map((part) => ({ ...part }));
+    if (parts.length) parts[parts.length - 1].text += ' ';
+    for (const part of word) {
+      const last = parts[parts.length - 1];
+      if (last && !last.bold === !part.bold && !last.italic === !part.italic) last.text += part.text;
+      else parts.push({ ...part });
+    }
+    return parts;
+  };
+
+  const wrap = (ctx: CanvasRenderingContext2D, paragraphs: Word[][], size: number, maxWidth: number): Line[] =>
+    paragraphs.flatMap((words) => {
+      const firstLetter = words.flat().map((p) => p.text).join(' ').match(/\p{L}/u)?.[0] ?? '';
+      const rtl = RTL_LETTER.test(firstLetter);
+      const lines: Line[] = [];
+      let parts: Part[] = [];
+      let width = 0;
+      for (const word of words) {
+        const longer = addWord(parts, word);
+        const longerWidth = widthOf(ctx, longer, size);
+        if (longerWidth > maxWidth && parts.length) {
+          lines.push({ parts, width, rtl });
+          parts = addWord([], word);
+          width = widthOf(ctx, parts, size);
         } else {
-          // Trim the segment text
-          const text = segment.text.trim();
-          if (!text) return; // Skip empty segments
-          
-          // Split into words
-          const words = text.split(/\s+/).filter(w => w.length > 0);
-          
-          words.forEach((word: string) => {
-            // Set font for measurement
-            const fontStyle = `${segment.italic ? 'italic ' : ''}${segment.bold ? 'bold ' : ''}${summarySize}px ${fontFamily}`;
-            ctx.font = fontStyle;
-            
-            // Calculate widths
-            const wordWidth = ctx.measureText(word).width;
-            const spaceWidth = currentLine.length > 0 ? ctx.measureText(' ').width : 0;
-            const totalWidth = spaceWidth + wordWidth;
-            
-            // Check if we need to wrap
-            if (currentLineWidth + totalWidth > textAreaWidth && currentLine.length > 0) {
-              // Wrap to new line
-              summaryLines.push(...currentLine);
-              summaryLines.push({ text: '\n' });
-              currentLine = [{ text: word, bold: segment.bold, italic: segment.italic }];
-              currentLineWidth = wordWidth;
-            } else {
-              // Add to current line
-              if (currentLine.length > 0) {
-                currentLine.push({ text: ' ', bold: false, italic: false });
-                currentLineWidth += spaceWidth;
-              }
-              currentLine.push({ text: word, bold: segment.bold, italic: segment.italic });
-              currentLineWidth += wordWidth;
-            }
-          });
+          parts = longer;
+          width = longerWidth;
         }
-      });
-      
-      // Finalize last line
-      if (currentLine.length > 0) {
-        summaryLines.push(...currentLine);
       }
-    } else {
-      // Plain text mode
-      ctx.font = `${summarySize}px ${fontFamily}`;
-      // Respect line breaks typed by the user, then word-wrap each line.
-      const paragraphs = summary.trim() ? summary.trim().split('\n') : [];
-      paragraphs.forEach((para) => {
-        const summaryWords = para.split(' ').filter((w) => w.length > 0);
-        let summaryCurrentLine = '';
-        summaryWords.forEach((word) => {
-          const testLine = summaryCurrentLine + (summaryCurrentLine ? ' ' : '') + word;
-          const metrics = ctx.measureText(testLine);
-          if (metrics.width > textAreaWidth && summaryCurrentLine) {
-            summaryLines.push(summaryCurrentLine);
-            summaryCurrentLine = word;
-          } else {
-            summaryCurrentLine = testLine;
-          }
-        });
-        summaryLines.push(summaryCurrentLine);
-      });
-    }
+      lines.push({ parts, width, rtl });
+      return lines;
+    });
 
-    // Check if heading-only mode (no summary)
-    const isHeadingOnly = heading.trim() && !summary.trim();
-    
-    // Enhance heading size and effects for heading-only mode
-    let effectiveHeadingSize = headingSize;
-    let enhancedShadow = textShadow;
-    let useTextOutline = false;
-    
-    if (isHeadingOnly) {
-      // Increase heading size by 1.5x for better impact
-      effectiveHeadingSize = Math.floor(headingSize * 1.5);
-      // Ensure it doesn't exceed canvas constraints
-      const maxSize = Math.min(width, height) / 8;
-      if (effectiveHeadingSize > maxSize) {
-        effectiveHeadingSize = Math.floor(maxSize);
+  const drawTextOnCanvas = (ctx: CanvasRenderingContext2D) => {
+    const toWords = (text: string, bold = false): Word[] => text.split(/\s+/).filter(Boolean).map((w) => [{ text: w, bold }]);
+    const headingText = heading.trim() ? [toWords(heading, true)] : [];
+    // Plain text keeps the line breaks typed by the user.
+    const summaryText = !summary.trim() ? [] : useHtmlMode ? parseHtml(summary) : summary.trim().split('\n').map((l) => toWords(l));
+
+    // Side space, never more than a third of a small image.
+    const side = Math.min(padding, width / 3);
+    const maxWidth = width - side * 2;
+    const maxHeight = height - Math.min(padding, height * 0.06) * 2;
+    // A heading without a summary is drawn larger, with an outline.
+    const isHeadingOnly = headingText.length > 0 && !summaryText.length;
+    const baseHeading = isHeadingOnly ? Math.min(Math.floor(headingSize * 1.5), Math.floor(Math.min(width, height) / 8)) : headingSize;
+
+    const layout = (scale: number) => {
+      const headingPx = Math.max(1, Math.round(baseHeading * scale));
+      const summaryPx = Math.max(1, Math.round(summarySize * scale));
+      const headingLines = wrap(ctx, headingText, headingPx, maxWidth);
+      const summaryLines = wrap(ctx, summaryText, summaryPx, maxWidth);
+      const gap = headingLines.length && summaryLines.length ? headingSpacing * scale : 0;
+      const total = headingLines.length * headingPx * 1.2 + gap + summaryLines.length * summaryPx * lineSpacing;
+      const fits = total <= maxHeight && [...headingLines, ...summaryLines].every((l) => l.width <= maxWidth);
+      return { headingPx, summaryPx, headingLines, summaryLines, gap, total, fits };
+    };
+    // Text that does not fit is made smaller, down to 12 px.
+    const smallest = summaryText.length ? summarySize : baseHeading;
+    let scale = 1;
+    let text = layout(scale);
+    while (!text.fits && smallest * scale * 0.95 >= 12) {
+      scale *= 0.95;
+      text = layout(scale);
+    }
+    setFit(text.fits ? (scale === 1 ? 'ok' : 'smaller') : 'cut');
+
+    const drawLine = (line: Line, y: number, size: number, paint: (part: string, x: number, y: number) => void) => {
+      let x = textAlign === 'left' ? side : textAlign === 'right' ? width - side - line.width : (width - line.width) / 2;
+      ctx.textAlign = 'left';
+      ctx.direction = line.rtl ? 'rtl' : 'ltr';
+      // In a right-to-left line the first part stands on the right.
+      for (const part of line.rtl ? [...line.parts].reverse() : line.parts) {
+        ctx.font = fontFor(part, size);
+        paint(part.text, x, y);
+        x += ctx.measureText(part.text).width;
       }
-      // Enable enhanced shadow and outline
-      enhancedShadow = true;
-      useTextOutline = true;
+    };
+
+    let y = Math.max(0, (height - text.total) / 2);
+    ctx.textBaseline = 'top';
+    ctx.save();
+    if (!isHeadingOnly && textShadow) {
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+      ctx.shadowBlur = textShadowBlur;
+      ctx.shadowOffsetX = 2;
+      ctx.shadowOffsetY = 2;
     }
-
-    // Calculate total text height for vertical centering
-    const headingHeight = headingLines.length * effectiveHeadingSize * 1.2;
-    // Count actual lines in summary
-    const summaryLineCount = useHtmlMode 
-      ? summaryLines.filter(s => typeof s === 'object' && 'text' in s && s.text === '\n').length + 1
-      : summaryLines.length;
-    const summaryHeight = summaryLineCount * summarySize * lineSpacing;
-    const totalTextHeight = headingHeight + (headingLines.length > 0 && summaryLines.length > 0 ? headingSpacing : 0) + summaryHeight;
-    
-    // Start Y position (centered vertically)
-    const startY = (height - totalTextHeight) / 2;
-    let textY = startY;
-
-    // Draw heading with enhanced effects
-    if (headingLines.length > 0) {
-      ctx.font = `bold ${effectiveHeadingSize}px ${fontFamily}`;
-      ctx.textAlign = textAlign;
-      ctx.textBaseline = 'top';
-      
-      headingLines.forEach((line, index) => {
-        const x = textAlign === 'left' ? textX : textAlign === 'right' ? width - textX : width / 2;
-        const y = textY + (index * effectiveHeadingSize * 1.2);
-        
-        ctx.save();
-        
-        if (enhancedShadow) {
-          // Enhanced multi-layer shadow for depth
-          // Draw multiple shadow layers for depth effect
-          ctx.shadowColor = 'transparent';
-          ctx.shadowBlur = 0;
-          
-          // Outer shadow layers (darker, more offset)
+    for (const line of text.headingLines) {
+      drawLine(line, y, text.headingPx, (part, x, top) => {
+        if (isHeadingOnly) {
+          // Layered shadow and outline for depth
           for (let i = 4; i >= 2; i--) {
             ctx.fillStyle = `rgba(0, 0, 0, ${0.3 - (4 - i) * 0.1})`;
-            ctx.fillText(line, x + i, y + i);
+            ctx.fillText(part, x + i, top + i);
           }
-        } else if (textShadow) {
-          ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
-          ctx.shadowBlur = textShadowBlur;
-          ctx.shadowOffsetX = 2;
-          ctx.shadowOffsetY = 2;
-        } else {
-          ctx.shadowColor = 'transparent';
-          ctx.shadowBlur = 0;
-          ctx.shadowOffsetX = 0;
-          ctx.shadowOffsetY = 0;
-        }
-        
-        // Draw text outline/stroke for heading-only mode (before main text)
-        if (useTextOutline) {
           ctx.strokeStyle = 'rgba(0, 0, 0, 0.8)';
           ctx.lineWidth = 3;
           ctx.lineJoin = 'round';
           ctx.miterLimit = 2;
-          ctx.strokeText(line, x, y);
+          ctx.strokeText(part, x, top);
         }
-        
-        // Draw main text (on top)
         ctx.fillStyle = headingColor;
-        ctx.fillText(line, x, y);
-        
-        ctx.restore();
+        ctx.fillText(part, x, top);
       });
-
-      textY += headingLines.length * effectiveHeadingSize * 1.2 + headingSpacing;
+      y += text.headingPx * 1.2;
     }
+    ctx.restore();
+    y += text.gap;
 
-    // Draw summary with shadow
-    if (summaryLines.length > 0) {
-      ctx.textAlign = textAlign;
-      ctx.textBaseline = 'top';
-      
-      if (textShadow) {
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
-        ctx.shadowBlur = textShadowBlur;
-        ctx.shadowOffsetX = 1;
-        ctx.shadowOffsetY = 1;
-      } else {
-        ctx.shadowColor = 'transparent';
-        ctx.shadowBlur = 0;
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = 0;
-      }
-
-      ctx.fillStyle = summaryColor;
-      
-      if (useHtmlMode) {
-        // Render HTML-formatted text
-        let currentY = textY;
-        let currentLineSegments: Array<{ text: string; bold?: boolean; italic?: boolean }> = [];
-        
-        const renderLine = (segments: Array<{ text: string; bold?: boolean; italic?: boolean }>, y: number) => {
-          if (segments.length === 0) return;
-          
-          // Filter out empty segments and space-only segments at start/end
-          const filteredSegments = segments.filter(seg => seg.text.trim().length > 0 || seg.text === ' ');
-          
-          if (filteredSegments.length === 0) return;
-          
-          // Calculate total width for alignment
-          let totalWidth = 0;
-          filteredSegments.forEach((seg) => {
-            ctx.font = `${seg.italic ? 'italic ' : ''}${seg.bold ? 'bold ' : ''}${summarySize}px ${fontFamily}`;
-            totalWidth += ctx.measureText(seg.text).width;
-          });
-          
-          // Determine starting X position based on alignment
-          let lineX: number;
-          if (textAlign === 'left') {
-            lineX = textX;
-          } else if (textAlign === 'right') {
-            lineX = width - textX - totalWidth;
-          } else {
-            // center
-            lineX = (width - totalWidth) / 2;
-          }
-          
-          // Render each segment
-          filteredSegments.forEach((seg) => {
-            const fontStyle = `${seg.italic ? 'italic ' : ''}${seg.bold ? 'bold ' : ''}${summarySize}px ${fontFamily}`;
-            ctx.font = fontStyle;
-            
-            if (textShadow) {
-              ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
-              ctx.shadowBlur = textShadowBlur;
-              ctx.shadowOffsetX = 1;
-              ctx.shadowOffsetY = 1;
-            }
-            
-            ctx.fillText(seg.text, lineX, y);
-            lineX += ctx.measureText(seg.text).width;
-          });
-        };
-        
-        summaryLines.forEach((segment) => {
-          if (typeof segment === 'object' && 'text' in segment) {
-            if (segment.text === '\n') {
-              // Render current line and move to next
-              if (currentLineSegments.length > 0) {
-                renderLine(currentLineSegments, currentY);
-                currentLineSegments = [];
-                currentY += summarySize * lineSpacing;
-              } else {
-                // Empty line - just move down
-                currentY += summarySize * lineSpacing;
-              }
-            } else {
-              // Add segment to current line
-              currentLineSegments.push(segment);
-            }
-          }
-        });
-        
-        // Render remaining segments (last line)
-        if (currentLineSegments.length > 0) {
-          renderLine(currentLineSegments, currentY);
-        }
-      } else {
-        // Plain text mode
-        ctx.font = `${summarySize}px ${fontFamily}`;
-        summaryLines.forEach((line, index) => {
-          if (typeof line === 'string') {
-            const x = textAlign === 'left' ? textX : textAlign === 'right' ? width - textX : width / 2;
-            ctx.fillText(line, x, textY + (index * summarySize * lineSpacing));
-          }
-        });
-      }
+    ctx.save();
+    if (textShadow) {
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.4)';
+      ctx.shadowBlur = textShadowBlur;
+      ctx.shadowOffsetX = 1;
+      ctx.shadowOffsetY = 1;
     }
-
-    // Reset shadow
-    ctx.shadowColor = 'transparent';
-    ctx.shadowBlur = 0;
-    ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = 0;
+    ctx.fillStyle = summaryColor;
+    ctx.textBaseline = 'top';
+    for (const line of text.summaryLines) {
+      drawLine(line, y, text.summaryPx, (part, x, top) => ctx.fillText(part, x, top));
+      y += text.summaryPx * lineSpacing;
+    }
+    ctx.restore();
   };
 
   const downloadImage = (format: 'png' | 'jpeg' = 'png') => {
@@ -608,6 +379,7 @@ export default function TextToImage() {
               </label>
               <input
                 id="tti-heading"
+                dir="auto"
                 type="text"
                 value={heading}
                 onChange={(e) => setHeading(e.target.value)}
@@ -635,6 +407,7 @@ export default function TextToImage() {
                 <div>
                   <textarea
                     id="tti-summary"
+                    dir="auto"
                     value={summary}
                     onChange={(e) => setSummary(e.target.value)}
                     placeholder="Enter HTML text (supports &lt;b&gt;, &lt;i&gt;, &lt;br&gt;, &lt;p&gt;, &lt;div&gt;)..."
@@ -655,6 +428,7 @@ export default function TextToImage() {
               ) : (
                 <textarea
                   id="tti-summary"
+                  dir="auto"
                   value={summary}
                   onChange={(e) => setSummary(e.target.value)}
                   placeholder="Enter your summary or description (press Enter for a new line)..."
@@ -1105,9 +879,38 @@ export default function TextToImage() {
                 <p className="text-red-800 text-sm">{error}</p>
               </div>
             )}
+          </div>
 
+          {/* Preview: above the settings on a phone, so changes are visible */}
+          <div className="order-first min-w-0 lg:order-none">
+            <label className="block text-sm font-medium text-slate-700 mb-2">
+              Preview
+            </label>
+            <div className="bg-slate-50 p-4 rounded-lg border-2 border-dashed border-slate-300 min-h-[180px] sm:min-h-[400px] flex items-center justify-center">
+              {generatedImage ? (
+                <div className="text-center">
+                  <img
+                    src={generatedImage}
+                    alt="Generated text image preview" data-testid="tti-preview"
+                    className="max-w-full max-h-[320px] sm:max-h-[600px] mx-auto rounded-lg shadow-lg"
+                  />
+                  <div className="text-sm text-slate-600 mt-2">
+                    {width} × {height} px
+                  </div>
+                </div>
+              ) : (
+                <div className="text-center text-slate-400">
+                  <div className="text-6xl mb-4">✨</div>
+                  <p>Enter text to generate image</p>
+                </div>
+              )}
+            </div>
+            <p aria-live="polite" className="mt-2 min-h-[1.25rem] text-sm text-amber-800" data-testid="tti-fit">
+              {generatedImage && fit === 'smaller' && 'The text was too long for the size you chose, so it was made smaller to fit.'}
+              {generatedImage && fit === 'cut' && 'There is too much text for this image, so some of it is cut off. Use less text or a larger image.'}
+            </p>
             {generatedImage && (
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <button
                   type="button"
                   onClick={() => downloadImage('png')}
@@ -1124,32 +927,6 @@ export default function TextToImage() {
                 </button>
               </div>
             )}
-          </div>
-
-          {/* Preview */}
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              Preview
-            </label>
-            <div className="bg-slate-50 p-4 rounded-lg border-2 border-dashed border-slate-300 min-h-[400px] flex items-center justify-center">
-              {generatedImage ? (
-                <div className="text-center">
-                  <img
-                    src={generatedImage}
-                    alt="Generated text image preview" data-testid="tti-preview"
-                    className="max-w-full max-h-[600px] mx-auto rounded-lg shadow-lg"
-                  />
-                  <div className="text-sm text-slate-600 mt-2">
-                    {width} × {height} px
-                  </div>
-                </div>
-              ) : (
-                <div className="text-center text-slate-400">
-                  <div className="text-6xl mb-4">✨</div>
-                  <p>Enter text to generate image</p>
-                </div>
-              )}
-            </div>
           </div>
         </div>
 

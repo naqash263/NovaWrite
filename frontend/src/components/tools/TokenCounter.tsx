@@ -1,11 +1,15 @@
 import { useMemo, useState } from 'react';
+import NumberInput from './NumberInput';
 
 /**
  * Heuristic token estimate modelled on how BPE tokenizers (GPT, Claude, Gemini, Llama) pre-split text:
  * words with their leading space, digit groups of up to 3, punctuation runs and whitespace runs.
  * It is an approximation: exact counts need the provider's own tokenizer.
  */
-const PRE_TOKEN = /'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}{1,3}| ?[^\s\p{L}\p{N}]+|\s+/giu;
+const PRE_TOKEN = /'(?:[sdmt]|ll|ve|re)| ?\p{L}[\p{L}\p{M}]*| ?\p{N}{1,3}| ?[^\s\p{L}\p{N}]+|\s+/giu;
+// Arabic, Urdu and Hindi: about 4 letters per token (compared with OpenAI's o200k tokenizer).
+const FOUR_LETTERS = /[\p{Script=Arabic}\p{Script=Devanagari}]/u;
+const ONE_TOKEN_MARKS = /[،؛؟۔।]/gu;
 const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 
 function estimateChunk(chunk: string): number {
@@ -13,18 +17,18 @@ function estimateChunk(chunk: string): number {
   if (!body) return 1;
   if (/^\s+$/.test(chunk)) return 1;
   if (/^\p{N}+$/u.test(body)) return 1;
-  if (/^\p{L}+$/u.test(body)) {
+  if (/^\p{L}[\p{L}\p{M}]*$/u.test(body)) {
     const chars = Array.from(body);
     if (chars.some((c) => CJK.test(c))) return chars.length;
     // eslint-disable-next-line no-control-regex
     if (/^[\x00-\x7F]+$/.test(body)) return chars.length <= 7 ? 1 : Math.ceil(chars.length / 5);
-    return Math.ceil(chars.length / 2);
+    return Math.ceil(chars.length / (FOUR_LETTERS.test(body) ? 4 : 2));
   }
   // Punctuation / symbols / emoji.
   const chars = Array.from(body);
   // eslint-disable-next-line no-control-regex
   const ascii = chars.filter((c) => /^[\x00-\x7F]$/.test(c)).length;
-  return Math.max(1, Math.ceil(ascii / 2) + (chars.length - ascii) * 2);
+  return Math.max(1, Math.ceil(ascii / 2) + (chars.length - ascii) * 2 - (body.match(ONE_TOKEN_MARKS)?.length ?? 0));
 }
 
 function estimateTokens(text: string): number {
@@ -76,12 +80,13 @@ export default function TokenCounter() {
             <label htmlFor="token-text" className="block text-sm font-medium text-slate-700">
               Prompt or text
             </label>
-            <button type="button" onClick={() => setText('')} disabled={!text} className="text-sm text-blue-700 hover:underline disabled:text-slate-400">
+            <button type="button" onClick={() => setText('')} disabled={!text} className="-mr-2 rounded px-3 py-1 text-sm text-blue-700 hover:underline disabled:text-slate-400">
               Clear
             </button>
           </div>
           <textarea
             id="token-text"
+            dir="auto"
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Paste a prompt, document or code…"
@@ -100,7 +105,7 @@ export default function TokenCounter() {
                 type="button"
                 onClick={copy}
                 disabled={!stats.tokens}
-                className="rounded bg-blue-700 px-2 py-1 text-xs text-white hover:bg-blue-800 disabled:bg-slate-300"
+                className="rounded bg-blue-700 px-3 py-1.5 text-sm text-white hover:bg-blue-800 disabled:bg-slate-300"
               >
                 Copy
               </button>
@@ -133,12 +138,12 @@ export default function TokenCounter() {
               Context window (tokens)
             </label>
             <div className="flex flex-wrap gap-2">
-              <input
+              <NumberInput
                 id="token-context"
-                type="number"
                 min={1}
+                max={100_000_000}
                 value={contextWindow}
-                onChange={(e) => setContextWindow(e.target.valueAsNumber || 0)}
+                onValue={setContextWindow}
                 className="w-36 rounded-lg border border-slate-300 px-3 py-2 font-mono"
               />
               {CONTEXT_PRESETS.map((n) => (
@@ -147,7 +152,7 @@ export default function TokenCounter() {
                   type="button"
                   onClick={() => setContextWindow(n)}
                   aria-pressed={contextWindow === n}
-                  className={`rounded-lg border px-2 py-1 text-xs ${contextWindow === n ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-slate-300 text-slate-700'}`}
+                  className={`rounded-lg border px-3 py-1.5 text-sm ${contextWindow === n ? 'border-blue-500 bg-blue-50 text-blue-700' : 'border-slate-300 text-slate-700'}`}
                 >
                   {n >= 1_000_000 ? `${n / 1_000_000}M` : `${n / 1000}K`}
                 </button>

@@ -27,10 +27,13 @@ export async function postCareerTool<T = unknown>(path: string, body: unknown): 
       result = null;
     }
     if (response.ok && result?.success && result.data) return { ok: true, data: result.data };
+    if (response.status === 429) return { ok: false, message: 'Too many requests at the moment. Please wait a minute and try again.' };
     const firstError = result?.errors ? Object.values(result.errors).flat()[0] : undefined;
-    return { ok: false, message: firstError || result?.message || `The AI service returned an error (${response.status}). Please try again.` };
+    return { ok: false, message: firstError || (result?.message !== 'Server Error' && result?.message) || `The AI service returned an error (${response.status}). Please try again.` };
   } catch (error) {
-    return { ok: false, message: error instanceof Error && error.message ? error.message : 'Network error. Check your connection and try again.' };
+    // Only our own timeout has a text for visitors; browsers say things like "Failed to fetch"
+    const timeout = error instanceof Error && error.message.startsWith('Request timeout');
+    return { ok: false, message: timeout ? 'This is taking too long. Please try again in a minute.' : 'Could not reach the server. Check your internet connection and try again.' };
   }
 }
 

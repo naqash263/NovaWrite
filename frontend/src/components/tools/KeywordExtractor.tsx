@@ -109,7 +109,7 @@ export default function KeywordExtractor() {
         { text: trimmed, maxKeywords, includeRelated },
         nextSignal(),
       );
-      const list = cleanKeywords(data.keywords);
+      const list = cleanKeywords(data.keywords).slice(0, maxKeywords);
       if (list.length === 0) throw new AiToolError('The AI did not return any keywords. Try a longer or more specific text.', 200);
       setSourceText(trimmed);
       setKeywords(list);
@@ -131,7 +131,8 @@ export default function KeywordExtractor() {
   const downloadCsv = () => {
     const lines = [['keyword', 'occurrences', 'density_percent'].map(csvCell).join(',')];
     for (const r of rows) lines.push([r.keyword, r.count, r.density.toFixed(2)].map(csvCell).join(','));
-    downloadTextFile(`${lines.join('\n')}\n`, 'keywords.csv', 'text/csv');
+    // The mark at the start tells Excel the file is UTF-8, so Arabic stays readable.
+    downloadTextFile(`\uFEFF${lines.join('\n')}\n`, 'keywords.csv', 'text/csv');
   };
 
   return (
@@ -147,6 +148,7 @@ export default function KeywordExtractor() {
         </div>
         <textarea
           id="keyword-input"
+          dir="auto"
           value={text}
           onChange={(e) => {
             onChange(e);
@@ -227,7 +229,7 @@ export default function KeywordExtractor() {
             </div>
           </div>
           <div className="overflow-x-auto rounded-lg border border-slate-200">
-            <table className="w-full text-left text-sm">
+            <table className="fit-table w-full text-left text-sm">
               <thead className="bg-slate-50 text-slate-600">
                 <tr>
                   <th scope="col" className="px-3 py-2 font-medium">
@@ -244,7 +246,7 @@ export default function KeywordExtractor() {
               <tbody className="divide-y divide-slate-100" data-testid="ai-result-text">
                 {rows.map((r) => (
                   <tr key={r.keyword}>
-                    <td className="break-words px-3 py-2 font-medium text-slate-900">{r.keyword}</td>
+                    <td dir="auto" className="break-words px-3 py-2 text-left font-medium text-slate-900">{r.keyword}</td>
                     <td className="px-3 py-2 text-right tabular-nums text-slate-700">{r.count === 0 ? 'related' : `${r.count}×`}</td>
                     <td className="px-3 py-2 text-right tabular-nums text-slate-700">{r.count === 0 ? '–' : `${r.density.toFixed(1)}%`}</td>
                   </tr>

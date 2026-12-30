@@ -141,6 +141,7 @@ export default function ArticleRewriter() {
         </div>
         <textarea
           id="rewriter-input"
+          dir="auto"
           value={text}
           onChange={(e) => {
             onChange(e);
@@ -191,7 +192,7 @@ export default function ArticleRewriter() {
             </div>
           </div>
           <div className="rounded-lg border border-slate-300 bg-slate-50 p-4">
-            <p className="whitespace-pre-wrap break-words leading-relaxed text-slate-800" data-testid="ai-result-text">
+            <p dir="auto" className="whitespace-pre-wrap break-words leading-relaxed text-slate-800" data-testid="ai-result-text">
               {rewrittenText}
             </p>
           </div>

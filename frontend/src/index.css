@@ -212,6 +212,12 @@ table {
   }
 }
 
+/* Small tool tables: the values wrap on a phone instead of being cut off */
+table.fit-table {
+  display: table;
+  white-space: normal;
+}
+
 /* Compact table styles for order/item lists */
 table.compact-table th,
 table.compact-table td {
@@ -1113,6 +1119,31 @@ table.compact-table th {
 .prose em {
   font-style: italic;
   color: #4b5563;
+}
+
+/* Prose on a dark background (Markdown Preview, dark theme) */
+.prose.prose-invert,
+.prose.prose-invert :is(td, em, blockquote) {
+  color: #d7e0e2;
+}
+.prose.prose-invert :is(strong, th) {
+  color: #ffffff;
+}
+.prose.prose-invert a,
+.prose.prose-invert a:hover {
+  color: #7fd3dc;
+}
+.prose.prose-invert :is(code, th, tr:hover) {
+  background-color: #1f4047;
+}
+.prose.prose-invert code {
+  color: #f1f5f5;
+}
+.prose.prose-invert tr:nth-child(even) {
+  background-color: #17343a;
+}
+.prose.prose-invert :is(td, th, hr) {
+  border-color: #47646a;
 }
 
 @layer utilities {

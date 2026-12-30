@@ -24,7 +24,7 @@ function splitWords(line: string): string[] {
   return line
     .replace(/([\p{Ll}\p{N}])(\p{Lu})/gu, '$1 $2')
     .replace(/(\p{Lu})(\p{Lu}\p{Ll})/gu, '$1 $2')
-    .split(/[^\p{L}\p{N}]+/u)
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
     .filter(Boolean);
 }
 
@@ -42,10 +42,10 @@ function convert(text: string, type: CaseType): string {
         .replace(/(^\s*|[.!?]\s+|\n\s*)(\p{L})/gu, (_, pre: string, ch: string) => pre + ch.toLocaleUpperCase())
         .replace(/\bi\b/g, 'I');
     case 'capitalized':
-      return text.toLocaleLowerCase().replace(/[\p{L}\p{N}]+(?:['’][\p{L}]+)?/gu, cap);
+      return text.toLocaleLowerCase().replace(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’][\p{L}\p{M}]+)?/gu, cap);
     case 'title':
       return perLine(text, (line) => {
-        const re = /[\p{L}\p{N}]+(?:['’][\p{L}]+)?/gu;
+        const re = /[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’][\p{L}\p{M}]+)?/gu;
         const lower = line.toLocaleLowerCase();
         const total = (lower.match(re) ?? []).length;
         let i = -1;
@@ -129,6 +129,7 @@ export default function TextCaseConverter() {
           </label>
           <textarea
             id="case-input"
+            dir="auto"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Type or paste your text…"
@@ -138,7 +139,7 @@ export default function TextCaseConverter() {
             <span>
               {input.length.toLocaleString()} characters · {input ? input.split('\n').length : 0} lines
             </span>
-            <button type="button" onClick={() => setInput('')} className="text-blue-700 hover:underline">
+            <button type="button" onClick={() => setInput('')} className="-mr-2 rounded px-3 py-1.5 text-sm text-blue-700 hover:underline">
               Clear
             </button>
           </div>
@@ -190,6 +191,7 @@ export default function TextCaseConverter() {
           </div>
           <textarea
             id="case-output"
+            dir="auto"
             data-testid="case-output"
             value={output}
             readOnly

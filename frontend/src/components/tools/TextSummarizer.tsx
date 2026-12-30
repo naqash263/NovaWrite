@@ -89,7 +89,7 @@ export default function TextSummarizer() {
 
   const originalWords = sourceWords;
   const summaryWords = countWords(summary);
-  const reduction = originalWords > 0 && summaryWords > 0 ? Math.max(0, Math.round((1 - summaryWords / originalWords) * 100)) : null;
+  const reduction = originalWords > 0 && summaryWords > 0 ? Math.round((1 - summaryWords / originalWords) * 100) : null;
 
   return (
     <ToolCard>
@@ -127,6 +127,7 @@ export default function TextSummarizer() {
         </div>
         <textarea
           id="summarizer-input"
+          dir="auto"
           value={text}
           onChange={(e) => {
             onChange(e);
@@ -173,7 +174,7 @@ export default function TextSummarizer() {
             </div>
           </div>
           <div className="rounded-lg border border-slate-300 bg-slate-50 p-4">
-            <p className="whitespace-pre-wrap break-words leading-relaxed text-slate-800" data-testid="ai-result-text">
+            <p dir="auto" className="whitespace-pre-wrap break-words leading-relaxed text-slate-800" data-testid="ai-result-text">
               {summary}
             </p>
           </div>
@@ -187,10 +188,15 @@ export default function TextSummarizer() {
               <dd className="text-xl font-bold text-green-700">{summaryWords.toLocaleString()} words</dd>
             </div>
             <div className="rounded-lg bg-purple-50 p-3">
-              <dt className="text-sm text-slate-600">Shorter by</dt>
-              <dd className="text-xl font-bold text-purple-700">{reduction === null ? '–' : `${reduction}%`}</dd>
+              <dt className="text-sm text-slate-600">{reduction !== null && reduction < 0 ? 'Longer by' : 'Shorter by'}</dt>
+              <dd className="text-xl font-bold text-purple-700">{reduction === null ? '–' : `${Math.abs(reduction)}%`}</dd>
             </div>
           </dl>
+          {reduction !== null && reduction <= 0 && (
+            <p className="mt-3 text-sm text-slate-600" data-testid="summary-hint">
+              Your text is already short, so this summary is not shorter.{length === 'short' ? '' : ' Choose “Short (2-3 sentences)” and try again.'}
+            </p>
+          )}
         </section>
       )}
     </ToolCard>

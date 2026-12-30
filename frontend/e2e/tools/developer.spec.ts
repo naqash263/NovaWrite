@@ -73,6 +73,24 @@ test.describe('JSON Formatter', () => {
   });
 });
 
+test.describe('JSON Formatter keeps the data', () => {
+  test('long numbers keep every digit and repeated keys are kept and reported', async ({ page }) => {
+    const root = await openTool(page, 'json-formatter');
+    const output = root.locator('#json-output');
+    await root.getByLabel('JSON input').fill('{"id":12345678901234567890,"n":-9007199254740993,"e":1.50e+3,"a":[],"o":{},"10":"\\u0041 \\"x\\"","2":0}');
+    await expect(output).toHaveValue(
+      '{\n  "id": 12345678901234567890,\n  "n": -9007199254740993,\n  "e": 1.50e+3,\n  "a": [],\n  "o": {},\n  "10": "A \\"x\\"",\n  "2": 0\n}',
+    );
+    await expect(root.getByTestId('json-duplicates')).toHaveCount(0);
+    await root.getByRole('button', { name: 'Minify', exact: true }).click();
+    await root.getByLabel('JSON input').fill('[{"a": 1, "b": 12345678901234567890}, {"b": 2, "a": 3, "\\u0061": 4}]');
+    await expect(output).toHaveValue('[{"a":1,"b":12345678901234567890},{"b":2,"a":3,"a":4}]');
+    await expect(root.getByTestId('json-duplicates')).toContainText('"a"');
+    await root.getByLabel('Sort keys A–Z').check();
+    await expect(output).toHaveValue('[{"a":1,"b":12345678901234567890},{"a":3,"a":4,"b":2}]');
+  });
+});
+
 test.describe('Base64 Encoder', () => {
   test('round-trips unicode text and supports URL-safe output', async ({ page, pageErrors }) => {
     const root = await openTool(page, 'base64-encoder');
@@ -191,15 +209,30 @@ test.describe('Regex Tester', () => {
     expect(pageErrors).toEqual([]);
   });
 
-  test('pauses live matching for catastrophic patterns instead of hanging', async ({ page }) => {
+  test('stops slow patterns instead of hanging', async ({ page }) => {
     const root = await openTool(page, 'regex-tester');
-    await root.getByLabel('Test string').fill(`${'a'.repeat(40)}!`);
-    await root.getByLabel('Regular expression').fill('^(a+)+$');
-    await expect(root.getByTestId('regex-risky')).toContainText('catastrophic backtracking');
-    await expect(root.getByTestId('regex-summary')).toHaveCount(0);
+    await root.getByLabel('Test string').fill(`${'a'.repeat(45)}!`);
+    for (const slow of ['^(a+)+$', '^(a|aa)+$']) {
+      await root.getByLabel('Regular expression').fill(slow);
+      await expect(root.getByTestId('regex-slow')).toContainText('Stopped after 1 second');
+      await expect(root.getByTestId('regex-summary')).toHaveCount(0);
+      await root.getByLabel('Regular expression').fill('');
+      await expect(root.getByTestId('regex-slow')).toHaveCount(0);
+    }
     // The page stays responsive.
     await root.getByLabel('Regular expression').fill('^a+!$');
     await expect(root.getByTestId('regex-summary')).toContainText('1 match');
+  });
+
+  test('a second example brings its own text but keeps the visitor text', async ({ page }) => {
+    const root = await openTool(page, 'regex-tester');
+    await root.getByRole('button', { name: /^Email address/ }).click();
+    await expect(root.getByTestId('regex-summary')).toContainText('2 matches');
+    await root.getByRole('button', { name: /^IPv4 address/ }).click();
+    await expect(root.getByTestId('regex-summary')).toContainText('2 matches');
+    await root.getByLabel('Test string').fill('host 10.0.0.1');
+    await root.getByRole('button', { name: /^Hex colour/ }).click();
+    await expect(root.getByLabel('Test string')).toHaveValue('host 10.0.0.1');
   });
 });
 
@@ -321,6 +354,24 @@ test.describe('JWT Decoder', () => {
   });
 });
 
+test.describe('JWT Decoder dates', () => {
+  test('shows dates in the wrong unit instead of crashing', async ({ page, pageErrors }) => {
+    const root = await openTool(page, 'jwt-decoder');
+    const input = root.getByLabel('Encoded token (JWT)');
+    for (const [claim, value] of [
+      ['iat', 1767000000000000],
+      ['exp', 1767000000000],
+      ['nbf', 1e300],
+    ] as const) {
+      await input.fill(`${b64url({ alg: 'HS256' })}.${b64url({ sub: '1', [claim]: value })}.abc`);
+      await expect(root.getByTestId('jwt-claims')).toContainText(`${value} (not a valid date`);
+      await expect(root.getByTestId('jwt-status')).toHaveCount(0);
+    }
+    await expect(page.getByTestId('tool-error')).toHaveCount(0);
+    expect(pageErrors).toEqual([]);
+  });
+});
+
 test.describe('SQL Formatter', () => {
   test('formats SQL with dialects and keyword case, and minifies safely', async ({ page, pageErrors }) => {
     const root = await openTool(page, 'sql-formatter');
@@ -430,7 +481,62 @@ test.describe('HTML Formatter', () => {
   });
 });
 
+test.describe('HTML Formatter keeps the words', () => {
+  test('neither joins nor splits words', async ({ page }) => {
+    const root = await openTool(page, 'html-formatter');
+    const input = root.getByLabel('HTML input');
+    const output = root.locator('#html-output');
+    await root.getByRole('button', { name: 'Minify', exact: true }).click();
+    await input.fill('<p>Hello <!-- note --> world</p>\n<p>Price <del>20</del> <ins>15</ins> now</p> <p>a <my-icon></my-icon> b <script>1</script> c</p>');
+    await expect(output).toHaveValue('<p>Hello world</p><p>Price <del>20</del> <ins>15</ins> now</p><p>a <my-icon></my-icon> b <script>1</script> c</p>');
+
+    await root.getByRole('button', { name: 'Beautify', exact: true }).click();
+    await input.fill(
+      '<p>Our weekly guide explains how a small shop can connect orders, stock and messages in one place, see <a href="/x">this guide</a>, then ask (<b>free</b>) or read un<b>believ</b>able stories.</p>',
+    );
+    await expect(output).toHaveValue(
+      [
+        '<p>',
+        '  Our weekly guide explains how a small shop can connect orders, stock and messages in one place, see <a href="/x">this',
+        '  guide</a>, then ask (<b>free</b>) or read un<b>believ</b>able stories.',
+        '</p>',
+      ].join('\n'),
+    );
+    await expect(root.getByTestId('html-warnings')).toHaveCount(0);
+  });
+
+  test('rows without closing tags line up, and an unclosed inline tag is reported', async ({ page }) => {
+    const root = await openTool(page, 'html-formatter');
+    await root.getByLabel('HTML input').fill('<table><tr><td>1<td>2<tr><td>3</table>');
+    await expect(root.locator('#html-output')).toHaveValue(
+      ['<table>', '  <tr>', '    <td>', '      1', '    <td>', '      2', '  <tr>', '    <td>', '      3', '</table>'].join('\n'),
+    );
+    await root.getByLabel('HTML input').fill('<div><span>hi</div>');
+    await expect(root.getByTestId('html-warnings')).toContainText('<span> is not closed');
+  });
+});
+
 test.describe('Markdown Preview', () => {
+  test('dark theme text stands out from the background', async ({ page }) => {
+    const root = await openTool(page, 'markdown-preview');
+    await root.getByLabel('Dark theme').check();
+    const low = await root.getByTestId('md-preview').evaluate((preview) => {
+      const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number);
+      const lum = (c: string) => {
+        const [r, g, b] = rgb(c).map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      return [...preview.querySelectorAll('h2, h3, p, li, td, th, strong, em, a, code, blockquote')].flatMap((el) => {
+        let back: Element = el;
+        while (rgb(getComputedStyle(back).backgroundColor)[3] === 0) back = back.parentElement!;
+        const [a, b] = [lum(getComputedStyle(el).color), lum(getComputedStyle(back).backgroundColor)].sort((x, y) => y - x);
+        const ratio = (a + 0.05) / (b + 0.05);
+        return ratio < 4.5 ? [`${el.tagName} ${ratio.toFixed(2)}`] : [];
+      });
+    });
+    expect(low).toEqual([]);
+  });
+
   test('keeps a single page H1 and renders GFM', async ({ page, pageErrors }) => {
     const root = await openTool(page, 'markdown-preview');
     const preview = root.getByTestId('md-preview');

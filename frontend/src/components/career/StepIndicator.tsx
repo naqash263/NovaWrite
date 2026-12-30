@@ -1,8 +1,22 @@
+import { useEffect, useRef } from 'react';
+
 /** Wrapping step indicator for the multi-step career tools (never overflows at phone width). */
 export default function StepIndicator({ steps, current }: { steps: string[]; current: number }) {
   const index = Math.min(Math.max(current, 0), steps.length - 1);
+  const nav = useRef<HTMLElement>(null);
+  const shown = useRef(index);
+
+  // A new step starts at its top: on a phone the visitor would otherwise stay at the bottom of the old one.
+  useEffect(() => {
+    if (shown.current === index) return;
+    shown.current = index;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    nav.current?.focus({ preventScroll: true });
+    nav.current?.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  }, [index]);
+
   return (
-    <nav aria-label="Progress" className="mb-6">
+    <nav ref={nav} tabIndex={-1} aria-label={`Progress: step ${index + 1} of ${steps.length}, ${steps[index]}`} className="mb-6 scroll-mt-28 focus:outline-none">
       <ol className="flex flex-wrap items-center gap-2">
         {steps.map((title, i) => (
           <li key={title} className="flex items-center gap-2" aria-current={i === index ? 'step' : undefined}>

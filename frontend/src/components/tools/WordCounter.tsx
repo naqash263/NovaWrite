@@ -48,7 +48,7 @@ function formatDuration(minutes: number): string {
 
 function analyze(text: string) {
   const words = getWords(text);
-  const sentences = text.split(/[.!?。！？]+(?=\s|$)/).filter((s) => HAS_WORD_CHAR.test(s)).length;
+  const sentences = text.split(/[.!?。！？؟۔।]+(?=\s|$)/).filter((s) => HAS_WORD_CHAR.test(s)).length;
   const paragraphs = text.split(/\n+/).filter((p) => HAS_WORD_CHAR.test(p)).length;
   const lines = text ? text.split('\n').length : 0;
   const latinWords = words.filter((w) => /[a-z]/i.test(w));
@@ -169,6 +169,7 @@ export default function WordCounter() {
           </div>
           <textarea
             id="wc-text"
+            dir="auto"
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Start typing or paste your text here…"

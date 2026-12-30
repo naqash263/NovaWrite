@@ -181,8 +181,9 @@ export default function PDFCompressor() {
   };
 
   const originalSize = pdfFile?.size ?? 0;
-  const smaller = result !== null && result.size < originalSize;
   const reduction = result && originalSize > 0 ? (1 - result.size / originalSize) * 100 : 0;
+  // A saving under 1% is not worth a new file.
+  const smaller = reduction >= 1;
 
   return (
     <div className="min-w-0">
@@ -199,7 +200,7 @@ export default function PDFCompressor() {
             {result && (
               <>
                 <div className="bg-green-50 p-3 rounded-lg">
-                  <div className="text-sm text-slate-600">Compressed</div>
+                  <div className="text-sm text-slate-600">New size</div>
                   <div className="text-base sm:text-lg font-bold text-green-600" data-testid="compressed-size">
                     {formatSize(result.size)}
                   </div>
@@ -238,11 +239,13 @@ export default function PDFCompressor() {
             type="file"
             accept=".pdf,application/pdf"
             onChange={(e) => loadFile(e.target.files?.[0])}
-            className="w-full min-w-0 p-3 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            // The input is emptied after reading, so its own "No file chosen" text is hidden; the file name is shown by the tool.
+            className="w-full min-w-0 p-3 border border-slate-300 rounded-lg bg-white text-sm text-transparent focus:ring-2 focus:ring-blue-500 focus:border-transparent file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
           />
           <p className="text-sm text-slate-500 mt-2">
-            Works best on scanned documents and PDFs with photos. Text-only PDFs usually shrink very little.
+            Works best on PDFs with JPEG photos or scans. Text-only PDFs and PNG images shrink very little.
           </p>
+          {pdfFile && <p className="text-sm text-slate-700 mt-2 break-words">File: {pdfFile.name}</p>}
         </div>
 
         {/* Compression Level */}
@@ -322,8 +325,8 @@ export default function PDFCompressor() {
             ) : (
               <p>
                 This PDF could not be made smaller in your browser
-                {result.imagesFound === 0 ? ': it contains no JPEG images to re-encode' : ' at this level'}. Your original file is
-                already the smallest version, so there is nothing to download.
+                {result.imagesFound === 0 ? ': it contains no JPEG images to re-encode' : ' at this level'}. The saving is less than 1%, so
+                keep your original file.
               </p>
             )}
           </div>

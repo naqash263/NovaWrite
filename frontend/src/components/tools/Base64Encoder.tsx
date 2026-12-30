@@ -176,6 +176,7 @@ export default function Base64Encoder() {
             </label>
             <textarea
               id="b64-input"
+              dir="auto"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               spellCheck={false}
@@ -208,6 +209,7 @@ export default function Base64Encoder() {
           </div>
           <textarea
             id="b64-output"
+            dir="auto"
             value={output}
             readOnly
             spellCheck={false}

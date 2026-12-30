@@ -43,14 +43,14 @@ export function formatNumber(value: number, precision: Precision = 'auto', group
 }
 
 /**
- * Parses a user-typed number. Accepts "1,234.5", "1 234.5", "-3", "2.5e3".
+ * Parses a user-typed number. Accepts "1,234.5", "1,50,000" (South Asian groups), "1 234.5", "-3", "2.5e3".
  * Returns null for empty input and NaN for anything that is not a number.
  */
 // eslint-disable-next-line react-refresh/only-export-components
 export function parseNumberInput(raw: string): number | null {
   const trimmed = raw.trim().replace(/[\s_]/g, '');
   if (!trimmed) return null;
-  const withoutGrouping = /^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(trimmed) ? trimmed.replace(/,/g, '') : trimmed;
+  const withoutGrouping = /^[+-]?(\d{1,3}(,\d{3})+|\d{1,2}(,\d{2})+,\d{3})(\.\d+)?$/.test(trimmed) ? trimmed.replace(/,/g, '') : trimmed;
   if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(withoutGrouping)) return NaN;
   return Number(withoutGrouping);
 }
@@ -161,7 +161,7 @@ export default function UnitConverter({
 
   const parsed = parseNumberInput(raw);
   let error: string | null = null;
-  if (parsed === null) error = `Enter a ${quantity} value to convert.`;
+  if (parsed === null) error = `Enter ${/^[aeiou]/.test(quantity) ? 'an' : 'a'} ${quantity} value to convert.`;
   else if (Number.isNaN(parsed)) error = 'Enter a valid number, for example 12.5 or 1,250.';
   else if (!Number.isFinite(parsed)) error = 'That number is too large to convert.';
   else if (validate) error = validate(parsed, from);
@@ -297,24 +297,27 @@ export default function UnitConverter({
             {formatNumber(value)} {from.symbol} in all {quantity} units
           </summary>
           <div className="overflow-x-auto px-4 pb-4">
-            <table className="w-full text-left text-sm" data-testid="all-units-table">
+            <table className="fit-table w-full text-left text-sm" data-testid="all-units-table">
               <tbody>
-                {units.map((u) => (
-                  <tr key={u.id} className={`border-t border-slate-100 ${u.id === to.id ? 'bg-blue-50/60' : ''}`}>
-                    <th scope="row" className="py-2 pr-3 font-normal text-slate-600">
-                      {u.name}
-                    </th>
-                    <td className="break-all py-2 text-right font-mono text-slate-900" data-unit={u.id}>
-                      {formatNumber(doConvert(value, from, u), precision)} {u.symbol}
-                    </td>
-                  </tr>
-                ))}
+                {units.map((u) => {
+                  const text = formatNumber(doConvert(value, from, u), precision);
+                  return (
+                    <tr key={u.id} className={`border-t border-slate-100 ${u.id === to.id ? 'bg-blue-50/60' : ''}`}>
+                      <th scope="row" className="py-2 pr-3 font-normal text-slate-600">
+                        {u.name}
+                      </th>
+                      <td className={`${text.length > 24 ? 'break-all' : ''} py-2 text-right font-mono text-slate-900`} data-unit={u.id}>
+                        {text} {u.symbol}
+                      </td>
+                    </tr>
+                  );
+                })}
                 {extraRows?.(value, from).map((row) => (
                   <tr key={row.label} className="border-t border-slate-100">
                     <th scope="row" className="py-2 pr-3 font-normal text-slate-600">
                       {row.label}
                     </th>
-                    <td className="break-all py-2 text-right font-mono text-slate-900">{row.value}</td>
+                    <td className="py-2 text-right font-mono text-slate-900">{row.value}</td>
                   </tr>
                 ))}
               </tbody>

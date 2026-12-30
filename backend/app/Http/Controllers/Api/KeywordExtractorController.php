@@ -46,7 +46,7 @@ class KeywordExtractorController extends Controller
 
             // Prepare prompt for Gemini
             $prompt = "Extract the most important keywords from the following text. ";
-            $prompt .= "Return only the keywords as a comma-separated list. ";
+            $prompt .= "Return only valid JSON in this form: {\"keywords\": [\"first keyword\", \"second keyword\"]}. ";
             $prompt .= "Focus on the main topics, concepts, and important terms. ";
             $prompt .= "Extract up to {$maxKeywords} keywords. ";
             
@@ -54,13 +54,13 @@ class KeywordExtractorController extends Controller
                 $prompt .= "Also include related keywords and synonyms. ";
             }
             
-            $prompt .= "\n\nText:\n{$text}\n\nKeywords:";
+            $prompt .= "\n\nText:\n{$text}";
 
             // Call Gemini API
             $response = $this->careerAiService->callGeminiApi($apiKey, $prompt);
 
             // Parse response
-            $keywords = $this->parseKeywords($response);
+            $keywords = array_slice($this->parseKeywords($response), 0, (int) $maxKeywords);
 
             // Increment API usage
             $apiKey?->incrementUsage();
@@ -100,18 +100,13 @@ class KeywordExtractorController extends Controller
     private function parseKeywords($response)
     {
         if (is_array($response)) {
-            // If response is already an array, extract keywords
-            $text = json_encode($response);
+            // The JSON we asked for, or a bare list
+            $keywords = array_filter((array) ($response['keywords'] ?? $response), 'is_string');
         } else {
-            $text = $response;
+            // Plain text: remove markdown code blocks, then split. The comma inside 38,000 stays.
+            $text = preg_replace('/```[a-z]*\n?/', '', (string) $response);
+            $keywords = preg_split('/[;\n\r|•،]|,(?!(?<=\d,)\d{3}(?!\d))/u', $text);
         }
-
-        // Remove markdown code blocks if present
-        $text = preg_replace('/```[a-z]*\n?/', '', $text);
-        $text = preg_replace('/```\n?/', '', $text);
-
-        // Split by common delimiters
-        $keywords = preg_split('/[,;\n\r|•]/', $text);
         
         // Clean and filter keywords
         $keywords = array_map(function($keyword) {

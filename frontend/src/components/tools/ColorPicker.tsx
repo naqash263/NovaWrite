@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import NumberInput from './NumberInput';
 
 interface RGB {
   r: number;
@@ -95,6 +96,8 @@ function Swatch({ color, onPick, label }: { color: RGB; onPick: (c: RGB) => void
 
 export default function ColorPicker() {
   const [rgb, setRgb] = useState<RGB>({ r: 59, g: 130, b: 246 });
+  // HSL as typed (null = work it out from the colour): greys and black have no hue of their own.
+  const [hslInput, setHslInput] = useState<{ h: number; s: number; l: number } | null>(null);
   // Text typed in the HEX box (null = show the current colour).
   const [hexInput, setHexInput] = useState<string | null>(null);
   const [status, setStatus] = useState('');
@@ -105,13 +108,14 @@ export default function ColorPicker() {
   const eyeDropper = typeof window !== 'undefined' ? (window as unknown as { EyeDropper?: EyeDropperCtor }).EyeDropper : undefined;
 
   const hex = toHex(rgb);
-  const hsl = rgbToHsl(rgb);
+  const hsl = hslInput ?? rgbToHsl(rgb);
   const cmyk = rgbToCmyk(rgb);
 
   const hexDraft = hexInput ?? hex;
 
   const setColor = (c: RGB, fromHexInput = false) => {
     if (!fromHexInput) setHexInput(null);
+    setHslInput(null);
     setRgb({ r: clamp(c.r, 0, 255), g: clamp(c.g, 0, 255), b: clamp(c.b, 0, 255) });
   };
 
@@ -252,12 +256,11 @@ export default function ColorPicker() {
                 {(['r', 'g', 'b'] as const).map((k) => (
                   <label key={k} className="text-xs text-slate-600">
                     {k.toUpperCase()}
-                    <input
-                      type="number"
+                    <NumberInput
                       min={0}
                       max={255}
                       value={rgb[k]}
-                      onChange={(e) => !Number.isNaN(e.target.valueAsNumber) && setColor({ ...rgb, [k]: Math.round(e.target.valueAsNumber) })}
+                      onValue={(v) => setColor({ ...rgb, [k]: v })}
                       className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-sm"
                     />
                   </label>
@@ -277,16 +280,14 @@ export default function ColorPicker() {
                 ).map(([k, label, max]) => (
                   <label key={k} className="text-xs text-slate-600">
                     {label}
-                    <input
-                      type="number"
+                    <NumberInput
                       min={0}
                       max={max}
                       value={hsl[k]}
-                      onChange={(e) => {
-                        const v = e.target.valueAsNumber;
-                        if (Number.isNaN(v)) return;
-                        const next = { ...hsl, [k]: clamp(Math.round(v), 0, max) };
+                      onValue={(v) => {
+                        const next = { ...hsl, [k]: v };
                         setColor(hslToRgb(next.h % 360, next.s, next.l));
+                        setHslInput(next);
                       }}
                       className="mt-1 w-full rounded-lg border border-slate-300 px-2 py-2 text-sm"
                     />

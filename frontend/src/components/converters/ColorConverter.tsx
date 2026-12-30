@@ -230,14 +230,14 @@ export default function ColorConverter() {
       )}
 
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-        <table className="w-full text-left text-sm" data-testid="color-outputs">
+        <table className="fit-table w-full text-left text-sm" data-testid="color-outputs">
           <tbody>
             {outputs.map((o) => (
               <tr key={o.label} className="border-t border-slate-100 first:border-t-0">
                 <th scope="row" className="whitespace-nowrap px-4 py-2 font-medium text-slate-600">
                   {o.label}
                 </th>
-                <td className="break-all px-2 py-2 font-mono text-slate-900" data-format={o.label}>
+                <td className="px-2 py-2 font-mono text-slate-900" data-format={o.label}>
                   {o.value}
                 </td>
                 <td className="px-3 py-2 text-right">

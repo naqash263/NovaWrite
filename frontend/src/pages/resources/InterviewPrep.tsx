@@ -27,7 +27,6 @@ interface PrepPlan {
   star: { key: string; text: string }[];
   keyPoints: string[];
   culture: string;
-  recentNews: string;
   values: string[];
   interviewTips: string[];
   technicalPrep: { topic: string; importance: string; resources: string[] }[];
@@ -71,7 +70,6 @@ function normalizePlan(raw: Record<string, unknown>): PrepPlan {
     star: starRaw.length ? starRaw.map(([key, v]) => ({ key: key.charAt(0).toUpperCase() + key.slice(1), text: asText(v) })) : STAR_DEFAULTS,
     keyPoints: list(research.keyPoints),
     culture: asText(research.culture),
-    recentNews: asText(research.recentNews),
     values: list(research.values),
     interviewTips: list(research.interviewTips ?? raw.successTips),
     technicalPrep: asArray<Record<string, unknown>>(raw.technicalPrep).map((t) => ({
@@ -93,9 +91,21 @@ function planToText(plan: PrepPlan, data: InterviewData): string {
     if (q.sampleAnswer) lines.push(`   Sample answer: ${q.sampleAnswer}`);
   });
   lines.push('', 'STAR method:', ...plan.star.map((s) => `- ${s.key}: ${s.text}`));
-  if (plan.keyPoints.length) lines.push('', 'Company research:', ...plan.keyPoints.map((p) => `- ${p}`));
+  if (plan.keyPoints.length || plan.culture || plan.values.length) {
+    lines.push('', `Company research (AI-generated: check facts on the website of ${data.company}):`, ...plan.keyPoints.map((p) => `- ${p}`));
+    if (plan.culture) lines.push(`- Culture: ${plan.culture}`);
+    if (plan.values.length) lines.push(`- Values: ${plan.values.join(', ')}`);
+  }
+  if (plan.technicalPrep.length)
+    lines.push(
+      '',
+      'Technical topics to revise:',
+      ...plan.technicalPrep.map((t) => `- ${t.topic}${t.importance ? ` (${t.importance} importance)` : ''}${t.resources.length ? `. Resources: ${t.resources.join(', ')}` : ''}`),
+    );
   if (plan.questionsToAsk.length) lines.push('', 'Questions to ask:', ...plan.questionsToAsk.map((p) => `- ${p}`));
-  if (plan.confidenceTips.length) lines.push('', 'Confidence tips:', ...plan.confidenceTips.map((p) => `- ${p}`));
+  const tips = [...plan.interviewTips, ...plan.confidenceTips];
+  if (tips.length) lines.push('', 'Interview tips:', ...tips.map((p) => `- ${p}`));
+  if (plan.commonMistakes.length) lines.push('', 'Common mistakes to avoid:', ...plan.commonMistakes.map((p) => `- ${p}`));
   return lines.join('\n');
 }
 
@@ -340,7 +350,7 @@ const InterviewPrep: React.FC = () => {
                           aria-expanded={openQuestion === index}
                           aria-controls={`ip-answer-${index}`}
                           onClick={() => setOpenQuestion(openQuestion === index ? null : index)}
-                          className="self-start whitespace-nowrap font-medium text-blue-700 hover:text-blue-900"
+                          className="min-h-11 self-start whitespace-nowrap font-medium text-blue-700 hover:text-blue-900"
                         >
                           {openQuestion === index ? 'Hide Answer' : 'View Answer'}
                         </button>
@@ -420,7 +430,7 @@ const InterviewPrep: React.FC = () => {
             </div>
             {prepPlan && (
               <div className="space-y-6">
-                {(prepPlan.keyPoints.length > 0 || prepPlan.culture || prepPlan.recentNews || prepPlan.values.length > 0) && (
+                {(prepPlan.keyPoints.length > 0 || prepPlan.culture || prepPlan.values.length > 0) && (
                   <div className="rounded-lg border bg-white p-4 sm:p-6">
                     <h3 className="mb-3 text-lg font-semibold text-slate-900">About the company</h3>
                     {prepPlan.keyPoints.length > 0 && <BulletList items={prepPlan.keyPoints} marker="•" markerClass="text-blue-600" />}
@@ -432,11 +442,6 @@ const InterviewPrep: React.FC = () => {
                     {prepPlan.values.length > 0 && (
                       <p className="mt-3 text-slate-700">
                         <strong>Values:</strong> {prepPlan.values.join(', ')}
-                      </p>
-                    )}
-                    {prepPlan.recentNews && (
-                      <p className="mt-3 text-slate-700">
-                        <strong>Recent news:</strong> {prepPlan.recentNews}
                       </p>
                     )}
                   </div>

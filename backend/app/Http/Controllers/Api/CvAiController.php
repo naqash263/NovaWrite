@@ -123,54 +123,13 @@ class CvAiController extends Controller
             // Sanitize content to fix UTF-8 encoding issues
             $fileContent = $this->sanitizeContent($fileContent);
             
-            // For non-PDF files with empty content
-            if (empty(trim($fileContent)) && $fileType !== 'pdf') {
-                $errorMessage = 'No readable text found in the uploaded file. Please ensure the file contains text content.';
+            if (trim($fileContent) === '') {
                 return response()->json([
                     'success' => false,
-                    'message' => $errorMessage
+                    'message' => $fileType === 'pdf'
+                        ? 'No text was found in this PDF. It is probably a scan or a photo. Please upload a PDF or DOCX that was saved from a text program.'
+                        : 'No readable text was found in this file. Please check that it contains text.'
                 ], 400);
-            }
-            
-            // For PDFs with error messages from OCR that indicate complete failure
-            if ($fileType === 'pdf' && 
-                (strpos($fileContent, 'The system attempted OCR but could not extract any text') !== false ||
-                 strpos($fileContent, 'The system attempted to extract text but was unsuccessful') !== false)) {
-                
-                // This means all OCR attempts have failed
-                return response()->json([
-                    'success' => false,
-                    'message' => 'The system attempted multiple OCR methods but could not extract any text from this PDF. Please try uploading a clearer scan or a text-based PDF.'
-                ], 400);
-            }
-            
-            // For PDFs with warnings but some extracted text, continue processing
-            if ($fileType === 'pdf' && 
-                (strpos($fileContent, 'This appears to be an image-based PDF') !== false ||
-                 strpos($fileContent, 'Unable to extract text') !== false)) {
-                
-                // Log the warning but continue if there's some text
-                Log::warning('PDF extraction warning: almost no text found');
-                
-                // If the content is just the warning message with no actual text, return an error
-                if (strlen(trim($fileContent)) < 200) {  // Warning messages are typically shorter than this
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'The system could not extract sufficient text from this PDF. Please try uploading a clearer scan or a text-based PDF.'
-                    ], 400);
-                }
-                
-                // Otherwise, remove the warning message and continue with the extracted text
-                $fileContent = preg_replace('/This appears to be an image-based PDF.*?format\.\s*/s', '', $fileContent);
-                $fileContent = preg_replace('/Unable to extract text.*?results\.\s*/s', '', $fileContent);
-                
-                // If after removing warnings, content is too short, return error
-                if (strlen(trim($fileContent)) < 100) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'The extracted text is too short for meaningful CV analysis. Please try uploading a clearer scan or a text-based PDF.'
-                    ], 400);
-                }
             }
 
             // Get available API key

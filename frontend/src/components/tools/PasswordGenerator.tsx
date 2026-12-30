@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import NumberInput from './NumberInput';
 
 const SETS = {
   upper: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
@@ -104,11 +105,6 @@ export default function PasswordGenerator() {
     }
   };
 
-  const setLengthSafe = (value: number) => {
-    if (Number.isNaN(value)) return;
-    setLength(Math.min(MAX_LENGTH, Math.max(MIN_LENGTH, Math.round(value))));
-  };
-
   return (
     <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div className="space-y-6">
@@ -177,13 +173,12 @@ export default function PasswordGenerator() {
             <label htmlFor="pw-length" className="text-sm font-medium text-slate-700">
               Password length
             </label>
-            <input
-              type="number"
+            <NumberInput
               aria-label="Password length (number)"
               min={MIN_LENGTH}
               max={MAX_LENGTH}
               value={length}
-              onChange={(e) => setLengthSafe(e.target.valueAsNumber)}
+              onValue={setLength}
               className="w-20 rounded-lg border border-slate-300 px-2 py-1 text-right font-mono"
             />
           </div>
@@ -193,7 +188,7 @@ export default function PasswordGenerator() {
             min={MIN_LENGTH}
             max={MAX_LENGTH}
             value={length}
-            onChange={(e) => setLengthSafe(e.target.valueAsNumber)}
+            onChange={(e) => setLength(e.target.valueAsNumber)}
             className="w-full"
           />
           <p className="mt-1 text-xs text-slate-500">

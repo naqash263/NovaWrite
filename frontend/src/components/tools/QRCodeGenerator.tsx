@@ -15,6 +15,8 @@ const KINDS: { value: Kind; label: string }[] = [
 
 const escWifi = (s: string) => s.replace(/([\\;,:"])/g, '\\$1');
 const escVcard = (s: string) => s.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE = /^(?=(?:\D*\d){3})[\d\s()+.\-*#]+$/;
 const HEX = /^#[0-9a-f]{6}$/i;
 
 function luminance(hex: string) {
@@ -56,7 +58,7 @@ export default function QRCodeGenerator() {
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
 
-  const payload = useMemo(() => {
+  const content = useMemo(() => {
     switch (kind) {
       case 'text':
         return text.trim();
@@ -94,10 +96,20 @@ export default function QRCodeGenerator() {
     }
   }, [kind, text, wifi, email, phone, sms, vcard]);
 
+  // What is still missing or wrong in the form; no code is made until it is fixed.
+  const hint = useMemo(() => {
+    if (kind === 'wifi' && wifi.ssid && wifi.security !== 'nopass' && !wifi.password) return 'Type the Wi-Fi password, or set Security to None.';
+    if (kind === 'email' && email.to.trim() && !EMAIL.test(email.to.trim())) return 'Type a full email address, such as name@example.com.';
+    if (kind === 'phone' && phone.trim() && !PHONE.test(phone.trim())) return 'Type a phone number with digits only, such as +44 20 7946 0000.';
+    if (kind === 'sms' && sms.number.trim() && !PHONE.test(sms.number.trim())) return 'Type a phone number with digits only, such as +44 20 7946 0000.';
+    return '';
+  }, [kind, wifi, email, phone, sms]);
+
   const colorsValid = HEX.test(dark) && HEX.test(light);
   const contrastRatio = colorsValid
     ? (Math.max(luminance(dark), luminance(light)) + 0.05) / (Math.min(luminance(dark), luminance(light)) + 0.05)
     : 0;
+  const payload = hint ? '' : content;
   const inverted = colorsValid && luminance(dark) > luminance(light);
   const options = useMemo(
     () => ({ width: size, margin, errorCorrectionLevel: level, color: { dark, light } }),
@@ -113,6 +125,11 @@ export default function QRCodeGenerator() {
     }
     if (!colorsValid) {
       setError('Colours must be 6-digit hex values such as #000000.');
+      setDataUrl('');
+      return;
+    }
+    if (contrastRatio < 1.5) {
+      setError('The two colours are almost the same, so no phone can scan the code. Choose a dark and a light colour.');
       setDataUrl('');
       return;
     }
@@ -134,7 +151,7 @@ export default function QRCodeGenerator() {
     return () => {
       cancelled = true;
     };
-  }, [payload, options, colorsValid]);
+  }, [payload, options, colorsValid, contrastRatio]);
 
   const trigger = (href: string, name: string) => {
     const a = document.createElement('a');
@@ -187,7 +204,7 @@ export default function QRCodeGenerator() {
 
           {kind === 'text' && (
             <Field id="qr-text" label="Website URL or text">
-              <textarea id="qr-text" value={text} onChange={(e) => setText(e.target.value)} rows={4} placeholder="https://example.com" className={inputCls} />
+              <textarea id="qr-text" dir="auto" value={text} onChange={(e) => setText(e.target.value)} rows={4} placeholder="https://example.com" className={inputCls} />
             </Field>
           )}
           {kind === 'wifi' && (
@@ -219,10 +236,10 @@ export default function QRCodeGenerator() {
                 <input id="qr-email-to" type="email" value={email.to} onChange={(e) => setEmail({ ...email, to: e.target.value })} className={inputCls} />
               </Field>
               <Field id="qr-email-subject" label="Subject (optional)">
-                <input id="qr-email-subject" value={email.subject} onChange={(e) => setEmail({ ...email, subject: e.target.value })} className={inputCls} />
+                <input id="qr-email-subject" dir="auto" value={email.subject} onChange={(e) => setEmail({ ...email, subject: e.target.value })} className={inputCls} />
               </Field>
               <Field id="qr-email-body" label="Message (optional)">
-                <textarea id="qr-email-body" rows={3} value={email.body} onChange={(e) => setEmail({ ...email, body: e.target.value })} className={inputCls} />
+                <textarea id="qr-email-body" dir="auto" rows={3} value={email.body} onChange={(e) => setEmail({ ...email, body: e.target.value })} className={inputCls} />
               </Field>
             </div>
           )}
@@ -237,7 +254,7 @@ export default function QRCodeGenerator() {
                 <input id="qr-sms-number" type="tel" value={sms.number} onChange={(e) => setSms({ ...sms, number: e.target.value })} className={inputCls} />
               </Field>
               <Field id="qr-sms-message" label="Message (optional)">
-                <textarea id="qr-sms-message" rows={3} value={sms.message} onChange={(e) => setSms({ ...sms, message: e.target.value })} className={inputCls} />
+                <textarea id="qr-sms-message" dir="auto" rows={3} value={sms.message} onChange={(e) => setSms({ ...sms, message: e.target.value })} className={inputCls} />
               </Field>
             </div>
           )}
@@ -278,7 +295,7 @@ export default function QRCodeGenerator() {
                   </div>
                 </Field>
               </div>
-              {colorsValid && (contrastRatio < 4 || inverted) && (
+              {colorsValid && contrastRatio >= 1.5 && (contrastRatio < 4 || inverted) && (
                 <p className="text-sm text-amber-700" data-testid="qr-contrast-warning">
                   {inverted ? 'Light-on-dark QR codes are not readable by some scanners.' : 'Low contrast between the colours may make the code hard to scan.'}
                 </p>
@@ -309,7 +326,7 @@ export default function QRCodeGenerator() {
             {dataUrl ? (
               <img src={dataUrl} alt="Generated QR code" data-testid="qr-image" className="h-auto w-full max-w-[320px]" />
             ) : (
-              <p className="text-center text-slate-500">{error ? 'No QR code' : 'Fill in the fields to create a QR code.'}</p>
+              <p aria-live="polite" className="text-center text-slate-600">{error ? 'No QR code' : hint || 'Fill in the fields to create a QR code.'}</p>
             )}
           </div>
           {error && (

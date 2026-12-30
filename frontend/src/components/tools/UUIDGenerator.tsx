@@ -244,7 +244,7 @@ export default function UUIDGenerator() {
               <code className="min-w-0 flex-1 break-all font-mono text-sm text-slate-900" data-testid="uuid-value">
                 {u}
               </code>
-              <button type="button" onClick={() => copy(u, 'UUID')} aria-label={`Copy UUID ${i + 1}`} className="flex-none rounded px-2 py-1 text-xs font-medium text-blue-700 hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
+              <button type="button" onClick={() => copy(u, 'UUID')} aria-label={`Copy UUID ${i + 1}`} className="flex-none rounded px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
                 Copy
               </button>
             </li>

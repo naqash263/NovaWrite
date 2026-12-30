@@ -119,13 +119,15 @@ export default function UaeVatCalculator() {
       const q = mode !== 'reverse' && quantity.trim() !== '' && quantity.trim() !== '1' ? ` (quantity ${quantity.trim()})` : '';
       return [`UAE VAT at 5% - ${info.label}${q}`, `Net (excl. VAT): ${formatFils(single.net)}`, `VAT 5%: ${formatFils(single.vat)}`, `Total (incl. VAT): ${formatFils(single.gross)}`].join('\n');
     }
+    // Plain numbers, so a spreadsheet can add them up.
+    const cell = (fils: bigint) => formatFils(fils).replace(/AED |,/g, '');
     const rows = lineResults.map(({ line, result }) =>
-      result ? `${line.description || 'Item'}\t${line.quantity}\t${line.price}\t${line.rate}%\t${formatFils(result.net)}\t${formatFils(result.vat)}\t${formatFils(result.gross)}` : '',
+      result ? `${line.description || 'Item'}\t${line.quantity}\t${line.price}\t${line.rate}%\t${cell(result.net)}\t${cell(result.vat)}\t${cell(result.gross)}` : '',
     );
     return [
-      `Description\tQty\tUnit price (${pricesInclude ? 'incl.' : 'excl.'} VAT)\tVAT rate\tNet\tVAT\tTotal`,
+      `Description\tQty\tUnit price (${pricesInclude ? 'incl.' : 'excl.'} VAT)\tVAT rate\tNet (AED)\tVAT (AED)\tTotal (AED)`,
       ...rows,
-      `Total\t\t\t\t${formatFils(totals.net)}\t${formatFils(totals.vat)}\t${formatFils(totals.gross)}`,
+      `Total\t\t\t\t${cell(totals.net)}\t${cell(totals.vat)}\t${cell(totals.gross)}`,
     ].join('\n');
   };
 

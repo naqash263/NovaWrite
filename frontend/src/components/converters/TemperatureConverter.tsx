@@ -77,7 +77,7 @@ export default function TemperatureConverter() {
         <div>
           <h2 className="mb-2 text-sm font-semibold text-slate-900">Temperature reference points</h2>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
+            <table className="fit-table w-full text-left text-sm">
               <thead>
                 <tr className="text-slate-500">
                   <th scope="col" className="py-1 pr-3 font-medium">Point</th>

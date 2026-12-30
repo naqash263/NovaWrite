@@ -51,7 +51,7 @@ export default function LoremIpsumGenerator() {
   const [blocks, setBlocks] = useState<string[]>([]);
   const [status, setStatus] = useState('');
 
-  const safeCount = Math.min(LIMITS[unit], Math.max(1, count || 1));
+  const safeCount = Math.min(LIMITS[unit], Math.max(1, Math.round(count) || 1));
 
   const generate = useCallback(() => {
     const words = TEXT_TYPES[textType].words;
@@ -158,11 +158,15 @@ export default function LoremIpsumGenerator() {
               type="number"
               min={1}
               max={LIMITS[unit]}
-              value={count}
+              value={Number.isNaN(count) ? '' : count}
               onChange={(e) => setCount(e.target.valueAsNumber)}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500"
             />
-            {count > LIMITS[unit] && <p className="mt-1 text-xs text-amber-700">Limited to {LIMITS[unit]}.</p>}
+            {!Number.isNaN(count) && count !== safeCount && (
+              <p className="mt-1 text-sm text-amber-800" data-testid="lorem-limit">
+                You can make 1 to {LIMITS[unit]}. The text below has {safeCount}.
+              </p>
+            )}
           </div>
         </div>
 

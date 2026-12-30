@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useShowResults } from './useShowResults';
 
 type Target = 'webp' | 'avif';
 const MIME: Record<Target, string> = { webp: 'image/webp', avif: 'image/avif' };
@@ -58,6 +59,7 @@ export default function WebPConverter() {
   const [notice, setNotice] = useState('');
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const resultsRef = useShowResults(items.length);
   const nextId = useRef(1);
   const itemsRef = useRef<Item[]>([]);
   itemsRef.current = items;
@@ -119,6 +121,10 @@ export default function WebPConverter() {
   return (
     <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6 lg:p-8">
       <div className="space-y-6">
+        <p className="text-sm text-slate-700" data-testid="webp-support">
+          {support.webp || support.avif ? `This browser can make ${[support.webp && 'WebP', support.avif && 'AVIF'].filter(Boolean).join(' and ')} files.` : 'This browser cannot make WebP or AVIF files.'}
+          {support.webp && !support.avif && ' It cannot make AVIF files, so choose WebP.'}
+        </p>
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -177,11 +183,6 @@ export default function WebPConverter() {
                 </button>
               ))}
             </div>
-            {!support.avif && (
-              <p className="mt-2 text-xs text-slate-500" data-testid="avif-unsupported">
-                AVIF is disabled because this browser cannot encode AVIF images.
-              </p>
-            )}
             {!support.webp && (
               <p role="alert" className="mt-2 text-sm text-red-700">
                 This browser cannot encode WebP. Try the latest Chrome, Edge or Firefox.
@@ -199,7 +200,7 @@ export default function WebPConverter() {
 
         {items.length > 0 && (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div ref={resultsRef} className="flex scroll-mb-44 flex-wrap items-center justify-between gap-2">
               <p className="text-sm text-slate-700" aria-live="polite" data-testid="webp-summary">
                 {done.length} of {items.length} converted
                 {done.length > 0 && ` · ${formatBytes(before)} → ${formatBytes(after)} (${after <= before ? `${Math.round((1 - after / before) * 100)}% smaller` : `${Math.round((after / before - 1) * 100)}% larger`})`}

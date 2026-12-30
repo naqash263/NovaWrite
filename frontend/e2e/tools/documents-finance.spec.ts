@@ -2,6 +2,7 @@
 // document / file / Excel-CSV converters, and the loan, tip and compound interest calculators.
 // PDF fixtures are generated in the test with pdf-lib; downloads are re-opened with pdf-lib to
 // assert page counts and rotation. Server-backed converters are mocked with page.route().
+import { randomBytes } from 'node:crypto';
 import fs from 'node:fs/promises';
 import { PDFDocument, StandardFonts, degrees } from 'pdf-lib';
 import type { Download, Page } from '@playwright/test';
@@ -29,7 +30,7 @@ async function readPdf(download: Download) {
 }
 
 async function clickAndDownload(page: Page, name: RegExp | string) {
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name }).click()]);
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name }).or(page.getByRole('link', { name })).click()]);
   return download;
 }
 
@@ -146,6 +147,38 @@ test.describe('pdf-splitter', () => {
   });
 });
 
+test.describe('pdf-splitter and pdf-rotate messages', () => {
+  test('a changed option removes the old split results', async ({ page }) => {
+    const root = await openTool(page, 'pdf-splitter');
+    await root.getByLabel(/Select a PDF file/).setInputFiles(pdfFile('report.pdf', await makePdf(3)));
+    await root.getByRole('button', { name: 'Split PDF' }).click();
+    await expect(root.getByRole('button', { name: 'Download all (3)' })).toBeVisible();
+    await root.getByLabel('Extract pages into one PDF').check();
+    await expect(root.getByTestId('split-results')).toHaveCount(0);
+    await expect(root.getByRole('button', { name: /Download all/ })).toHaveCount(0);
+  });
+
+  test('page-number errors are in view on a phone @mobile', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const [slug, mode, field, button] of [
+      ['pdf-splitter', 'Extract pages into one PDF', 'Pages to extract', 'Split PDF'],
+      ['pdf-rotate', 'Specific pages', 'Page numbers', 'Rotate PDF'],
+    ]) {
+      const root = await openTool(page, slug);
+      await root.getByLabel(/Select a PDF file/).setInputFiles(pdfFile('ten.pdf', await makePdf(10)));
+      await root.getByLabel(mode).check();
+      await root.getByLabel(field).fill('12');
+      await root.getByRole('button', { name: button }).click();
+      await expect(root.getByRole('alert')).toContainText('out of range');
+      await expect(root.getByRole('alert')).toBeInViewport({ ratio: 1 });
+      // A wrong file is reported in view too.
+      await root.getByLabel(/Select a PDF file/).setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from('x') });
+      await expect(root.getByRole('alert')).toContainText('photo.png is not a PDF file');
+      await expect(root.getByRole('alert')).toBeInViewport({ ratio: 1 });
+    }
+  });
+});
+
 // ---------------------------------------------------------------- PDF rotate
 
 test.describe('pdf-rotate', () => {
@@ -234,6 +267,18 @@ test.describe('pdf-compressor', () => {
     await expect(result).toContainText(/no images were changed|contains no JPEG images/);
   });
 
+  test('does not offer a new file when almost nothing is saved', async ({ page }) => {
+    const root = await openTool(page, 'pdf-compressor');
+    const doc = await PDFDocument.create();
+    doc.addPage([200, 200]);
+    await doc.attach(randomBytes(200_000), 'data.bin'); // cannot be compressed further
+    await root.getByLabel(/Select a PDF file/).setInputFiles(pdfFile('scan.pdf', Buffer.from(await doc.save({ useObjectStreams: false }))));
+    await expect(root).toContainText('File: scan.pdf');
+    await root.getByRole('button', { name: 'Compress PDF' }).click();
+    await expect(root.getByTestId('compress-result')).toContainText('could not be made smaller');
+    await expect(root.getByRole('button', { name: 'Download compressed PDF' })).toHaveCount(0);
+  });
+
   test('rejects non-PDF files', async ({ page }) => {
     const root = await openTool(page, 'pdf-compressor');
     await root.getByLabel(/Select a PDF file/).setInputFiles({ name: 'image.png', mimeType: 'image/png', buffer: Buffer.from([137, 80, 78, 71]) });
@@ -245,64 +290,65 @@ test.describe('pdf-compressor', () => {
 // ---------------------------------------------------------------- Server-backed converters
 
 test.describe('document-converter', () => {
-  test('uploads the file to the conversion endpoint and offers the download', async ({ page, pageErrors }) => {
-    let body = '';
-    await page.route('**/utility-tools/document-converter/convert', async (route) => {
-      body = route.request().postData() ?? '';
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ success: true, data: { url: 'https://example.test/api/storage/converted-documents/converted_abc.pdf', filename: 'converted_abc.pdf' } }),
-      });
-    });
-    const root = await openTool(page, 'document-converter');
-    await root.getByLabel(/Select a document/).setInputFiles({
-      name: 'letter.docx',
-      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-      buffer: Buffer.from('PK fake docx'),
-    });
-    await expect(root.getByTestId('source-format')).toContainText('Word (DOCX)');
-    await expect(root.getByLabel('Convert to')).toHaveValue('pdf');
-    await root.getByRole('button', { name: 'Convert document' }).click();
+  const docx = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
-    const link = root.getByRole('link', { name: /Download converted_abc\.pdf/ });
-    await expect(link).toHaveAttribute('href', 'https://example.test/api/storage/converted-documents/converted_abc.pdf');
-    expect(body).toContain('name="target_format"');
-    expect(body).toContain('letter.docx');
+  test('converts text to Word and back in the browser, without an upload', async ({ page, pageErrors }) => {
+    const posts: string[] = [];
+    page.on('request', (r) => r.method() === 'POST' && r.url().includes('converter') && posts.push(r.url()));
+    const root = await openTool(page, 'document-converter');
+    const input = root.getByLabel(/Select a document/);
+    await input.setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('Budget & plan <2027>\n\nتقرير المبيعات') });
+    await root.getByLabel('Convert to').selectOption('docx');
+    await root.getByRole('button', { name: 'Convert document' }).click();
+    const word = await clickAndDownload(page, /Download notes\.docx/);
+    const bytes = await fs.readFile(await word.path());
+
+    await input.setInputFiles({ name: 'notes.docx', mimeType: docx, buffer: bytes });
+    await expect(root.getByTestId('source-format')).toContainText('Word (DOCX)');
+    await root.getByLabel('Convert to').selectOption('txt');
+    await root.getByRole('button', { name: 'Convert document' }).click();
+    const text = await fs.readFile(await (await clickAndDownload(page, /Download notes\.txt/)).path(), 'utf8');
+    expect(text).toContain('Budget & plan <2027>');
+    expect(text).toContain('تقرير المبيعات');
+    expect(posts).toEqual([]);
     expect(pageErrors).toEqual([]);
   });
 
-  test('shows server validation errors and blocks unsupported or oversized files', async ({ page }) => {
-    let calls = 0;
-    await page.route('**/utility-tools/document-converter/convert', (route) => {
-      calls++;
-      return route.fulfill({
-        status: 422,
-        contentType: 'application/json',
-        body: JSON.stringify({ success: false, message: 'Validation failed', errors: { file: ['File must be PDF, DOC, DOCX, or TXT.'] } }),
-      });
-    });
+  test('makes a PDF, and reads the text of a PDF', async ({ page, pageErrors }) => {
     const root = await openTool(page, 'document-converter');
     const input = root.getByLabel(/Select a document/);
-
-    await input.setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from('x') });
-    await expect(root.getByRole('alert')).toContainText('Unsupported file type');
-    await input.setInputFiles({ name: 'huge.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(11 * 1024 * 1024, 1) });
-    await expect(root.getByRole('alert')).toContainText('maximum file size is 10 MB');
-    expect(calls).toBe(0);
-
-    await input.setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello world') });
+    await input.setInputFiles({ name: 'letter.txt', mimeType: 'text/plain', buffer: Buffer.from('Dear team,\n\nThe meeting is on Monday.') });
+    await root.getByLabel('Convert to').selectOption('pdf');
     await root.getByRole('button', { name: 'Convert document' }).click();
-    await expect(root.getByRole('alert')).toContainText('File must be PDF, DOC, DOCX, or TXT.');
-    expect(calls).toBe(1);
+    const pdf = await fs.readFile(await (await clickAndDownload(page, /Download letter\.pdf/)).path());
+    expect((await PDFDocument.load(pdf)).getPageCount()).toBe(1);
+
+    await input.setInputFiles(pdfFile('letter.pdf', pdf));
+    await root.getByLabel('Convert to').selectOption('txt');
+    await root.getByRole('button', { name: 'Convert document' }).click();
+    const text = await fs.readFile(await (await clickAndDownload(page, /Download letter\.txt/)).path(), 'utf8');
+    expect(text).toContain('The meeting is on Monday.');
+    expect(pageErrors).toEqual([]);
   });
 
-  test('reports a network failure clearly', async ({ page }) => {
-    await page.route('**/utility-tools/document-converter/convert', (route) => route.abort('failed'));
+  test('Arabic goes to PDF through the print window', async ({ page }) => {
     const root = await openTool(page, 'document-converter');
-    await root.getByLabel(/Select a document/).setInputFiles({ name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('hi') });
+    await root.getByLabel(/Select a document/).setInputFiles({ name: 'ar.txt', mimeType: 'text/plain', buffer: Buffer.from('تقرير المبيعات') });
+    await root.getByLabel('Convert to').selectOption('pdf');
     await root.getByRole('button', { name: 'Convert document' }).click();
-    await expect(root.getByRole('alert')).toContainText('Could not reach the conversion service');
+    await expect(root.getByRole('button', { name: 'Open the print window' })).toBeVisible();
+  });
+
+  test('says what is wrong with a file it cannot read', async ({ page }) => {
+    const root = await openTool(page, 'document-converter');
+    const input = root.getByLabel(/Select a document/);
+    await input.setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: Buffer.from('x') });
+    await expect(root.getByRole('alert')).toContainText('Unsupported file type');
+    await input.setInputFiles({ name: 'huge.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(26 * 1024 * 1024, 1) });
+    await expect(root.getByRole('alert')).toContainText('25 MB');
+    await input.setInputFiles({ name: 'broken.docx', mimeType: docx, buffer: Buffer.from('PK fake docx') });
+    await root.getByRole('button', { name: 'Convert document' }).click();
+    await expect(root.getByRole('alert')).toContainText(/damaged|not a/i);
   });
 });
 
@@ -416,6 +462,48 @@ test.describe('file-converter', () => {
   });
 });
 
+test.describe('file-converter keeps all data', () => {
+  test('text pasted over an opened file is detected by its content', async ({ page }) => {
+    const root = await openTool(page, 'file-converter');
+    await root.getByLabel(/Open a file/).setInputFiles({ name: 'customers.csv', mimeType: 'text/csv', buffer: Buffer.from('name,city\nAnna,London\n') });
+    const input = root.getByLabel(/^Input/);
+    await expect(input).toHaveValue(/Anna/);
+    await input.press('End'); // a small edit keeps the file name
+    await input.pressSequentially('x');
+    await expect(root.getByText('Input · customers.csv')).toBeVisible();
+
+    await input.press('ControlOrMeta+a');
+    await page.evaluate(() => document.execCommand('insertText', false, '[{"name":"Omar","age":31}]'));
+    await expect(root.getByText('customers.csv')).toHaveCount(0);
+    await root.getByLabel('To', { exact: true }).selectOption('csv');
+    await expect(root.getByLabel(/^Output/)).toHaveValue('name,age\nOmar,31');
+  });
+
+  test('Arabic keys, repeated headers, page text and long numbers', async ({ page }) => {
+    const root = await openTool(page, 'file-converter');
+    const input = root.getByLabel(/^Input/);
+    const output = root.getByLabel(/^Output/);
+    const to = root.getByLabel('To', { exact: true });
+
+    await to.selectOption('xml');
+    await input.fill('[{"الاسم":"عمر","2 bad/key":"x"}]');
+    await expect(output).toHaveValue(/<الاسم>عمر<\/الاسم>\s*<_2_bad_key>x<\/_2_bad_key>/);
+    expect(await output.evaluate((el: HTMLTextAreaElement) => new DOMParser().parseFromString(el.value, 'application/xml').getElementsByTagName('parsererror').length)).toBe(0);
+
+    await to.selectOption('csv');
+    await input.fill('<table><tr><th>Name</th><th>Score</th><th>Score</th></tr><tr><td>Ali</td><td>5</td><td>9</td></tr></table>');
+    await expect(output).toHaveValue('Name,Score,Score_2\nAli,5,9');
+
+    await to.selectOption('txt');
+    await input.fill('<html><head><style>p{color:red}</style></head><body><script>var x=1;</script><h1>Title</h1><p>First <b>bold</b>\n para</p><p>Second<br>line</p></body></html>');
+    await expect(output).toHaveValue('Title\nFirst bold para\nSecond\nline');
+
+    await to.selectOption('csv');
+    await input.fill('[{"id":12345678901234567890,"n":-1.5,"text":"say \\"12345678901234567890\\" end"}]');
+    await expect(output).toHaveValue('id,n,text\n12345678901234567890,-1.5,"say ""12345678901234567890"" end"');
+  });
+});
+
 // ---------------------------------------------------------------- Loan calculator
 
 test.describe('loan-calculator', () => {
@@ -468,6 +556,18 @@ test.describe('loan-calculator', () => {
   });
 });
 
+test('loan-calculator pays off the loan at a very high rate', async ({ page }) => {
+  const root = await openTool(page, 'loan-calculator');
+  await root.getByLabel('Annual interest rate (APR)').fill('100');
+  await root.getByLabel('Loan term (years)').fill('50');
+  const last = root.getByTestId('loan-schedule').locator('tbody tr').last();
+  await expect(last.locator('td').first()).toHaveText('50');
+  await expect(last.locator('td').last()).toHaveText('$0.00');
+  const paid = Number((await last.locator('td').nth(1).innerText()).replace(/[$,]/g, ''));
+  expect(paid).toBeGreaterThan(50_000);
+  expect(paid).toBeLessThan(100_000);
+});
+
 // ---------------------------------------------------------------- Tip calculator
 
 test.describe('tip-calculator', () => {
@@ -506,6 +606,10 @@ test.describe('tip-calculator', () => {
     await root.getByLabel(/Tax included/).fill('');
     await root.getByLabel('Bill amount').fill('0');
     await expect(root.getByTestId('tip-total')).toHaveText('$0.00');
+    await root.getByLabel('Round each share up').check();
+    await expect(root.getByTestId('bill-total')).toHaveText('$0.00');
+    await expect(root.getByTestId('tip-total')).toHaveText('$0.00');
+    await root.getByLabel('Round each share up').uncheck();
     await root.getByLabel('Bill amount').fill('');
     await expect(root.getByText('Enter the bill amount.')).toBeVisible();
     await root.getByLabel('Bill amount').fill('-20');
@@ -570,7 +674,10 @@ test.describe('compound-interest-calculator', () => {
     await expect(root.getByText('Enter a period between 0 and 100 years.')).toBeVisible();
     await root.getByLabel('Time period (years)').fill('100');
     await root.getByLabel(/Initial investment/).fill('1000000000000');
-    await expect(root.getByTestId('ci-future-value')).toBeVisible();
+    await root.getByLabel('Annual interest rate').fill('100');
+    const interest = root.getByTestId('ci-interest');
+    await expect(interest).toBeVisible();
+    expect(await interest.evaluate((el) => el.scrollWidth <= el.clientWidth && el.getBoundingClientRect().right <= el.parentElement!.getBoundingClientRect().right + 1)).toBe(true);
   });
 });
 

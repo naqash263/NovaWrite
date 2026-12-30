@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useShowResults } from './useShowResults';
 
 type OutputFormat = 'same' | 'jpeg' | 'webp' | 'png';
 const MIME: Record<Exclude<OutputFormat, 'same'>, string> = { jpeg: 'image/jpeg', webp: 'image/webp', png: 'image/png' };
@@ -69,6 +70,7 @@ export default function ImageCompressor() {
   const [dragging, setDragging] = useState(false);
   const [notice, setNotice] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+  const resultsRef = useShowResults(items.length);
   const nextId = useRef(1);
   const itemsRef = useRef<Item[]>([]);
   itemsRef.current = items;
@@ -238,7 +240,7 @@ export default function ImageCompressor() {
 
         {items.length > 0 && (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div ref={resultsRef} className="flex scroll-mb-44 flex-wrap items-center justify-between gap-2">
               <p className="text-sm text-slate-700" data-testid="compress-summary" aria-live="polite">
                 {done.length} of {items.length} compressed
                 {done.length > 0 && ` · ${formatBytes(totalBefore)} → ${formatBytes(totalAfter)} (${Math.round((1 - totalAfter / totalBefore) * 100)}% smaller)`}

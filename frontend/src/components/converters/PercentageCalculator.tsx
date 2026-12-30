@@ -43,10 +43,10 @@ const modes: Record<Mode, ModeDef> = {
     compute: (x, y) => {
       if (x === 0) return { error: 'Percentage change from 0 is undefined. Enter a non-zero starting value.' };
       const value = ((y - x) / Math.abs(x)) * 100;
-      const word = value > 0 ? 'increase' : value < 0 ? 'decrease' : 'no change';
+      const word = value > 0 ? 'increase' : 'decrease';
       return {
         value,
-        text: `From ${f(x)} to ${f(y)} is a ${f(Math.abs(value))}% ${word}`,
+        text: value === 0 ? `From ${f(x)} to ${f(y)} is no change (0%)` : `From ${f(x)} to ${f(y)} is a ${f(Math.abs(value))}% ${word}`,
         formula: `(${f(y)} − ${f(x)}) ÷ |${f(x)}| × 100`,
         extra: `Difference: ${f(y - x)}`,
       };

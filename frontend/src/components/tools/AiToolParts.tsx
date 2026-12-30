@@ -57,8 +57,8 @@ export function LoadingNotice({ label }: { label: string }) {
 export function AiNotice() {
   return (
     <p className="text-xs leading-relaxed text-slate-500">
-      Your text is sent to Google Gemini through this site&apos;s API to generate the result. AI output can contain mistakes, so
-      review it before you use it. Press Ctrl + Enter (⌘ + Enter on Mac) in the text box to run.
+      Your text is sent to Google Gemini through this site&apos;s API to generate the result. When Gemini cannot answer, it goes to
+      Anthropic Claude instead. AI output can contain mistakes, so review it before you use it. Press Ctrl + Enter (⌘ + Enter on Mac) in the text box to run.
     </p>
   );
 }

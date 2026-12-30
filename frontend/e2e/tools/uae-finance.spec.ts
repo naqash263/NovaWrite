@@ -289,7 +289,8 @@ test.describe('uae-vat-calculator', () => {
     expect(text).toContain('Total (incl. VAT): AED 1,050.00');
   });
 
-  test('line items total an invoice with per-line rounding and 0% lines', async ({ page }) => {
+  test('line items total an invoice with per-line rounding and 0% lines', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     const root = await openTool(page, 'uae-vat-calculator');
     await root.getByRole('button', { name: 'Line items' }).click();
     await root.getByLabel('Line 1 quantity').fill('1');
@@ -307,6 +308,16 @@ test.describe('uae-vat-calculator', () => {
     await root.getByLabel('Line 3 VAT rate').selectOption('0');
     const l3 = { net: 20000, vat: 0, gross: 20000 };
     await expectVat(root, 'vat-lines-total', sum(l1, l2, l3));
+
+    // Copied amounts are plain numbers, so a spreadsheet can add them up.
+    await root.getByLabel('Line 3 unit price').fill('2000');
+    await root.getByRole('button', { name: 'Copy' }).click();
+    await expect(root.getByTestId('vat-notice')).toHaveText('Copied to clipboard.');
+    const copied = (await page.evaluate(() => navigator.clipboard.readText())).split(/\r?\n/).map((row) => row.split('\t'));
+    expect(copied[0].slice(4)).toEqual(['Net (AED)', 'VAT (AED)', 'Total (AED)']);
+    expect(copied[1].slice(4)).toEqual(['100.00', '5.00', '105.00']);
+    expect(copied[4].slice(4)).toEqual(['2199.98', '10.00', '2209.98']);
+    await root.getByLabel('Line 3 unit price').fill('200');
 
     // Prices including VAT: each line is split with 5/105 and rounded separately.
     await root.getByLabel('Unit prices are').selectOption('incl');

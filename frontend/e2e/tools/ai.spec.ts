@@ -225,6 +225,16 @@ test('text-summarizer: sends length and focus options and shows word statistics'
   expect((await download).suggestedFilename()).toBe('summary.txt');
 });
 
+test('text-summarizer: says when the summary is not shorter, and lays out Arabic right to left', async ({ page }) => {
+  await mockEndpoint(page, '**/api/ai-tools/text-summarizer/summarize', (route) => route.fulfill(ok({ summary: 'افتتحت البلدية محطة جديدة لمعالجة المياه. '.repeat(4) })));
+  const root = await openTool(page, 'text-summarizer');
+  await root.getByLabel('Text to summarize').fill('افتتحت البلدية محطة جديدة لمعالجة المياه يوم الثلاثاء الماضي.');
+  await root.getByRole('button', { name: 'Generate summary' }).click();
+  await expect(root.getByText('Longer by')).toBeVisible();
+  await expect(root.getByTestId('summary-hint')).toContainText('Short');
+  await expect(root.getByTestId('ai-result-text')).toHaveCSS('direction', 'rtl');
+});
+
 test('article-rewriter: sends style, tone and meaning options; "Use as input" reuses the result', async ({ page }) => {
   const bodies = await mockEndpoint(page, '**/api/ai-tools/article-rewriter/rewrite', (route) =>
     route.fulfill(ok({ rewritten_text: 'A rewritten paragraph about Playwright that is long enough to reuse as input again.' })),
@@ -341,7 +351,8 @@ test('keyword-extractor: cleans the list, counts occurrences and exports CSV', a
   expect(file.suggestedFilename()).toBe('keywords.csv');
   const fs = await import('node:fs/promises');
   const csv = await fs.readFile(await file.path(), 'utf8');
-  expect(csv.split('\n')[0]).toBe('"keyword","occurrences","density_percent"');
+  // The mark at the start is what Excel needs to read Arabic
+  expect(csv.split('\n')[0]).toBe('\uFEFF"keyword","occurrences","density_percent"');
   expect(csv).toContain('"playwright","2",');
 });
 

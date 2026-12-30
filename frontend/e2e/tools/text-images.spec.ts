@@ -94,6 +94,58 @@ test.describe('password-generator', () => {
   });
 });
 
+/** Empties a number box with the keyboard and types a new number, as a visitor does. */
+async function retype(page: Page, box: ReturnType<Page['getByLabel']>, value: string) {
+  await box.click();
+  await page.keyboard.press('End');
+  for (let i = (await box.inputValue()).length; i > 0; i--) await page.keyboard.press('Backspace');
+  await expect(box).toHaveValue('');
+  await page.keyboard.type(value);
+  await expect(box).toHaveValue(value);
+}
+
+test.describe('number boxes can be emptied and typed in', () => {
+  test('password length', async ({ page }) => {
+    const root = await openTool(page, 'password-generator');
+    const box = root.getByLabel('Password length (number)');
+    await retype(page, box, '20');
+    await expect(root.getByTestId('password-output')).toHaveValue(/^.{20}$/);
+    await box.press('Control+A');
+    await page.keyboard.type('12');
+    await expect(root.getByTestId('password-output')).toHaveValue(/^.{12}$/);
+    await retype(page, box, '2');
+    await box.blur();
+    await expect(box).toHaveValue('4');
+    await retype(page, box, '999');
+    await box.blur();
+    await expect(box).toHaveValue('128');
+  });
+
+  test('image size', async ({ page }) => {
+    const root = await openTool(page, 'image-resizer');
+    await root.getByTestId('image-file-input').setInputFiles({ name: 'photo.png', mimeType: 'image/png', buffer: noisyPng });
+    await retype(page, root.getByLabel('Width (px)'), '60');
+    await expect(root.getByLabel('Height (px)')).toHaveValue('40');
+    await expect(root.getByTestId('resize-result')).toContainText('60×40px');
+    await retype(page, root.getByLabel('Height (px)'), '80');
+    await expect(root.getByLabel('Width (px)')).toHaveValue('120');
+  });
+
+  test('colour values, and HSL from grey and black', async ({ page }) => {
+    const root = await openTool(page, 'color-picker');
+    await retype(page, root.getByLabel('R', { exact: true }), '12');
+    await expect(root.getByTestId('color-rgb')).toHaveText('rgb(12, 130, 246)');
+    for (const start of ['#808080', '#000000']) {
+      await root.getByLabel('HEX', { exact: true }).fill(start);
+      await retype(page, root.getByLabel('H (°)'), '200');
+      await retype(page, root.getByLabel('S (%)'), '50');
+      await retype(page, root.getByLabel('L (%)'), '40');
+      await expect(root.getByTestId('color-hsl')).toHaveText('hsl(200, 50%, 40%)');
+      await expect(root.getByTestId('color-rgb')).toHaveText('rgb(51, 119, 153)');
+    }
+  });
+});
+
 test.describe('hash-generator', () => {
   test('matches known digests for text, unicode and files', async ({ page }) => {
     const root = await openTool(page, 'hash-generator');
@@ -147,6 +199,12 @@ test.describe('word-counter', () => {
     await expect(root.getByTestId('stat-characters-no-spaces')).toHaveText('3');
     await expect(root.getByTestId('stat-words')).toHaveText('1');
 
+    // Arabic, Urdu and Hindi sentence marks.
+    await root.getByLabel('Your text').fill('كيف حالك؟ أنا بخير، شكرا. هل ستأتي غدا؟ نعم!');
+    await expect(root.getByTestId('stat-sentences')).toHaveText('4');
+    await root.getByLabel('Your text').fill('یہ ایک جملہ ہے۔ یہ دوسرا جملہ ہے۔ کیا آپ ٹھیک ہیں؟');
+    await expect(root.getByTestId('stat-sentences')).toHaveText('3');
+
     await root.getByLabel('Your text').fill('seo seo seo tools tools and the');
     await expect(root.getByTestId('keyword-list').locator('li').first()).toContainText('seo');
     await expect(root.getByTestId('keyword-list')).not.toContainText('the');
@@ -185,6 +243,11 @@ test.describe('text-case-converter', () => {
     await root.getByRole('button', { name: /^CONSTANT_CASE/ }).click();
     await expect(output).toHaveValue('PARSE_HTTP_RESPONSE_NOW');
 
+    // Vowel marks stay with their letters.
+    await input.fill('مُحَمَّد يكتب हिन्दी में');
+    await root.getByRole('button', { name: /^snake_case/ }).click();
+    await expect(output).toHaveValue('مُحَمَّد_يكتب_हिन्दी_में');
+
     await input.fill('Émile ßtraße');
     await root.getByRole('button', { name: /^UPPER CASE/ }).click();
     await expect(output).toHaveValue('ÉMILE SSTRASSE');
@@ -211,6 +274,9 @@ test.describe('lorem-ipsum-generator', () => {
     await root.getByLabel(/How many/).fill('4');
     await root.getByLabel(/Wrap in HTML tags/).check();
     await expect(output).toHaveValue(/^<ul>\n( {2}<li>.+<\/li>\n){4}<\/ul>$/);
+
+    await root.getByLabel(/How many/).fill('0');
+    await expect(root.getByTestId('lorem-limit')).toHaveText('You can make 1 to 50. The text below has 1.');
 
     const download = page.waitForEvent('download');
     await root.getByRole('button', { name: 'Download' }).click();
@@ -407,6 +473,41 @@ test.describe('text-to-image', () => {
     await expect(root.getByRole('button', { name: 'Download PNG' })).toHaveCount(0);
   });
 
+  test('text always fits, or the page says that it does not', async ({ page }) => {
+    const root = await openTool(page, 'text-to-image');
+    const preview = root.getByTestId('tti-preview');
+    const heading = root.getByLabel('Heading Text');
+    const summary = root.getByLabel('Summary/Description Text');
+    /** Whether anything is drawn on the outer 4 px (the background is one colour). */
+    const edgeIsClean = async () => {
+      await page.waitForTimeout(400);
+      return preview.evaluate(async (img: HTMLImageElement) => {
+        await img.decode();
+        const c = document.createElement('canvas');
+        c.width = img.naturalWidth;
+        c.height = img.naturalHeight;
+        const ctx = c.getContext('2d')!;
+        ctx.drawImage(img, 0, 0);
+        const same = (x: number, y: number, w: number, h: number) => ctx.getImageData(x, y, w, h).data.every((v, i, d) => v === d[i % 4]);
+        return same(0, 0, 4, c.height) && same(c.width - 4, 0, 4, c.height) && same(0, 0, c.width, 4) && same(0, c.height - 4, c.width, 4);
+      });
+    };
+    await heading.fill('Weekend sale starts this Friday at every branch in the city with free delivery');
+    await summary.fill('');
+    expect(await edgeIsClean()).toBe(true);
+    await heading.fill('Supercalifragilisticexpialidociousandmorelettershere');
+    await summary.fill('x');
+    expect(await edgeIsClean()).toBe(true);
+    await expect(root.getByTestId('tti-fit')).toContainText('made smaller');
+    await summary.fill('This is a long summary sentence that goes on. '.repeat(30));
+    expect(await edgeIsClean()).toBe(true);
+    await summary.fill('This is a long summary sentence that goes on. '.repeat(400));
+    await expect(root.getByTestId('tti-fit')).toContainText('cut off');
+    await heading.fill('Short');
+    await summary.fill('Text');
+    await expect(root.getByTestId('tti-fit')).toHaveText('');
+  });
+
   test('HTML mode does not execute markup', async ({ page, pageErrors }) => {
     const root = await openTool(page, 'text-to-image');
     await root.getByLabel('HTML Mode').check();
@@ -452,6 +553,30 @@ test.describe('qr-code-generator', () => {
     await root.locator('#qr-dark').fill('#ffffff');
     await root.locator('#qr-light').fill('#000000');
     await expect(root.getByTestId('qr-contrast-warning')).toContainText('Light-on-dark');
+    await root.locator('#qr-dark').fill('#000000');
+    await expect(root.getByRole('alert')).toContainText('almost the same');
+  });
+
+  test('makes no code from a wrong phone number, email or empty Wi-Fi password', async ({ page }) => {
+    const root = await openTool(page, 'qr-code-generator');
+    const image = root.getByTestId('qr-image');
+    for (const [kind, id, wrong, right, hint] of [
+      ['Phone', '#qr-phone', 'abc', '+44 20 7946 0000', 'phone number'],
+      ['SMS', '#qr-sms-number', 'abc', '020 7946 0000', 'phone number'],
+      ['Email', '#qr-email-to', 'notanemail', 'name@example.com', 'full email address'],
+    ]) {
+      await root.getByRole('button', { name: kind, exact: true }).click();
+      await root.locator(id).fill(wrong);
+      await expect(root).toContainText(`Type a ${hint}`);
+      await expect(image).toHaveCount(0);
+      await root.locator(id).fill(right);
+      await expect(image).toBeVisible();
+    }
+    await root.getByRole('button', { name: 'Wi-Fi' }).click();
+    await root.getByLabel('Network name (SSID)').fill('Cafe');
+    await expect(root).toContainText('Type the Wi-Fi password');
+    await root.getByLabel('Security').selectOption('nopass');
+    await expect(image).toBeVisible();
   });
 });
 

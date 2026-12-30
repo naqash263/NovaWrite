@@ -15,14 +15,24 @@ const RAW = new Set(['script', 'style', 'pre', 'textarea']);
 const INLINE = new Set([
   'a', 'abbr', 'b', 'bdi', 'bdo', 'br', 'cite', 'code', 'data', 'dfn', 'em', 'i', 'img', 'input', 'kbd', 'label', 'mark', 'q', 's', 'samp',
   'small', 'span', 'strong', 'sub', 'sup', 'time', 'u', 'var', 'wbr', 'button', 'select', 'option', 'svg', 'path',
+  'del', 'ins', 'textarea', 'font', 'tt', 'big', 'strike', 'acronym', 'output', 'meter', 'progress', 'picture', 'video', 'audio',
+  'canvas', 'iframe', 'object', 'embed', 'map', 'ruby', 'rb', 'rt', 'rp', 'slot',
 ]);
+/** Inline elements that hold other parts: they stay on one line only when they are short. */
+const INLINE_BOX = new Set(['select', 'svg', 'picture', 'video', 'audio', 'object', 'canvas', 'map', 'iframe']);
+/** Custom elements such as <my-icon> are inline unless the page's CSS says otherwise. */
+const isInline = (name: string) => INLINE.has(name) || name.includes('-');
 /** Elements whose end tag may be omitted, and the open tags that implicitly close them. */
 const IMPLICIT_CLOSE: Record<string, string[]> = {
   li: ['li'],
   dt: ['dt', 'dd'],
   dd: ['dt', 'dd'],
   option: ['option'],
+  p: ['p'],
   tr: ['tr', 'td', 'th'],
+  thead: ['colgroup'],
+  tbody: ['thead', 'tbody', 'tr', 'td', 'th'],
+  tfoot: ['thead', 'tbody', 'tr', 'td', 'th'],
   td: ['td', 'th'],
   th: ['td', 'th'],
 };
@@ -110,7 +120,7 @@ function tokenize(html: string, warnings: string[]): Token[] {
 }
 
 const isBlockTag = (t: Token | undefined) =>
-  !!t && ((t.type === 'open' || t.type === 'close') ? !INLINE.has(t.name) : t.type !== 'text');
+  !!t && ((t.type === 'open' || t.type === 'close') ? !isInline(t.name) : t.type !== 'text');
 
 /** Re-indents script/style content relative to the enclosing tag. */
 function reindent(content: string, pad: string) {
@@ -127,26 +137,89 @@ function beautify(tokens: Token[], unit: string, warnings: string[]): string {
   /** If the element opened at k contains only text/inline elements and is short, return its one-line form. */
   const inline = (k: number): { text: string; end: number } | null => {
     const open = tokens[k] as Extract<Token, { type: 'open' }>;
-    let depth = 0;
+    const names: string[] = [];
     let text = '';
     for (let n = k + 1; n < tokens.length && n < k + 60; n++) {
       const t = tokens[n];
-      if (t.type === 'close' && t.name === open.name && depth === 0) {
-        const inner = text.replace(/\s+/g, ' ').trim();
+      if (t.type === 'close' && t.name === open.name && !names.length) {
+        const inner = text.trim();
         const full = `${open.raw}${inner}${t.raw}`;
         return full.length <= 120 ? { text: full, end: n } : null;
       }
       if (t.type === 'comment' || t.type === 'doctype' || t.type === 'raw') return null;
-      if ((t.type === 'open' || t.type === 'close') && !INLINE.has(t.name) && t.name !== open.name) return null;
-      if (t.type === 'open' && t.name === open.name && !t.selfClosing) depth++;
-      if (t.type === 'close' && t.name === open.name) depth--;
-      text += t.type === 'text' ? t.text : t.raw;
+      if ((t.type === 'open' || t.type === 'close') && !isInline(t.name) && t.name !== open.name) return null;
+      if (t.type === 'open' && !VOID.has(t.name) && !t.selfClosing) names.push(t.name);
+      if (t.type === 'close' && names.pop() !== t.name) return null; // not closed in order
+      text += t.type === 'text' ? t.text.replace(/\s+/g, ' ') : t.raw;
     }
     return null;
   };
 
+  /**
+   * Text and inline elements that follow each other from k. A line may only break where the source
+   * has a space: a break inside "un<b>believ</b>able" would show as a space on the page.
+   */
+  const flow = (k: number): { lines: string[]; end: number } | null => {
+    const words: string[] = [''];
+    const open: { name: string; at: number; words: number; length: number }[] = [];
+    const add = (s: string) => {
+      words[words.length - 1] += s;
+    };
+    let n = k;
+    for (; n < tokens.length; n++) {
+      const t = tokens[n];
+      if (t.type === 'text') {
+        t.text.split(/\s+/).forEach((w, i) => (i ? words.push(w) : add(w)));
+      } else if (t.type === 'comment') {
+        if (!words.some(Boolean)) break; // nothing before it: the comment gets its own line
+        add(t.raw);
+      } else if (t.type === 'open' && isInline(t.name)) {
+        if (INLINE_BOX.has(t.name) && !t.selfClosing) {
+          const box = inline(n);
+          if (!box) break;
+          add(box.text);
+          n = box.end;
+        } else if (t.name === 'textarea') {
+          const raw = tokens[n + 1];
+          const close = tokens[n + 2];
+          if (raw?.type !== 'raw' || close?.type !== 'close') break;
+          add(t.raw + raw.content + close.raw);
+          n += 2;
+        } else {
+          if (!VOID.has(t.name) && !t.selfClosing) open.push({ name: t.name, at: n, words: words.length, length: words[words.length - 1].length });
+          add(t.raw);
+        }
+      } else if (t.type === 'close' && open.length && open[open.length - 1].name === t.name) {
+        open.pop();
+        add(t.raw);
+      } else break;
+    }
+    if (open.length) {
+      // An inline element that is not closed here (or holds a block) starts its own level.
+      n = open[0].at;
+      words.length = open[0].words;
+      words[words.length - 1] = words[words.length - 1].slice(0, open[0].length);
+    }
+    if (n === k) return null;
+    const lines: string[] = [];
+    for (const w of words.filter(Boolean)) {
+      const last = lines[lines.length - 1];
+      if (last !== undefined && last.length + w.length < 120) lines[lines.length - 1] += ` ${w}`;
+      else lines.push(w);
+    }
+    return { lines, end: n - 1 };
+  };
+
   for (let k = 0; k < tokens.length; k++) {
     const t = tokens[k];
+    if (t.type === 'text' || (t.type === 'open' && isInline(t.name))) {
+      const run = flow(k);
+      if (run) {
+        out.push(...run.lines.map((l) => pad() + l));
+        k = run.end;
+        continue;
+      }
+    }
     if (t.type === 'text') {
       const text = t.text.replace(/\s+/g, ' ').trim();
       if (text) out.push(pad() + text);
@@ -159,8 +232,7 @@ function beautify(tokens: Token[], unit: string, warnings: string[]): string {
         out.push(reindent(t.content, unit.repeat(stack.length)));
       }
     } else if (t.type === 'open') {
-      const top = stack[stack.length - 1];
-      if (top && IMPLICIT_CLOSE[t.name]?.includes(top.name)) stack.pop();
+      while (stack.length && IMPLICIT_CLOSE[t.name]?.includes(stack[stack.length - 1].name)) stack.pop();
       if (VOID.has(t.name) || t.selfClosing) {
         out.push(pad() + t.raw);
         continue;
@@ -203,15 +275,29 @@ function beautify(tokens: Token[], unit: string, warnings: string[]): string {
   return out.join('\n');
 }
 
-function minify(tokens: Token[]): string {
+const isHidden = (t: Token) => t.type !== 'text' && t.type !== 'comment' && t.type !== 'doctype' && (t.name === 'script' || t.name === 'style');
+
+function minify(all: Token[]): string {
+  // Comments go first, so the text on both sides of one is joined with its space.
+  const tokens: Token[] = [];
+  for (const t of all) {
+    if (t.type === 'comment' && !/^<!--\[if/i.test(t.raw)) continue;
+    const last = tokens[tokens.length - 1];
+    if (t.type === 'text' && last?.type === 'text') tokens[tokens.length - 1] = { type: 'text', text: last.text + t.text };
+    else tokens.push(t);
+  }
+  /** Whether a space is not visible on this side: next to a block element or the end of the page. */
+  const edge = (from: number, step: 1 | -1) => {
+    let n = from + step;
+    while (tokens[n] && isHidden(tokens[n])) n += step;
+    return !tokens[n] || isBlockTag(tokens[n]);
+  };
   let out = '';
   tokens.forEach((t, k) => {
-    if (t.type === 'comment') {
-      if (/^<!--\[if/i.test(t.raw)) out += t.raw;
-    } else if (t.type === 'text') {
+    if (t.type === 'text') {
       let text = t.text.replace(/\s+/g, ' ');
-      if (isBlockTag(tokens[k - 1]) || k === 0) text = text.trimStart();
-      if (isBlockTag(tokens[k + 1]) || k === tokens.length - 1) text = text.trimEnd();
+      if (edge(k, -1)) text = text.trimStart();
+      if (edge(k, 1)) text = text.trimEnd();
       out += text;
     } else if (t.type === 'raw') {
       out += t.name === 'pre' || t.name === 'textarea' ? t.content : t.content.trim();
