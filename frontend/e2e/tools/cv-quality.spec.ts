@@ -154,7 +154,7 @@ test.describe('CV builder modern features', () => {
     await page.goto('/resources/cv-builder');
     await page.getByRole('button', { name: 'Template Gallery' }).click();
     const frames = page.locator('iframe[srcdoc]');
-    await expect(frames).toHaveCount(4);
+    await expect(frames).toHaveCount(10);
     await expect(frames.nth(1).contentFrame().locator('.cv-name')).toHaveText('Aisha Rahman');
     await expect(frames.nth(1).contentFrame().locator('.cv-name')).toHaveCSS('color', 'rgb(255, 255, 255)');
   });
@@ -189,7 +189,65 @@ test.describe('CV builder modern features', () => {
     }
     await page.waitForTimeout(1200);
     await page.reload();
-    await expect(page.locator('[data-cv-preview] .cv-classic').first()).toHaveCSS('padding-top', '14px');
+    await expect(page.locator('[data-cv-preview] .cv-compact').first()).toHaveCSS('padding-top', '18px');
+  });
+
+  test('no design hides text: every word stands out from what is behind it', async ({ page }) => {
+    await seedCv(page, { ...sampleCv, nationality: 'Jordanian', visaStatus: 'Residence visa', customSections: [{ title: 'Volunteering', content: 'Helped' }] }, 9);
+    await page.goto('/resources/cv-builder');
+    await page.getByRole('button', { name: 'Template Gallery' }).click();
+    const names = await page.getByRole('button', { name: /^Select(ed)? template: / }).evaluateAll((els) => els.map((el) => el.getAttribute('aria-label')!.replace(/^Select(ed)? template: /, '')));
+    expect(names).toHaveLength(10);
+    for (const name of names) {
+      await page.getByRole('button', { name: new RegExp(`^Select(ed)? template: ${name}$`) }).click();
+      const weak = await page.locator('[data-cv-preview]').first().evaluate((root) => {
+        const context = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })!;
+        const rgba = (css: string) => {
+          context.clearRect(0, 0, 1, 1);
+          context.fillStyle = css;
+          context.fillRect(0, 0, 1, 1);
+          return [...context.getImageData(0, 0, 1, 1).data];
+        };
+        const light = ([r, g, b]: number[]) => [r, g, b].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const behind = (el: Element | null): number[] => {
+          for (; el; el = el.parentElement) {
+            const colour = rgba(getComputedStyle(el).backgroundColor);
+            if (colour[3] === 255) return colour;
+          }
+          return [255, 255, 255];
+        };
+        return [...root.querySelectorAll('.cv-template *')]
+          .filter((el) => el.tagName !== 'STYLE' && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()))
+          .filter((el) => {
+            const [a, b] = [light(rgba(getComputedStyle(el).color)), light(behind(el))].sort((x, y) => y - x);
+            return (a + 0.05) / (b + 0.05) < 4.5;
+          })
+          .map((el) => el.textContent);
+      });
+      expect(weak, name).toEqual([]);
+      await page.getByRole('button', { name: 'Change Template' }).click();
+    }
+  });
+
+  test('a replaced design opens in the closest new one; a new visitor starts on Classic ATS', async ({ page }) => {
+    await page.route('**/api/cv-templates', (route) => route.fulfill({ json: { success: true, data: [{ id: 1, name: 'Jobscan Executive', html_content: '<div class="cv-template">OLD {{fullName}}</div>' }] } }));
+    await seedCv(page, sampleCv, 9);
+    await page.goto('/resources/cv-builder');
+    await expect(page.locator('[data-cv-preview] .cv-classic').first()).toBeVisible();
+    await page.evaluate(() => localStorage.setItem('cv-builder-template-id', '1'));
+    await page.reload();
+    const preview = page.locator('[data-cv-preview] .cv-executive').first();
+    await expect(preview).toHaveCSS('font-family', /Georgia/);
+    await expect(preview).not.toContainText('OLD');
+  });
+
+  test('an Arabic CV runs right to left with Arabic headings', async ({ page }) => {
+    await seedCv(page, { ...sampleCv, fullName: 'عائشة المثال', jobTitle: 'مديرة منتجات', professionalSummary: 'مديرة منتجات بخبرة تسع سنوات في الخليج.', workExperience: [{ jobTitle: 'مديرة منتجات', company: 'شركة المثال', startDate: '2021-03', endDate: '', description: '- إدارة فريق من ثمانية أشخاص' }] }, 9);
+    await page.goto('/resources/cv-builder');
+    const cv = page.locator('[data-cv-preview] .cv-template').first();
+    await expect(cv).toHaveAttribute('dir', 'rtl');
+    await expect(cv.getByRole('heading', { name: 'الخبرة العملية' })).toBeVisible();
+    await expect(cv).toContainText('مارس 2021 – حتى الآن');
   });
 
   test('@mobile new panels fit a 390px phone', async ({ page }) => {
@@ -216,7 +274,7 @@ test.describe('Printing every CV template', () => {
     'Aisha Rahman', 'Senior Product Manager', 'aisha@example.com', '+971 50 123 4567', 'linkedin.com/in/aisha', '9 years of experience', 'Careem', 'Emirates NBD',
     'Mar 2021 – Present', 'migration project 12', 'MBA', 'INSEAD', 'Stakeholder management', 'Checkout Revamp', 'PMP', 'Arabic', 'Product of the Year', 'Running, chess', 'John Referee', 'Volunteering', 'Mentored 12 students',
   ];
-  const templates = [...adminTemplates.map((t) => ({ id: String(t.id), name: t.name })), ...['classic', 'modern', 'executive', 'compact'].map((n) => ({ id: `builtin-${n}`, name: `built-in ${n}` }))];
+  const templates = [...adminTemplates.map((t) => ({ id: String(t.id), name: t.name })), ...['classic', 'modern', 'executive', 'compact', 'sidebar', 'dark-sidebar', 'timeline', 'tech', 'minimal', 'gulf'].map((n) => ({ id: `builtin-${n}`, name: `built-in ${n}` }))];
 
   for (const template of templates) {
     test(`${template.name}: prints every section once, inside the page`, async ({ page, context }) => {
@@ -235,15 +293,43 @@ test.describe('Printing every CV template', () => {
       expect(everything.filter((t) => !text.toLowerCase().includes(t.toLowerCase()))).toEqual([]);
       expect(text.split('John Referee')).toHaveLength(2);
       expect(text).not.toContain('{{');
-      // Nothing may stick out of an A4 page with normal margins (210 mm - 2 in = 602 px).
+      // Nothing may stick out of an A4 page with normal margins (210 mm - 1.5 in = 649 px).
       await doc.emulateMedia({ media: 'print' });
-      await doc.setViewportSize({ width: 602, height: 900 });
-      expect(await doc.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(602);
+      await doc.setViewportSize({ width: 649, height: 900 });
+      expect(await doc.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(649);
       const pdf = await doc.pdf({ preferCSSPageSize: true, printBackground: true });
       expect((pdf.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g) ?? []).length).toBeGreaterThanOrEqual(2);
       if (process.env.CV_PDF_DIR) fs.writeFileSync(path.join(process.env.CV_PDF_DIR, `${template.id}.pdf`), pdf);
     });
   }
+
+  test('a few lines are never left alone on a last page', async ({ page, context }) => {
+    await noTemplates(page);
+    await context.addInitScript(() => {
+      window.print = () => document.documentElement.setAttribute('data-print-opened', '1');
+    });
+    const pages = async (jobs: number) => {
+      const job = (i: number) => ({ jobTitle: `Role ${i}`, company: 'Example', startDate: '2015-01', endDate: '2016-01', description: '- One line of work\n- Another line of work' });
+      await page.evaluate((d) => localStorage.setItem('cv-builder-data', JSON.stringify(d)), { ...cv, references: [], workExperience: Array.from({ length: jobs }, (_, i) => job(i)) });
+      await page.reload();
+      await page.getByText('Template design (as previewed)').click();
+      const popup = page.waitForEvent('popup');
+      await page.getByRole('button', { name: 'Print or save as PDF' }).click();
+      const doc = await popup;
+      await expect(doc.locator('html[data-print-opened]')).toHaveCount(1);
+      const zoom = await doc.locator('.cv-template').evaluate((el) => el.style.zoom);
+      const pdf = await doc.pdf({ preferCSSPageSize: true, printBackground: true });
+      await doc.close();
+      return { zoom, count: (pdf.toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g) ?? []).length };
+    };
+    await seedCv(page, cv);
+    await page.goto('/resources/cv-builder');
+    const results = [];
+    for (const jobs of [2, 3, 4, 5, 6, 7]) results.push(await pages(jobs));
+    expect(results.map((r) => r.count)).toEqual([...results.map((r) => r.count)].sort());
+    expect(results.some((r) => r.zoom && r.count === 1)).toBe(true);
+    for (const r of results) if (r.zoom) expect(Number(r.zoom)).toBeGreaterThanOrEqual(0.89);
+  });
 
   test('says so when the browser blocks the print window', async ({ page }) => {
     await noTemplates(page);

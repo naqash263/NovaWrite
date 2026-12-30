@@ -421,7 +421,7 @@ test.describe('CV builder', () => {
     await page.getByLabel('Font', { exact: true }).selectOption({ label: 'Georgia (serif)' });
     await expect(preview.locator('.cv-template')).toHaveCSS('font-family', /Georgia/);
     await page.getByLabel('Font size').selectOption('13');
-    await expect(preview.locator('.cv-template')).toHaveCSS('font-size', '13px');
+    await expect(preview.locator('.cv-template')).toHaveCSS('font-size', '17.3333px') /* 13 pt */;
   });
 
   test('works without admin templates (built-in fallback) and restores progress after reload', async ({ page }) => {
@@ -481,12 +481,12 @@ test.describe('CV builder', () => {
     const all = texts.join(' ');
     expect(all.match(/deployment frequency\./g)).toHaveLength(36);
     expect(all.match(/Led migration project 12 that/g)).toHaveLength(3);
-    // Text stays inside the A4 page and its 25.4 mm (72 pt) margins.
+    // Text stays inside the A4 page and its 19 mm (54 pt) margins.
     for (const l of lines) {
-      expect(l.x, `"${l.text}" x`).toBeGreaterThanOrEqual(71);
-      expect(l.x, `"${l.text}" x`).toBeLessThan(595 - 72);
+      expect(l.x, `"${l.text}" x`).toBeGreaterThanOrEqual(53);
+      expect(l.x, `"${l.text}" x`).toBeLessThan(595 - 54);
       expect(l.y, `"${l.text}" y`).toBeGreaterThan(40);
-      expect(l.y, `"${l.text}" y`).toBeLessThan(842 - 60);
+      expect(l.y, `"${l.text}" y`).toBeLessThan(842 - 45);
     }
 
     // Letter size + page numbers.

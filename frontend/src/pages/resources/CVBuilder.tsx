@@ -9,7 +9,8 @@ import { defaultExportSettings, type CvExportFormat, type CvExportSettings } fro
 import { API_CONFIG } from '../../config/api';
 import apiClient from '../../api/axios';
 import CareerToolLayout from '../../components/career/CareerToolLayout';
-import { builtinTemplate, builtinTemplates, type CvTemplateRecord } from '../../components/cv-builder/builtin-template';
+import { builtinTemplate, builtinTemplates, findTemplate, isReplacedTemplate, styleFor, type CvTemplateRecord } from '../../components/cv-builder/builtin-template';
+import { defaultCVStyle } from '../../components/cv-builder/cv-style';
 import { buildCvDocx } from '../../components/cv-builder/cv-docx';
 import { buildCvPdf, unsupportedPdfCharacters } from '../../components/cv-builder/cv-pdf';
 import { cvForAi, mergeTailored, normalizeAiCv, postCvAi } from '../../components/cv-builder/cv-ai';
@@ -1957,7 +1958,7 @@ const TemplateStep = ({ style, onStyleChange, data, templates, templatesLoading,
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <TemplateThumb template={template} data={filledSteps(data).size > 2 ? data : exampleCv} style={style} />
+                      <TemplateThumb template={template} data={filledSteps(data).size > 2 ? data : exampleCv} style={styleFor(template, style)} />
                     )}
                     
                     {/* ATS Score Badge */}
@@ -2118,16 +2119,18 @@ export default function CVBuilder() {
     const saved = shouldLoadSaved() ? readSaved<Partial<CVData>>('cv-builder-data') : null;
     return saved && typeof saved === 'object' ? { ...defaultCVData, ...saved } : defaultCVData;
   });
+  const [selectedTemplate, setSelectedTemplate] = useState<CvTemplateRecord | null>(() => {
+    let savedId: string | null = null;
+    try {
+      savedId = localStorage.getItem('cv-builder-template-id');
+    } catch {
+      /* storage unavailable */
+    }
+    return findTemplate(savedId, builtinTemplates) ?? builtinTemplate;
+  });
   const [cvStyle, setCvStyle] = useState<CVStyle>(() => {
-    const fallback: CVStyle = {
-      templateName: 'jobscan-executive',
-      primaryColor: '#000000',
-      secondaryColor: '#FFFFFF',
-      fontFamily: 'Arial, sans-serif',
-      fontSize: 11,
-    };
     const saved = shouldLoadSaved() ? readSaved<Partial<CVStyle>>('cv-builder-style') : null;
-    return saved && typeof saved === 'object' ? { ...fallback, ...saved } : fallback;
+    return styleFor(selectedTemplate ?? builtinTemplate, saved && typeof saved === 'object' ? { ...defaultCVStyle, ...saved } : defaultCVStyle);
   });
   // 0 = choose how to start, 1-8 = data entry, 9 = template, 10 = export
   const [currentStep, setCurrentStep] = useState(() => {
@@ -2142,15 +2145,6 @@ export default function CVBuilder() {
   });
   const [templates, setTemplates] = useState<CvTemplateRecord[]>(builtinTemplates);
   const [templatesLoading, setTemplatesLoading] = useState(true);
-  const [selectedTemplate, setSelectedTemplate] = useState<CvTemplateRecord | null>(() => {
-    let savedId: string | null = null;
-    try {
-      savedId = localStorage.getItem('cv-builder-template-id');
-    } catch {
-      /* storage unavailable */
-    }
-    return builtinTemplates.find((t) => t.id === savedId) ?? builtinTemplate;
-  });
   const [cvLayout, setCvLayout] = useState<CvLayout>(() => normalizeLayout(shouldLoadSaved() ? readSaved<unknown>('cv-builder-layout') : null));
   const [exportFormat, setExportFormat] = useState<CvExportFormat>('pdf');
   const [exportSettings, setExportSettings] = useState<CvExportSettings>(defaultExportSettings);
@@ -2287,7 +2281,7 @@ export default function CVBuilder() {
       try {
         const response = await apiClient.get('/cv-templates');
         const data = response.data;
-        const apiTemplates: CvTemplateRecord[] = data?.success && Array.isArray(data.data) ? data.data.filter((t: CvTemplateRecord | null) => t?.html_content) : [];
+        const apiTemplates: CvTemplateRecord[] = data?.success && Array.isArray(data.data) ? data.data.filter((t: CvTemplateRecord | null) => t?.html_content && !isReplacedTemplate(t)) : [];
         if (cancelled || apiTemplates.length === 0) return;
         setTemplates([...builtinTemplates, ...apiTemplates]);
         let savedId: string | null = null;
@@ -2296,11 +2290,11 @@ export default function CVBuilder() {
         } catch {
           savedId = null;
         }
-        const saved = savedId ? [...builtinTemplates, ...apiTemplates].find((t) => String(t.id) === savedId) : null;
-        const initial = saved || apiTemplates.find((t) => t.is_default) || apiTemplates[0];
+        const saved = savedId ? findTemplate(savedId, [...builtinTemplates, ...apiTemplates]) : null;
+        const initial = saved || apiTemplates.find((t) => t.is_default);
         if (initial) {
           setSelectedTemplate(initial);
-          setCvStyle((prev) => ({ ...prev, templateName: initial.name || String(initial.id) }));
+          setCvStyle((prev) => styleFor(initial, prev));
         }
       } catch (error) {
         console.warn('CV templates could not be loaded; using the built-in template.', error);
@@ -2318,6 +2312,7 @@ export default function CVBuilder() {
   // Remember the template the user picks between visits.
   const chooseTemplate = (template: CvTemplateRecord) => {
     setSelectedTemplate(template);
+    setCvStyle((prev) => styleFor(template, prev));
     try {
       if (template?.id !== undefined) localStorage.setItem('cv-builder-template-id', String(template.id));
     } catch {
@@ -2460,13 +2455,7 @@ export default function CVBuilder() {
   const confirmClear = () => {
     // Reset all state to defaults
     setCvData(defaultCVData);
-    setCvStyle({
-      templateName: 'jobscan-executive',
-      primaryColor: '#000000',
-      secondaryColor: '#FFFFFF',
-      fontFamily: 'Arial, sans-serif',
-      fontSize: 11,
-    });
+    setCvStyle(styleFor(selectedTemplate ?? builtinTemplate, defaultCVStyle));
     changeStep(0);
     setCreationMode(null);
     setHasProcessedData(false);
@@ -2690,7 +2679,7 @@ export default function CVBuilder() {
     setCvData(parsed.data);
     setCvStyle((prev) => ({ ...prev, ...parsed.style }));
     setCvLayout(parsed.layout);
-    const template = parsed.templateId ? templates.find((t) => String(t.id) === parsed.templateId) : null;
+    const template = parsed.templateId ? findTemplate(parsed.templateId, templates) : null;
     if (template) chooseTemplate(template);
     if (currentStep === 0) {
       setCreationMode('manual');

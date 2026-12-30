@@ -17,7 +17,7 @@ export const TemplateCustomizer = ({ style, onStyleChange }: { style: CVStyle; o
       <h3 id={`${id}-title`} className="text-lg font-semibold text-gray-900">
         Customize style
       </h3>
-      <p className="mt-1 text-sm text-gray-600">Applies to the preview, the PDF and the Word file.</p>
+      <p className="mt-1 text-sm text-gray-600">Each design has its own colour and font until you pick one. The size is in points, as in Word.</p>
 
       <fieldset className="mt-4">
         <legend className="text-sm font-medium text-gray-700">Accent colour</legend>
@@ -32,7 +32,7 @@ export const TemplateCustomizer = ({ style, onStyleChange }: { style: CVStyle; o
                 name={`${id}-accent`}
                 value={preset.value}
                 checked={accent === preset.value}
-                onChange={() => onStyleChange({ ...style, primaryColor: preset.value })}
+                onChange={() => onStyleChange({ ...style, primaryColor: preset.value, pickedColour: true })}
                 style={{ backgroundColor: preset.value }}
                 className="h-4 w-4 cursor-pointer appearance-none rounded-full border border-black/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1"
               />
@@ -43,7 +43,7 @@ export const TemplateCustomizer = ({ style, onStyleChange }: { style: CVStyle; o
             <input
               type="color"
               value={/^#[0-9a-f]{6}$/i.test(style.primaryColor) ? style.primaryColor : '#000000'}
-              onChange={(e) => onStyleChange({ ...style, primaryColor: e.target.value })}
+              onChange={(e) => onStyleChange({ ...style, primaryColor: e.target.value, pickedColour: true })}
               aria-label="Custom accent colour"
               className="h-7 w-10 cursor-pointer rounded border border-gray-300 bg-white"
             />
@@ -60,7 +60,7 @@ export const TemplateCustomizer = ({ style, onStyleChange }: { style: CVStyle; o
           <select
             id={`${id}-font`}
             value={style.fontFamily}
-            onChange={(e) => onStyleChange({ ...style, fontFamily: e.target.value })}
+            onChange={(e) => onStyleChange({ ...style, fontFamily: e.target.value, pickedFont: true })}
             className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
             {!fontKnown && <option value={style.fontFamily}>{style.fontFamily}</option>}
@@ -81,10 +81,10 @@ export const TemplateCustomizer = ({ style, onStyleChange }: { style: CVStyle; o
             onChange={(e) => onStyleChange({ ...style, fontSize: Number(e.target.value) })}
             className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
           >
-            {!FONT_SIZES.includes(style.fontSize) && <option value={String(style.fontSize)}>{style.fontSize}px</option>}
+            {!FONT_SIZES.includes(style.fontSize) && <option value={String(style.fontSize)}>{style.fontSize} pt</option>}
             {FONT_SIZES.map((size) => (
               <option key={size} value={String(size)}>
-                {size}
+                {size} pt
               </option>
             ))}
           </select>

@@ -22,7 +22,7 @@ export interface CvPdfStyle {
 type Entry = Record<string, unknown>;
 type Rgb = [number, number, number];
 
-const MARGINS_PT: Record<string, number> = { narrow: 36, normal: 72, wide: 108 };
+const MARGINS_PT: Record<string, number> = { narrow: 36, normal: 54, wide: 72 };
 const PAGE_FORMATS: Record<string, string> = { a4: 'a4', letter: 'letter', legal: 'legal' };
 
 const text = (v: unknown) => (typeof v === 'string' ? v.trim() : v === null || v === undefined ? '' : String(v).trim());
@@ -121,7 +121,7 @@ export async function buildCvPdf(input: CVData, style: CvPdfStyle = {}, options:
   const margin = MARGINS_PT[options.margins || 'normal'] ?? MARGINS_PT.normal;
   const contentWidth = pageWidth - margin * 2;
   const font = pdfFont(style.fontFamily);
-  const body = Math.min(12, Math.max(9, Math.round((style.fontSize || 11) * 0.9 * 2) / 2));
+  const body = Math.min(13, Math.max(9, style.fontSize || 10));
   const accent = readable(hexToRgb(style.primaryColor, [17, 24, 39]));
   const INK: Rgb = [17, 24, 39];
   const MUTED: Rgb = [75, 85, 99];

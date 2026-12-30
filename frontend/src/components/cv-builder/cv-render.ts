@@ -2,6 +2,7 @@
 // live preview and the HTML/PDF/TXT exports.
 import type { CVData } from "./cv-form";
 import { builtinTemplate } from "./builtin-template";
+import { isArabicCv, makeArabic } from "./cv-arabic";
 import { applyHiddenSections, customSections, descriptionLines, formatDateRange, formatMonth, normalizeLayout, personalDetails, profileLinks, SECTION_KEYS, SECTION_TITLES, type CvLayout, type SectionKey } from "./cv-sections";
 
 export interface CvTemplateStyle {
@@ -95,7 +96,7 @@ const formatProjects = (projects: unknown) =>
         <h4 class="item-title">${escapeHtml(project.name)}</h4>
         ${text(project.startDate) ? `<span class="item-date">${dateRange(project.startDate, project.endDate)}</span>` : ''}
       </div>
-      ${tech.length ? `<div class="tech-tags">${tech.map((t) => `<span class="tech-tag">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+      ${tech.length ? `<div class="tech-tags">${tech.map((t) => `<span class="tech-tag">${escapeHtml(t)}</span>`).join(' ')}</div>` : ''}
       ${descriptionHtml(project.description)}
       ${url ? `<a href="${url}" class="project-link" target="_blank" rel="noopener noreferrer">${url}</a>` : ''}
     </div>`;
@@ -208,16 +209,16 @@ const processConditionals = (html: string, data: CVData) =>
 /** Puts `section#summary`, `section#experience`, … (ids used by the built-in template) in the chosen order. */
 const reorderSections = (doc: Document, order: string[]) => {
   const found = order.map((key) => doc.querySelector(`section#${key}, [data-section="${key}"]`)).filter((el): el is Element => Boolean(el));
-  const parent = found[0]?.parentElement;
-  if (!parent) return;
-  const siblings = found.filter((el) => el.parentElement === parent);
-  if (siblings.length < 2) return;
-  const first = [...parent.children].find((child) => siblings.includes(child));
-  if (!first) return;
-  const marker = doc.createComment('sections');
-  parent.insertBefore(marker, first);
-  for (const el of siblings) parent.insertBefore(el, marker);
-  marker.remove();
+  // A design with two columns keeps each section in its column and orders the columns one by one
+  for (const parent of new Set(found.map((el) => el.parentElement))) {
+    const siblings = found.filter((el) => el.parentElement === parent);
+    const first = parent && [...parent.children].find((child) => siblings.includes(child));
+    if (!first || siblings.length < 2) continue;
+    const marker = doc.createComment('sections');
+    parent.insertBefore(marker, first);
+    for (const el of siblings) parent.insertBefore(el, marker);
+    marker.remove();
+  }
 };
 
 interface ExtraSection {
@@ -253,7 +254,7 @@ const addExtraSections = (doc: Document, extras: ExtraSection[]) => {
 };
 
 // Hide entire section if placeholder is empty
-const hideEmptySections = (html: string, order?: string[], extras: ExtraSection[] = []) => {
+const hideEmptySections = (html: string, order?: string[], extras: ExtraSection[] = [], arabic = false) => {
   const parser = new DOMParser();
   const doc = parser.parseFromString(html, 'text/html');
 
@@ -276,6 +277,7 @@ const hideEmptySections = (html: string, order?: string[], extras: ExtraSection[
 
   doc.querySelectorAll('div:empty, p:empty, section:empty, .section:empty').forEach((container) => container.remove());
   if (order) reorderSections(doc, order);
+  if (arabic) makeArabic(doc);
   return doc.body.innerHTML;
 };
 
@@ -314,6 +316,8 @@ export function renderTemplateHtml(data: CVData, style: CvTemplateStyle, templat
       .join(''),
   };
   const blocks: Record<string, string> = {
+    // The space keeps the skills apart when the text is copied or read by a parser
+    skillTags: skillsText(data.skills).split(/[,،;\n]/).map((s) => s.trim()).filter(Boolean).map((s) => `<span class="skill-tag">${escapeHtml(s)}</span>`).join(' '),
     workExperience: formatWorkExperience(data.workExperience),
     projects: formatProjects(data.projects),
     education: formatEducation(data.education),
@@ -327,7 +331,7 @@ export function renderTemplateHtml(data: CVData, style: CvTemplateStyle, templat
   const slotFor: Record<SectionKey, string> = { summary: 'professionalSummary', experience: 'workExperience', education: 'education', skills: 'skills', projects: 'projects', certificates: 'certificates', achievements: 'achievements', languages: 'languages', interests: 'interests', references: 'references', custom: 'customSections' };
   const textBlock = (value: string) => (value ? `<p class="item-description">${value}</p>` : '');
   const extras: ExtraSection[] = (sectionLayout?.order ?? [...SECTION_KEYS])
-    .filter((key) => !html.includes(`{{${slotFor[key]}}}`))
+    .filter((key) => !html.includes(`{{${slotFor[key]}}}`) && !(key === 'skills' && html.includes('{{skillTags}}')))
     .flatMap((key): ExtraSection[] =>
       key === 'custom'
         ? customSections(data).map((c) => ({ key, title: c.title, html: descriptionHtml(c.content) }))
@@ -351,6 +355,6 @@ export function renderTemplateHtml(data: CVData, style: CvTemplateStyle, templat
     return `<!-- no-${key} -->`;
   });
 
-  return hideEmptySections(html, sectionLayout?.order, extras);
+  return hideEmptySections(html, sectionLayout?.order, extras, isArabicCv(data));
 }
 

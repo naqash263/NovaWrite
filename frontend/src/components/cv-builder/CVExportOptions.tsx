@@ -77,8 +77,8 @@ export const CVExportOptions: React.FC<CVExportOptionsProps> = ({
 
   const marginOptions = [
     { value: 'narrow', label: 'Narrow (0.5")', description: 'More content space' },
-    { value: 'normal', label: 'Normal (1")', description: 'Standard margins' },
-    { value: 'wide', label: 'Wide (1.5")', description: 'More white space' }
+    { value: 'normal', label: 'Normal (0.75")', description: 'Standard margins' },
+    { value: 'wide', label: 'Wide (1")', description: 'More white space' }
   ];
 
   const printsDesign = selectedFormat === 'pdf' && exportOptions.pdfLayout === 'design';

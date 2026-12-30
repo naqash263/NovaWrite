@@ -16,7 +16,7 @@ const PAGE_SIZES: Record<string, { width: number; height: number }> = {
   letter: { width: 12240, height: 15840 },
   legal: { width: 12240, height: 20160 },
 };
-const MARGINS: Record<string, number> = { narrow: 720, normal: 1440, wide: 2160 };
+const MARGINS: Record<string, number> = { narrow: 720, normal: 1080, wide: 1440 };
 
 export async function buildCvDocx(
   data: CVData,
