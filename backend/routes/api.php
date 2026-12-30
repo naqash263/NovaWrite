@@ -71,14 +71,13 @@ Route::prefix('ai-tools')->middleware('throttle:20,1')->group(function () {
 });
 
 // Image Resizer API routes (public access)
-Route::prefix('utility-tools')->group(function () {
+Route::prefix('utility-tools')->middleware(\App\Http\Middleware\ClearVisitorFiles::class)->group(function () {
     Route::post('/image-resizer/resize', [App\Http\Controllers\Api\ImageResizerController::class, 'resize']);
     Route::get('/image-resizer/presets', [App\Http\Controllers\Api\ImageResizerController::class, 'presets']);
     Route::post('/text-to-image/generate', [App\Http\Controllers\Api\TextToImageController::class, 'generate']);
     Route::post('/image-compressor/compress', [App\Http\Controllers\Api\ImageCompressorController::class, 'compress']);
     Route::post('/webp-converter/convert', [App\Http\Controllers\Api\WebPConverterController::class, 'convert']);
     Route::get('/webp-converter/formats', [App\Http\Controllers\Api\WebPConverterController::class, 'getSupportedFormats']);
-    Route::post('/document-converter/convert', [App\Http\Controllers\Api\DocumentConverterController::class, 'convert']);
     Route::post('/excel-csv-converter/convert', [App\Http\Controllers\Api\ExcelCsvConverterController::class, 'convert']);
 });
 
@@ -170,7 +169,7 @@ Route::get('/alerts/stats', [App\Http\Controllers\Api\AlertController::class, 'g
 Route::post('/alerts/test', [App\Http\Controllers\Api\AlertController::class, 'testAlert'])->middleware(['api.auth', 'admin']);
 
 // Watermark Remover API (public with rate limiting) - moved to top for testing
-Route::prefix('watermark-remover')->group(function () {
+Route::prefix('watermark-remover')->middleware(\App\Http\Middleware\ClearVisitorFiles::class)->group(function () {
     Route::get('test', function () {
         return response()->json(['message' => 'Watermark remover API is working']);
     });
@@ -762,7 +761,7 @@ Route::middleware('api.auth')->group(function () {
 });
 
 // CV AI Routes (public)
-Route::prefix('cv-ai')->group(function () {
+Route::prefix('cv-ai')->middleware(\App\Http\Middleware\ClearVisitorFiles::class)->group(function () {
     Route::post('extract', [\App\Http\Controllers\Api\CvAiController::class, 'extractCv']);
     Route::post('tailor', [\App\Http\Controllers\Api\CvAiController::class, 'tailorCv']);
     Route::get('stats', [\App\Http\Controllers\Api\CvAiController::class, 'getApiStats']);

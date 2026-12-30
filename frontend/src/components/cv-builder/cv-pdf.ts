@@ -22,7 +22,7 @@ export interface CvPdfStyle {
 type Entry = Record<string, unknown>;
 type Rgb = [number, number, number];
 
-const MARGINS_PT: Record<string, number> = { narrow: 36, normal: 72, wide: 108 };
+const MARGINS_PT: Record<string, number> = { narrow: 36, normal: 54, wide: 72 };
 const PAGE_FORMATS: Record<string, string> = { a4: 'a4', letter: 'letter', legal: 'legal' };
 
 const text = (v: unknown) => (typeof v === 'string' ? v.trim() : v === null || v === undefined ? '' : String(v).trim());
@@ -64,6 +64,9 @@ export function unsupportedPdfCharacters(data: CVData): string[] {
   visit(rest);
   return [...found];
 }
+
+/** Letters such as Arabic, Urdu or Cyrillic need the fonts of the visitor's device, so the PDF is made by the print window. */
+export const needsPrintWindow = (data: CVData): boolean => unsupportedPdfCharacters(data).some((ch) => /\p{L}/u.test(ch));
 
 /** Loads the profile photo as a data URL (data URLs as-is; remote images only if CORS allows it). */
 async function photoDataUrl(url: string): Promise<string | null> {
@@ -121,7 +124,7 @@ export async function buildCvPdf(input: CVData, style: CvPdfStyle = {}, options:
   const margin = MARGINS_PT[options.margins || 'normal'] ?? MARGINS_PT.normal;
   const contentWidth = pageWidth - margin * 2;
   const font = pdfFont(style.fontFamily);
-  const body = Math.min(12, Math.max(9, Math.round((style.fontSize || 11) * 0.9 * 2) / 2));
+  const body = Math.min(13, Math.max(9, style.fontSize || 10));
   const accent = readable(hexToRgb(style.primaryColor, [17, 24, 39]));
   const INK: Rgb = [17, 24, 39];
   const MUTED: Rgb = [75, 85, 99];

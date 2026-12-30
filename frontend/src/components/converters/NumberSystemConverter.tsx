@@ -146,14 +146,14 @@ export default function NumberSystemConverter() {
 
       {value !== null && (
         <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-          <table className="w-full text-left text-sm" data-testid="number-table">
+          <table className="fit-table w-full text-left text-sm" data-testid="number-table">
             <tbody>
               {rows.map((row) => (
                 <tr key={row.base} className="border-t border-slate-100 first:border-t-0">
-                  <th scope="row" className="whitespace-nowrap px-4 py-2 font-normal text-slate-600">
+                  <th scope="row" className="px-4 py-2 sm:whitespace-nowrap font-normal text-slate-600">
                     {baseLabel(row.base)}
                   </th>
-                  <td className="break-all px-4 py-2 font-mono text-slate-900" data-base={row.base}>
+                  <td className={`${row.base !== 2 && row.text.length > 12 ? 'break-all' : ''} px-2 py-2 font-mono text-slate-900 sm:px-4`} data-base={row.base}>
                     {row.base === 2 && row.text.replace('-', '').length > 4 ? group(row.text, 4, ' ') : row.text}
                   </td>
                   <td className="px-2 py-2 text-right">

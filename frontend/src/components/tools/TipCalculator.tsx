@@ -47,7 +47,7 @@ export default function TipCalculator() {
     const tip = (tipBase * percent) / 100;
     let totalEach = (billAmount + tip) / peopleCount;
     // Round each person's share up to a whole unit; the extra goes to the tip.
-    if (roundUp) totalEach = Math.ceil(totalEach - 1e-9);
+    if (roundUp) totalEach = Math.max(0, Math.ceil(totalEach - 1e-9));
     const total = totalEach * peopleCount;
     const finalTip = total - billAmount;
     result = {

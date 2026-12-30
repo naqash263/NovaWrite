@@ -318,7 +318,7 @@ export default function TimeZoneConverter() {
         <details className="rounded-xl border border-slate-200 bg-white">
           <summary className="cursor-pointer select-none px-4 py-3 text-sm font-semibold text-slate-900">Same moment in other major cities</summary>
           <div className="overflow-x-auto px-4 pb-4">
-            <table className="w-full text-left text-sm">
+            <table className="fit-table w-full text-left text-sm">
               <tbody>
                 {summaryZones.map((z) => {
                   const w = wallTime(resolved.utc, z);

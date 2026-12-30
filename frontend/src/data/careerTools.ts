@@ -59,7 +59,7 @@ export const careerTools: CareerTool[] = [
       'Text-based ATS PDF: real, selectable text lines in one column with clean page breaks',
       'Word (.docx), HTML and plain-text exports',
       'In-browser ATS keyword match against a pasted job description',
-      'Four built-in single-column templates, with accent colour, font and size options; reorder or hide sections',
+      'Ten CV designs, one or two columns, with accent colour, font and size options; reorder or hide sections; Arabic CVs run right to left',
       'Your own sections, such as Volunteering or Publications, and LinkedIn and portfolio links',
       'Pre-download check for missing contact details, wrong dates, job order and achievements without numbers',
       'Save several versions of your CV for different jobs in your browser',

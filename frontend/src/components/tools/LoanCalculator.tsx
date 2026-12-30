@@ -26,12 +26,19 @@ function periodicPayment(principal: number, ratePerPeriod: number, periods: numb
   return (principal * ratePerPeriod) / (1 - Math.pow(1 + ratePerPeriod, -periods));
 }
 
-function amortize(principal: number, ratePerPeriod: number, payment: number, extra: number, maxPeriods: number): Row[] {
+/**
+ * The principal part of the first payment is P·r / ((1 + r)^n − 1) and grows by (1 + r) each period. Taking it as
+ * payment − interest would give 0 at very high rates, where both numbers are almost equal.
+ */
+function amortize(principal: number, ratePerPeriod: number, extra: number, maxPeriods: number): Row[] {
   const rows: Row[] = [];
   let balance = principal;
+  let nextPrincipal =
+    (ratePerPeriod === 0 ? principal / maxPeriods : (principal * ratePerPeriod) / Math.expm1(maxPeriods * Math.log1p(ratePerPeriod))) + extra;
   for (let period = 1; period <= maxPeriods && balance > 0.005; period++) {
     const interest = balance * ratePerPeriod;
-    const principalPaid = Math.min(payment + extra - interest, balance);
+    const principalPaid = period === maxPeriods ? balance : Math.min(nextPrincipal, balance);
+    nextPrincipal *= 1 + ratePerPeriod;
     balance -= principalPaid;
     if (balance < 0.005) balance = 0;
     rows.push({ period, payment: principalPaid + interest, principal: principalPaid, interest, balance });
@@ -125,8 +132,8 @@ export default function LoanCalculator() {
     const periods = Math.max(1, Math.round(years * freq.perYear));
     const r = rate / 100 / freq.perYear;
     const payment = periodicPayment(amount, r, periods);
-    const base = amortize(amount, r, payment, 0, periods);
-    const schedule = extra > 0 ? amortize(amount, r, payment, extra, periods) : base;
+    const base = amortize(amount, r, 0, periods);
+    const schedule = extra > 0 ? amortize(amount, r, extra, periods) : base;
     const totalInterest = schedule.reduce((s, row) => s + row.interest, 0);
     const baseInterest = base.reduce((s, row) => s + row.interest, 0);
     return {

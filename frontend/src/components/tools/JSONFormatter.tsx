@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState, type ChangeEvent } from 'react';
+import { formatJson } from '../../utils/jsonFormat';
 
 type Mode = 'beautify' | 'minify';
 type Indent = '2' | '4' | 'tab';
@@ -121,18 +122,6 @@ function repairJson(text: string): string {
   return out;
 }
 
-function sortKeys(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(sortKeys);
-  if (value && typeof value === 'object') {
-    return Object.fromEntries(
-      Object.keys(value as Record<string, unknown>)
-        .sort()
-        .map((k) => [k, sortKeys((value as Record<string, unknown>)[k])]),
-    );
-  }
-  return value;
-}
-
 function downloadText(text: string, filename: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }));
   const a = document.createElement('a');
@@ -152,19 +141,18 @@ export default function JSONFormatter() {
   const [notice, setNotice] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const result = useMemo((): { output: string; error: JsonError | null } => {
-    if (!input.trim()) return { output: '', error: null };
+  const result = useMemo((): { output: string; error: JsonError | null; duplicates: string[] } => {
+    if (!input.trim()) return { output: '', error: null, duplicates: [] };
     try {
-      let parsed: unknown = JSON.parse(input);
-      if (sort) parsed = sortKeys(parsed);
-      const space = mode === 'minify' ? undefined : indent === 'tab' ? '\t' : Number(indent);
-      return { output: JSON.stringify(parsed, null, space), error: null };
+      JSON.parse(input);
+      const unit = mode === 'minify' ? '' : indent === 'tab' ? '\t' : ' '.repeat(Number(indent));
+      return { ...formatJson(input, unit, sort), error: null };
     } catch (err) {
-      return { output: '', error: describeJsonError(err, input) };
+      return { output: '', error: describeJsonError(err, input), duplicates: [] };
     }
   }, [input, mode, indent, sort]);
 
-  const { output, error } = result;
+  const { output, error, duplicates } = result;
   const repaired = useMemo(() => (error ? repairJson(input) : input), [error, input]);
   const canRepair = Boolean(error) && repaired !== input;
 
@@ -310,6 +298,13 @@ export default function JSONFormatter() {
       {output && !error && (
         <p className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800" data-testid="json-valid">
           Valid JSON{inputBytes > 0 && mode === 'minify' ? ` · ${Math.max(0, Math.round((1 - outputBytes / inputBytes) * 100))}% smaller than the input` : ''}
+        </p>
+      )}
+
+      {duplicates.length > 0 && (
+        <p className="mt-3 break-words rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900" data-testid="json-duplicates">
+          The same key is used more than once in one object: {duplicates.slice(0, 5).map((k) => `"${k}"`).join(', ')}
+          {duplicates.length > 5 ? ` and ${duplicates.length - 5} more` : ''}. Most programs keep only the last value.
         </p>
       )}
 

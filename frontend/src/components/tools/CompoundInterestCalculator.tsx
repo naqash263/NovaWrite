@@ -200,20 +200,20 @@ export default function CompoundInterestCalculator() {
                   </div>
                   <dl className="space-y-2 text-sm">
                     <div className="flex justify-between gap-2">
-                      <dt className="text-slate-700">Initial investment</dt>
-                      <dd className="font-medium">{money(p)}</dd>
+                      <dt className="flex-none text-slate-700">Initial investment</dt>
+                      <dd className="min-w-0 break-words text-right font-medium">{money(p)}</dd>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <dt className="text-slate-700">Contributions</dt>
-                      <dd className="font-medium" data-testid="ci-contributions">{money(results.final.deposited - p)}</dd>
+                      <dt className="flex-none text-slate-700">Contributions</dt>
+                      <dd className="min-w-0 break-words text-right font-medium" data-testid="ci-contributions">{money(results.final.deposited - p)}</dd>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <dt className="text-slate-700">Interest earned</dt>
-                      <dd className="font-medium text-green-700" data-testid="ci-interest">{money(results.final.interest)}</dd>
+                      <dt className="flex-none text-slate-700">Interest earned</dt>
+                      <dd className="min-w-0 break-words text-right font-medium text-green-700" data-testid="ci-interest">{money(results.final.interest)}</dd>
                     </div>
                     <div className="flex justify-between gap-2 pt-2 border-t border-green-200">
                       <dt className="text-slate-700">Effective annual yield (APY)</dt>
-                      <dd className="font-medium" data-testid="ci-apy">{results.apy.toFixed(3)}%</dd>
+                      <dd className="min-w-0 break-words text-right font-medium" data-testid="ci-apy">{results.apy.toFixed(3)}%</dd>
                     </div>
                   </dl>
                 </div>

@@ -194,7 +194,8 @@ export default function PDFMerger() {
             multiple
             onChange={handleFileSelect}
             aria-describedby="pdf-merger-hint"
-            className="w-full min-w-0 p-3 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            // The input is emptied after reading, so its own "No file chosen" text is hidden; the file name is shown by the tool.
+            className="w-full min-w-0 p-3 border border-slate-300 rounded-lg bg-white text-sm text-transparent focus:ring-2 focus:ring-blue-500 focus:border-transparent file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
           />
           <p id="pdf-merger-hint" className="text-sm text-slate-500 mt-2">
             Add up to {MAX_FILES} PDFs. You can add more files at any time; password-protected PDFs are not supported.

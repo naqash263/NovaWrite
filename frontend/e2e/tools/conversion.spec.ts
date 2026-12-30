@@ -1,7 +1,7 @@
 // Functional tests for the conversion-tools hub (unit converters and calculators).
 // Expected values are derived from exact definitions (1 in = 2.54 cm, 1 lb = 0.45359237 kg,
 // 1 US gal = 3.785411784 L, 1 acre = 4046.8564224 m², 1 mph = 1.609344 km/h).
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { test, expect } from '../fixtures';
 
 const RATES_URL = 'https://api.exchangerate-api.com/v4/latest/USD';
@@ -174,6 +174,29 @@ test.describe('currency-converter: Currency converter', () => {
     await root.getByLabel('To', { exact: true }).selectOption('USD');
     await expect(root).toContainText('Enter a positive amount');
     expect(pageErrors).toEqual([]);
+  });
+
+  test('keeps decimals for PKR, never shows a real amount as zero, and copies what it shows', async ({ page }) => {
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.route(RATES_URL, (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ...rates, rates: { USD: 1, AED: 3.6725, PKR: 280.5, IDR: 16000, KWD: 0.307 } }) }),
+    );
+    const root = await openTool(page, 'currency-converter');
+    const pick = async (from: string, to: string) => {
+      await root.getByLabel('From', { exact: true }).selectOption(from);
+      await root.getByLabel('To', { exact: true }).selectOption(to);
+    };
+    await pick('AED', 'PKR');
+    await expect(root.getByTestId('currency-result')).toHaveText('76.38 PKR');
+    await root.getByLabel('Amount').fill('1500');
+    await root.getByRole('button', { name: 'Copy result' }).click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('114567.73');
+    await root.getByLabel('Amount').fill('1');
+    await pick('IDR', 'KWD');
+    await expect(root.getByTestId('currency-result')).toHaveText('0.000019 KWD');
+    await root.getByLabel('Amount').fill('1,50,000');
+    await pick('PKR', 'AED');
+    await expect(root.getByTestId('currency-result')).toHaveText('1,963.90 AED');
   });
 
   test('shows a clear message and no stale estimate when rates fail, then recovers', async ({ page, pageErrors }) => {
@@ -540,6 +563,30 @@ test.describe('bmi-calculator: BMI calculator', () => {
     await expect(root.getByTestId('bmi-healthy')).toContainText('56.8 kg – 76.5 kg');
   });
 
+  test('the marker stands on the right side of the scale labels, and 12 or more inches are refused', async ({ page }) => {
+    const root = await openTool(page, 'bmi-calculator');
+    const middle = async (selector: string) => {
+      const box = (await root.locator(selector).boundingBox())!;
+      return box.x + box.width / 2;
+    };
+    await root.getByLabel('Height (cm)').fill('100');
+    for (const [kg, low, high] of [
+      ['17', 15, 18.5],
+      ['24', 18.5, 25],
+      ['26', 25, 30],
+      ['33', 30, 40],
+    ] as const) {
+      await root.getByLabel('Weight (kg)').fill(kg);
+      const marker = await middle('[data-testid="bmi-marker"]');
+      expect(marker).toBeGreaterThan(await middle(`[data-scale="${low}"]`));
+      expect(marker).toBeLessThan(await middle(`[data-scale="${high}"]`));
+    }
+    await root.getByRole('button', { name: 'kg and feet' }).click();
+    await root.getByLabel('Height (ft)').fill('5');
+    await root.getByLabel('Height (in)').fill('23');
+    await expect(root.getByTestId('bmi-error')).toContainText('less than 12 inches');
+  });
+
   test('result updates on every keystroke (no stale value)', async ({ page }) => {
     const root = await openTool(page, 'bmi-calculator');
     await root.getByLabel('Height (cm)').fill('180');
@@ -566,6 +613,19 @@ test.describe('conversion-tools (all 15, incl. bmi-calculator) on mobile', () =>
     'percentage-calculator',
     'bmi-calculator',
   ];
+
+  test('tables show whole values at phone width @mobile', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const fits = (table: Locator) => table.evaluate((t) => t.scrollWidth <= t.parentElement!.clientWidth);
+    const sizes = await convert(page, 'file-size-converter', '4.7', 'GB', 'MB');
+    await expect(sizes.locator('[data-unit="bit"]')).toHaveText('37,600,000,000 bit');
+    expect(await fits(sizes.getByTestId('all-units-table'))).toBe(true);
+    const volume = await convert(page, 'volume-converter', '12', 'us-gal', 'l');
+    expect(await fits(volume.getByTestId('all-units-table'))).toBe(true);
+    const bases = await openTool(page, 'number-system-converter');
+    await bases.getByLabel('Number', { exact: true }).fill('48879');
+    expect(await fits(bases.getByTestId('number-table'))).toBe(true);
+  });
 
   test('no horizontal overflow at phone width @mobile', async ({ page }) => {
     test.setTimeout(120_000);

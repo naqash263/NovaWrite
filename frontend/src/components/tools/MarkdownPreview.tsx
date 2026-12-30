@@ -45,6 +45,8 @@ const ALLOWED_ATTRS: Record<string, string[]> = {
   details: ['open'],
 };
 
+const AUTO_DIR = new Set(['p', 'ul', 'ol', 'blockquote', 'table', 'dl']);
+
 function safeUrl(value: string, forImage: boolean) {
   // Strip control characters and whitespace that browsers ignore inside schemes ("java\tscript:").
   // eslint-disable-next-line no-control-regex
@@ -85,6 +87,8 @@ function cleanNode(node: Node, doc: Document, shiftHeadings: boolean): Node | nu
     out.setAttribute(name, value);
   }
   if (tag === 'input') out.setAttribute('disabled', '');
+  // Preview only: Arabic, Urdu and Hebrew blocks read from right to left.
+  if (shiftHeadings && (level || AUTO_DIR.has(tag)) && !out.hasAttribute('dir')) out.setAttribute('dir', 'auto');
   if (tag === 'a' && shiftHeadings && out.hasAttribute('href') && !out.getAttribute('href')!.startsWith('#')) {
     out.setAttribute('target', '_blank');
     out.setAttribute('rel', 'noopener noreferrer nofollow');
@@ -204,6 +208,7 @@ export default function MarkdownPreview() {
           </div>
           <textarea
             id="md-input"
+            dir="auto"
             value={markdown}
             onChange={(e) => setMarkdown(e.target.value)}
             spellCheck

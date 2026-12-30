@@ -49,6 +49,12 @@ export default function PDFRotate() {
   const [resultText, setResultText] = useState('');
   const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  // A long form can push the message out of view on a phone.
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [error]);
 
   useEffect(() => {
     return () => {
@@ -202,17 +208,11 @@ export default function PDFRotate() {
             type="file"
             accept=".pdf,application/pdf"
             onChange={(e) => void loadFile(e.target.files?.[0])}
-            className="w-full min-w-0 p-3 border border-slate-300 rounded-lg bg-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            // The input is emptied after reading, so its own "No file chosen" text is hidden; the file name is shown by the tool.
+            className="w-full min-w-0 p-3 border border-slate-300 rounded-lg bg-white text-sm text-transparent focus:ring-2 focus:ring-blue-500 focus:border-transparent file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
           />
           <p className="text-sm text-slate-500 mt-2">Password-protected PDFs are not supported.</p>
         </div>
-
-        {/* Error Message */}
-        {error && (
-          <div role="alert" className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
-            <p className="text-red-800 text-sm">{error}</p>
-          </div>
-        )}
 
         {/* Rotation Options */}
         {pdfFile && (
@@ -293,6 +293,13 @@ export default function PDFRotate() {
                 </div>
               )}
             </fieldset>
+          </div>
+        )}
+
+        {/* Error Message: next to the button, so it is in view on a phone */}
+        {error && (
+          <div ref={errorRef} role="alert" className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+            <p className="text-red-800 text-sm">{error}</p>
           </div>
         )}
 

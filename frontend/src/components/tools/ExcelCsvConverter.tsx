@@ -19,9 +19,9 @@ const formatLabels: Record<SourceFormat | TargetFormat, string> = {
 };
 
 const conversionNotes: Record<string, string> = {
-  'xlsx-csv': 'Exports the active worksheet as comma-separated values using the displayed cell values.',
-  'xls-csv': 'Exports the active worksheet as comma-separated values using the displayed cell values.',
-  'csv-xlsx': 'Creates an Excel workbook with one worksheet from your comma-separated file.',
+  'xlsx-csv': 'Exports the active worksheet as comma-separated values using the displayed cell values. Formulas are exported as their results; formatting, charts and other worksheets are not included.',
+  'xls-csv': 'Exports the active worksheet as comma-separated values using the displayed cell values. Formulas are exported as their results; formatting, charts and other worksheets are not included.',
+  'csv-xlsx': 'Creates an Excel workbook with one worksheet from your file. Commas, semicolons and tabs work as separators.',
 };
 
 const detectFormat = (name: string): SourceFormat | null => {
@@ -179,7 +179,7 @@ export default function ExcelCsvConverter() {
             <div>
               <span className="block text-sm font-medium text-slate-700 mb-2">From</span>
               <p className="w-full px-4 py-2 border border-slate-200 rounded-lg bg-slate-50 truncate" data-testid="source-format">
-                {formatLabels[sourceFormat]} · {selectedFile.name}
+                {sourceFormat === 'csv' ? 'CSV' : formatLabels[sourceFormat]} · {selectedFile.name}
               </p>
             </div>
             <div>
@@ -207,7 +207,7 @@ export default function ExcelCsvConverter() {
 
         {selectedFile && sourceFormat && (
           <p className="mb-6 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-900">
-            {conversionNotes[`${sourceFormat}-${targetFormat}`]} Formulas are exported as their results; formatting, charts and other worksheets are not included.
+            {conversionNotes[`${sourceFormat}-${targetFormat}`]}
           </p>
         )}
 

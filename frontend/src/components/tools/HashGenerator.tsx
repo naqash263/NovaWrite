@@ -159,6 +159,7 @@ export default function HashGenerator() {
             </label>
             <textarea
               id="hash-input"
+              dir="auto"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder="Type or paste text…"
@@ -169,7 +170,7 @@ export default function HashGenerator() {
               <span>
                 {inputText.length.toLocaleString()} characters · {new TextEncoder().encode(inputText).length.toLocaleString()} bytes (UTF-8)
               </span>
-              <button type="button" onClick={() => setInputText('')} className="text-blue-700 hover:underline">
+              <button type="button" onClick={() => setInputText('')} className="-mr-2 rounded px-3 py-1.5 text-sm text-blue-700 hover:underline">
                 Clear
               </button>
             </div>

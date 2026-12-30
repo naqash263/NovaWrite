@@ -102,17 +102,22 @@ function parseCsvRows(text: string, delimiter: string): string[][] {
   return rows.filter((r) => !(r.length === 1 && r[0] === ''));
 }
 
+/** Names empty headers and numbers repeated ones, so no column overwrites another. */
+function uniqueHeaders(row: string[]): string[] {
+  const used = new Set<string>();
+  return row.map((h, i) => {
+    const name = h.trim() || `column_${i + 1}`;
+    let key = name;
+    for (let n = 2; used.has(key); n++) key = `${name}_${n}`;
+    used.add(key);
+    return key;
+  });
+}
+
 function parseCsv(text: string): Json {
   const rows = parseCsvRows(text.replace(/^\uFEFF/, ''), detectDelimiter(text));
   if (rows.length === 0) return [];
-  const seen = new Map<string, number>();
-  const headers = rows[0].map((h, i) => {
-    let key = h.trim() || `column_${i + 1}`;
-    const count = seen.get(key) ?? 0;
-    seen.set(key, count + 1);
-    if (count) key = `${key}_${count + 1}`;
-    return key;
-  });
+  const headers = uniqueHeaders(rows[0]);
   return rows.slice(1).map((r) => {
     const obj: { [key: string]: Json } = {};
     headers.forEach((h, i) => {
@@ -151,28 +156,58 @@ function parseXml(text: string): Json {
   return { [doc.documentElement.tagName]: xmlElementToJson(doc.documentElement) };
 }
 
+const BLOCKS =
+  'address,article,aside,blockquote,dd,div,dl,dt,fieldset,figcaption,figure,footer,form,h1,h2,h3,h4,h5,h6,header,hr,li,main,nav,ol,option,p,pre,section,ul';
+
+/** Page text with one line per block. A parsed document has no layout, so innerText would join the paragraphs. */
+function htmlLines(body: HTMLElement): string[] {
+  const texts = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+  for (let node = texts.nextNode(); node; node = texts.nextNode()) {
+    if (!node.parentElement?.closest('pre')) node.textContent = (node.textContent ?? '').replace(/\s+/g, ' ');
+  }
+  body.querySelectorAll('br').forEach((br) => br.replaceWith('\n'));
+  body.querySelectorAll(BLOCKS).forEach((el) => {
+    el.before('\n');
+    el.after('\n');
+  });
+  return (body.textContent ?? '')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+}
+
 function parseHtml(text: string): Json {
   const doc = new DOMParser().parseFromString(text, 'text/html');
+  doc.querySelectorAll('script,style,noscript,template').forEach((el) => el.remove());
   const table = doc.querySelector('table');
   if (table) {
     const rows = Array.from(table.querySelectorAll('tr')).map((tr) =>
       Array.from(tr.querySelectorAll('th,td')).map((c) => (c.textContent ?? '').replace(/\s+/g, ' ').trim()),
     );
     if (rows.length === 0) return [];
-    const headers = rows[0].map((h, i) => h || `column_${i + 1}`);
+    const headers = uniqueHeaders(rows[0]);
     return rows.slice(1).map((r) => Object.fromEntries(headers.map((h, i) => [h, r[i] ?? ''])));
   }
-  return (doc.body?.innerText || doc.body?.textContent || '')
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
+  return htmlLines(doc.body);
+}
+
+/**
+ * JavaScript keeps about 15 digits of a number. Longer ones (IDs, card or bank numbers) are read as text
+ * so that no digit changes.
+ */
+function parseJson(text: string): Json {
+  JSON.parse(text); // reports errors at the position in the user's own text
+  const safe = text.replace(/"[^"\\]*(?:\\.[^"\\]*)*"|-?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?/g, (token) =>
+    token[0] !== '"' && !/e/i.test(token) && token.replace(/\D/g, '').length > 15 && String(Number(token)) !== token ? `"${token}"` : token,
+  );
+  return JSON.parse(safe) as Json;
 }
 
 function parseSource(format: SourceFormat, text: string): Json {
   switch (format) {
     case 'json':
       try {
-        return JSON.parse(text) as Json;
+        return parseJson(text);
       } catch (e) {
         throw new Error(`JSON error: ${e instanceof Error ? e.message : 'invalid JSON'}`);
       }
@@ -226,9 +261,12 @@ function toCsv(v: Json): string {
 
 const escapeXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+// XML names may use letters of any script, such as Arabic, but not ª, µ and º.
+const NOT_NAME_CHAR = /[^\p{L}\p{M}\p{Nd}_.-]|[ªµº]/gu;
+
 function xmlName(key: string): string {
-  let name = key.replace(/[^A-Za-z0-9_.-]/g, '_');
-  if (!/^[A-Za-z_]/.test(name) || /^xml/i.test(name)) name = `_${name}`;
+  let name = key.replace(NOT_NAME_CHAR, '_');
+  if (!/^[\p{L}_]/u.test(name) || /^xml/i.test(name)) name = `_${name}`;
   return name;
 }
 
@@ -364,6 +402,7 @@ export default function FileConverter() {
   const [copied, setCopied] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const allSelected = useRef(false);
   const deferredInput = useDeferredValue(input);
 
   const detected = useMemo(() => detectFormat(fileName, deferredInput), [fileName, deferredInput]);
@@ -401,6 +440,13 @@ export default function FileConverter() {
     reader.onerror = () => setReadError(`Could not read ${file.name}.`);
     reader.readAsText(file);
     if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const editInput = (text: string) => {
+    // Replacing the whole text means new content: forget the file, so its extension does not decide the format.
+    if (allSelected.current || !text) setFileName('');
+    allSelected.current = false;
+    setInput(text);
   };
 
   const baseName = fileName ? fileName.replace(/\.[^.]+$/, '') : 'converted';
@@ -465,7 +511,8 @@ export default function FileConverter() {
             type="file"
             accept=".txt,.csv,.tsv,.json,.xml,.html,.htm"
             onChange={(e) => loadFile(e.target.files?.[0])}
-            className="block w-full min-w-0 text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+            // The input is emptied after reading, so its own "No file chosen" text is hidden; the file name is shown above the text.
+            className="block w-full min-w-0 text-sm text-transparent file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
           />
         </div>
 
@@ -520,14 +567,21 @@ export default function FileConverter() {
               <label htmlFor="file-converter-text" className="text-sm font-medium text-slate-700">
                 Input{fileName ? ` · ${fileName}` : ''}
               </label>
-              <button type="button" onClick={() => setInput(SAMPLE)} className="text-sm text-blue-700 hover:underline">
+              <button type="button" onClick={() => {
+                  setFileName('');
+                  setInput(SAMPLE);
+                }} className="text-sm text-blue-700 hover:underline">
                 Load sample
               </button>
             </div>
             <textarea
               id="file-converter-text"
               value={input}
-              onChange={(e) => setInput(e.target.value)}
+              onSelect={(e) => {
+                const { selectionStart, selectionEnd, value } = e.currentTarget;
+                allSelected.current = value !== '' && selectionStart === 0 && selectionEnd === value.length;
+              }}
+              onChange={(e) => editInput(e.target.value)}
               spellCheck={false}
               placeholder={'Paste CSV, JSON, XML, HTML or text here…\n\nname,city\nAnna,London'}
               className="w-full h-64 p-3 border border-slate-300 rounded-lg font-mono text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"

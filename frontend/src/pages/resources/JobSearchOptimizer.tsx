@@ -185,32 +185,32 @@ const JobSearchOptimizer: React.FC = () => {
     addToast({ type: 'success', title: 'Search strategy ready', description: 'Work through the Jobs, Applications and Networking tabs.' });
   };
 
-  const strategyToText = (s: Strategy) =>
-    [
-      `Job search strategy: ${data.jobTitle} (${data.location})`,
-      '',
-      `Keywords: ${s.keywords.join(', ')}`,
-      `Job boards: ${s.platforms.join(', ')}`,
-      s.timing ? `Timing: ${s.timing}` : '',
-      s.frequency ? `Frequency: ${s.frequency}` : '',
-      '',
-      'Example roles to search for:',
-      ...s.jobs.map((j) => `- ${j.title}${j.company ? ` at ${j.company}` : ''}${j.location ? ` (${j.location})` : ''}`),
-      '',
-      'CV tips:',
-      ...s.resumeTips.map((t) => `- ${t}`),
-      '',
-      'Cover letter tips:',
-      ...s.coverLetterTips.map((t) => `- ${t}`),
-      '',
-      'Networking:',
-      ...[...s.online, ...s.offline, ...s.informational].map((t) => `- ${t}`),
-      '',
-      'Interview questions to prepare:',
-      ...[...s.commonQuestions, ...s.technicalQuestions].map((t) => `- ${t}`),
-    ]
-      .filter((l, i, all) => l !== '' || (i > 0 && all[i - 1] !== ''))
-      .join('\n');
+  const strategyToText = (s: Strategy) => {
+    const lines = [`Job search strategy: ${data.jobTitle} (${data.location})`];
+    const section = (title: string, items: string[]) => items.length && lines.push('', `${title}:`, ...items.map((t) => `- ${t}`));
+    if (s.keywords.length) lines.push('', `Keywords: ${s.keywords.join(', ')}`);
+    if (s.platforms.length) lines.push(`Job boards: ${s.platforms.join(', ')}`);
+    if (s.timing) lines.push(`When to apply: ${s.timing}`);
+    if (s.frequency) lines.push(`Application pace: ${s.frequency}`);
+    if (s.jobs.length) lines.push('', 'Example roles to search for:', 'These are AI-generated examples, not live vacancies.');
+    s.jobs.forEach((j) => {
+      lines.push(`- ${[j.title, j.company, j.location].filter(Boolean).join(' • ')}`);
+      if (j.description) lines.push(`    ${j.description}`);
+      if (j.salary) lines.push(`    Salary (estimate): ${j.salary}`);
+      if (j.match) lines.push(`    Match: ${j.match}`);
+      if (j.whyMatch) lines.push(`    ${j.whyMatch}`);
+      j.applicationTips.forEach((t) => lines.push(`    • ${t}`));
+    });
+    section('CV tips', s.resumeTips);
+    section('Cover letter tips', s.coverLetterTips);
+    section('Portfolio tips', s.portfolioTips);
+    section('Online networking', s.online);
+    section('Offline networking', s.offline);
+    section('Informational interviews', s.informational);
+    section('Interview questions to prepare', [...s.commonQuestions, ...s.technicalQuestions]);
+    section('Salary negotiation tips', s.salaryTips.map((t) => `${t.label}: ${t.text}`));
+    return lines.join('\n');
+  };
 
   const errorBox = error ? (
     <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">
@@ -270,24 +270,28 @@ const JobSearchOptimizer: React.FC = () => {
             <div className="rounded-lg bg-blue-50 p-4 sm:p-6">
               <h3 className="mb-4 text-lg font-semibold text-slate-900">Search strategy</h3>
               <div className="grid gap-4 md:grid-cols-2">
-                <div>
-                  <h4 className="mb-2 font-medium text-slate-900">Keywords to search</h4>
-                  <ul className="flex flex-wrap gap-2" data-testid="search-keywords">
-                    {s.keywords.map((k) => (
-                      <li key={k} className="rounded bg-blue-100 px-2 py-1 text-sm text-blue-800">
-                        {k}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div>
-                  <h4 className="mb-2 font-medium text-slate-900">Job boards</h4>
-                  <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
-                    {s.platforms.map((p) => (
-                      <li key={p}>{p}</li>
-                    ))}
-                  </ul>
-                </div>
+                {s.keywords.length > 0 && (
+                  <div>
+                    <h4 className="mb-2 font-medium text-slate-900">Keywords to search</h4>
+                    <ul className="flex flex-wrap gap-2" data-testid="search-keywords">
+                      {s.keywords.map((k) => (
+                        <li key={k} className="rounded bg-blue-100 px-2 py-1 text-sm text-blue-800">
+                          {k}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {s.platforms.length > 0 && (
+                  <div>
+                    <h4 className="mb-2 font-medium text-slate-900">Job boards</h4>
+                    <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
+                      {s.platforms.map((p) => (
+                        <li key={p}>{p}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 {s.timing && (
                   <div>
                     <h4 className="mb-1 font-medium text-slate-900">When to apply</h4>

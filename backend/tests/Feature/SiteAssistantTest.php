@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Anthropic\Client as Claude;
 use App\Services\AiTextService;
+use App\Services\CareerAiService;
 use App\Services\ClaudeService;
 use App\Services\SiteAssistant;
 use GuzzleHttp\Client;
@@ -179,5 +180,21 @@ class SiteAssistantTest extends TestCase
 
         $letter = ['job_title' => 'Tester', 'company_name' => 'Example', 'job_description' => 'Test', 'years_experience' => 4, 'current_position' => 'Tester', 'achievements' => 'x', 'skills' => 'SQL'];
         $this->postJson('/api/career-tools/cover-letter/generate', $letter)->assertStatus(500)->assertJson(['success' => false]);
+    }
+
+    public function test_the_career_tools_may_not_invent_facts_and_keep_the_chosen_years(): void
+    {
+        $this->claude(...array_map(fn () => $this->says(['content' => 'Dear team', 'jobRecommendations' => [], 'recommendations' => [['suggestion' => 'New', 'current' => 'Old']]]), range(1, 7)));
+        $form = ['job_title' => 'Accountant', 'company_name' => 'Example', 'job_description' => 'WPS files', 'years_experience' => 8, 'years_range' => '6-10 years', 'current_position' => 'Clerk', 'achievements' => 'x', 'skills' => ['Excel']];
+        $tools = app(CareerAiService::class);
+        foreach (['generateCoverLetter', 'generateInterviewPrep', 'generateSalaryNegotiation', 'generateSkillsAssessment', 'generateCareerPath', 'generateJobSearchStrategy'] as $i => $tool) {
+            $tools->$tool($form);
+            $this->assertStringContainsString('Never invent', $this->body($i)['messages'][0]['content'], $tool);
+        }
+        $this->assertStringContainsString('"years_experience": "6-10 years"', $this->body(0)['messages'][0]['content']);
+        $this->assertStringNotContainsString('$50M', $this->body(1)['messages'][0]['content']);
+
+        $linkedin = $tools->analyzeLinkedInProfile(['headline' => 'Old']);
+        $this->assertSame(['', 'Old'], [$linkedin['recommendations'][0]['example'], $linkedin['recommendations'][0]['current']]);
     }
 }

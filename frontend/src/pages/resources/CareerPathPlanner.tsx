@@ -23,7 +23,7 @@ interface CareerPath {
   probability: string;
   skills: string[];
   nextSteps: string[];
-  futureSalary: number | null;
+  futureSalary: string;
 }
 
 interface PlanItem {
@@ -53,6 +53,13 @@ function toItem(v: unknown, keys: [string, string[]]): PlanItem {
   };
 }
 
+/** The salary with its currency and period, as the AI wrote it. A bare number gets a note, because it could be any currency. */
+function salaryText(value: unknown): string {
+  const text = asText(value).trim();
+  const n = /^[\d,.\s]+$/.test(text) ? toNumber(text) : null;
+  return n === null ? text : `${n.toLocaleString('en')} (currency not given)`;
+}
+
 function normalizePlan(raw: Record<string, unknown>): CareerPlan {
   const list = (v: unknown) => asArray(v).map(asText).filter(Boolean);
   const sections: CareerPlan['sections'] = [
@@ -74,7 +81,7 @@ function normalizePlan(raw: Record<string, unknown>): CareerPlan {
         probability: asText(p?.probability),
         skills: list(p?.skills),
         nextSteps: list(p?.nextSteps),
-        futureSalary: toNumber(typeof salary === 'object' ? salary.future ?? salary.next : salary),
+        futureSalary: salaryText(typeof salary === 'object' ? salary.future ?? salary.next : salary),
       };
     }),
     skillGaps: asArray<Record<string, unknown>>(raw.skillGaps).map((g) => ({
@@ -89,6 +96,7 @@ function normalizePlan(raw: Record<string, unknown>): CareerPlan {
   };
 }
 
+const likelihoodClass = (v: string) => (/high/i.test(v) ? 'bg-green-100 text-green-800' : /low/i.test(v) ? 'bg-slate-100 text-slate-800' : 'bg-yellow-100 text-yellow-800');
 const importanceClass = (v: string) => (/high/i.test(v) ? 'bg-red-100 text-red-800' : /low/i.test(v) ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800');
 
 const CareerPathPlanner: React.FC = () => {
@@ -158,12 +166,15 @@ const CareerPathPlanner: React.FC = () => {
   };
 
   const planToText = (p: CareerPlan) => {
-    const lines = [`Career plan for ${data.currentRole}`, '', 'Career paths:'];
+    const lines = [`Career plan for ${data.currentRole}`, 'Salary figures are AI estimates.', '', 'Career paths:'];
     p.paths.forEach((path) => {
       lines.push(`- ${path.title}${path.timeline ? ` (${path.timeline})` : ''}: ${path.description}`);
+      if (path.probability) lines.push(`    Likelihood: ${path.probability}`);
+      if (path.futureSalary) lines.push(`    Potential salary (estimate): ${path.futureSalary}`);
+      if (path.skills.length) lines.push(`    Required skills: ${path.skills.join(', ')}`);
       path.nextSteps.forEach((s) => lines.push(`    • ${s}`));
     });
-    if (p.skillGaps.length) lines.push('', 'Skill gaps:', ...p.skillGaps.map((g) => `- ${g.skill}${g.importance ? ` [${g.importance}]` : ''}${g.detail ? `: ${g.detail}` : ''}`));
+    if (p.skillGaps.length) lines.push('', 'Skill gaps:', ...p.skillGaps.map((g) => `- ${g.skill}${g.importance ? ` [${g.importance}]` : ''}${g.detail ? `: ${g.detail}` : ''}${g.resources.length ? `. Resources: ${g.resources.join(', ')}` : ''}`));
     p.sections.forEach((s) => lines.push('', `${s.title}:`, ...s.items.map((i) => `- ${i.title}${i.detail ? ` (${i.detail})` : ''}`)));
     return lines.join('\n');
   };
@@ -340,12 +351,12 @@ const CareerPathPlanner: React.FC = () => {
                         {path.description && <p className="mb-3 text-slate-600">{path.description}</p>}
                         <div className="flex flex-wrap items-center gap-3">
                           {path.timeline && <span className="text-sm text-slate-500">Timeline: {path.timeline}</span>}
-                          {path.probability && <span className={`rounded-full px-2 py-1 text-xs font-medium ${importanceClass(path.probability)}`}>{path.probability} likelihood</span>}
+                          {path.probability && <span className={`rounded-full px-2 py-1 text-xs font-medium ${likelihoodClass(path.probability)}`}>{path.probability} likelihood</span>}
                         </div>
                       </div>
-                      {path.futureSalary !== null && (
+                      {path.futureSalary && (
                         <div className="sm:text-right">
-                          <div className="text-2xl font-bold text-green-600">{path.futureSalary.toLocaleString('en')}</div>
+                          <div className="text-xl font-bold text-green-700" data-testid="future-salary">{path.futureSalary}</div>
                           <div className="text-sm text-slate-500">Potential salary (estimate)</div>
                         </div>
                       )}

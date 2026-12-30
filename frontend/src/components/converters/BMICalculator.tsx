@@ -41,6 +41,7 @@ export default function BMICalculator() {
 
   if (!filled) error = null;
   else if (parsed.some((v) => v !== null && (Number.isNaN(v) || v < 0))) error = 'Enter positive numbers only.';
+  else if (system !== 'metric' && parsed[1] !== null && (parsed[2] ?? 0) >= 12) error = 'Enter less than 12 inches. 12 inches are 1 foot.';
   else if (system === 'metric') {
     weightKg = parsed[0]!;
     heightM = parsed[1]! / 100;
@@ -58,7 +59,8 @@ export default function BMICalculator() {
   const category = bmi !== null ? categoryFor(bmi) : null;
   const healthy = heightM && !error ? { min: 18.5 * heightM ** 2, max: 24.9 * heightM ** 2 } : null;
   const fmtWeight = (kgValue: number) => (system !== 'imperial' ? `${kgValue.toFixed(1)} kg` : `${(kgValue / LB).toFixed(1)} lb`);
-  const markerPct = bmi !== null ? Math.min(100, Math.max(0, ((bmi - 15) / (40 - 15)) * 100)) : 0;
+  /** Place of a BMI on the coloured scale, which runs evenly from 15 to 40. */
+  const scalePct = (value: number) => Math.min(100, Math.max(0, ((value - 15) / (40 - 15)) * 100));
 
   const clear = () => {
     setKg('');
@@ -141,15 +143,20 @@ export default function BMICalculator() {
               </span>
             </div>
             <div aria-hidden="true">
-              <div className="relative h-2.5 rounded-full bg-gradient-to-r from-sky-300 via-emerald-400 via-40% to-red-400">
-                <span className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-blue-950 shadow" style={{ left: `${markerPct}%` }} />
+              <div className="relative h-2.5 rounded-full bg-gradient-to-r from-sky-300 via-emerald-400 via-[27%] to-red-400">
+                <span className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-blue-950 shadow" style={{ left: `${scalePct(bmi)}%` }} data-testid="bmi-marker" />
               </div>
-              <div className="mt-1 flex justify-between text-xs text-blue-800">
-                <span>15</span>
-                <span>18.5</span>
-                <span>25</span>
-                <span>30</span>
-                <span>40</span>
+              <div className="relative mt-1 h-4 text-xs text-blue-800">
+                {[15, 18.5, 25, 30, 40].map((value) => (
+                  <span
+                    key={value}
+                    className={`absolute ${value === 15 ? '' : value === 40 ? '-translate-x-full' : '-translate-x-1/2'}`}
+                    style={{ left: `${scalePct(value)}%` }}
+                    data-scale={value}
+                  >
+                    {value}
+                  </span>
+                ))}
               </div>
             </div>
             <p className="text-sm text-blue-900" data-testid="bmi-healthy">
@@ -171,7 +178,7 @@ export default function BMICalculator() {
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-        <table className="w-full text-left text-sm">
+        <table className="fit-table w-full text-left text-sm">
           <caption className="px-4 pt-3 text-left text-sm font-semibold text-slate-900">Adult BMI categories (WHO)</caption>
           <tbody>
             {categories.map((c) => (

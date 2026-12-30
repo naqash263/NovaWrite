@@ -1,50 +1,37 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { convertDocument, DocumentError, type SourceFormat, type TargetFormat } from './document-convert';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8001/api';
-const MAX_BYTES = 10 * 1024 * 1024;
-
-type SourceFormat = 'pdf' | 'docx' | 'doc' | 'txt';
-type TargetFormat = 'pdf' | 'docx' | 'txt';
+// The whole document is held in the browser's memory while it is converted
+const MAX_BYTES = 25 * 1024 * 1024;
 
 const targetsFor: Record<SourceFormat, TargetFormat[]> = {
   pdf: ['docx', 'txt'],
   docx: ['pdf', 'txt'],
-  doc: ['pdf', 'txt'],
   txt: ['pdf', 'docx'],
 };
 
 const formatLabels: Record<SourceFormat | TargetFormat, string> = {
   pdf: 'PDF',
   docx: 'Word (DOCX)',
-  doc: 'Word 97-2003 (DOC)',
   txt: 'Plain text (TXT)',
 };
 
 const conversionNotes: Record<string, string> = {
   'pdf-docx': 'Extracts the text of the PDF into an editable Word document.',
   'pdf-txt': 'Extracts the text of the PDF into a plain-text file.',
-  'docx-pdf': 'Creates a PDF from the text of the Word document.',
-  'doc-pdf': 'Creates a PDF from the text of the Word document.',
+  'docx-pdf': 'Creates a PDF with the text, headings, lists and simple tables of the Word document.',
   'docx-txt': 'Extracts the text of the Word document into a plain-text file.',
-  'doc-txt': 'Extracts the text of the Word document into a plain-text file.',
   'txt-pdf': 'Creates an A4 PDF from your text, keeping line breaks.',
   'txt-docx': 'Creates a Word document with one paragraph per line.',
 };
 
 const detectFormat = (name: string): SourceFormat | null => {
   const ext = name.split('.').pop()?.toLowerCase();
-  return ext === 'pdf' || ext === 'docx' || ext === 'doc' || ext === 'txt' ? ext : null;
+  return ext === 'pdf' || ext === 'docx' || ext === 'txt' ? ext : null;
 };
 
 const formatSize = (bytes: number) =>
   bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(2)} MB` : `${(bytes / 1024).toFixed(1)} KB`;
-
-interface ApiResponse {
-  success?: boolean;
-  message?: string;
-  errors?: Record<string, string[]>;
-  data?: { url: string; filename: string };
-}
 
 export default function DocumentConverter() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -52,28 +39,41 @@ export default function DocumentConverter() {
   const [targetFormat, setTargetFormat] = useState<TargetFormat>('pdf');
   const [downloadUrl, setDownloadUrl] = useState('');
   const [filename, setFilename] = useState('');
+  const [printHtml, setPrintHtml] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState('');
   const [isDragOver, setIsDragOver] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const loadFile = (file: File | undefined) => {
-    if (!file) return;
+  // Frees the converted file when it is replaced or the page is left
+  useEffect(() => (downloadUrl ? () => URL.revokeObjectURL(downloadUrl) : undefined), [downloadUrl]);
+
+  const clearResult = () => {
     setError('');
     setDownloadUrl('');
+    setPrintHtml('');
     setFilename('');
+  };
+
+  const loadFile = (file: File | undefined) => {
+    if (!file) return;
+    clearResult();
 
     const format = detectFormat(file.name);
     if (!format) {
       setSelectedFile(null);
       setSourceFormat(null);
-      setError('Unsupported file type. Please choose a PDF, DOCX, DOC or TXT file.');
+      setError(
+        /\.doc$/i.test(file.name)
+          ? 'This is the old Word format (.doc). Open it in Word or Google Docs, save it as DOCX, and choose that file.'
+          : 'Unsupported file type. Please choose a PDF, DOCX or TXT file.',
+      );
       return;
     }
     if (file.size > MAX_BYTES) {
       setSelectedFile(null);
       setSourceFormat(null);
-      setError(`${file.name} is ${formatSize(file.size)}. The maximum file size is 10 MB.`);
+      setError(`${file.name} is ${formatSize(file.size)}. The maximum file size is 25 MB.`);
       return;
     }
     if (file.size === 0) {
@@ -87,62 +87,42 @@ export default function DocumentConverter() {
     setTargetFormat(targetsFor[format][0]);
   };
 
-  const convertDocument = async () => {
+  const convert = async () => {
     if (!selectedFile || !sourceFormat) {
       setError('Please select a file first.');
       return;
     }
-
+    clearResult();
     setIsProcessing(true);
-    setError('');
-    setDownloadUrl('');
-    setFilename('');
-
     try {
-      const formData = new FormData();
-      formData.append('file', selectedFile);
-      formData.append('target_format', targetFormat);
-
-      const response = await fetch(`${API_URL}/utility-tools/document-converter/convert`, {
-        method: 'POST',
-        body: formData,
-        headers: { Accept: 'application/json' },
-      });
-
-      let data: ApiResponse = {};
-      try {
-        data = (await response.json()) as ApiResponse;
-      } catch {
-        // Non-JSON response (e.g. proxy error page)
-      }
-
-      if (!response.ok || !data.success || !data.data?.url) {
-        const firstFieldError = data.errors ? Object.values(data.errors).flat()[0] : '';
-        const fallback =
-          response.status === 413 ? 'The file is too large for the server. Please use a file under 10 MB.' : 'The conversion failed. Please try again later.';
-        throw new Error(firstFieldError || data.message || fallback);
-      }
-
-      setDownloadUrl(data.data.url);
-      setFilename(data.data.filename);
+      const result = await convertDocument(selectedFile, sourceFormat, targetFormat);
+      setFilename(result.name);
+      if (result.kind === 'file') setDownloadUrl(URL.createObjectURL(result.blob));
+      else setPrintHtml(result.html);
     } catch (err) {
-      const message = err instanceof Error ? err.message : '';
-      setError(
-        err instanceof TypeError
-          ? 'Could not reach the conversion service. Check your connection and try again.'
-          : message || 'An error occurred while converting the document.',
-      );
+      setError(err instanceof DocumentError ? err.message : 'The document could not be converted. Please check your connection and try again.');
     } finally {
       setIsProcessing(false);
     }
   };
 
+  const print = () => {
+    const tab = window.open('', '_blank');
+    if (!tab) {
+      setError('The print window was blocked. Allow pop-ups for this page and try again.');
+      return;
+    }
+    tab.document.open();
+    tab.document.write(printHtml);
+    tab.document.close();
+    tab.focus();
+    tab.print();
+  };
+
   const reset = () => {
     setSelectedFile(null);
     setSourceFormat(null);
-    setDownloadUrl('');
-    setFilename('');
-    setError('');
+    clearResult();
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
@@ -176,7 +156,7 @@ export default function DocumentConverter() {
             className="block w-full min-w-0 text-sm text-slate-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
           />
           <p id="document-converter-hint" className="text-sm text-slate-500 mt-2">
-            PDF, DOCX, DOC or TXT up to 10 MB.
+            PDF, DOCX or TXT up to 25 MB. The file stays on your device.
           </p>
         </div>
 
@@ -198,7 +178,7 @@ export default function DocumentConverter() {
                 value={targetFormat}
                 onChange={(e) => {
                   setTargetFormat(e.target.value as TargetFormat);
-                  setDownloadUrl('');
+                  clearResult();
                 }}
                 className="w-full px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               >
@@ -214,7 +194,7 @@ export default function DocumentConverter() {
 
         {selectedFile && sourceFormat && (
           <p className="mb-6 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-900">
-            {conversionNotes[`${sourceFormat}-${targetFormat}`]} Text is converted; layout, images and tables are not preserved.
+            {conversionNotes[`${sourceFormat}-${targetFormat}`]} Page layout and pictures are not kept.
           </p>
         )}
 
@@ -232,8 +212,6 @@ export default function DocumentConverter() {
             <a
               href={downloadUrl}
               download={filename}
-              target="_blank"
-              rel="noopener noreferrer"
               className="block w-full text-center bg-green-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-green-700 transition-colors break-all"
             >
               Download {filename}
@@ -241,11 +219,22 @@ export default function DocumentConverter() {
           </div>
         )}
 
+        {printHtml && (
+          <div role="status" className="mb-6 rounded-lg border border-green-200 bg-green-50 p-4">
+            <p className="mb-3 text-sm text-green-800">
+              Your document is ready. It has Arabic or other letters that need the fonts of your device, so it is saved through the print window: choose &ldquo;Save as PDF&rdquo; there.
+            </p>
+            <button type="button" onClick={print} className="block w-full rounded-lg bg-green-700 px-4 py-2 font-medium text-white transition-colors hover:bg-green-800">
+              Open the print window
+            </button>
+          </div>
+        )}
+
         {/* Action Buttons */}
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
-            onClick={convertDocument}
+            onClick={convert}
             disabled={isProcessing || !selectedFile}
             className="flex-1 bg-blue-700 text-white py-2 px-4 rounded-lg font-medium hover:bg-blue-800 transition-colors disabled:bg-slate-400 disabled:cursor-not-allowed"
           >
@@ -261,8 +250,7 @@ export default function DocumentConverter() {
         </div>
 
         <p className="mt-6 text-xs text-slate-500">
-          Your file is uploaded to our server for conversion, and the converted file is saved there so you can download it. Please
-          do not upload confidential documents.
+          Your document is converted in your browser. It is not uploaded, and we cannot see it.
         </p>
       </div>
     </div>

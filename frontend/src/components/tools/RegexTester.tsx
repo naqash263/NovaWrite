@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { TIME_LIMIT_MS, type Match, type RegexJob, type RegexResult } from '../../utils/regexRun';
 
 const FLAGS = [
   { flag: 'g', label: 'global', hint: 'Find all matches, not just the first' },
@@ -19,27 +20,8 @@ const PRESETS = [
 ];
 
 const MAX_TEXT = 200_000;
-const MAX_MATCHES = 2_000;
 
-interface Match {
-  text: string;
-  index: number;
-  groups: (string | undefined)[];
-}
-
-type Outcome =
-  | { kind: 'idle' }
-  | { kind: 'error'; message: string }
-  | { kind: 'ok'; matches: Match[]; truncated: boolean; ms: number; replaced?: string };
-
-/**
- * Heuristic for patterns that can backtrack exponentially in JavaScript's regex engine,
- * such as (a+)+, (\w*)* or (a|a)*. Browsers cannot interrupt a running regex, so these are
- * only run on demand.
- */
-function riskyPattern(pattern: string) {
-  return /\((?:[^()\\]|\\.)*(?:[+*]|,\})(?:[^()\\]|\\.)*\)(?:[+*]|\{\d+,\})/.test(pattern) || /\(([^()|]+)\|\1\)[+*{]/.test(pattern);
-}
+type Outcome = { kind: 'idle' } | { kind: 'busy' } | { kind: 'slow' } | { kind: 'failed' } | RegexResult;
 
 /** Names of capture groups in order (undefined for unnamed groups). */
 function groupNames(pattern: string): (string | undefined)[] {
@@ -65,39 +47,6 @@ function groupNames(pattern: string): (string | undefined)[] {
     }
   }
   return names;
-}
-
-function runRegex(pattern: string, flags: string, text: string, replacement: string | null): Outcome {
-  let re: RegExp;
-  try {
-    re = new RegExp(pattern, flags);
-  } catch (e) {
-    return { kind: 'error', message: e instanceof Error ? e.message : 'Invalid regular expression' };
-  }
-  const start = performance.now();
-  const matches: Match[] = [];
-  const repeat = flags.includes('g');
-  let truncated = false;
-  re.lastIndex = 0;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(text)) !== null) {
-    matches.push({ text: m[0], index: m.index, groups: m.slice(1) });
-    if (!repeat) break;
-    if (matches.length >= MAX_MATCHES) {
-      truncated = true;
-      break;
-    }
-    if (m[0] === '') {
-      const code = text.codePointAt(re.lastIndex) ?? 0;
-      re.lastIndex += flags.includes('u') && code > 0xffff ? 2 : 1;
-    }
-  }
-  let replaced: string | undefined;
-  if (replacement !== null) {
-    re.lastIndex = 0;
-    replaced = text.replace(re, replacement);
-  }
-  return { kind: 'ok', matches, truncated, ms: performance.now() - start, replaced };
 }
 
 function Highlighted({ text, matches }: { text: string; matches: Match[] }) {
@@ -128,37 +77,61 @@ export default function RegexTester() {
   const [outcome, setOutcome] = useState<Outcome>({ kind: 'idle' });
   const [notice, setNotice] = useState('');
 
-  const risky = useMemo(() => riskyPattern(pattern), [pattern]);
   const tooLong = text.length > MAX_TEXT;
-  const live = !risky && !tooLong;
 
-  const run = () => {
-    if (!pattern) {
-      setOutcome({ kind: 'idle' });
-      return;
-    }
-    setOutcome(runRegex(pattern, flags, text.slice(0, MAX_TEXT), useReplace ? replacement : null));
-  };
+  // The match runs in a worker: a slow pattern can be stopped and never freezes the page.
+  const worker = useRef<Worker | null>(null);
+  useEffect(() => () => worker.current?.terminate(), []);
 
   useEffect(() => {
     if (!pattern) {
       setOutcome({ kind: 'idle' });
       return;
     }
-    // Syntax errors are reported instantly even when live matching is paused.
-    try {
-      new RegExp(pattern, flags);
-    } catch (e) {
-      setOutcome({ kind: 'error', message: e instanceof Error ? e.message : 'Invalid regular expression' });
-      return;
-    }
-    if (!live) {
-      setOutcome({ kind: 'idle' });
-      return;
-    }
-    const t = window.setTimeout(() => setOutcome(runRegex(pattern, flags, text, useReplace ? replacement : null)), 120);
-    return () => window.clearTimeout(t);
-  }, [pattern, flags, text, useReplace, replacement, live]);
+    let limit = 0;
+    let running = false;
+    const drop = () => {
+      worker.current?.terminate();
+      worker.current = null;
+    };
+    const delay = window.setTimeout(() => {
+      const job: RegexJob = { id: Date.now(), pattern, flags, text: text.slice(0, MAX_TEXT), replacement: useReplace ? replacement : null };
+      const send = (w: Worker) => {
+        w.postMessage(job);
+        limit = window.setTimeout(() => {
+          running = false;
+          drop();
+          setOutcome({ kind: 'slow' });
+        }, TIME_LIMIT_MS);
+      };
+      running = true;
+      const isNew = !worker.current;
+      const w = (worker.current ??= new Worker(new URL('../../workers/regex.worker.ts', import.meta.url), { type: 'module' }));
+      w.onmessage = (e: MessageEvent<'ready' | { id: number; result: RegexResult }>) => {
+        // The time limit starts when the worker has loaded, so a slow connection does not count.
+        if (e.data === 'ready') send(w);
+        else if (e.data.id === job.id) {
+          window.clearTimeout(limit);
+          running = false;
+          setOutcome(e.data.result);
+        }
+      };
+      w.onerror = () => {
+        window.clearTimeout(limit);
+        running = false;
+        drop();
+        setOutcome({ kind: 'failed' });
+      };
+      if (isNew) setOutcome({ kind: 'busy' });
+      else send(w);
+    }, 120);
+    return () => {
+      window.clearTimeout(delay);
+      window.clearTimeout(limit);
+      // Still running for the old input: stop it.
+      if (running) drop();
+    };
+  }, [pattern, flags, text, useReplace, replacement]);
 
   const onPatternChange = (value: string) => {
     // Accept a pasted literal such as /ab+c/gi and split it into pattern + flags.
@@ -205,9 +178,6 @@ export default function RegexTester() {
                 type="text"
                 value={pattern}
                 onChange={(e) => onPatternChange(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') run();
-                }}
                 spellCheck={false}
                 autoComplete="off"
                 aria-invalid={outcome.kind === 'error'}
@@ -240,6 +210,7 @@ export default function RegexTester() {
             </label>
             <textarea
               id="regex-text"
+              dir="auto"
               value={text}
               onChange={(e) => setText(e.target.value)}
               spellCheck={false}
@@ -272,14 +243,19 @@ export default function RegexTester() {
             )}
           </div>
 
-          {(risky || tooLong) && pattern && (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" data-testid="regex-risky">
-              {tooLong
-                ? `The test string is longer than ${MAX_TEXT.toLocaleString()} characters, so live matching is paused and only the first ${MAX_TEXT.toLocaleString()} characters are tested.`
-                : 'This pattern has nested quantifiers (like (a+)+) that can cause catastrophic backtracking and freeze the page on some inputs. Live matching is paused.'}
-              <button type="button" onClick={run} className={`${btn} ml-0 mt-2 block bg-amber-600 px-3 py-1.5 text-white hover:bg-amber-700`}>
-                Run once
-              </button>
+          {tooLong && pattern && (
+            <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" data-testid="regex-long">
+              The test string is longer than {MAX_TEXT.toLocaleString()} characters. Only the first {MAX_TEXT.toLocaleString()} are tested.
+            </p>
+          )}
+
+          {outcome.kind === 'busy' && <p className="text-sm text-slate-600">Testing…</p>}
+
+          {(outcome.kind === 'slow' || outcome.kind === 'failed') && (
+            <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900" data-testid="regex-slow">
+              {outcome.kind === 'failed'
+                ? 'The pattern could not be tested. Check your connection and refresh the page.'
+                : 'Stopped after 1 second: this pattern is too slow on this text. A repeat inside a repeat, like (a+)+, or choices that overlap, like (a|aa)+, make the search try far too many combinations. Simplify the pattern or use a shorter text.'}
             </div>
           )}
 
@@ -376,7 +352,8 @@ export default function RegexTester() {
                   onClick={() => {
                     setPattern(p.pattern);
                     setFlags('g');
-                    if (!text) setText(p.sample);
+                    // Replace the text of another example, but keep the visitor's own text.
+                    if (!text || PRESETS.some((x) => x.sample === text)) setText(p.sample);
                   }}
                   className="w-full rounded-lg border border-slate-200 bg-white p-2.5 text-left transition-colors hover:border-blue-500 hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                 >

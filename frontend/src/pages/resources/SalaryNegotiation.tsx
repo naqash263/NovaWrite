@@ -51,14 +51,16 @@ function normalizePlan(raw: Record<string, unknown>): Plan {
       target: toNumber(range.target ?? legacy.targetSalary),
       anchor: toNumber(range.maximum ?? legacy.anchorPoint),
     },
-    approach: asText(strategy.approach),
-    timing: asText(strategy.timing),
+    approach: asText(strategy.approach).replace(/\.$/, ''),
+    timing: asText(strategy.timing).replace(/\.$/, ''),
     talkingPoints: list(strategy.keyPoints ?? raw.talkingPoints),
     scripts: scripts.filter((s) => s.script),
     benefits: [...list(raw.benefits), ...list(raw.fallbackOptions), ...list(raw.alternatives)],
     redFlags: list(raw.redFlags),
   };
 }
+
+const hasMarket = (p: Plan) => p.market.min !== null || p.market.max !== null || p.market.median !== null;
 
 const SalaryNegotiation: React.FC = () => {
   const { addToast } = useToast();
@@ -153,22 +155,25 @@ const SalaryNegotiation: React.FC = () => {
     addToast({ type: 'success', title: 'Negotiation plan ready', description: 'Check the numbers against a salary survey before you negotiate.' });
   };
 
-  const planToText = (p: Plan) =>
-    [
+  const planToText = (p: Plan) => {
+    const lines = [
       `Salary negotiation plan: ${salaryData.jobTitle} (${salaryData.location})`,
+      'AI estimates. Confirm the market range with a salary survey before you negotiate.',
+      '',
       `Current: ${money(current)} | Desired: ${money(desired)}${raise ? ` (${raise.percent.toFixed(1)}% raise)` : ''}`,
-      `Market range: ${money(p.market.min)} - ${money(p.market.max)} (median ${money(p.market.median)})`,
-      `Anchor: ${money(p.range.anchor)} | Target: ${money(p.range.target)} | Walk-away: ${money(p.range.walkAway)}`,
-      '',
-      'Talking points:',
-      ...p.talkingPoints.map((t) => `- ${t}`),
-      '',
-      'Scripts:',
-      ...p.scripts.map((s) => `- ${s.situation}: "${s.script}"`),
-      '',
-      'Benefits to negotiate:',
-      ...p.benefits.map((b) => `- ${b}`),
-    ].join('\n');
+    ];
+    if (hasMarket(p)) lines.push(`Market range: ${money(p.market.min)} - ${money(p.market.max)} (median ${money(p.market.median)})`);
+    if (hasMarket(p) && p.market.source) lines.push(`Source note: ${p.market.source}`);
+    lines.push(`Anchor: ${money(p.range.anchor)} | Target: ${money(p.range.target)} | Walk-away: ${money(p.range.walkAway)}`);
+    if (p.approach) lines.push(`Approach: ${p.approach}`);
+    if (p.timing) lines.push(`Timing: ${p.timing}`);
+    const section = (title: string, items: string[]) => items.length && lines.push('', `${title}:`, ...items.map((t) => `- ${t}`));
+    section('Talking points', p.talkingPoints);
+    section('Scripts', p.scripts.map((s) => `${s.situation}: "${s.script}"`));
+    section('What to avoid', p.redFlags);
+    section('Benefits and alternatives to negotiate', p.benefits);
+    return lines.join('\n');
+  };
 
   const errorBox = error ? (
     <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">
@@ -347,22 +352,24 @@ const SalaryNegotiation: React.FC = () => {
               <p className="text-slate-600">AI estimates based on your inputs. Confirm the market range with a salary survey before you negotiate.</p>
             </div>
 
-            <div className="rounded-lg bg-blue-50 p-4 sm:p-6">
-              <h3 className="mb-4 text-xl font-semibold text-slate-900">Market research</h3>
-              <dl className="grid gap-4 md:grid-cols-2">
-                <div>
-                  <dt className="mb-1 text-sm text-slate-600">Market range</dt>
-                  <dd className="text-lg font-semibold" data-testid="market-range">
-                    {money(plan.market.min)} – {money(plan.market.max)}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="mb-1 text-sm text-slate-600">Median salary</dt>
-                  <dd className="text-lg font-semibold">{money(plan.market.median)}</dd>
-                </div>
-              </dl>
-              {plan.market.source && <p className="mt-3 text-sm text-slate-600">Source note: {plan.market.source}</p>}
-            </div>
+            {hasMarket(plan) && (
+              <div className="rounded-lg bg-blue-50 p-4 sm:p-6">
+                <h3 className="mb-4 text-xl font-semibold text-slate-900">Market research</h3>
+                <dl className="grid gap-4 md:grid-cols-2">
+                  <div>
+                    <dt className="mb-1 text-sm text-slate-600">Market range</dt>
+                    <dd className="text-lg font-semibold" data-testid="market-range">
+                      {money(plan.market.min)} – {money(plan.market.max)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="mb-1 text-sm text-slate-600">Median salary</dt>
+                    <dd className="text-lg font-semibold">{money(plan.market.median)}</dd>
+                  </div>
+                </dl>
+                {plan.market.source && <p className="mt-3 text-sm text-slate-600">Source note: {plan.market.source}</p>}
+              </div>
+            )}
 
             <div className="rounded-lg bg-green-50 p-4 sm:p-6">
               <h3 className="mb-4 text-xl font-semibold text-slate-900">Your numbers</h3>

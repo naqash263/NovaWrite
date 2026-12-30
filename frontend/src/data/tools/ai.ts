@@ -5,7 +5,7 @@ import type { ToolContent } from './types';
 const aiPrivacyFaq = {
   question: 'Is my text stored or shared?',
   answer:
-    "Your text is sent over HTTPS to this site's server and on to Google Gemini to generate the result. This site does not save the text or the result. Avoid pasting passwords, personal data or confidential documents into any online AI tool.",
+    "Your text is sent over HTTPS to this site's server and on to Google Gemini to generate the result. When Gemini cannot answer, it goes to Anthropic Claude instead. This site does not save the text or the result. Avoid pasting passwords, personal data or confidential documents into any online AI tool.",
 };
 
 export const aiTools: ToolContent[] = [
@@ -30,7 +30,7 @@ export const aiTools: ToolContent[] = [
       'key points generator',
     ],
     answer:
-      'A text summarizer condenses a long piece of writing into a shorter version that keeps the main ideas. This free tool sends your text to Google Gemini and returns a short, medium or long summary, or a list of key points. It accepts 50 to 50,000 characters, needs no signup, and shows how much shorter the summary is. Always check the summary against the original.',
+      'A text summarizer condenses a long piece of writing into a shorter version that keeps the main ideas. This free tool sends your text to Google Gemini (Claude as backup) and returns a short, medium or long summary, or a list of key points. It accepts 50 to 50,000 characters, needs no signup, and shows how much shorter the summary is. Always check the summary against the original.',
     howTo: [
       'Choose a summary length: short, medium or long.',
       'Pick a focus: general summary, key points or detailed summary.',
@@ -114,7 +114,7 @@ export const aiTools: ToolContent[] = [
       'reword paragraph',
     ],
     answer:
-      'An article rewriter, or paraphrasing tool, rewords text so it reads differently while keeping the same meaning. This free tool uses Google Gemini to rewrite up to 5,000 characters at a time in a formal, casual, creative, academic or professional style, with a neutral, positive, persuasive or informative tone. Review the result and credit original sources where needed.',
+      'An article rewriter, or paraphrasing tool, rewords text so it reads differently while keeping the same meaning. This free tool uses Google Gemini (Claude as backup) to rewrite up to 5,000 characters at a time in a formal, casual, creative, academic or professional style, with a neutral, positive, persuasive or informative tone. Review the result and credit original sources where needed.',
     howTo: [
       'Choose a writing style and a tone.',
       'Leave "Keep the exact meaning" ticked to avoid added or removed information.',
@@ -195,7 +195,7 @@ export const aiTools: ToolContent[] = [
       'sentence corrector',
     ],
     answer:
-      'A grammar checker finds and fixes spelling, grammar, punctuation and style mistakes in your writing. This free tool sends up to 5,000 characters to Google Gemini, returns a corrected version, and highlights every removed and added word so you can see exactly what changed. It also lists suggestions for clearer writing. Review each change before you use it.',
+      'A grammar checker finds and fixes spelling, grammar, punctuation and style mistakes in your writing. This free tool sends up to 5,000 characters to Google Gemini (Claude as backup), returns a corrected version, and highlights every removed and added word so you can see exactly what changed. It also lists suggestions for clearer writing. Review each change before you use it.',
     howTo: [
       'Choose what to check: spelling, grammar, style and suggested improvements.',
       'Paste your text into the "Text to check" box (10 to 5,000 characters).',
@@ -278,7 +278,7 @@ export const aiTools: ToolContent[] = [
       'text translator',
     ],
     answer:
-      'A language translator converts text from one language into another. This free tool uses Google Gemini to translate up to 5,000 characters between 29 languages, including English, Spanish, French, German, Chinese, Arabic and Hindi. It can detect the source language, keep line breaks, and swap the languages with one click. Have important or legal translations checked by a fluent speaker.',
+      'A language translator converts text from one language into another. This free tool uses Google Gemini (Claude as backup) to translate up to 5,000 characters between 29 languages, including English, Spanish, French, German, Chinese, Arabic and Hindi. It can detect the source language, keep line breaks, and swap the languages with one click. Have important or legal translations checked by a fluent speaker.',
     howTo: [
       'Choose the source language in "Translate from", or leave it on "Detect language".',
       'Choose the target language in "Translate to".',
@@ -358,7 +358,7 @@ export const aiTools: ToolContent[] = [
       'seo keywords from text',
     ],
     answer:
-      'A keyword extractor finds the most important words and phrases in a piece of text. This free tool sends up to 10,000 characters to Google Gemini, returns 5 to 50 keywords, and can add related terms. It then counts how often each keyword appears in your text and its density. It does not provide search volumes, so pair it with a keyword research tool.',
+      'A keyword extractor finds the most important words and phrases in a piece of text. This free tool sends up to 10,000 characters to Google Gemini (Claude as backup), returns 5 to 50 keywords, and can add related terms. It then counts how often each keyword appears in your text and its density. It does not provide search volumes, so pair it with a keyword research tool.',
     howTo: [
       'Paste your text into the "Text to extract keywords from" box (10 to 10,000 characters).',
       'Set the maximum number of keywords with the slider (5 to 50).',

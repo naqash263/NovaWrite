@@ -90,6 +90,16 @@ function relative(seconds: number, now: number) {
   return diff >= 0 ? `in ${label}` : `${label} ago`;
 }
 
+/** Last second of the year 9999. Larger numbers are not dates in seconds. */
+const MAX_SECONDS = 253_402_300_799;
+const isDate = (value: unknown): value is number => typeof value === 'number' && Math.abs(value) <= MAX_SECONDS;
+
+/** Text for the exp, nbf and iat claims. */
+function displayTime(value: number, now: number) {
+  if (isDate(value)) return `${new Date(value * 1000).toISOString()} · ${relative(value, now)}`;
+  return `${value} (not a valid date: it must be in seconds, and this looks like milliseconds or smaller units)`;
+}
+
 function display(value: unknown) {
   if (typeof value === 'string') return value;
   return JSON.stringify(value);
@@ -132,8 +142,8 @@ export default function JWTDecoder() {
 
   const { decoded, error } = result;
   const payload = decoded?.payload;
-  const exp = typeof payload?.exp === 'number' ? payload.exp : undefined;
-  const nbf = typeof payload?.nbf === 'number' ? payload.nbf : undefined;
+  const exp = isDate(payload?.exp) ? payload.exp : undefined;
+  const nbf = isDate(payload?.nbf) ? payload.nbf : undefined;
   const status = exp !== undefined && exp < now ? 'expired' : nbf !== undefined && nbf > now ? 'not-yet-valid' : exp !== undefined ? 'active' : null;
   const alg = decoded ? String(decoded.header.alg ?? '') : '';
 
@@ -244,8 +254,8 @@ export default function JWTDecoder() {
                           <dt className="text-slate-500">
                             {label} <code className="text-xs">({k})</code>
                           </dt>
-                          <dd className="min-w-0 break-all font-mono">
-                            {isTime ? `${new Date((v as number) * 1000).toISOString()} · ${relative(v as number, now)}` : Array.isArray(v) ? v.map(display).join(', ') : display(v)}
+                          <dd className="min-w-0 break-words font-mono">
+                            {isTime ? displayTime(v as number, now) : Array.isArray(v) ? v.map(display).join(', ') : display(v)}
                           </dd>
                         </div>
                       );

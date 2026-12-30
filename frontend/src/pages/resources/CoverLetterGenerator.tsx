@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { useToast } from '../../hooks/use-toast';
+import { keywordsIn } from '../../components/cv-builder/ats-match';
 import CareerToolLayout from '../../components/career/CareerToolLayout';
 import StepIndicator from '../../components/career/StepIndicator';
-import { asArray, asText, copyText, downloadTextFile, inputClass, labelClass, postCareerTool, splitList, toNumber } from '../../components/career/careerUtils';
+import { asArray, asText, copyText, downloadTextFile, inputClass, labelClass, postCareerTool, splitList } from '../../components/career/careerUtils';
 
 interface CoverLetterData {
   jobTitle: string;
@@ -20,8 +21,6 @@ interface CoverLetterData {
 interface GeneratedCoverLetter {
   content: string;
   suggestions: string[];
-  keywords: string[];
-  score: number | null;
   improvements: string[];
 }
 
@@ -37,12 +36,9 @@ type Errors = Partial<Record<keyof CoverLetterData, string>>;
 function normalizeLetter(raw: Record<string, unknown>, name: string): GeneratedCoverLetter {
   let content = asText(raw.content ?? raw.coverLetter ?? raw.letter);
   if (name.trim()) content = content.replace(/\[(Your )?Name\]/gi, name.trim());
-  const density = raw.keywordDensity && typeof raw.keywordDensity === 'object' && !Array.isArray(raw.keywordDensity) ? Object.keys(raw.keywordDensity) : [];
   return {
     content,
     suggestions: asArray(raw.suggestions).map(asText).filter(Boolean),
-    keywords: (asArray(raw.keywords).length ? asArray(raw.keywords) : density).map(asText).filter(Boolean),
-    score: toNumber(raw.score ?? raw.atsScore),
     improvements: asArray(raw.improvements).map(asText).filter(Boolean),
   };
 }
@@ -107,6 +103,7 @@ const CoverLetterGenerator: React.FC = () => {
       company_name: formData.companyName.trim(),
       job_description: formData.jobDescription.trim(),
       years_experience: YEARS[formData.yearsExperience] ?? 5,
+      years_range: formData.yearsExperience,
       current_position: formData.currentPosition.trim(),
       achievements: formData.relevantExperience.trim(),
       skills: splitList(formData.keySkills).join(', '),
@@ -140,6 +137,7 @@ const CoverLetterGenerator: React.FC = () => {
       </p>
     ) : null;
 
+  const keywords = generatedLetter ? keywordsIn(letterText, formData.jobDescription) : [];
   const wordCount = letterText.trim() ? letterText.trim().split(/\s+/).length : 0;
   const fileName = `Cover-Letter-${(formData.companyName || 'Company').replace(/[^a-z0-9]+/gi, '-')}.txt`;
 
@@ -383,23 +381,12 @@ const CoverLetterGenerator: React.FC = () => {
             {generatedLetter && (
               <>
                 <div className="rounded-lg border border-slate-200 bg-white p-4 sm:p-6">
-                  {generatedLetter.score !== null && (
-                    <div className="mb-4">
-                      <div className="mb-2 flex items-center justify-between">
-                        <h3 className="text-lg font-semibold text-slate-900">Keyword match score</h3>
-                        <span className="text-2xl font-bold text-green-600">{Math.round(generatedLetter.score)}%</span>
-                      </div>
-                      <div className="h-2 w-full rounded-full bg-slate-200">
-                        <div className="h-2 rounded-full bg-green-600" style={{ width: `${Math.min(100, Math.max(0, generatedLetter.score))}%` }} />
-                      </div>
-                    </div>
-                  )}
-
                   <label htmlFor="cl-output" className={labelClass}>
                     Cover letter (editable)
                   </label>
                   <textarea
                     id="cl-output"
+                    dir="auto"
                     data-testid="cover-letter-output"
                     value={letterText}
                     onChange={(e) => setLetterText(e.target.value)}
@@ -409,7 +396,7 @@ const CoverLetterGenerator: React.FC = () => {
                   <p className="mt-1 text-sm text-slate-500">{wordCount} words</p>
                 </div>
 
-                {(generatedLetter.suggestions.length > 0 || generatedLetter.keywords.length > 0) && (
+                {(generatedLetter.suggestions.length > 0 || keywords.length > 0) && (
                   <div className="grid gap-6 md:grid-cols-2">
                     {generatedLetter.suggestions.length > 0 && (
                       <div>
@@ -421,13 +408,14 @@ const CoverLetterGenerator: React.FC = () => {
                         </ul>
                       </div>
                     )}
-                    {generatedLetter.keywords.length > 0 && (
+                    {keywords.length > 0 && (
                       <div>
-                        <h3 className="mb-3 text-lg font-semibold text-slate-900">Keywords covered</h3>
-                        <ul className="flex flex-wrap gap-2">
-                          {generatedLetter.keywords.map((k) => (
-                            <li key={k} className="rounded bg-blue-100 px-2 py-1 text-sm text-blue-800">
-                              {k}
+                        <h3 className="mb-1 text-lg font-semibold text-slate-900">Words from the job advert</h3>
+                        <p className="mb-3 text-sm text-slate-600">Compared with your letter as it is now. Add a missing word only if it is true for you.</p>
+                        <ul className="flex flex-wrap gap-2" data-testid="letter-keywords">
+                          {keywords.map((k) => (
+                            <li key={k.display} className={`rounded px-2 py-1 text-sm ${k.used ? 'bg-emerald-100 text-emerald-900' : 'border border-dashed border-slate-400 text-slate-700'}`}>
+                              {k.display} <span className="text-xs">{k.used ? '(in your letter)' : '(not in your letter)'}</span>
                             </li>
                           ))}
                         </ul>

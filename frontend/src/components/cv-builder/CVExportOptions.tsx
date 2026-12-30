@@ -1,6 +1,7 @@
 import React from 'react';
 import { CvPreview } from './cv-preview';
 import { type CVData } from './cv-form';
+import { needsPrintWindow } from './cv-pdf';
 import { type CVStyle } from './template-customizer';
 import type { CvTemplateLike } from './cv-render';
 import type { CvLayout } from './cv-sections';
@@ -77,11 +78,13 @@ export const CVExportOptions: React.FC<CVExportOptionsProps> = ({
 
   const marginOptions = [
     { value: 'narrow', label: 'Narrow (0.5")', description: 'More content space' },
-    { value: 'normal', label: 'Normal (1")', description: 'Standard margins' },
-    { value: 'wide', label: 'Wide (1.5")', description: 'More white space' }
+    { value: 'normal', label: 'Normal (0.75")', description: 'Standard margins' },
+    { value: 'wide', label: 'Wide (1")', description: 'More white space' }
   ];
 
-  const printsDesign = selectedFormat === 'pdf' && exportOptions.pdfLayout === 'design';
+  const printOnly = needsPrintWindow(data);
+  const pdfLayout = printOnly ? 'design' : exportOptions.pdfLayout;
+  const printsDesign = selectedFormat === 'pdf' && pdfLayout === 'design';
   const handleExport = () => onExport(selectedFormat, exportOptions);
 
   const selectedFormatData = exportFormats.find(f => f.id === selectedFormat);
@@ -154,13 +157,18 @@ export const CVExportOptions: React.FC<CVExportOptionsProps> = ({
                         type="radio"
                         name="cv-pdf-layout"
                         value="ats"
-                        checked={exportOptions.pdfLayout === 'ats'}
+                        checked={pdfLayout === 'ats'}
+                        disabled={printOnly}
                         onChange={() => setExportOptions({ ...exportOptions, pdfLayout: 'ats' })}
                         className="mt-0.5 h-4 w-4 text-blue-600 focus:ring-blue-500"
                       />
                       <span>
                         ATS text layout (recommended)
-                        <span className="block text-xs text-gray-500">One column of real text lines that applicant tracking systems read in order. Uses your accent colour, font and section order.</span>
+                        <span className="block text-xs text-gray-500">
+                          {printOnly
+                            ? 'Not available for this CV: its Arabic or other letters need the print window below.'
+                            : 'One column of real text lines that applicant tracking systems read in order. Uses your accent colour, font and section order.'}
+                        </span>
                       </span>
                     </label>
                     <label className="flex items-start gap-2 text-sm text-gray-900">
@@ -168,7 +176,7 @@ export const CVExportOptions: React.FC<CVExportOptionsProps> = ({
                         type="radio"
                         name="cv-pdf-layout"
                         value="design"
-                        checked={exportOptions.pdfLayout === 'design'}
+                        checked={pdfLayout === 'design'}
                         onChange={() => setExportOptions({ ...exportOptions, pdfLayout: 'design' })}
                         className="mt-0.5 h-4 w-4 text-blue-600 focus:ring-blue-500"
                       />

@@ -5,6 +5,9 @@ export type CVStyle = {
   secondaryColor: string;
   fontFamily: string;
   fontSize: number;
+  /** True once the person picked the colour or font; a design then no longer brings its own. */
+  pickedColour?: boolean;
+  pickedFont?: boolean;
 };
 
 export const defaultCVStyle: CVStyle = {
@@ -12,7 +15,7 @@ export const defaultCVStyle: CVStyle = {
   primaryColor: '#000000',
   secondaryColor: '#FFFFFF',
   fontFamily: 'Arial, sans-serif',
-  fontSize: 11,
+  fontSize: 10,
 };
 
 export const ACCENT_PRESETS = [

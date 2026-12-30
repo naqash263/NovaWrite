@@ -133,37 +133,18 @@ class FileProcessingService
                 Log::info('Best extraction method: ' . $bestMethod . ' with ' . strlen(trim($text)) . ' characters');
             }
             
-            // If no text or minimal text extracted, try OCR
-            if (empty(trim($text)) || strlen(trim($text)) < 500) {
-                Log::info('No or minimal text found in PDF, attempting OCR...');
+            // Little or no text: perhaps a scan. Text already found is kept unless OCR read more.
+            if (strlen(trim($text)) < 500) {
                 $ocrText = $this->extractPdfWithOCR($fullPath);
-                
-                if (!empty(trim($ocrText))) {
+                if (strlen(trim($ocrText)) > strlen(trim($text))) {
                     $text = $ocrText;
-                    Log::info('OCR extraction successful, text length: ' . strlen($text));
-                }
-            } else {
-                // Even if we got some text, check if it seems incomplete
-                // (e.g., very short text for what should be a multi-page CV)
-                $textLength = strlen(trim($text));
-                Log::info('Text extraction successful, length: ' . $textLength);
-                
-                // If text seems too short for a CV, try OCR as backup
-                if ($textLength < 1000) {
-                    Log::info('Text seems short for a CV, trying OCR as backup...');
-                    $ocrText = $this->extractPdfWithOCR($fullPath);
-                    
-                    if (!empty(trim($ocrText)) && strlen(trim($ocrText)) > $textLength) {
-                        Log::info('OCR found more text (' . strlen(trim($ocrText)) . ' chars), using OCR result');
-                        $text = $ocrText;
-                    }
                 }
             }
             
             // If still no text after all attempts
             if (empty(trim($text))) {
                 Log::warning('No text extracted from PDF after all attempts');
-                return "The system could not extract any text from this PDF. It may be an image-based PDF with poor quality or no text content. Please try uploading a clearer scan or a text-based PDF.";
+                return '';
             }
             
             // Clean and normalize text
@@ -192,21 +173,11 @@ class FileProcessingService
             $tempPath = $file->store('temp');
             $fullPath = Storage::path($tempPath);
             
-            // Load DOCX file
-            $phpWord = IOFactory::load($fullPath);
-            
-            // Extract text from all sections
-            $text = '';
-            foreach ($phpWord->getSections() as $section) {
-                foreach ($section->getElements() as $element) {
-                    if (method_exists($element, 'getText')) {
-                        $text .= $element->getText() . "\n";
-                    }
-                }
+            try {
+                $text = $this->docxText($fullPath);
+            } finally {
+                Storage::delete($tempPath);
             }
-            
-            // Clean up temp file
-            Storage::delete($tempPath);
             
             // Clean and normalize text
             return $this->cleanText($text);
@@ -215,6 +186,41 @@ class FileProcessingService
             Log::error('DOCX extraction error: ' . $e->getMessage());
             throw new \Exception('Failed to extract text from DOCX: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * All text of a DOCX in reading order, with tables and text boxes, which many CVs use for their layout.
+     */
+    private function docxText(string $path): string
+    {
+        $zip = new \ZipArchive();
+        if ($zip->open($path) !== true) {
+            throw new \Exception('The file is not a readable Word document.');
+        }
+        $text = '';
+        // Contact details are often in the page header.
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            if (preg_match('#^word/header\d*\.xml$#', $zip->getNameIndex($i))) {
+                $text .= $this->wordXmlText((string) $zip->getFromIndex($i)) . "\n";
+            }
+        }
+        $body = $zip->getFromName('word/document.xml');
+        $zip->close();
+        if ($body === false) {
+            throw new \Exception('The file is not a readable Word document.');
+        }
+
+        return $text . $this->wordXmlText($body);
+    }
+
+    private function wordXmlText(string $xml): string
+    {
+        // Text boxes are stored twice; the fallback copy and deleted text are left out.
+        $xml = preg_replace('#<mc:Fallback\b.*?</mc:Fallback>|<w:(delText|instrText)\b.*?</w:\1>#s', '', $xml) ?? $xml;
+        $xml = preg_replace('#</w:p>|<w:(br|cr)\b[^>]*/>#', "\n", $xml) ?? $xml;
+        $xml = preg_replace('#<w:tab\b[^>]*/>|</w:tc>#', "\t", $xml) ?? $xml;
+
+        return html_entity_decode(strip_tags($xml), ENT_QUOTES | ENT_XML1, 'UTF-8');
     }
 
     /**
@@ -280,18 +286,17 @@ class FileProcessingService
     {
         // Memory optimization: limit text size to prevent memory issues
         if (strlen($text) > 100000) { // 100KB limit
-            $text = substr($text, 0, 100000);
+            $text = mb_strcut($text, 0, 100000, 'UTF-8');
             $text .= "\n\n[Text truncated due to size limit]";
         }
         
-        // Remove excessive whitespace
-        $text = preg_replace('/\s+/', ' ', $text);
+        // Close wide gaps, but keep the lines: headings and lists depend on them
+        $text = preg_replace('/\r\n|\r|\f/', "\n", $text);
+        $text = preg_replace('/[^\S\n]+/', ' ', $text);
+        $text = preg_replace('/ ?\n ?/', "\n", $text);
         
         // Remove control characters except newlines and tabs
         $text = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $text);
-        
-        // Normalize line breaks
-        $text = preg_replace('/\r\n|\r/', "\n", $text);
         
         // Remove excessive line breaks
         $text = preg_replace('/\n{3,}/', "\n\n", $text);
@@ -458,7 +463,7 @@ class FileProcessingService
                 
                 // If all attempts failed
                 rmdir($tempDir);
-                return "This appears to be an image-based PDF. The system attempted to extract text but was unsuccessful. Please try converting to a text-based PDF or DOCX format.";
+                return '';
             }
             
             // Check if pdftoppm is available (for converting PDF pages to images)
@@ -466,7 +471,7 @@ class FileProcessingService
             if ($pdftoppmCode !== 0) {
                 Log::warning('pdftoppm not found on system');
                 rmdir($tempDir);
-                return "This appears to be an image-based PDF. The system attempted to extract text but was unsuccessful. Please try converting to a text-based PDF or DOCX format.";
+                return '';
             }
             
             // Extract images from PDF (first 20 pages max to avoid excessive processing)
@@ -588,7 +593,7 @@ class FileProcessingService
                     return $initialText;
                 }
                 
-                return "This appears to be an image-based PDF with no recognizable text. The system attempted OCR but could not extract any text. Please try converting to a text-based PDF or DOCX format.";
+                return '';
             }
             
             // Compare OCR result with pdftotext result and use the longer one
@@ -605,7 +610,7 @@ class FileProcessingService
             
         } catch (\Exception $e) {
             Log::error('OCR extraction failed: ' . $e->getMessage());
-            return "Unable to extract text from this PDF. The system attempted OCR but encountered an error. Please try converting to a text-based format for better results.";
+            return '';
         }
     }
     
@@ -640,7 +645,6 @@ class FileProcessingService
                         try {
                             $currentPageText = $page->getText();
                             if ($currentPageText && trim($currentPageText)) {
-                                $pageText .= "=== PAGE " . ($i + 1) . " ===\n";
                                 $pageText .= $currentPageText . "\n\n";
                             }
                         } catch (\Exception $pageError) {

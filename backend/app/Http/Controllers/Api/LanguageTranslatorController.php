@@ -110,7 +110,8 @@ class LanguageTranslatorController extends Controller
         $prompt .= "- Maintain the original meaning and tone\n";
         $prompt .= "- Use appropriate vocabulary for the target language\n";
         $prompt .= "- Ensure the translation reads naturally in {$targetLanguage}\n";
-        $prompt .= "- Keep cultural context appropriate\n\n";
+        $prompt .= "- Keep cultural context appropriate\n";
+        $prompt .= "- For technical and business terms, use the word professionals use in {$targetLanguage}, never a word-for-word or look-alike word (chatbot in Arabic: روبوت المحادثة)\n\n";
         $prompt .= "Text to translate:\n\n{$text}\n\nTranslation:";
 
         return $prompt;

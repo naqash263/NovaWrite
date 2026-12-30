@@ -116,8 +116,6 @@ test.describe('Cover letter generator', () => {
   test('validates, sends the right payload and renders an editable, downloadable letter', async ({ page }) => {
     const bodies = await mockCareerApi(page, 'cover-letter/generate', {
       content: 'Dear Hiring Manager,\n\nI am excited to apply for the QA Lead role at Acme.\n\nSincerely,\n[Name]',
-      atsScore: 88,
-      keywordDensity: { playwright: 4, automation: 3 },
       suggestions: ['Add a metric from your last role'],
     });
     await page.goto('/resources/cover-letter-generator');
@@ -144,12 +142,16 @@ test.describe('Cover letter generator', () => {
     const output = page.getByTestId('cover-letter-output');
     await expect(output).toHaveValue(/QA Lead role at Acme/);
     await expect(output).toHaveValue(/Sam Doe/);
-    await expect(page.getByText('88%')).toBeVisible();
-    await expect(page.getByText('playwright', { exact: true })).toBeVisible();
+    // Real words from the advert, compared with the letter as it is now
+    const words = page.getByTestId('letter-keywords').getByRole('listitem');
+    await expect(words.filter({ hasText: 'Playwright' })).toContainText('not in your letter');
+    await output.fill(`${await output.inputValue()}\nI wrote Playwright tests.`);
+    await expect(words.filter({ hasText: 'Playwright' })).toContainText('(in your letter)');
     expect(bodies[0]).toMatchObject({
       job_title: 'QA Lead',
       company_name: 'Acme',
       years_experience: 8,
+      years_range: '6-10 years',
       skills: 'Test Automation, Playwright',
       tone: 'formal',
     });
@@ -421,7 +423,7 @@ test.describe('CV builder', () => {
     await page.getByLabel('Font', { exact: true }).selectOption({ label: 'Georgia (serif)' });
     await expect(preview.locator('.cv-template')).toHaveCSS('font-family', /Georgia/);
     await page.getByLabel('Font size').selectOption('13');
-    await expect(preview.locator('.cv-template')).toHaveCSS('font-size', '13px');
+    await expect(preview.locator('.cv-template')).toHaveCSS('font-size', '17.3333px') /* 13 pt */;
   });
 
   test('works without admin templates (built-in fallback) and restores progress after reload', async ({ page }) => {
@@ -481,12 +483,12 @@ test.describe('CV builder', () => {
     const all = texts.join(' ');
     expect(all.match(/deployment frequency\./g)).toHaveLength(36);
     expect(all.match(/Led migration project 12 that/g)).toHaveLength(3);
-    // Text stays inside the A4 page and its 25.4 mm (72 pt) margins.
+    // Text stays inside the A4 page and its 19 mm (54 pt) margins.
     for (const l of lines) {
-      expect(l.x, `"${l.text}" x`).toBeGreaterThanOrEqual(71);
-      expect(l.x, `"${l.text}" x`).toBeLessThan(595 - 72);
+      expect(l.x, `"${l.text}" x`).toBeGreaterThanOrEqual(53);
+      expect(l.x, `"${l.text}" x`).toBeLessThan(595 - 54);
       expect(l.y, `"${l.text}" y`).toBeGreaterThan(40);
-      expect(l.y, `"${l.text}" y`).toBeLessThan(842 - 60);
+      expect(l.y, `"${l.text}" y`).toBeLessThan(842 - 45);
     }
 
     // Letter size + page numbers.
@@ -812,6 +814,14 @@ test.describe('CV builder', () => {
   });
 });
 
+/** Presses a copy button and returns the clipboard text. */
+async function copied(page: Page, button: string) {
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.getByRole('button', { name: button }).click();
+  await expect(page.getByText(/^Copied/).first()).toBeVisible();
+  return page.evaluate(() => navigator.clipboard.readText());
+}
+
 test.describe('LinkedIn optimizer', () => {
   test('requires some profile text, sends it and renders scores with addable keywords', async ({ page }) => {
     const bodies = await mockCareerApi(page, 'linkedin/analyze', {
@@ -819,7 +829,7 @@ test.describe('LinkedIn optimizer', () => {
       summaryScore: 70,
       skillsScore: 55,
       overallScore: 64,
-      recommendations: [{ category: 'Headline', priority: 'High', suggestion: 'Lead with your target role.', example: 'QA Lead | Playwright' }],
+      recommendations: [{ category: 'Headline', priority: 'High', suggestion: 'Lead with your target role.', example: 'QA Lead | Playwright', current: 'QA Engineer at Acme' }],
       keywordSuggestions: ['Test Strategy', 'CI/CD'],
       profileStrengths: ['Clear summary'],
       areasForImprovement: ['Few skills listed'],
@@ -839,6 +849,7 @@ test.describe('LinkedIn optimizer', () => {
 
     await expect(page.getByTestId('overall-score')).toHaveText('64%');
     await expect(page.getByText('Lead with your target role.')).toBeVisible();
+    await expect(page.getByText('Your current text')).toBeVisible();
     expect(bodies[0]).toMatchObject({ profile_data: { headline: 'QA Engineer at Acme', skills: ['Test Automation', 'Playwright'] } });
 
     const keyword = page.getByRole('button', { name: /CI\/CD/ });
@@ -846,6 +857,7 @@ test.describe('LinkedIn optimizer', () => {
     await keyword.click();
     await expect(keyword).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByTestId('skills-list')).toContainText('Test Automation, Playwright, CI/CD');
+    expect(await copied(page, 'Copy Results')).toContain('(Your current text: QA Engineer at Acme)');
   });
 });
 
@@ -855,7 +867,7 @@ test.describe('Interview prep', () => {
       practiceQuestions: [
         { category: 'Behavioral', question: 'Tell me about a release you rescued.', difficulty: 'Medium', tips: 'Use STAR.', sampleAnswer: 'In my last role…' },
       ],
-      companyResearch: { keyPoints: ['Builds billing software'], culture: 'Remote-first', recentNews: 'Opened a Dubai office' },
+      companyResearch: { keyPoints: ['Builds billing software'], culture: 'Remote-first' },
       technicalPrep: [{ topic: 'Test pyramids', importance: 'High', resources: ['Martin Fowler article'] }],
       questionsToAsk: ['How do you measure quality?'],
       confidenceTips: ['Prepare three stories'],
@@ -891,6 +903,8 @@ test.describe('Interview prep', () => {
     await page.getByRole('button', { name: 'Company Research' }).click();
     await expect(page.getByText('Builds billing software')).toBeVisible();
     await expect(page.getByText('How do you measure quality?')).toBeVisible();
+    const text = await copied(page, 'Copy Prep Plan');
+    for (const part of ['check facts on the website of Acme', 'Culture: Remote-first', 'Test pyramids (High importance)', 'Prepare three stories']) expect(text).toContain(part);
   });
 });
 
@@ -899,7 +913,7 @@ test.describe('Salary negotiation', () => {
     const bodies = await mockCareerApi(page, 'salary-negotiation/generate', {
       marketSalary: { min: 200000, max: 260000, median: 230000, source: 'Estimate' },
       negotiationRange: { minimum: 215000, target: 240000, maximum: 255000 },
-      strategy: { approach: 'Collaborative', timing: 'After the offer', keyPoints: ['Lead with impact'] },
+      strategy: { approach: 'Collaborative', timing: 'After the offer.', keyPoints: ['Lead with impact'] },
       scripts: [{ situation: 'Offer is below target', script: 'Thank you, based on my research…' }],
       benefits: ['Signing bonus'],
       fallbackOptions: ['Extra leave'],
@@ -928,6 +942,9 @@ test.describe('Salary negotiation', () => {
     await expect(page.getByTestId('target-salary')).toContainText('AED');
     await expect(page.getByText('Thank you, based on my research…')).toBeVisible();
     await expect(page.getByTestId('tool-root').getByText('Signing bonus', { exact: true })).toBeVisible();
+    const text = await copied(page, 'Copy Plan');
+    for (const part of ['AI estimates', 'Source note: Estimate', 'Approach: Collaborative', 'Timing: After the offer\n', 'Extra leave']) expect(text).toContain(part);
+    await expect(page.getByTestId('tool-root')).not.toContainText('offer..');
     expect(bodies[0]).toMatchObject({ current_salary: 200000, desired_salary: 230000, experience_years: 7, education_level: 'bachelor', skills: ['Playwright'], company_size: 'enterprise' });
   });
 });
@@ -936,7 +953,8 @@ test.describe('Career path planner', () => {
   test('collects profile, goals and preferences and renders paths and the action plan', async ({ page }) => {
     const bodies = await mockCareerApi(page, 'career-path/generate', {
       careerPaths: [
-        { title: 'QA Leadership Track', description: 'QA Lead then Head of QA', timeline: '2-3 years', probability: 'High', skills: ['Leadership'], nextSteps: ['Mentor a junior'], salary: { future: 300000 } },
+        { title: 'QA Leadership Track', description: 'QA Lead then Head of QA', timeline: '2-3 years', probability: 'High', skills: ['Leadership'], nextSteps: ['Mentor a junior'], salary: { future: 'AED 300,000 a year' } },
+        { title: 'Bare number', description: 'No currency', salary: { future: 200000 } },
       ],
       skillGaps: [{ skill: 'People management', importance: 'High', action: 'Take a management course', timeline: '6 months' }],
       networking: [{ activity: 'Join a testing meetup', timeline: 'Monthly', benefit: 'Visibility' }],
@@ -961,13 +979,15 @@ test.describe('Career path planner', () => {
     await page.getByRole('button', { name: 'Generate Career Plan' }).click();
 
     await expect(page.getByRole('heading', { name: 'QA Leadership Track' })).toBeVisible();
-    await expect(page.getByText('300,000')).toBeVisible();
+    await expect(page.getByTestId('future-salary')).toHaveText(['AED 300,000 a year', '200,000 (currency not given)']);
     expect(bodies[0]).toMatchObject({ experience_years: 4, skills: ['Playwright', 'SQL'], interests: ['Leadership'], education_level: 'bachelor', work_preferences: ['Remote work'], location: 'Dubai' });
 
     await page.getByRole('button', { name: 'View Action Plan' }).click();
     await expect(page.getByText('People management')).toBeVisible();
     await expect(page.getByText('ISTQB Advanced')).toBeVisible();
     await expect(page.getByText('Lead a release')).toBeVisible();
+    const text = await copied(page, 'Copy Action Plan');
+    for (const part of ['Salary figures are AI estimates', 'Likelihood: High', 'AED 300,000 a year', 'Required skills: Leadership']) expect(text).toContain(part);
   });
 });
 
@@ -1006,6 +1026,9 @@ test.describe('Job search optimizer', () => {
     await page.getByRole('tab', { name: 'Networking' }).click();
     await expect(page.getByText('Attend meetups')).toBeVisible();
     await expect(page.getByText('Design a test strategy')).toBeVisible();
+    const text = await copied(page, 'Copy Strategy');
+    for (const part of ['not live vacancies', 'AED 25k/month', 'Match: 90%', 'Show CI work', 'Research: Check salary surveys']) expect(text).toContain(part);
+    expect(text).not.toContain('Portfolio tips');
   });
 });
 
@@ -1057,10 +1080,39 @@ test.describe('Skills assessment', () => {
     await expect(page.getByText('Shadow a ward manager')).toBeVisible();
     await page.getByRole('button', { name: 'Learning Path' }).click();
     await expect(page.getByRole('heading', { name: 'Foundation' })).toBeVisible();
+    const text = await copied(page, 'Copy Assessment');
+    for (const part of ['AI estimates', 'Eight years on ward', 'Nurse Manager (75% match)', 'Shadow a ward manager', 'Lead handovers']) expect(text).toContain(part);
   });
 });
 
 test.describe('Career tools on phones', () => {
+  test('@mobile a new step starts at its top, with focus, and errors are plain English', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.route('**/api/career-tools/linkedin/analyze', (route) => route.abort());
+    await page.goto('/resources/linkedin-optimizer');
+    const steps = page.getByRole('navigation', { name: /^Progress/ });
+    await expect(steps).toBeVisible();
+    // Not on the first load
+    await expect(steps).not.toBeFocused();
+    await page.getByLabel('Current Headline').fill('Store keeper');
+    await page.getByRole('button', { name: 'Analyze My Profile' }).click();
+    await expect(page.getByRole('alert').filter({ hasText: 'Could not reach the server' })).toBeVisible();
+
+    await page.unroute('**/api/career-tools/linkedin/analyze');
+    await mockCareerApi(page, 'linkedin/analyze', {
+      overallScore: 50,
+      recommendations: Array.from({ length: 6 }, (_, i) => ({ category: `Part ${i}`, priority: 'High', suggestion: 'A long suggestion about this part. '.repeat(8) })),
+    });
+    await page.getByRole('button', { name: 'Analyze My Profile' }).click();
+    await expect(steps).toBeFocused();
+    await expect(page.getByRole('heading', { name: 'Analysis Results' })).toBeInViewport();
+    const header = (await page.locator('header').first().boundingBox())!;
+    await expect.poll(async () => Math.round((await steps.boundingBox())!.y)).toBeLessThan(200);
+    expect((await steps.boundingBox())!.y).toBeGreaterThanOrEqual(header.y + header.height);
+    const toast = (await page.getByText('Analysis complete').locator('xpath=ancestor::div[contains(@class,"fixed")]').boundingBox())!;
+    expect(toast.x).toBeGreaterThanOrEqual(0);
+  });
+
   test('@mobile every career tool fits a phone screen without horizontal overflow', async ({ page }) => {
     for (const tool of careerTools) {
       await page.goto(`/resources/${tool.slug}`);

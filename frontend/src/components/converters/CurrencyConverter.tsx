@@ -72,16 +72,18 @@ const QUICK_TARGETS = ['USD', 'EUR', 'GBP', 'JPY', 'CNY', 'INR', 'CAD', 'AUD', '
 type RatesTable = { rates: Record<string, number>; asOf: string | null };
 type Status = 'loading' | 'ready' | 'error';
 
-function formatMoney(amount: number, code: string): string {
-  try {
-    const digits = new Intl.NumberFormat('en-US', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits ?? 2;
-    // Keep more precision for tiny amounts (e.g. 1 IDR in USD) instead of showing 0.00.
-    const fraction = Math.abs(amount) > 0 && Math.abs(amount) < 1 ? Math.max(digits, 4) : digits;
-    return `${amount.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: fraction })} ${code}`;
-  } catch {
-    return `${formatNumber(amount, '2')} ${code}`;
-  }
+// Set here, not taken from the browser: browsers show no decimals for PKR and some other currencies.
+const DECIMALS: Record<string, number> = { JPY: 0, KRW: 0, VND: 0, CLP: 0, KWD: 3, OMR: 3, BHD: 3, JOD: 3 };
+
+function formatAmount(amount: number, code: string): string {
+  const digits = DECIMALS[code] ?? 2;
+  const abs = Math.abs(amount);
+  // A tiny amount (1 IDR in KWD) keeps two digits that count instead of showing as zero.
+  const fraction = abs > 0 && abs < 1 ? Math.min(20, Math.max(digits, 4, Math.ceil(-Math.log10(abs)) + 1)) : digits;
+  return amount.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: fraction });
 }
+
+const formatMoney = (amount: number, code: string) => `${formatAmount(amount, code)} ${code}`;
 
 function parseRates(data: unknown): RatesTable {
   if (!data || typeof data !== 'object' || !('rates' in data)) throw new Error('bad-response');
@@ -248,7 +250,7 @@ export default function CurrencyConverter() {
               )}
             </div>
             <div className="flex flex-wrap gap-2">
-              <CopyButton text={result.toFixed(6).replace(/\.?0+$/, '')} label="Copy result" />
+              <CopyButton text={formatAmount(result, to).replace(/,/g, '')} label="Copy result" />
               <CopyButton text={sentence} label="Copy equation" />
             </div>
           </div>
@@ -272,7 +274,7 @@ export default function CurrencyConverter() {
             {formatMoney(amount, from)} in popular currencies
           </summary>
           <div className="overflow-x-auto px-4 pb-4">
-            <table className="w-full text-left text-sm" data-testid="currency-table">
+            <table className="fit-table w-full text-left text-sm" data-testid="currency-table">
               <tbody>
                 {QUICK_TARGETS.filter((c) => c !== from).map((code) => {
                   const r = rateFor(from, code);

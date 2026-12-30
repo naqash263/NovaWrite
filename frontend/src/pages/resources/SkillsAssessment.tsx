@@ -220,21 +220,49 @@ const SkillsAssessment: React.FC = () => {
     addToast({ type: 'success', title: 'Assessment complete', description: 'Review your scores, then open the recommendations.' });
   };
 
-  const resultsToText = (r: Results) =>
-    [
-      `Skills assessment: ${data.currentRole} (${data.industry})`,
-      `Overall score: ${pct(r.overallScore)}`,
-      ...r.categoryScores.map((c) => `- ${c.name}: ${pct(c.score)}`),
-      '',
-      'Strengths:',
-      ...r.strengths.map((s) => `- ${s.skill}${s.level ? ` (${s.level})` : ''}`),
-      '',
-      'Skill gaps:',
-      ...r.gaps.map((s) => `- ${s.skill}${s.note ? `: ${s.note}` : ''}`),
-      '',
-      'Learning path:',
-      ...r.learningPath.map((p) => `- ${p.title}${p.timeline ? ` (${p.timeline})` : ''}: ${[...p.skills].join(', ')}`),
-    ].join('\n');
+  const resultsToText = (r: Results) => {
+    const lines = [`Skills assessment: ${data.currentRole} (${data.industry})`, `Goal: ${data.goals}`, 'Scores are AI estimates based on what you entered.', ''];
+    if (r.overallScore !== null) lines.push(`Overall score: ${pct(r.overallScore)}`);
+    lines.push(...r.categoryScores.map((c) => `- ${c.name}: ${pct(c.score)}`));
+    const section = (title: string, items: string[]) => items.length && lines.push('', `${title}:`, ...items);
+    const skill = (s: Results['strengths'][number], score: boolean) =>
+      `- ${s.skill}${s.level ? ` (${s.level})` : ''}${score && s.score !== null ? ` ${pct(s.score)}` : ''}${s.note ? `: ${s.note}` : ''}`;
+    section('Strengths', r.strengths.slice(0, 4).map((s) => skill(s, true)));
+    section('Skill gaps', r.gaps.map((s) => skill(s, false)));
+    if (r.overallMatch !== null) lines.push('', `Overall match with your goal: ${pct(r.overallMatch)}`);
+    section(
+      'Roles to aim for',
+      r.roles.flatMap((o) => [
+        `- ${o.title}${o.match !== null ? ` (${pct(o.match)} match)` : ''}`,
+        ...(o.salaryRange ? [`    Salary (estimate): ${o.salaryRange}`] : []),
+        ...(o.missingSkills.length ? [`    Skills to add: ${o.missingSkills.join(', ')}`] : []),
+        ...o.nextSteps.map((t) => `    • ${t}`),
+      ]),
+    );
+    section('Trending skills', r.trendingSkills.map((t) => `- ${t}`));
+    section('Emerging roles', r.emergingRoles.map((t) => `- ${t}`));
+    section(
+      'Recommendations',
+      r.recommendations.flatMap((rec) =>
+        rec.skills.flatMap((s) => [
+          `- ${rec.category}: ${s.name} [${s.priority} priority]${s.levels ? ` ${s.levels}` : ''}`,
+          ...(s.action ? [`    Action: ${s.action}`] : []),
+          ...(s.timeline ? [`    Timeline: ${s.timeline}`] : []),
+          ...(s.resources.length ? [`    Resources: ${s.resources.join(', ')}`] : []),
+        ]),
+      ),
+    );
+    section(
+      'Learning path',
+      r.learningPath.flatMap((p, i) => [
+        `${i + 1}. ${p.title}${p.timeline ? ` (${p.timeline})` : ''}${p.focus ? `: ${p.focus}` : ''}`,
+        ...(p.skills.length ? [`    Skills: ${p.skills.join(', ')}`] : []),
+        ...p.activities.map((a) => `    • ${a}`),
+        ...(p.resources.length ? [`    Resources: ${p.resources.join(', ')}`] : []),
+      ]),
+    );
+    return lines.join('\n');
+  };
 
   const errorBox = error ? (
     <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">
@@ -464,12 +492,14 @@ const SkillsAssessment: React.FC = () => {
         return results ? (
           <div className="space-y-8">
             {heading('Assessment Results', `Your skills compared with the goal: ${data.goals}`)}
-            <div className="rounded-lg bg-blue-50 p-6 text-center">
-              <p className="mb-1 text-4xl font-bold text-blue-600" data-testid="overall-score">
-                {pct(results.overallScore)}
-              </p>
-              <p className="text-blue-800">Overall skills score</p>
-            </div>
+            {results.overallScore !== null && (
+              <div className="rounded-lg bg-blue-50 p-6 text-center">
+                <p className="mb-1 text-4xl font-bold text-blue-600" data-testid="overall-score">
+                  {pct(results.overallScore)}
+                </p>
+                <p className="text-blue-800">Overall skills score</p>
+              </div>
+            )}
 
             <div className="grid gap-6 md:grid-cols-2">
               {results.categoryScores.length > 0 && (

@@ -206,6 +206,7 @@ export default function GrammarChecker() {
         </div>
         <textarea
           id="grammar-input"
+          dir="auto"
           value={text}
           onChange={(e) => {
             onChange(e);
@@ -264,7 +265,7 @@ export default function GrammarChecker() {
 
           {!unchanged && diff && (
             <div className="rounded-lg border border-slate-300 bg-white p-4" data-testid="grammar-diff">
-              <p className="whitespace-pre-wrap break-words leading-relaxed text-slate-800">
+              <p dir="auto" className="whitespace-pre-wrap break-words leading-relaxed text-slate-800">
                 {diff.map((part, i) =>
                   part.type === 'same' ? (
                     <span key={i}>{part.text}</span>
@@ -285,7 +286,7 @@ export default function GrammarChecker() {
           )}
 
           <div className="rounded-lg border border-slate-300 bg-slate-50 p-4">
-            <p className="whitespace-pre-wrap break-words leading-relaxed text-slate-800" data-testid="ai-result-text">
+            <p dir="auto" className="whitespace-pre-wrap break-words leading-relaxed text-slate-800" data-testid="ai-result-text">
               {result.corrected}
             </p>
           </div>
@@ -295,7 +296,7 @@ export default function GrammarChecker() {
               <h3 className="mb-2 font-semibold text-slate-900">Suggestions</h3>
               <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
                 {result.suggestions.map((s, i) => (
-                  <li key={i}>{s}</li>
+                  <li key={i} dir="auto">{s}</li>
                 ))}
               </ul>
             </div>
@@ -306,7 +307,7 @@ export default function GrammarChecker() {
               <h3 className="mb-2 font-semibold text-slate-900">Improvements</h3>
               <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
                 {result.improvements.map((s, i) => (
-                  <li key={i}>{s}</li>
+                  <li key={i} dir="auto">{s}</li>
                 ))}
               </ul>
             </div>

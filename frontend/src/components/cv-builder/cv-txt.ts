@@ -1,5 +1,6 @@
 // Plain-text CV built from the data (not from the preview HTML), so it holds only the
 // CV: one heading per section, separated contact details and "- " bullets.
+import { arabicDate, arabicLabel, isArabicCv } from './cv-arabic';
 import type { CVData } from './cv-form';
 import { applyHiddenSections, customSections, descriptionLines, formatDateRange, formatMonth, normalizeLayout, personalDetails, profileLinks, SECTION_TITLES, type CvLayout, type SectionKey } from './cv-sections';
 
@@ -15,20 +16,23 @@ const lines = (...parts: (string | string[])[]) => parts.flat().filter(Boolean).
 export function buildCvText(input: CVData, sections?: Partial<CvLayout> | null): string {
   const layout = normalizeLayout(sections);
   const data = applyHiddenSections(input, layout.hidden);
+  const arabic = isArabicCv(data);
+  const label = (value: string) => (arabic ? arabicLabel(value) : value);
+  const date = (value: string) => (arabic ? arabicDate(value) : value);
   const list = (items: unknown, keys: string[], render: (e: Entry) => string) => filled(items, keys).map(render).join('\n\n');
 
   const bodies: Record<Exclude<SectionKey, 'custom'>, () => string> = {
     summary: () => lines(description(data.professionalSummary)),
-    experience: () => list(data.workExperience, ['jobTitle', 'company', 'description'], (e) => lines(join([e.jobTitle, e.company], ', '), formatDateRange(e.startDate, e.endDate), description(e.description))),
-    education: () => list(data.education, ['degree', 'institution'], (e) => lines(join([e.degree, e.institution], ', '), formatMonth(e.graduationYear))),
+    experience: () => list(data.workExperience, ['jobTitle', 'company', 'description'], (e) => lines(join([e.jobTitle, e.company], ', '), date(formatDateRange(e.startDate, e.endDate)), description(e.description))),
+    education: () => list(data.education, ['degree', 'institution'], (e) => lines(join([e.degree, e.institution], ', '), date(formatMonth(e.graduationYear)))),
     skills: () => (Array.isArray(data.skills) ? join(data.skills as unknown[], ', ') : text(data.skills)),
     projects: () =>
       list(data.projects, ['name', 'description', 'technologies'], (p) =>
-        lines(text(p.name), text(p.startDate) ? formatDateRange(p.startDate, p.endDate) : '', text(p.technologies) ? `Technologies: ${text(p.technologies)}` : '', description(p.description), text(p.url)),
+        lines(text(p.name), text(p.startDate) ? date(formatDateRange(p.startDate, p.endDate)) : '', text(p.technologies) ? `${label('Technologies')}: ${text(p.technologies)}` : '', description(p.description), text(p.url)),
       ),
     certificates: () =>
-      list(data.certificates, ['name', 'issuer'], (c) => lines(join([join([c.name, c.issuer], ', '), formatMonth(c.date)]), text(c.credentialId) ? `Credential ID: ${text(c.credentialId)}` : '', text(c.url))),
-    achievements: () => list(data.achievements, ['title', 'description'], (a) => lines(join([a.title, formatMonth(a.date)]), description(a.description))),
+      list(data.certificates, ['name', 'issuer'], (c) => lines(join([join([c.name, c.issuer], ', '), date(formatMonth(c.date))]), text(c.credentialId) ? `${label('Credential ID')}: ${text(c.credentialId)}` : '', text(c.url))),
+    achievements: () => list(data.achievements, ['title', 'description'], (a) => lines(join([a.title, date(formatMonth(a.date))]), description(a.description))),
     languages: () =>
       filled(data.languages, ['language'])
         .map((l) => `${text(l.language)}${text(l.proficiency) ? ` (${text(l.proficiency)})` : ''}`)
@@ -45,12 +49,12 @@ export function buildCvText(input: CVData, sections?: Partial<CvLayout> | null):
     text(data.fullName) || 'Your Name',
     text(data.jobTitle),
     join([data.email, data.phoneNumber, data.address, ...profileLinks(data)]),
-    join(personalDetails(data).map((d) => `${d.label}: ${d.value}`)),
+    join(personalDetails(data).map((d) => `${label(d.label)}: ${d.value}`)),
   );
   const blocks = layout.order.flatMap((key) =>
     key === 'custom'
       ? customSections(data).map((s) => ({ title: s.title, body: lines(description(s.content)) }))
-      : [{ title: SECTION_TITLES[key], body: bodies[key]() }],
+      : [{ title: label(SECTION_TITLES[key]), body: bodies[key]() }],
   );
   return `${[header, ...blocks.filter((b) => b.body).map((b) => `${b.title.toUpperCase()}\n${'-'.repeat(b.title.length)}\n${b.body}`)].join('\n\n')}\n`;
 }

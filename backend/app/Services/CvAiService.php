@@ -433,7 +433,7 @@ class CvAiService
      */
     private function buildTailoringPrompt(array $cvData, string $jobDescription): string
     {
-        $cvJson = json_encode($cvData, JSON_PRETTY_PRINT);
+        $cvJson = json_encode($cvData, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
         
         return "Tailor this CV to match the job description. Return the updated CV as JSON with the same structure, but optimize the content to better match the job requirements:
 
@@ -445,9 +445,9 @@ class CvAiService
 
         Focus on optimizing ALL sections:
         1. **Professional Summary**: Rewrite to match job requirements and highlight relevant experience
-        2. **Work Experience**: Adjust job descriptions to emphasize relevant skills and achievements
+        2. **Work Experience**: Reword what the person wrote and put the most relevant points first
         3. **Education**: Highlight relevant degrees, certifications, or coursework
-        4. **Skills**: Reorder skills by relevance to the job, add missing relevant skills if mentioned in CV
+        4. **Skills**: Reorder skills by relevance to the job; add a skill only when the CV text shows it
         5. **Projects**: Emphasize projects that match job requirements, adjust descriptions to highlight relevant technologies
         6. **Certificates**: Prioritize certificates relevant to the job, adjust descriptions to show relevance
         7. **Languages**: Reorder by relevance if job requires specific languages
@@ -455,13 +455,16 @@ class CvAiService
         9. **References**: If available, prioritize references from relevant industries or roles
 
         Guidelines:
-        - Use keywords from the job description naturally
+        - Never invent: no new duties, tools, numbers, results, employers, dates or certificates. The person must be able to defend every line in an interview
+        - Use a word from the job description only where the CV already shows that experience
+        - Keep the job titles, employers and dates of past jobs exactly as they are
+        - Write in the language of the CV
         - Maintain the same JSON structure
         - Keep all original information but optimize presentation
         - If sections are empty, leave them as empty arrays
         - Focus on relevance and impact for the specific role
 
-        Return only the JSON, no additional text.";
+        Return only valid JSON, no additional text.";
     }
 
     /**
@@ -493,26 +496,9 @@ class CvAiService
         // Clean up and validate the extracted data
         $data = $this->cleanupExtractedData($data);
         
-        // Log what we extracted
-        Log::info('Extracted data summary:');
-        Log::info('- Full Name: ' . ($data['fullName'] ?: 'Not found'));
-        Log::info('- Job Title: ' . ($data['jobTitle'] ?: 'Not found'));
-        Log::info('- Email: ' . ($data['email'] ?: 'Not found'));
-        Log::info('- Phone: ' . ($data['phoneNumber'] ?: 'Not found'));
-        Log::info('- Work Experience entries: ' . count($data['workExperience']));
-        Log::info('- Education entries: ' . count($data['education']));
-        Log::info('- Skills: ' . ($data['skills'] ?: 'Not found'));
-        Log::info('- Projects: ' . count($data['projects']));
-        Log::info('- Certificates: ' . count($data['certificates']));
-        Log::info('- Languages: ' . count($data['languages']));
-        Log::info('- Achievements: ' . count($data['achievements']));
-        Log::info('- References: ' . count($data['references']));
-        
-        // Log work experience details for debugging
-        foreach ($data['workExperience'] as $index => $exp) {
-            Log::info("Work Experience {$index}: JobTitle='{$exp['jobTitle']}', Company='{$exp['company']}', Description length=" . strlen($exp['description']));
-        }
-        
+        // Counts only: names, contact details and jobs never go to the log
+        Log::info('CV read', ['jobs' => count($data['workExperience']), 'education' => count($data['education'])]);
+
         // Sanitize all string values to ensure valid UTF-8
         foreach ($data as $key => $value) {
             if (is_string($value)) {
@@ -522,7 +508,7 @@ class CvAiService
                 $data[$key] = $this->sanitizeArrayValues($value);
             }
         }
-        
+
         return $data;
     }
     
