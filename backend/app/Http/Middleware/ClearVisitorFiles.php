@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Files made for visitors by the free tools are only there for the download.
- * After each use of a tool, everything older than an hour is removed.
+ * With each use of a tool, everything older than an hour is removed.
  * There is no scheduler on the server, so the tools clean up after themselves.
  */
 class ClearVisitorFiles
@@ -25,11 +25,13 @@ class ClearVisitorFiles
 
     public function handle(Request $request, Closure $next)
     {
+        // Not in terminate(): the live server ends the request once the answer is sent.
+        $this->clear();
+
         return $next($request);
     }
 
-    /** Runs after the answer is sent. */
-    public function terminate(): void
+    private function clear(): void
     {
         $limit = now()->subHour()->getTimestamp();
         foreach (self::FOLDERS as $name => $folders) {

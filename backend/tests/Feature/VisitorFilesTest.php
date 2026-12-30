@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Http\Middleware\ClearVisitorFiles;
 use App\Services\FileProcessingService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -21,10 +20,26 @@ class VisitorFilesTest extends TestCase
             }
         }
 
-        (new ClearVisitorFiles())->terminate();
+        $this->get('/api/utility-tools/image-resizer/presets')->assertOk();
 
         $public->assertMissing('converted-files/old.csv');
         $public->assertExists(['converted-files/new.csv', 'home-images/old.jpg', 'uploads/old.png']);
+    }
+
+    public function test_only_files_in_the_public_folder_are_served(): void
+    {
+        $file = 'converted-files/test-'.uniqid().'.txt';
+        \Illuminate\Support\Facades\File::ensureDirectoryExists(storage_path('app/public/converted-files'));
+        file_put_contents(storage_path('app/public/'.$file), 'hello');
+        try {
+            $this->get('/api/storage/'.$file)->assertOk();
+        } finally {
+            unlink(storage_path('app/public/'.$file));
+        }
+
+        foreach (['../../framework/.gitignore', '..%2f..%2fframework/.gitignore', '..%252f..%252fframework%252f.gitignore', '../../../composer.json', '..%252f..%252f..%252fcomposer.json', '.gitignore', 'converted-files', ''] as $path) {
+            $this->get('/api/storage/'.$path)->assertNotFound();
+        }
     }
 
     public function test_a_short_text_pdf_keeps_its_text_and_lines(): void
