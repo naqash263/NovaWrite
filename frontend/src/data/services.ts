@@ -412,7 +412,7 @@ export const services: Service[] = [
         heading: 'Assistants I build',
         intro: 'Each assistant has one clear job. If the job is moving data between systems with no conversation, my AI & Automation service is the better place to start.',
         cards: [
-          { title: 'Customer assistant', text: 'Answers questions on WhatsApp or your website, collects details, and takes booking or order requests for your team to confirm.' },
+          { title: 'Customer assistant', text: 'Answers questions on WhatsApp or your website, collects details, and takes booking or order requests for your team to confirm. It can reply at any hour, also when you are closed.' },
           { title: 'Company knowledge assistant', text: 'Answers staff questions from your own policies, manuals and price lists, and shows which document the answer came from.' },
           { title: 'Voice assistant', text: 'Understands voice notes and can reply with speech, for people who would rather talk than type.' },
           { title: 'AI inside your product', text: 'Search by meaning, summaries, feedback or guided help, added to an app or web product you already have.' },
