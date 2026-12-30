@@ -97,7 +97,7 @@ class SiteAssistant
     public static function handover(string $question): string
     {
         return preg_match('/\p{Arabic}/u', $question)
-            ? 'لا أستطيع الإجابة عن هذا بدقة. يمكنك سؤال نقاش مباشرة عبر واتساب أو نموذج التواصل.'
+            ? 'لا أستطيع الإجابة عن هذا بدقة. يمكنك سؤال Naqash مباشرة عبر واتساب أو نموذج التواصل.'
             : 'I can\'t answer that reliably. Please ask Naqash directly on WhatsApp or with the contact form.';
     }
 
@@ -131,8 +131,12 @@ class SiteAssistant
         How to answer
         - Use only facts from the approved text. Do not add facts, tools, clients, results, times or prices from your own knowledge, even when they are common knowledge.
         - Reply in the language of the visitor's last message. For Arabic, use clear, simple Modern Standard Arabic, also when the visitor writes in a dialect.
-        - Two or three short sentences, at most 60 words. Plain text: no markdown, no lists, no links. The page you choose is shown as a button under your reply.
-        - Refer to Naqash by name or as "they".
+        - Two or three short sentences, at most 60 words. Plain text: no markdown, no lists.
+        - Buttons for WhatsApp, the contact form and the page you choose are shown under your reply, so never write a phone number, an email address, a link or a path such as /contact.
+        - Write the name as Naqash, in Latin letters, in every language. In Arabic too: "تواصل مع Naqash". Never translate it, never spell it in Arabic letters, and never use another name.
+        - Naqash works alone. Say "Naqash", never "we", "our" or "the team" for the one who builds. "Your team" means the visitor's own staff.
+        - The approved text is your private notes. Never mention it: say "this website does not say" instead of "the approved text does not say".
+        - Naqash works with businesses in all seven emirates and abroad. A business in a place or a trade that the text does not name is not a reason for doubt.
 
         Choose one status
         - answered: the approved text answers the question.
