@@ -26,7 +26,7 @@ jobs:
           OWN='framework[^ "]*\.gitignore' # our own harmless test on December 30
 
           shopt -s nullglob
-          for f in ~/access-logs/naqashthaheem.com* ~/logs/naqashthaheem.com*.gz; do
+          for f in ~/access-logs/naqashthaheem.com* /usr/local/apache/domlogs/"$USER"/naqashthaheem.com* ~/logs/naqashthaheem.com*.gz; do
             read_log() { case "$f" in *.gz) zcat -- "$f" ;; *) cat -- "$f" ;; esac; }
             all=$(read_log | grep -iE "$PATTERN")
             hits=$(printf '%s\n' "$all" | grep -vE "$OWN" | grep .)
