@@ -74,10 +74,20 @@ class SiteAssistantTest extends TestCase
     {
         foreach (['It costs AED 5,000.', 'About $300 a month.', 'Only 500 dirhams!', 'السعر ٥٠٠ درهم', 'See https://example.com/offer', 'See naqash https://naqashthaheem.com.evil.example/x'] as $reply) {
             $this->claude($this->says(['status' => 'answered', 'reply' => $reply, 'page' => 'none']));
-            $answer = app(SiteAssistant::class)->answer('How much?');
+            $answer = app(SiteAssistant::class)->answer(preg_match('/\p{Arabic}/u', $reply) ? 'بكم؟' : 'How much?');
             $this->assertSame('handover', $answer['status'], $reply);
             $this->assertStringNotContainsString($reply, $answer['reply']);
         }
+    }
+
+    public function test_the_reply_is_in_the_language_of_the_question(): void
+    {
+        foreach (['Can it answer in Arabic?' => 'نعم.', 'هل يرد بالعربية؟' => 'Yes, it does.'] as $question => $reply) {
+            $this->claude($this->says(['status' => 'answered', 'reply' => $reply, 'page' => 'none']));
+            $this->assertSame(SiteAssistant::handover($question), app(SiteAssistant::class)->answer($question)['reply']);
+        }
+        $this->assertStringContainsString('not in Arabic', $this->body(0)['messages'][1]['content']);
+        $this->assertStringContainsString('reply in Arabic', $this->body(1)['messages'][1]['content']);
     }
 
     public function test_a_changed_or_old_note_starts_a_new_conversation(): void
@@ -86,7 +96,7 @@ class SiteAssistantTest extends TestCase
         foreach (['forged', $old] as $i => $state) {
             $this->claude($this->says(['status' => 'answered', 'reply' => 'Hello.', 'page' => 'none']));
             app(SiteAssistant::class)->answer('New question', $state);
-            $this->assertCount(1, $this->body($i)['messages']);
+            $this->assertCount(1, array_filter($this->body($i)['messages'], fn ($m) => $m['role'] === 'user'));
         }
     }
 

@@ -40,9 +40,9 @@ class ClaudeService
      * @param  list<array{role: string, content: string}>  $messages
      * @return array{data: array, usage: array{input: int, cached: int, output: int}}
      */
-    public function json(string $system, array $messages, array $schema): array
+    public function json(string $system, array $messages, array $schema, string $effort = 'low'): array
     {
-        $result = $this->send($messages, $system, $schema);
+        $result = $this->send($messages, $system, $schema, $effort);
         $data = json_decode($result['text'], true);
         if (! is_array($data)) {
             throw new \RuntimeException('Claude did not return JSON');
@@ -51,14 +51,14 @@ class ClaudeService
         return ['data' => $data, 'usage' => $result['usage']];
     }
 
-    private function send(array $messages, ?string $system = null, ?array $schema = null): array
+    private function send(array $messages, ?string $system = null, ?array $schema = null, string $effort = 'low'): array
     {
         $options = [
             'model' => config('ai.claude.model'),
             // Leaves room for the model's thinking, which counts as output
             'maxTokens' => 4096,
             'messages' => $messages,
-            'outputConfig' => ['effort' => 'low'] + ($schema ? ['format' => ['type' => 'json_schema', 'schema' => $schema]] : []),
+            'outputConfig' => ['effort' => $effort] + ($schema ? ['format' => ['type' => 'json_schema', 'schema' => $schema]] : []),
         ];
         if ($system) {
             $options['system'] = [['type' => 'text', 'text' => $system, 'cacheControl' => ['type' => 'ephemeral']]];

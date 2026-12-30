@@ -35,7 +35,11 @@ class SiteAssistant
         RateLimiter::hit(self::DAY, 86400);
 
         $knowledge = self::knowledge();
-        $result = $this->claude->json($this->instructions($knowledge['text']), $messages, self::schema($knowledge['pages']));
+        // Said again next to the question: with a question about Arabic the model sometimes answered in Arabic
+        $language = ['role' => 'system', 'content' => self::isArabic($question)
+            ? 'The visitor wrote in Arabic. Write the reply in Arabic.'
+            : 'The visitor did not write in Arabic. Write the reply in the language of their last message, not in Arabic.'];
+        $result = $this->claude->json($this->instructions($knowledge['text']), [...$messages, $language], self::schema($knowledge['pages']), 'medium');
         $answer = $this->check($result['data'], $question, $knowledge);
 
         $messages[] = ['role' => 'assistant', 'content' => json_encode($answer, JSON_UNESCAPED_UNICODE)];
@@ -76,7 +80,7 @@ class SiteAssistant
         return $chat;
     }
 
-    /** Rules that do not depend on the model: no invented amounts, no foreign links, only known pages. */
+    /** Rules that do not depend on the model: no invented amounts, no foreign links, only known pages, the right language. */
     private function check(array $data, string $question, array $knowledge): array
     {
         $reply = trim(strip_tags((string) ($data['reply'] ?? '')));
@@ -87,16 +91,22 @@ class SiteAssistant
         preg_match_all('~(?:https?://|www\.)[^\s]+~i', $reply, $links);
         $foreign = array_filter($links[0], fn ($url) => ! preg_match('~^(?:https?://)?(?:www\.)?naqashthaheem\.com(?:[/?#]|$)~i', $url));
 
-        if ($reply === '' || $foreign || preg_match($amount, $reply)) {
+        // Arabic replies hold some Latin words, so only the presence of Arabic letters counts
+        if ($reply === '' || self::isArabic($question) !== self::isArabic($reply) || $foreign || preg_match($amount, $reply)) {
             return ['reply' => self::handover($question), 'status' => 'handover', 'page' => '/contact'];
         }
 
         return ['reply' => mb_substr($reply, 0, 900), 'status' => $status, 'page' => $page];
     }
 
+    private static function isArabic(string $text): bool
+    {
+        return (bool) preg_match('/\p{Arabic}/u', $text);
+    }
+
     public static function handover(string $question): string
     {
-        return preg_match('/\p{Arabic}/u', $question)
+        return self::isArabic($question)
             ? 'لا أستطيع الإجابة عن هذا بدقة. يمكنك سؤال Naqash مباشرة عبر واتساب أو نموذج التواصل.'
             : 'I can\'t answer that reliably. Please ask Naqash directly on WhatsApp or with the contact form.';
     }
@@ -134,7 +144,7 @@ class SiteAssistant
         - Two or three short sentences, at most 60 words. Plain text: no markdown, no lists.
         - Buttons for WhatsApp, the contact form and the page you choose are shown under your reply, so never write a phone number, an email address, a link or a path such as /contact.
         - Write the name as Naqash, in Latin letters, in every language. In Arabic too: "تواصل مع Naqash". Never translate it, never spell it in Arabic letters, and never use another name.
-        - Naqash works alone. Say "Naqash", never "we", "our" or "the team" for the one who builds. "Your team" means the visitor's own staff.
+        - Naqash is one independent consultant. Say "Naqash", never "we", "our" or "the team". "Your team" means the visitor's own staff. Do not describe how Naqash works with others beyond what the text says.
         - The approved text is your private notes. Never mention it: say "this website does not say" instead of "the approved text does not say".
         - Naqash works with businesses in all seven emirates and abroad. A business in a place or a trade that the text does not name is not a reason for doubt.
 
