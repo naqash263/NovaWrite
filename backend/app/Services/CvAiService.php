@@ -328,7 +328,7 @@ class CvAiService
         - Work Experience: 
           * jobTitle = Position/Role (e.g., 'Software Engineer', 'Marketing Manager')
           * company = Company name
-          * description = Responsibilities, achievements, what they did
+          * description = Responsibilities, achievements, what they did, in the words and language of the CV. When the CV lists them one by one, put each on its own line and start it with '- '
           * startDate/endDate = Employment dates
         - Education: 
           * degree = Qualification name (e.g., 'Bachelor of Science', 'MBA')
@@ -358,7 +358,7 @@ class CvAiService
                     \"company\": \"Tech Company Inc\",
                     \"startDate\": \"2020-01\",
                     \"endDate\": \"2023-12\",
-                    \"description\": \"Developed web applications using React and Node.js. Led a team of 3 developers. Improved system performance by 40%. Implemented CI/CD pipelines.\"
+                    \"description\": \"- Developed web applications using React and Node.js\\n- Led a team of 3 developers\\n- Improved system performance by 40%\"
                 },
                 {
                     \"jobTitle\": \"Junior Developer\",
@@ -459,6 +459,7 @@ class CvAiService
         - Use a word from the job description only where the CV already shows that experience
         - Keep the job titles, employers and dates of past jobs exactly as they are
         - Write in the language of the CV
+        - Keep lists as lists: each duty on its own line, starting with '- '
         - Maintain the same JSON structure
         - Keep all original information but optimize presentation
         - If sections are empty, leave them as empty arrays
@@ -750,8 +751,8 @@ class CvAiService
         // Remove extra whitespace
         $value = trim($value);
         
-        // Remove common artifacts
-        $value = preg_replace('/\s+/', ' ', $value);
+        // Close wide gaps, but keep the lines: each duty has its own
+        $value = preg_replace(['/[^\S\n]+/u', '/ ?\n[ \n]*/'], [' ', "\n"], $value) ?? $value;
         
         // Remove empty or very short values that are likely errors
         if (strlen($value) < 2) {

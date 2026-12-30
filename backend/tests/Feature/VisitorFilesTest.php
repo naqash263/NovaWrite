@@ -26,6 +26,20 @@ class VisitorFilesTest extends TestCase
         $public->assertExists(['converted-files/new.csv', 'home-images/old.jpg', 'uploads/old.png']);
     }
 
+    public function test_the_copy_a_deploy_makes_is_cleared_too(): void
+    {
+        Storage::fake('public'); // the settings name another folder than storage/app/public
+        $folder = storage_path('app/public/converted-files');
+        \Illuminate\Support\Facades\File::ensureDirectoryExists($folder);
+        $file = $folder.'/test-'.uniqid().'.csv';
+        touch($file, time() - 7200);
+
+        $this->get('/api/utility-tools/image-resizer/presets')->assertOk();
+
+        clearstatcache();
+        $this->assertFileDoesNotExist($file);
+    }
+
     public function test_only_files_in_the_public_folder_are_served(): void
     {
         $file = 'converted-files/test-'.uniqid().'.txt';

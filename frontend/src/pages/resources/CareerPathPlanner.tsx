@@ -56,6 +56,7 @@ function toItem(v: unknown, keys: [string, string[]]): PlanItem {
 /** The salary with its currency and period, as the AI wrote it. A bare number gets a note, because it could be any currency. */
 function salaryText(value: unknown): string {
   const text = asText(value).trim();
+  if (text.includes('[')) return ''; // a placeholder instead of an estimate
   const n = /^[\d,.\s]+$/.test(text) ? toNumber(text) : null;
   return n === null ? text : `${n.toLocaleString('en')} (currency not given)`;
 }
