@@ -864,6 +864,8 @@ Consider:
 6. Education and certification needs
 7. Realistic timelines and milestones
 
+The salaries are rough yearly or monthly estimates of what such a role pays in the person's country, as a range, for example AED 12,000 - 16,000 a month. Leave a salary empty when you cannot estimate it. Never put square brackets in a salary.
+
 " . self::FACTS;
     }
 

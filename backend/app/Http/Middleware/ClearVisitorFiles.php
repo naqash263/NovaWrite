@@ -4,7 +4,6 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -33,18 +32,19 @@ class ClearVisitorFiles
 
     private function clear(): void
     {
-        $limit = now()->subHour()->getTimestamp();
-        foreach (self::FOLDERS as $name => $folders) {
-            $disk = Storage::disk($name);
-            foreach ($folders as $folder) {
-                try {
-                    foreach ($disk->files($folder) as $file) {
-                        if ($disk->lastModified($file) < $limit) {
-                            $disk->delete($file);
+        $limit = time() - 3600;
+        foreach (self::FOLDERS as $disk => $folders) {
+            // The live site can have two copies: a deploy copies the storage folder next to the API,
+            // while the saved settings may still name the first one.
+            $roots = [Storage::disk($disk)->path(''), storage_path($disk === 'public' ? 'app/public' : 'app/private')];
+            foreach ($roots as $root) {
+                foreach ($folders as $folder) {
+                    foreach (glob(rtrim($root, '/')."/{$folder}/*") ?: [] as $file) {
+                        // "@": another visitor's request may have removed it a moment ago
+                        if (is_file($file) && @filemtime($file) < $limit) {
+                            @unlink($file);
                         }
                     }
-                } catch (\Throwable $e) {
-                    Log::warning('Visitor files not cleared in '.$folder.': '.$e->getMessage());
                 }
             }
         }
