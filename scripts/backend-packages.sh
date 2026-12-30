@@ -67,6 +67,8 @@ case "$1" in
     if [ -d "$WORK/cache-previous" ]; then
       rm -f "$API"/bootstrap/cache/{packages,services}.php
       cp "$WORK"/cache-previous/{packages,services}.php "$API/bootstrap/cache/" 2>/dev/null || true
+      # The saved settings too: the deploy may have changed their AI part
+      if [ -f "$WORK/cache-previous/config.php" ]; then cp "$WORK/cache-previous/config.php" "$API/bootstrap/cache/config.php"; fi
     fi
     rm -rf "$WORK/vendor-failed" "$WORK/cache-previous"
     sleep "${CHECK_DELAY:-5}"
