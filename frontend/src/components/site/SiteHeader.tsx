@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { serviceGroups, services } from '../../data/services';
 import { toolGroups, toolHubLinks } from '../../data/siteLinks';
+import SiteSearch from './SiteSearch';
 import { ServiceIcon } from './ui';
 
 interface HeaderUser {
@@ -13,8 +14,6 @@ interface HeaderUser {
 interface SiteHeaderProps {
   user: HeaderUser | null;
   onLogout: () => void;
-  canInstall: boolean;
-  onInstall: (source: string) => void;
 }
 
 const moreLinks = [
@@ -38,12 +37,10 @@ function Chevron({ open }: { open: boolean }) {
   );
 }
 
-export default function SiteHeader({ user, onLogout, canInstall, onInstall }: SiteHeaderProps) {
+export default function SiteHeader({ user, onLogout }: SiteHeaderProps) {
   const location = useLocation();
-  const navigate = useNavigate();
   const [openMenu, setOpenMenu] = useState<Menu>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [query, setQuery] = useState('');
   const headerRef = useRef<HTMLElement>(null);
 
   const toggle = (menu: Exclude<Menu, null>) => setOpenMenu((current) => (current === menu ? null : menu));
@@ -74,14 +71,6 @@ export default function SiteHeader({ user, onLogout, canInstall, onInstall }: Si
       document.removeEventListener('keydown', onKey);
     };
   }, []);
-
-  const submitSearch = (event: FormEvent) => {
-    event.preventDefault();
-    if (!query.trim()) return;
-    setOpenMenu(null);
-    setMobileOpen(false);
-    navigate(`/search?q=${encodeURIComponent(query.trim())}`);
-  };
 
   const servicesActive = location.pathname.startsWith('/services');
   const toolsActive = location.pathname.startsWith('/resources');
@@ -219,29 +208,12 @@ export default function SiteHeader({ user, onLogout, canInstall, onInstall }: Si
               </svg>
             </button>
             {openMenu === 'search' && (
-              <form onSubmit={submitSearch} role="search" className="absolute right-0 top-full mt-2 w-80 rounded-xl border border-slate-200 bg-white p-3 shadow-xl">
-                <label htmlFor="site-search" className="sr-only">
-                  Search
-                </label>
-                <input
-                  id="site-search"
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search blog, workflows, projects…"
-                  autoFocus
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20"
-                />
-                <p className="mt-2 text-xs text-slate-500">Press Enter to search · Esc to close</p>
-              </form>
+              <div className="absolute right-0 top-full mt-2 w-96 rounded-xl border border-slate-200 bg-white p-3 shadow-xl">
+                <SiteSearch id="site-search" autoFocus onDone={() => setOpenMenu(null)} />
+                <p className="mt-2 text-xs text-slate-500">↑ ↓ to choose · Enter to open · Esc to close</p>
+              </div>
             )}
           </div>
-
-          {canInstall && (
-            <button type="button" onClick={() => onInstall('header_button')} className="hidden rounded-md px-3 py-2 text-sm text-slate-600 hover:bg-slate-100 xl:block">
-              Install app
-            </button>
-          )}
 
           {user ? (
             <div className="relative hidden lg:block">
@@ -322,19 +294,7 @@ export default function SiteHeader({ user, onLogout, canInstall, onInstall }: Si
       {mobileOpen && (
         <nav id="mobile-menu" aria-label="Mobile" className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-slate-200 bg-white lg:hidden">
           <div className="mx-auto w-full max-w-[1200px] space-y-6 px-5 py-6 sm:px-6">
-            <form onSubmit={submitSearch} role="search">
-              <label htmlFor="mobile-search" className="sr-only">
-                Search
-              </label>
-              <input
-                id="mobile-search"
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search…"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-blue-600 focus:outline-none"
-              />
-            </form>
+            <SiteSearch id="mobile-search" onDone={() => setMobileOpen(false)} />
             <div>
               <p className="mb-2 text-xs font-semibold text-slate-500">Services</p>
               <ul className="grid gap-1 sm:grid-cols-2">
@@ -384,11 +344,6 @@ export default function SiteHeader({ user, onLogout, canInstall, onInstall }: Si
               >
                 Book a consultation
               </Link>
-              {canInstall && (
-                <button type="button" onClick={() => onInstall('mobile_menu')} className="w-full rounded-lg border border-slate-300 px-4 py-3 font-medium text-slate-700">
-                  Install app
-                </button>
-              )}
               {user ? (
                 <div className="flex items-center justify-between gap-3 pt-2 text-sm">
                   <span className="text-slate-500">Signed in as {user.name}</span>

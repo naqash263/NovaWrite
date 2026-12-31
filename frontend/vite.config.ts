@@ -15,8 +15,7 @@ export default defineConfig({
         description: 'Professional portfolio showcasing automation workflows, AI solutions, and development expertise',
         theme_color: '#11565f',
         background_color: '#ffffff',
-        display: 'standalone',
-        orientation: 'portrait',
+        display: 'browser', // a normal website: browsers do not offer to install it
         scope: '/',
         start_url: '/',
         categories: ['productivity', 'business', 'education'],

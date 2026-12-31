@@ -37,6 +37,8 @@ class AppServiceProvider extends ServiceProvider
         // Password guessing: few tries for one account, and a limit for many accounts from one address
         RateLimiter::for('login', fn (Request $request) => [
             Limit::perMinute(5)->by('login:'.Str::lower($request->string('email')).'|'.$request->ip())->response($wait('Too many login tries. Please wait a minute and try again.')),
+            // Someone who changes address with every try. High enough that the owner is not locked out by typing errors
+            Limit::perHour(40)->by('login-account:'.Str::lower($request->string('email')))->response($wait('Too many login tries for this account. Please try again in an hour, or log in with Google.')),
             Limit::perHour(60)->by('login:'.$request->ip())->response($wait('Too many login tries. Please try again in an hour.')),
         ]);
         // Each of these sends an email to the address in the form
