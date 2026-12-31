@@ -1,5 +1,6 @@
 name: Check Production Database Tables
 
+# Reads statistics only. The output is public, so it holds table and column names and sizes, never contents.
 on:
   workflow_dispatch:
 
@@ -8,19 +9,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-
-    - name: Setup PHP
-      uses: shivammathur/setup-php@v2
-      with:
-        php-version: '8.2'
-
-    - name: Install Composer dependencies
-      run: composer install --no-dev --prefer-dist
-      working-directory: ./backend
-
-    - name: Check Production Database Tables
+    - name: Check indexes and table sizes
       uses: appleboy/ssh-action@v0.1.5
       with:
         host: ${{ secrets.HOST }}
@@ -28,28 +17,30 @@ jobs:
         key: ${{ secrets.SSH_KEY }}
         passphrase: ${{ secrets.SSH_PASSPHRASE }}
         port: 21098
-        timeout: 300s
-        command_timeout: 300s
+        timeout: 60s
+        command_timeout: 120s
         script: |
-          # Colors for output
-          RED='\033[0;31m'
-          GREEN='\033[0;32m'
-          BLUE='\033[0;34m'
-          YELLOW='\033[1;33m'
-          NC='\033[0m' # No Color
-
-          echo -e "${BLUE}🔍 Checking Production Database Tables${NC}"
-          echo "====================================="
-
-          # Navigate to project directory
-          cd ~/naqashthaheem.com/backend
-
-          # Load environment variables
-          if [ -f ".env" ]; then
-            export $(grep -v '^#' .env | xargs)
-          fi
-
-          echo -e "${YELLOW}📊 Running database table check...${NC}"
-          php check-production-tables.php
-
-          echo -e "${GREEN}✅ Database table check completed!${NC}"
+          bash ~/naqashthaheem.com/scripts/db-psql.sh -qAt -F ' | ' <<'SQL'
+          SET default_transaction_read_only = on;
+          SET statement_timeout = '30s';
+          \echo == tables: rows, size, full reads, index reads, rows read in full reads, dead rows, last analyze
+          SELECT s.relname, s.n_live_tup, pg_size_pretty(pg_total_relation_size(s.relid)), s.seq_scan, coalesce(s.idx_scan, 0), s.seq_tup_read, s.n_dead_tup,
+                 coalesce(greatest(s.last_analyze, s.last_autoanalyze)::date::text, 'never')
+          FROM pg_stat_user_tables s WHERE s.n_live_tup > 0 OR s.seq_scan > 100 ORDER BY pg_total_relation_size(s.relid) DESC LIMIT 45;
+          \echo == tables without primary key
+          SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+          WHERE c.relkind = 'r' AND n.nspname = 'public' AND NOT EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = c.oid AND i.indisprimary);
+          \echo == links to other tables without index
+          SELECT c.conrelid::regclass, string_agg(a.attname, ',') FROM pg_constraint c JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY (c.conkey)
+          WHERE c.contype = 'f' AND NOT EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = c.conrelid AND i.indkey[0] = c.conkey[1]) GROUP BY c.oid, 1 ORDER BY 1;
+          \echo == indexes that are broken
+          SELECT indexrelid::regclass FROM pg_index WHERE NOT indisvalid;
+          \echo == the same index twice
+          SELECT indrelid::regclass, string_agg(indexrelid::regclass::text, ', ') FROM pg_index
+          GROUP BY indrelid, indkey::text, indclass::text, coalesce(pg_get_expr(indexprs, indrelid), ''), coalesce(pg_get_expr(indpred, indrelid), '') HAVING count(*) > 1;
+          \echo == indexes of the content tables
+          SELECT i.tablename, i.indexname, regexp_replace(i.indexdef, '^.* USING ', ''), s.idx_scan FROM pg_indexes i JOIN pg_stat_user_indexes s ON s.indexrelname = i.indexname AND s.schemaname = i.schemaname
+          WHERE i.schemaname = 'public' AND i.tablename IN ('posts', 'issues', 'comments', 'workflows', 'projects', 'users', 'api_tokens', 'issue_upvotes', 'contact_submissions', 'leads', 'email_logs', 'activity_logs', 'cache', 'jobs') ORDER BY 1, 2;
+          \echo == statistics since, database size, version
+          SELECT coalesce(stats_reset::date::text, 'start'), pg_size_pretty(pg_database_size(datname)), current_setting('server_version'), round(100.0 * blks_hit / nullif(blks_hit + blks_read, 0), 1) FROM pg_stat_database WHERE datname = current_database();
+          SQL
