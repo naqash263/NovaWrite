@@ -339,6 +339,11 @@ cat > ~/naqashthaheem.com/public_html/.htaccess << 'EOF'
 <IfModule mod_rewrite.c>
     RewriteEngine On
     
+    # One address for every page. Not for /api, where a redirect would turn a POST into a GET
+    RewriteCond %{HTTP_HOST} ^www\.naqashthaheem\.com$ [NC]
+    RewriteCond %{REQUEST_URI} !^/(api/|\.well-known/)
+    RewriteRule ^(.*)$ https://naqashthaheem.com/$1 [R=301,L,NE]
+
     # An outdated sitemap.xml is still on the server; send anyone who asks for it to the current one
     RewriteRule ^sitemap\.xml$ https://naqashthaheem.com/sitemap-ntw2024.xml [R=301,L]
 

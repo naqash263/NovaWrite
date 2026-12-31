@@ -1,29 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { useInstallPrompt } from '../hooks/useInstallPrompt';
-import InstallBanner from './InstallBanner';
 import NotificationSettings from './NotificationSettings';
 import SiteHeader from './site/SiteHeader';
 import SiteFooter from './site/SiteFooter';
 import AdminShell from './admin/AdminShell';
-import analyticsService from '../services/analyticsService';
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const { user, logout, loading } = useAuth();
-  const { canInstall, promptInstall } = useInstallPrompt();
-
-  // Custom install handler that tracks the source
-  const handleInstall = async (source: string) => {
-    try {
-      await promptInstall();
-      // Track install attempt (success/failure will be tracked in the hook)
-      await analyticsService.trackInstall(source);
-    } catch (error) {
-      console.error('Install failed:', error);
-    }
-  };
   const [notificationSettingsOpen, setNotificationSettingsOpen] = useState(false);
   const isAdmin = location.pathname.startsWith('/admin');
   const isLoginPage = location.pathname === '/admin/login';
@@ -89,16 +74,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <SiteHeader
         user={user}
         onLogout={() => logout('/')}
-        canInstall={canInstall}
-        onInstall={handleInstall}
       />
 
       <main id="main-content" className="flex-1">{children}</main>
 
       <SiteFooter />
-
-      {/* Install Banner */}
-      <InstallBanner />
 
       {/* Notification Settings Modal */}
       {notificationSettingsOpen && (

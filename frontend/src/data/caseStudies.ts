@@ -1043,7 +1043,7 @@ export const caseStudies: CaseStudy[] = [
       heading: 'What it includes',
       items: [
         'UAE gratuity, leave salary, overtime and VAT calculators',
-        'CV builder with 12 templates, PDF, Word and plain-text export, and a keyword match',
+        'CV builder with ten templates, PDF, Word and plain-text export, and a keyword match',
         'Cron generator and cURL to n8n converter',
         'Developer, text, image, PDF and unit-conversion tools',
         'Admin panel for content, leads and settings',

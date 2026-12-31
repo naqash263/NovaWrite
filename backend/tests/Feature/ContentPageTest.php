@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Issue;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Workflow;
@@ -288,5 +289,25 @@ class ContentPageTest extends TestCase
         $this->getJson('/api/related/blog/members')->assertNotFound();
         $this->getJson('/api/related/blog/nothing')->assertNotFound();
         $this->get('/blog/bi-security')->assertSee('<h2>Related articles</h2>', false)->assertSee('/services/crm-business-systems', false)->assertDontSee('/members', false);
+    }
+
+    public function test_site_search_finds_public_content_and_puts_title_matches_first(): void
+    {
+        $this->blogPost(['title' => 'Connect your shop', 'slug' => 'shop', 'excerpt' => 'With a Webhook and email.', 'published_at' => '2026-02-01 10:00:00']);
+        $this->blogPost(['title' => 'Webhooks explained', 'slug' => 'webhooks', 'excerpt' => 'AI and CV upload.', 'published_at' => '2026-01-01 10:00:00']);
+        $this->blogPost(['title' => 'Webhook draft', 'slug' => 'draft', 'is_published' => false]);
+        $this->blogPost(['title' => 'Webhook for members', 'slug' => 'members', 'access_level' => 'private']);
+        Issue::create(['title' => 'N8N webhook times out', 'slug' => 'times-out', 'description' => '<p>100% broken</p>']);
+        Issue::create(['title' => 'Webhook case that was merged', 'slug' => 'merged'])->forceFill(['merged_into' => 1])->save();
+        $urls = fn (string $q) => array_column($this->getJson('/api/search?'.http_build_query(['q' => $q]))->assertOk()->json('data'), 'url');
+
+        $this->assertSame(['/blog/2026/01/01/webhooks', '/blog/2026/02/01/shop', '/community/issues/times-out'], $urls('WEBHOOK'));
+        $this->assertSame(['/community/issues/times-out'], $urls('n8n webhook'));
+        // "ai" is inside "email", and "%" is a wildcard: neither may match everything
+        $this->assertSame(['/blog/2026/01/01/webhooks'], $urls('ai'));
+        $this->assertSame([], $urls('%'));
+        $this->assertSame([], $urls("' or 1=1"));
+        $this->getJson('/api/search')->assertStatus(422);
+        $this->getJson('/api/search?q=webhook&suggest=1&limit=1')->assertOk()->assertJsonCount(2, 'data')->assertJsonPath('data.0.type', 'blog');
     }
 }

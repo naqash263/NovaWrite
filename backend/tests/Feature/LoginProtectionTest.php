@@ -53,6 +53,15 @@ class LoginProtectionTest extends TestCase
         $this->login(['email' => 'other@example.com'])->assertStatus(401);
     }
 
+    public function test_changing_the_address_does_not_give_endless_tries(): void
+    {
+        $this->user();
+        for ($i = 1; $i <= 40; $i++) {
+            $this->withServerVariables(['REMOTE_ADDR' => "10.0.0.{$i}"])->login(['password' => "guess-{$i}"])->assertStatus(401);
+        }
+        $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.99'])->login()->assertStatus(429);
+    }
+
     public function test_two_step_login_needs_the_password_and_the_code(): void
     {
         $secret = (new Google2FA())->generateSecretKey();

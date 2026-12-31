@@ -56,3 +56,18 @@ test.describe('Service worker precache', () => {
     expect(/denylist:\[[^\]]*api/.test(sw), 'NavigationRoute denylist covers /api/').toBe(true);
   });
 });
+
+test.describe('No install offer', () => {
+  test('browsers do not offer to install the site', () => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(dist, 'manifest.webmanifest'), 'utf8'));
+    expect(manifest.display).toBe('browser');
+  });
+
+  test('@mobile no page shows an install message, even when the browser would allow it', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('h1').first()).toBeVisible();
+    await page.evaluate(() => window.dispatchEvent(new Event('beforeinstallprompt', { cancelable: true })));
+    await page.waitForTimeout(500);
+    await expect(page.getByText(/^install( app)?$/i)).toHaveCount(0);
+  });
+});
