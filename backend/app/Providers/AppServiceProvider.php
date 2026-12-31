@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use App\Support\LogMasker;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
@@ -32,6 +33,12 @@ class AppServiceProvider extends ServiceProvider
             $logger->pushProcessor(new LogMasker());
         }
 
+        // Laravel deletes an outdated entry only when the same entry is asked for again. Most never are, and
+        // the table grew to 447 MB, so now and then a request clears them after its answer.
+        if (! $this->app->runningInConsole() && random_int(1, 200) === 1) {
+            $this->app->terminating(fn () => rescue(fn () => $this->clearOutdatedCache()));
+        }
+
         $wait = fn (string $text) => fn () => response()->json(['message' => $text], 429);
 
         // Password guessing: few tries for one account, and a limit for many accounts from one address
@@ -53,5 +60,14 @@ class AppServiceProvider extends ServiceProvider
             $config = $app['config']['services.google'];
             return Socialite::buildProvider(\Laravel\Socialite\Two\GoogleProvider::class, $config);
         });
+    }
+
+    public function clearOutdatedCache(): int
+    {
+        $store = config('cache.stores.'.config('cache.default'));
+
+        return ($store['driver'] ?? '') === 'database'
+            ? DB::connection($store['connection'] ?? null)->table($store['table'])->where('expiration', '<=', time())->delete()
+            : 0;
     }
 }

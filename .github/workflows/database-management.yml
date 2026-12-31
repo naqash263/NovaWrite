@@ -16,6 +16,7 @@ on:
         - fix-encryption-keys
         - run-migrations-only
         - check-migration-status
+        - tidy-database
         - check-email
         - merge-cases-check
         - merge-cases-apply
@@ -205,6 +206,19 @@ jobs:
               echo -e "${BLUE}🗄️ Running database migrations only...${NC}"
               php artisan migrate --force
               echo -e "${GREEN}✅ Migrations completed${NC}"
+              ;;
+              
+            "tidy-database")
+              # Only this migration; others that are pending stay untouched
+              (cd ~/naqashthaheem.com/public_html/api && php artisan migrate --force --path=database/migrations/2026_12_31_000000_tidy_indexes.php) || exit 1
+              # Outdated temporary copies only. VACUUM FULL gives the space back and locks the cache table for some seconds
+              bash ~/naqashthaheem.com/scripts/db-psql.sh -v ON_ERROR_STOP=1 -At \
+                -c "SELECT 'cache before: ' || count(*) || ' entries, ' || pg_size_pretty(pg_total_relation_size('cache')) FROM cache" \
+                -c "DELETE FROM cache WHERE expiration <= extract(epoch FROM now())" \
+                -c "VACUUM (FULL, ANALYZE) cache" \
+                -c "ANALYZE" \
+                -c "SELECT 'cache after: ' || count(*) || ' entries, ' || pg_size_pretty(pg_total_relation_size('cache')) FROM cache" \
+                -c "SELECT 'database: ' || pg_size_pretty(pg_database_size(current_database()))" || exit 1
               ;;
               
             "check-migration-status")
