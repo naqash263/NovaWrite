@@ -66,4 +66,19 @@ class ApiAuthGuardTest extends TestCase
     {
         $this->getJson('/_test/whoami')->assertStatus(401);
     }
+
+    /** scripts/change-login-key.sh trusts this answer to decide whether the live site uses the new key. */
+    public function test_the_login_key_check_tells_the_right_key_from_a_wrong_one(): void
+    {
+        $user = User::create(['name' => 'Visitor', 'email' => 'visitor@example.com', 'password' => 'secret-password']);
+        $status = function (string $key) use ($user) {
+            $token = shell_exec('KEY='.escapeshellarg($key).' '.escapeshellarg(PHP_BINARY).' '.escapeshellarg(base_path('../scripts/login-key.php')).' token '.$user->id);
+            $this->app['auth']->forgetGuards();
+
+            return $this->withHeader('Authorization', "Bearer {$token}")->getJson('/_test/whoami')->status();
+        };
+
+        $this->assertSame(200, $status(str_repeat('t', 64)));
+        $this->assertSame(401, $status(str_repeat('x', 64)));
+    }
 }
