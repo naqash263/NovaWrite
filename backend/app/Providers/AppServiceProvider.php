@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use App\Support\LogMasker;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -24,6 +26,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Not in config/logging.php: the live site uses a saved copy of the settings
+        $logger = Log::channel()->getLogger();
+        if ($logger instanceof \Monolog\Logger) {
+            $logger->pushProcessor(new LogMasker());
+        }
+
         $wait = fn (string $text) => fn () => response()->json(['message' => $text], 429);
 
         // Password guessing: few tries for one account, and a limit for many accounts from one address

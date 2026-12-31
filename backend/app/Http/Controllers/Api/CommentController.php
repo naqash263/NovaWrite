@@ -308,7 +308,6 @@ class CommentController extends Controller
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
                 'trace' => $e->getTraceAsString(),
-                'request_data' => $request->all()
             ]);
             return response()->json([
                 'success' => false,

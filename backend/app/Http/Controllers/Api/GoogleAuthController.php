@@ -161,7 +161,6 @@ class GoogleAuthController extends Controller
                 'response' => $response->body(),
                 'client_id' => config('services.google.client_id'),
                 'redirect_uri' => config('services.google.redirect'),
-                'request_data' => $requestData,
             ]);
             throw new \Exception('Failed to exchange code for token: ' . $response->body());
         }
