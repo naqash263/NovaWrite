@@ -2,7 +2,11 @@
 
 namespace App\Providers;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 
 class AppServiceProvider extends ServiceProvider
@@ -20,6 +24,20 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $wait = fn (string $text) => fn () => response()->json(['message' => $text], 429);
+
+        // Password guessing: few tries for one account, and a limit for many accounts from one address
+        RateLimiter::for('login', fn (Request $request) => [
+            Limit::perMinute(5)->by('login:'.Str::lower($request->string('email')).'|'.$request->ip())->response($wait('Too many login tries. Please wait a minute and try again.')),
+            Limit::perHour(60)->by('login:'.$request->ip())->response($wait('Too many login tries. Please try again in an hour.')),
+        ]);
+        // Each of these sends an email to the address in the form
+        RateLimiter::for('account-mail', fn (Request $request) => [
+            Limit::perMinute(4)->by('mail:'.$request->ip())->response($wait('Too many requests. Please wait a minute and try again.')),
+            Limit::perHour(20)->by('mail-hour:'.$request->ip())->response($wait('Too many requests. Please try again in an hour.')),
+            Limit::perHour(5)->by('mail-to:'.Str::lower($request->string('email')))->response($wait('We already sent several emails to this address. Please check your inbox and spam folder, or try again in an hour.')),
+        ]);
+
         // Configure Google OAuth
         Socialite::extend('google', function ($app) {
             $config = $app['config']['services.google'];

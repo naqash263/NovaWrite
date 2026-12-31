@@ -32,20 +32,16 @@ jobs:
           # Navigate to project directory
           cd ~/naqashthaheem.com/backend
           
-          # Check Laravel log
-          echo -e "${YELLOW}📄 Recent Laravel logs:${NC}"
-          tail -100 storage/logs/laravel.log | grep -i "password\|forgot\|reset\|email" || echo "No password reset logs found"
-          echo ""
-          
-          # Check queue worker log
-          echo -e "${YELLOW}📄 Queue worker log:${NC}"
-          tail -50 storage/logs/queue-worker.log 2>/dev/null || echo "No queue worker log"
-          echo ""
-          
-          # Check scheduler log
-          echo -e "${YELLOW}📄 Scheduler log:${NC}"
-          tail -50 storage/logs/scheduler.log 2>/dev/null || echo "No scheduler log"
-          echo ""
+          # This output is public, so it holds times, levels and counts, never the messages:
+          # they can contain visitors' email addresses.
+          echo -e "${YELLOW}📄 Site log, latest warnings and errors:${NC}"
+          for log in storage/logs/laravel.log ../public_html/api/storage/logs/laravel.log; do
+            echo "$log"
+            grep -oE '^\[[0-9-]{10} [0-9:]{8}\] [a-z]+\.(WARNING|ERROR|CRITICAL|EMERGENCY)' "$log" | cut -c2-11,22- | sort | uniq -c | tail -20
+          done
+          for log in storage/logs/queue-worker.log storage/logs/scheduler.log; do
+            if [ -f "$log" ]; then echo "$log: $(wc -l < "$log") lines, $(grep -c FAIL "$log") failed"; else echo "$log: none"; fi
+          done
           
           echo -e "${GREEN}✅ Log check completed!${NC}"
 

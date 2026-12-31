@@ -45,7 +45,7 @@ Route::middleware([\App\Http\Middleware\ApiAuth::class, 'admin'])->prefix('admin
 });
 
 // LinkedIn profile extraction routes (public access)
-Route::prefix('linkedin')->group(function () {
+Route::prefix('linkedin')->middleware('throttle:20,1')->group(function () {
     Route::post('/extract-profile', [App\Http\Controllers\Api\LinkedInProfileController::class, 'extractProfile']);
     Route::post('/validate-url', [App\Http\Controllers\Api\LinkedInProfileController::class, 'validateUrl']);
 });
@@ -71,7 +71,7 @@ Route::prefix('ai-tools')->middleware('throttle:20,1')->group(function () {
 });
 
 // Image Resizer API routes (public access)
-Route::prefix('utility-tools')->middleware(\App\Http\Middleware\ClearVisitorFiles::class)->group(function () {
+Route::prefix('utility-tools')->middleware(['throttle:60,1', \App\Http\Middleware\ClearVisitorFiles::class])->group(function () {
     Route::post('/image-resizer/resize', [App\Http\Controllers\Api\ImageResizerController::class, 'resize']);
     Route::get('/image-resizer/presets', [App\Http\Controllers\Api\ImageResizerController::class, 'presets']);
     Route::post('/text-to-image/generate', [App\Http\Controllers\Api\TextToImageController::class, 'generate']);
@@ -167,38 +167,6 @@ Route::post('/alerts/critical', [App\Http\Controllers\Api\AlertController::class
 Route::get('/alerts/recent', [App\Http\Controllers\Api\AlertController::class, 'getRecentAlerts'])->middleware(['api.auth', 'admin']);
 Route::get('/alerts/stats', [App\Http\Controllers\Api\AlertController::class, 'getAlertStats'])->middleware(['api.auth', 'admin']);
 Route::post('/alerts/test', [App\Http\Controllers\Api\AlertController::class, 'testAlert'])->middleware(['api.auth', 'admin']);
-
-// Watermark Remover API (public with rate limiting) - moved to top for testing
-Route::prefix('watermark-remover')->middleware(\App\Http\Middleware\ClearVisitorFiles::class)->group(function () {
-    Route::get('test', function () {
-        return response()->json(['message' => 'Watermark remover API is working']);
-    });
-    Route::post('upload', [\App\Http\Controllers\Api\WatermarkRemoverController::class, 'upload']);
-    Route::post('process/{jobId}', [\App\Http\Controllers\Api\WatermarkRemoverController::class, 'process']);
-    Route::get('status/{jobId}', [\App\Http\Controllers\Api\WatermarkRemoverController::class, 'status']);
-    Route::get('download/{jobId}', [\App\Http\Controllers\Api\WatermarkRemoverController::class, 'download']);
-    Route::delete('delete/{jobId}', [\App\Http\Controllers\Api\WatermarkRemoverController::class, 'delete']);
-    
-    // Authenticated routes
-    Route::middleware('auth:api')->group(function () {
-        Route::get('history', [\App\Http\Controllers\Api\WatermarkRemoverController::class, 'history']);
-    });
-});
-
-// PHP settings check endpoint
-Route::get('/php-settings', function () {
-    return response()->json([
-        'upload_max_filesize' => ini_get('upload_max_filesize'),
-        'post_max_size' => ini_get('post_max_size'),
-        'memory_limit' => ini_get('memory_limit'),
-        'max_execution_time' => ini_get('max_execution_time'),
-        'max_input_time' => ini_get('max_input_time'),
-        'max_file_uploads' => ini_get('max_file_uploads'),
-        'file_uploads' => ini_get('file_uploads') ? 'On' : 'Off',
-        'content_length' => $_SERVER['CONTENT_LENGTH'] ?? 'Not set',
-    ]);
-});
-
 
 // Test route with middleware
 Route::middleware([\App\Http\Middleware\ApiAuth::class, \App\Http\Middleware\AdminMiddleware::class])->post('/test-cv-template-auth', function (Request $request) {
@@ -341,12 +309,12 @@ use App\Http\Controllers\SmtpConfigurationController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('auth')->group(function () {
-    Route::post('register', [AuthController::class, 'register']);
-    Route::post('login', [AuthController::class, 'login']);
-    Route::post('verify-email', [AuthController::class, 'verifyEmail']);
-    Route::post('resend-verification', [AuthController::class, 'resendVerification']);
-    Route::post('forgot-password', [AuthController::class, 'forgotPassword']);
-    Route::post('reset-password', [AuthController::class, 'resetPassword']);
+    Route::post('register', [AuthController::class, 'register'])->middleware('throttle:account-mail');
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::post('verify-email', [AuthController::class, 'verifyEmail'])->middleware('throttle:10,1');
+    Route::post('resend-verification', [AuthController::class, 'resendVerification'])->middleware('throttle:account-mail');
+    Route::post('forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:account-mail');
+    Route::post('reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:10,1');
     
     // Google OAuth routes
     Route::get('google', [\App\Http\Controllers\Api\GoogleAuthController::class, 'redirectToGoogle']);
@@ -369,10 +337,6 @@ Route::prefix('auth')->group(function () {
         Route::get('google/status', [GoogleAuthController::class, 'getGoogleStatus']);
         Route::post('google/set-password', [GoogleAuthController::class, 'setPassword']);
     });
-    
-    // 2FA login routes (no auth required)
-    Route::post('2fa/verify-login', [TwoFactorController::class, 'verifyLogin']);
-    Route::post('2fa/recovery', [TwoFactorController::class, 'useRecoveryCode']);
     
     // Google OAuth routes (no auth required)
     Route::get('google/redirect', [GoogleAuthController::class, 'redirectToGoogle']);
@@ -410,11 +374,11 @@ Route::middleware(['api.auth', 'admin'])->group(function () {
 Route::get('comments', [App\Http\Controllers\Api\CommentController::class, 'index']);
 Route::get('comments/{id}', [App\Http\Controllers\Api\CommentController::class, 'show']);
 Route::get('comments/{id}/replies', [App\Http\Controllers\Api\CommentController::class, 'replies']);
-Route::post('comments/{id}/like', [App\Http\Controllers\Api\CommentController::class, 'like']);
-Route::post('comments/{id}/report', [App\Http\Controllers\Api\CommentController::class, 'report']);
+Route::post('comments/{id}/like', [App\Http\Controllers\Api\CommentController::class, 'like'])->middleware('throttle:30,1');
+Route::post('comments/{id}/report', [App\Http\Controllers\Api\CommentController::class, 'report'])->middleware('throttle:30,1');
 
 Route::middleware('api.auth')->group(function () {
-    Route::post('comments', [App\Http\Controllers\Api\CommentController::class, 'store']);
+    Route::post('comments', [App\Http\Controllers\Api\CommentController::class, 'store'])->middleware('throttle:10,1');
     Route::put('comments/{id}', [App\Http\Controllers\Api\CommentController::class, 'update']);
     Route::delete('comments/{id}', [App\Http\Controllers\Api\CommentController::class, 'destroy']);
 });
@@ -426,9 +390,9 @@ Route::get('thumbs/{type}/{file}', [\App\Http\Controllers\ThumbnailController::c
 Route::get('issues', [App\Http\Controllers\Api\IssueController::class, 'index']);
 Route::get('issues/stats', [App\Http\Controllers\Api\IssueController::class, 'stats']);
 Route::get('issues/check-similar', [App\Http\Controllers\Api\IssueController::class, 'checkSimilar']); // Public - for real-time duplicate detection
-Route::post('issues', [App\Http\Controllers\Api\IssueController::class, 'store']);
-Route::post('issues/{id}/upvote', [App\Http\Controllers\Api\IssueController::class, 'upvote']);
-Route::post('issues/{id}/mark-solved', [App\Http\Controllers\Api\IssueController::class, 'markAsSolved']); // Public - creator can mark as solved
+Route::post('issues', [App\Http\Controllers\Api\IssueController::class, 'store'])->middleware('throttle:10,1');
+Route::post('issues/{id}/upvote', [App\Http\Controllers\Api\IssueController::class, 'upvote'])->middleware('throttle:30,1');
+Route::post('issues/{id}/mark-solved', [App\Http\Controllers\Api\IssueController::class, 'markAsSolved'])->middleware('throttle:10,1'); // Public - creator can mark as solved
 
 // Issue Categories routes
 Route::get('issue-categories', [App\Http\Controllers\Api\IssueCategoryController::class, 'index']);
@@ -436,7 +400,7 @@ Route::get('issue-categories/{id}', [App\Http\Controllers\Api\IssueCategoryContr
 
 // Email Unsubscribe routes (public)
 Route::get('email/unsubscribe/{token}', [App\Http\Controllers\Api\EmailUnsubscribeController::class, 'unsubscribeByToken']);
-Route::post('email/unsubscribe', [App\Http\Controllers\Api\EmailUnsubscribeController::class, 'unsubscribe']);
+Route::post('email/unsubscribe', [App\Http\Controllers\Api\EmailUnsubscribeController::class, 'unsubscribe'])->middleware('throttle:10,1');
 Route::post('email/resubscribe', [App\Http\Controllers\Api\EmailUnsubscribeController::class, 'resubscribe']);
 Route::get('email/unsubscribe/status', [App\Http\Controllers\Api\EmailUnsubscribeController::class, 'status']);
 
@@ -762,10 +726,10 @@ Route::middleware('api.auth')->group(function () {
 
 // CV AI Routes (public)
 Route::prefix('cv-ai')->middleware(\App\Http\Middleware\ClearVisitorFiles::class)->group(function () {
-    Route::post('extract', [\App\Http\Controllers\Api\CvAiController::class, 'extractCv']);
-    Route::post('tailor', [\App\Http\Controllers\Api\CvAiController::class, 'tailorCv']);
+    Route::post('extract', [\App\Http\Controllers\Api\CvAiController::class, 'extractCv'])->middleware('throttle:10,1');
+    Route::post('tailor', [\App\Http\Controllers\Api\CvAiController::class, 'tailorCv'])->middleware('throttle:10,1');
     Route::get('stats', [\App\Http\Controllers\Api\CvAiController::class, 'getApiStats']);
-    Route::post('add-user-key', [\App\Http\Controllers\Api\CvAiController::class, 'addUserApiKey']);
+    Route::post('add-user-key', [\App\Http\Controllers\Api\CvAiController::class, 'addUserApiKey'])->middleware('throttle:10,1');
     Route::get('check-encryption', [\App\Http\Controllers\Api\CvAiController::class, 'checkEncryptionConsistency']); // Prevention endpoint
     // Re-encrypts stored API keys: admins only (it rewrites data)
     Route::middleware([\App\Http\Middleware\ApiAuth::class, \App\Http\Middleware\AdminMiddleware::class])->get('fix-keys', [\App\Http\Controllers\Api\CvAiController::class, 'fixApiKeys']);

@@ -1866,79 +1866,6 @@ const API_ENDPOINTS: ApiEndpoint[] = [
     }
   },
 
-  // Watermark Remover API
-  {
-    method: 'POST',
-    path: '/api/watermark-remover/upload',
-    description: 'Upload image for watermark removal',
-    auth: false,
-    requestBody: {
-      type: 'multipart/form-data',
-      example: {
-        image: '(binary file data)'
-      }
-    },
-    responseExample: {
-      job_id: "job_123456789",
-      status: "uploaded",
-      message: "Image uploaded successfully. Processing will begin shortly."
-    }
-  },
-  {
-    method: 'POST',
-    path: '/api/watermark-remover/process/{jobId}',
-    description: 'Start watermark removal process',
-    auth: false,
-    parameters: [
-      {
-        name: 'jobId',
-        type: 'string',
-        required: true,
-        description: 'Job ID from upload response'
-      }
-    ],
-    responseExample: {
-      job_id: "job_123456789",
-      status: "processing",
-      message: "Watermark removal process started"
-    }
-  },
-  {
-    method: 'GET',
-    path: '/api/watermark-remover/status/{jobId}',
-    description: 'Check watermark removal status',
-    auth: false,
-    parameters: [
-      {
-        name: 'jobId',
-        type: 'string',
-        required: true,
-        description: 'Job ID'
-      }
-    ],
-    responseExample: {
-      job_id: "job_123456789",
-      status: "completed",
-      progress: 100,
-      download_url: "https://naqashthaheem.com/api/watermark-remover/download/job_123456789"
-    }
-  },
-  {
-    method: 'GET',
-    path: '/api/watermark-remover/download/{jobId}',
-    description: 'Download processed image',
-    auth: false,
-    parameters: [
-      {
-        name: 'jobId',
-        type: 'string',
-        required: true,
-        description: 'Job ID'
-      }
-    ],
-    responseExample: "(Binary file download)"
-  },
-
   // User Management
   {
     method: 'GET',
@@ -3308,7 +3235,6 @@ export default function ApiDocs() {
       endpoint.path.includes('/activity') ? 'activity' : '',
       endpoint.path.includes('/gemini') ? 'gemini' : '',
       endpoint.path.includes('/cv-') ? 'cv' : '',
-      endpoint.path.includes('/watermark') ? 'watermark' : '',
       endpoint.path.includes('/contact') ? 'contact' : '',
       endpoint.path.includes('/tags') ? 'tag' : '',
       endpoint.path.includes('/categories') ? 'category' : '',
@@ -3339,7 +3265,6 @@ export default function ApiDocs() {
       (filters.category === 'activity' && endpoint.path.includes('/activity')) ||
       (filters.category === 'gemini' && endpoint.path.includes('/gemini')) ||
       (filters.category === 'cv' && endpoint.path.includes('/cv-')) ||
-      (filters.category === 'watermark' && endpoint.path.includes('/watermark')) ||
       (filters.category === 'contact' && endpoint.path.includes('/contact')) ||
       (filters.category === 'tag' && endpoint.path.includes('/tags')) ||
       (filters.category === 'category' && endpoint.path.includes('/categories'));
@@ -3601,7 +3526,6 @@ export default function ApiDocs() {
                       <option value="activity">Activity Logs</option>
                       <option value="gemini">Gemini AI</option>
                       <option value="cv">CV Templates</option>
-                      <option value="watermark">Watermark Remover</option>
                       <option value="contact">Contact</option>
                       <option value="tag">Tags</option>
                       <option value="category">Categories</option>
@@ -3698,7 +3622,7 @@ export default function ApiDocs() {
                   {[
                     'admin', 'auth', 'workflow', 'course', 'post', 'file', 'user', 
                     'health', 'bulk', 'approval', 'cache', 'activity', 'gemini', 
-                    'cv', 'watermark', 'contact', 'tag', 'category', 'authenticated', 
+                    'cv', 'contact', 'tag', 'category', 'authenticated', 
                     'public', 'GET', 'POST', 'PUT', 'DELETE', 'stats', 'create', 
                     'update', 'delete', 'upload', 'download'
                   ].map(suggestion => (

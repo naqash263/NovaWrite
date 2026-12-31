@@ -43,11 +43,12 @@ export function useAuthState() {
     }
   };
 
-  const login = async (email: string, password: string, rememberMe: boolean = false) => {
+  const login = async (email: string, password: string, rememberMe: boolean = false, code?: string) => {
     const response = await apiClient.post('/auth/login', { 
       email, 
       password, 
-      remember_me: rememberMe 
+      remember_me: rememberMe,
+      ...(code ? { code } : {}),
     });
     const { token: newToken, user: userData } = response.data;
     

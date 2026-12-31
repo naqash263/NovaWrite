@@ -37,6 +37,19 @@ test.describe('Admin login', () => {
     await expect(page).toHaveURL(/\/admin\/login$/);
   });
 
+  test('asks for the second step and sends the code', async ({ page }) => {
+    await mockLogin(page, 403, { error: 'two_factor_required', message: 'Please enter the 6-digit code from your authenticator app.', two_factor_required: true });
+    await page.goto('/admin/login');
+    await page.getByLabel('Email').fill('admin@naqashthaheem.com');
+    await page.getByLabel('Password', { exact: true }).fill('secret-password');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    await expect(page.getByRole('alert')).toContainText('6-digit code');
+    await page.getByLabel(/^Code from/).fill('123456');
+    const request = page.waitForRequest((r) => r.url().endsWith('/api/auth/login') && r.method() === 'POST');
+    await page.getByRole('button', { name: 'Sign in' }).click();
+    expect((await request).postDataJSON()).toMatchObject({ code: '123456' });
+  });
+
   test('rejects accounts without admin access', async ({ page }) => {
     await mockLogin(page, 200, { token: 'user-token', user: { ...adminUser, role: 'user' } });
     await page.goto('/admin/login');
