@@ -9,6 +9,8 @@ import { apiErrorMessage } from '../components/admin/utils';
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [needsCode, setNeedsCode] = useState(false);
+  const [code, setCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -31,7 +33,7 @@ export default function Login() {
     setError('');
     setSubmitting(true);
     try {
-      const data = await login(email.trim(), password);
+      const data = await login(email.trim(), password, false, code.trim() || undefined);
       if (data?.user?.role !== 'admin') {
         logout();
         setError('This account does not have administrator access.');
@@ -39,6 +41,7 @@ export default function Login() {
       }
       navigate(target, { replace: true });
     } catch (err) {
+      if ((err as { response?: { data?: { two_factor_required?: boolean } } }).response?.data?.two_factor_required) setNeedsCode(true);
       setError(apiErrorMessage(err, 'Sign-in failed. Check your email and password.'));
     } finally {
       setSubmitting(false);
@@ -101,6 +104,23 @@ export default function Login() {
               </button>
             </div>
           </div>
+          {needsCode && (
+            <div>
+              <label htmlFor="admin-code" className="mb-1 block text-sm font-medium text-slate-700">
+                Code from your authenticator app, or a recovery code
+              </label>
+              <input
+                id="admin-code"
+                type="text"
+                autoComplete="one-time-code"
+                autoFocus
+                required
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+          )}
           <button
             type="submit"
             disabled={submitting}

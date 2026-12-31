@@ -8,6 +8,8 @@ import { API_CONFIG } from '../../config/api';
 export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [needsCode, setNeedsCode] = useState(false);
+  const [code, setCode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -93,7 +95,7 @@ export default function Login() {
     setLoading(true);
 
     try {
-      await login(email, password);
+      await login(email, password, false, code.trim() || undefined);
       
       // Get redirect path from location state or localStorage
       const from = (location.state as any)?.from?.pathname || 
@@ -111,7 +113,11 @@ export default function Login() {
       const errorMessage = err.response?.data?.message || 'Login failed. Please try again.';
       const isEmailNotVerified = err.response?.data?.email_verification_required;
       
-      if (isEmailNotVerified) {
+      if (err.response?.data?.two_factor_required) {
+        setNeedsCode(true);
+        setEmailNotVerified(false);
+        setError(errorMessage);
+      } else if (isEmailNotVerified) {
         setEmailNotVerified(true);
         setResendCooldown(60); // Start 60-second cooldown
         setError('Please verify your email address before logging in. Check your email for a verification link.');
@@ -225,6 +231,24 @@ export default function Login() {
                 placeholder="••••••••"
               />
             </div>
+
+            {needsCode && (
+              <div>
+                <label htmlFor="code" className="block text-sm font-semibold text-gray-700 mb-2">
+                  Code from your authenticator app, or a recovery code
+                </label>
+                <input
+                  id="code"
+                  type="text"
+                  autoComplete="one-time-code"
+                  autoFocus
+                  required
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                />
+              </div>
+            )}
 
             <button
               type="submit"

@@ -56,7 +56,7 @@ class UserApiKeyController extends Controller
         try {
             \Log::info('UserApiKeyController::store called', [
                 'user_id' => Auth::id(),
-                'request_data' => $request->only(['name', 'api_key'])
+                'request_data' => $request->only(['name'])
             ]);
 
             $validator = Validator::make($request->all(), [

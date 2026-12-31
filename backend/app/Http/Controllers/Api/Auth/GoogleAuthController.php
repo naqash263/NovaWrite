@@ -62,6 +62,10 @@ class GoogleAuthController extends Controller
                 $existingUser = User::where('email', $googleUser->getEmail())->first();
                 
                 if ($existingUser) {
+                    // A password set before the address was verified may belong to a stranger
+                    if (!$existingUser->hasVerifiedEmail()) {
+                        $existingUser->password = Hash::make(Str::random(40));
+                    }
                     // Link Google account to existing user
                     $existingUser->update([
                         'google_id' => $googleUser->getId(),

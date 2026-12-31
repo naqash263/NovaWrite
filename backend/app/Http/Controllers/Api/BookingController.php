@@ -40,7 +40,6 @@ class BookingController extends Controller
         } catch (\Illuminate\Validation\ValidationException $e) {
             Log::error("Booking validation failed", [
                 'errors' => $e->errors(),
-                'request_data' => $request->except(['message']) // Exclude message from logs for privacy
             ]);
             return response()->json([
                 'success' => false,

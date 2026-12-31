@@ -54,10 +54,15 @@ class GoogleAuthController extends Controller
                 'id' => $userInfo['id'] ?? 'missing',
             ]);
 
+            if (($userInfo['verified_email'] ?? true) === false) {
+                throw new \Exception('This Google account has no verified email address');
+            }
+
             // Check if user already exists
             $user = User::where('email', $userInfo['email'])->first();
             
             if ($user) {
+                $this->dropUnverifiedPassword($user);
                 // User exists - update their Google info and mark as verified
                 $user->google_id = $userInfo['id'];
                 $user->avatar = $userInfo['picture'] ?? $user->avatar; // Keep existing avatar if no new one
@@ -119,6 +124,17 @@ class GoogleAuthController extends Controller
     }
 
     /**
+     * Anyone can register an address that is not theirs. Until it is verified, its password may belong to
+     * a stranger, so the real owner coming in through Google must not leave that password working.
+     */
+    private function dropUnverifiedPassword(User $user): void
+    {
+        if (!$user->hasVerifiedEmail()) {
+            $user->password = Hash::make(Str::random(40));
+        }
+    }
+
+    /**
      * Exchange authorization code for access token
      */
     private function getAccessToken($code)
@@ -145,7 +161,6 @@ class GoogleAuthController extends Controller
                 'response' => $response->body(),
                 'client_id' => config('services.google.client_id'),
                 'redirect_uri' => config('services.google.redirect'),
-                'request_data' => $requestData,
             ]);
             throw new \Exception('Failed to exchange code for token: ' . $response->body());
         }
@@ -221,10 +236,15 @@ class GoogleAuthController extends Controller
             // Get user info from Google
             $userInfo = $this->getUserInfo($accessToken);
 
+            if (($userInfo['verified_email'] ?? true) === false) {
+                throw new \Exception('This Google account has no verified email address');
+            }
+
             // Check if user already exists
             $user = User::where('email', $userInfo['email'])->first();
             
             if ($user) {
+                $this->dropUnverifiedPassword($user);
                 // User exists - update their Google info and mark as verified
                 $user->google_id = $userInfo['id'];
                 $user->avatar = $userInfo['picture'] ?? $user->avatar; // Keep existing avatar if no new one

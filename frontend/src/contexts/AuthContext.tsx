@@ -13,7 +13,7 @@ interface AuthContextType {
   loading: boolean;
   isAuthenticated: boolean;
   isAdmin: boolean;
-  login: (email: string, password: string, rememberMe?: boolean) => Promise<any>;
+  login: (email: string, password: string, rememberMe?: boolean, code?: string) => Promise<any>;
   logout: (redirectTo?: string) => void;
   setUser: (user: User | null) => void;
   setTokenState: (token: string | null) => void;

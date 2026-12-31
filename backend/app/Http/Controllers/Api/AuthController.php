@@ -70,7 +70,6 @@ class AuthController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Account found but not verified. A new verification email has been sent. Please check your email to verify your account.',
-                'user' => $existingUser,
                 'email_verification_required' => true,
                 'resend_verification' => true,
             ], 200);
@@ -134,6 +133,18 @@ class AuthController extends Controller
             ], 403);
         }
 
+        // Two-step login: the password alone is not enough
+        if ($user->two_factor_enabled && !$this->secondStepIsValid($user, trim((string) $request->input('code')))) {
+            auth('api')->logout();
+            return response()->json([
+                'error' => 'two_factor_required',
+                'message' => $request->filled('code')
+                    ? 'This code is not valid. Please try again.'
+                    : 'Please enter the 6-digit code from your authenticator app.',
+                'two_factor_required' => true,
+            ], 403);
+        }
+
         // Fire UserLoggedIn event (optional - for analytics or notifications)
         event(new UserLoggedIn($user, $request->ip()));
 
@@ -141,6 +152,24 @@ class AuthController extends Controller
             'user' => $user,
             'token' => $token,
         ]);
+    }
+
+    /** A code from the authenticator app, or one of the recovery codes, each of which works once. */
+    private function secondStepIsValid(User $user, string $code): bool
+    {
+        if ($code === '') {
+            return false;
+        }
+        if (preg_match('/^\d{6}$/', $code)) {
+            return $user->two_factor_secret && (new \PragmaRX\Google2FA\Google2FA())->verifyKey($user->two_factor_secret, $code) !== false;
+        }
+        $codes = $user->two_factor_recovery_codes ?? [];
+        if (!in_array($code, $codes, true)) {
+            return false;
+        }
+        $user->two_factor_recovery_codes = array_values(array_diff($codes, [$code]));
+
+        return $user->save();
     }
 
     public function me()
