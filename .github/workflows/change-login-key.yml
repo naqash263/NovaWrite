@@ -1,0 +1,29 @@
+name: Change Login Key
+
+# The server makes the new key itself, so it never leaves the server. Everyone has to log in again.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type CHANGE to change the key that signs logins'
+        required: true
+
+concurrency: change-login-key
+
+jobs:
+  change-key:
+    if: github.event.inputs.confirm == 'CHANGE' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Change the key on the server
+      uses: appleboy/ssh-action@v0.1.5
+      with:
+        host: ${{ secrets.HOST }}
+        username: ${{ secrets.USERNAME }}
+        key: ${{ secrets.SSH_KEY }}
+        passphrase: ${{ secrets.SSH_PASSPHRASE }}
+        port: 21098
+        timeout: 60s
+        command_timeout: 300s
+        script: bash ~/naqashthaheem.com/scripts/change-login-key.sh
