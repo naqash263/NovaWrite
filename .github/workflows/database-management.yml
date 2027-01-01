@@ -211,12 +211,16 @@ jobs:
             "tidy-database")
               # Only this migration; others that are pending stay untouched
               (cd ~/naqashthaheem.com/public_html/api && php artisan migrate --force --path=database/migrations/2026_12_31_000000_tidy_indexes.php) || exit 1
-              # Outdated temporary copies only. VACUUM FULL gives the space back and locks the cache table for some seconds
+              # Outdated temporary copies, and records of sent notices older than 90 days; contact form messages stay. VACUUM FULL gives the space back and locks the cache table for some seconds
               bash ~/naqashthaheem.com/scripts/db-psql.sh -v ON_ERROR_STOP=1 -At \
                 -c "SELECT 'cache before: ' || count(*) || ' entries, ' || pg_size_pretty(pg_total_relation_size('cache')) FROM cache" \
                 -c "DELETE FROM cache WHERE expiration <= extract(epoch FROM now())" \
                 -c "VACUUM (FULL, ANALYZE) cache" \
-                -c "ANALYZE" \
+                -c "DELETE FROM email_logs WHERE action NOT LIKE 'contact_form%' AND created_at < now() - interval '90 days'" \
+                -c "DELETE FROM email_queue WHERE action NOT LIKE 'contact_form%' AND created_at < now() - interval '90 days'" \
+                -c "VACUUM (FULL, ANALYZE) email_logs" \
+                -c "VACUUM (FULL, ANALYZE) email_queue" \
+                -c "SELECT 'email records left: ' || (SELECT count(*) FROM email_logs) || ' in the log, ' || (SELECT count(*) FROM email_queue) || ' in the queue'" \
                 -c "SELECT 'cache after: ' || count(*) || ' entries, ' || pg_size_pretty(pg_total_relation_size('cache')) FROM cache" \
                 -c "SELECT 'database: ' || pg_size_pretty(pg_database_size(current_database()))" || exit 1
               ;;

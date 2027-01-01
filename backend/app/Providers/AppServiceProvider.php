@@ -36,7 +36,10 @@ class AppServiceProvider extends ServiceProvider
         // Laravel deletes an outdated entry only when the same entry is asked for again. Most never are, and
         // the table grew to 447 MB, so now and then a request clears them after its answer.
         if (! $this->app->runningInConsole() && random_int(1, 200) === 1) {
-            $this->app->terminating(fn () => rescue(fn () => $this->clearOutdatedCache()));
+            $this->app->terminating(fn () => rescue(function () {
+                $this->clearOutdatedCache();
+                $this->clearOldEmailRecords();
+            }));
         }
 
         $wait = fn (string $text) => fn () => response()->json(['message' => $text], 429);
@@ -69,5 +72,15 @@ class AppServiceProvider extends ServiceProvider
         return ($store['driver'] ?? '') === 'database'
             ? DB::connection($store['connection'] ?? null)->table($store['table'])->where('expiration', '<=', time())->delete()
             : 0;
+    }
+
+    /**
+     * Records of sent notices hold addresses and links, and nobody needs them after three months.
+     * Messages from the contact form stay: the oldest ones are saved nowhere else.
+     */
+    public function clearOldEmailRecords(): int
+    {
+        return array_sum(array_map(fn (string $table) => DB::table($table)
+            ->where('action', 'not like', 'contact_form%')->where('created_at', '<', now()->subDays(90))->delete(), ['email_logs', 'email_queue']));
     }
 }
