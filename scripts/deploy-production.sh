@@ -344,6 +344,10 @@ cat > ~/naqashthaheem.com/public_html/.htaccess << 'EOF'
     RewriteCond %{REQUEST_URI} !^/(api/|\.well-known/)
     RewriteRule ^(.*)$ https://naqashthaheem.com/$1 [R=301,L,NE]
 
+    # Spam addresses of the home page, see the end of this block
+    RewriteCond %{QUERY_STRING} ^a=
+    RewriteRule ^$ - [R=404,L]
+
     # An outdated sitemap.xml is still on the server; send anyone who asks for it to the current one
     RewriteRule ^sitemap\.xml$ https://naqashthaheem.com/sitemap-ntw2024.xml [R=301,L]
 
@@ -375,11 +379,22 @@ cat > ~/naqashthaheem.com/public_html/.htaccess << 'EOF'
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^assets/ - [R=404,L]
 
-    # Handle frontend routes
+    # Pages of the app that are not prerendered; the last four only when the rule above for the backend is off. A new route in App.tsx that is not prerendered belongs here too.
+    RewriteRule ^(admin|login|register|forgot-password|reset-password|verify-email|auth|unauthorized|search|email|blog|workflows|projects|community)(/|$) /index.html [L]
+
+    # Every other address does not exist. The app still opens and says so, but the answer is a real 404:
+    # with 200, search engines kept hundreds of thousands of invented spam addresses (/shop/..., /123.html, /?a=...).
+    RewriteCond %{DOCUMENT_ROOT}/prerender/index.html -f
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ - [R=404,L]
+    # Without prerendered pages the app has to answer for all of them
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule . /index.html [L]
 </IfModule>
+
+ErrorDocument 404 /index.html
 
 <IfModule mod_headers.c>
     # Revalidate the service worker and app shell on every load so a deploy reaches
@@ -392,6 +407,8 @@ EOF
 
 # Hashed build files never change; let browsers keep them for a year.
 cat > ~/naqashthaheem.com/public_html/assets/.htaccess << 'EOF'
+# A missing build file gets a plain 404, not the app
+ErrorDocument 404 "Not found"
 <IfModule mod_headers.c>
     Header set Cache-Control "public, max-age=31536000, immutable"
 </IfModule>
