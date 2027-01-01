@@ -41,6 +41,18 @@ jobs:
           \echo == indexes of the content tables
           SELECT i.tablename, i.indexname, regexp_replace(i.indexdef, '^.* USING ', ''), s.idx_scan FROM pg_indexes i JOIN pg_stat_user_indexes s ON s.indexrelname = i.indexname AND s.schemaname = i.schemaname
           WHERE i.schemaname = 'public' AND i.tablename IN ('posts', 'issues', 'comments', 'workflows', 'projects', 'users', 'api_tokens', 'issue_upvotes', 'contact_submissions', 'leads', 'email_logs', 'activity_logs', 'cache', 'jobs') ORDER BY 1, 2;
+          \echo == email records: table, action, status, number, different addresses, first, last
+          SELECT 'log', left(action, 40), status::text, count(*), count(DISTINCT lower(recipient_email)), min(created_at)::date, max(created_at)::date FROM email_logs GROUP BY 2, 3
+          UNION ALL SELECT 'queue', left(action, 40), status::text, count(*), count(DISTINCT lower(recipient_email)), min(created_at)::date, max(created_at)::date FROM email_queue GROUP BY 2, 3 ORDER BY 1, 4 DESC;
+          \echo == email records per month: table, month, number
+          SELECT 'log', to_char(created_at, 'YYYY-MM'), count(*) FROM email_logs GROUP BY 2 UNION ALL SELECT 'queue', to_char(created_at, 'YYYY-MM'), count(*) FROM email_queue GROUP BY 2 ORDER BY 1, 2;
+          \echo == email records: whose addresses
+          SELECT t, CASE WHEN u.role = 'admin' THEN 'administrator' WHEN u.id IS NOT NULL THEN 'registered account' WHEN e ~ '(example\.|test|\.local$)' THEN 'test address' ELSE 'other' END, count(*), count(DISTINCT e)
+          FROM (SELECT 'log' t, lower(recipient_email) e FROM email_logs UNION ALL SELECT 'queue', lower(recipient_email) FROM email_queue) r LEFT JOIN users u ON lower(u.email) = r.e GROUP BY 1, 2 ORDER BY 1, 3 DESC;
+          \echo == email records: waiting to be sent again, with a login or reset link, reasons of failure
+          SELECT 'waiting', count(*) FROM email_queue WHERE status IN ('pending', 'processing')
+          UNION ALL SELECT 'link in queue', count(*) FROM email_queue WHERE details::text ~ 'token=' UNION ALL SELECT 'link in log', count(*) FROM email_logs WHERE payload::text ~ 'token=';
+          SELECT regexp_replace(left(coalesce(last_error, '-'), 90), '[^ ]+@[^ ]+', '[email]', 'g'), count(*) FROM email_queue GROUP BY 1 ORDER BY 2 DESC LIMIT 8;
           \echo == statistics since, database size, version
           SELECT coalesce(stats_reset::date::text, 'start'), pg_size_pretty(pg_database_size(datname)), current_setting('server_version'), round(100.0 * blks_hit / nullif(blks_hit + blks_read, 0), 1) FROM pg_stat_database WHERE datname = current_database();
           SQL
