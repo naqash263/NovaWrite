@@ -33,6 +33,25 @@ class DatabaseUpkeepTest extends TestCase
         $this->assertSame('yes', Cache::get('kept'));
     }
 
+    public function test_old_notices_are_removed_but_contact_messages_stay(): void
+    {
+        foreach (['email_logs', 'email_queue'] as $table) {
+            Schema::create($table, fn (Blueprint $t) => [$t->id(), $t->string('action'), $t->timestamps()]);
+            DB::table($table)->insert([
+                ['action' => 'issue_solved', 'created_at' => now()->subDays(91)],
+                ['action' => 'password_reset', 'created_at' => now()->subYear()],
+                ['action' => 'issue_solved', 'created_at' => now()->subDays(89)],
+                ['action' => 'contact_form', 'created_at' => now()->subYear()],
+                ['action' => 'contact_form_auto_reply', 'created_at' => now()->subYear()],
+            ]);
+        }
+
+        $this->assertSame(4, (new AppServiceProvider($this->app))->clearOldEmailRecords());
+        foreach (['email_logs', 'email_queue'] as $table) {
+            $this->assertSame(['issue_solved', 'contact_form', 'contact_form_auto_reply'], DB::table($table)->orderBy('id')->pluck('action')->all());
+        }
+    }
+
     public function test_the_index_migration_runs_twice_and_back(): void
     {
         Schema::create('post_tag', fn (Blueprint $t) => [$t->integer('post_id'), $t->integer('tag_id')]);
