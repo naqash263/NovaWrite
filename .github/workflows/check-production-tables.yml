@@ -53,6 +53,14 @@ jobs:
           SELECT 'waiting', count(*) FROM email_queue WHERE status IN ('pending', 'processing')
           UNION ALL SELECT 'link in queue', count(*) FROM email_queue WHERE details::text ~ 'token=' UNION ALL SELECT 'link in log', count(*) FROM email_logs WHERE payload::text ~ 'token=';
           SELECT regexp_replace(left(coalesce(last_error, '-'), 90), '[^ ]+@[^ ]+', '[email]', 'g'), count(*) FROM email_queue GROUP BY 1 ORDER BY 2 DESC LIMIT 8;
+          \echo == contact messages in the email records: fields, then table, messages, senders, senders who are not in the contacts, first, last
+          SELECT k, count(*) FROM email_queue, json_object_keys(details::json) k WHERE action = 'contact_form' GROUP BY 1 ORDER BY 2 DESC LIMIT 20;
+          SELECT k, count(*) FROM email_logs, json_object_keys(payload::json) k WHERE action = 'contact_form' GROUP BY 1 ORDER BY 2 DESC LIMIT 20;
+          SELECT 'contacts', count(*), count(DISTINCT lower(email)), min(created_at)::date, max(created_at)::date FROM contacts;
+          WITH m AS (SELECT 'queue' t, created_at, details::text x FROM email_queue WHERE action = 'contact_form' UNION ALL SELECT 'log', created_at, payload::text FROM email_logs WHERE action = 'contact_form'),
+          a AS (SELECT DISTINCT m.t, m.created_at, lower(e[1]) mail FROM m, regexp_matches(m.x, '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}', 'g') e)
+          SELECT t, created_at::date, CASE WHEN EXISTS (SELECT 1 FROM users u WHERE lower(u.email) = mail) THEN 'account' WHEN mail ~ 'example\.|test|naqash' THEN 'own or test' ELSE 'outside person' END,
+                 CASE WHEN EXISTS (SELECT 1 FROM contacts c WHERE lower(c.email) = mail) THEN 'in contacts' ELSE 'NOT in contacts' END, count(*) FROM a GROUP BY 1, 2, 3, 4 ORDER BY 1, 2;
           \echo == statistics since, database size, version
           SELECT coalesce(stats_reset::date::text, 'start'), pg_size_pretty(pg_database_size(datname)), current_setting('server_version'), round(100.0 * blks_hit / nullif(blks_hit + blks_read, 0), 1) FROM pg_stat_database WHERE datname = current_database();
           SQL
