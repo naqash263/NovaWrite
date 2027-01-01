@@ -24,7 +24,6 @@ class ClearVisitorFiles
 
     public function handle(Request $request, Closure $next)
     {
-        // Not in terminate(): the live server ends the request once the answer is sent.
         $this->clear();
 
         return $next($request);
